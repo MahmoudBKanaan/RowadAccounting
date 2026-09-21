@@ -1,0 +1,175 @@
+ROWAD PRODUCTION RELEASE GATE
+=============================
+
+Current release status:
+  NOT APPROVED - DEVELOPMENT BASELINE ONLY
+
+Financial-use prohibition:
+  The application must not be used for real orders, invoice issuance, payment
+  confirmation, refund marking or production-task declarations until every
+  mandatory gate in this document has passed with recorded evidence and the
+  named production/business approvers have signed the release record.
+
+Authority:
+  - docs/KNOWLEDGE_BASE.md
+  - docs/implementation-decisions.md
+  - docs/validation-contract.txt
+  - docs/setup-inputs.txt
+  - docs/operator-ownership.txt
+
+MEANING OF "LOCALLY OPERATIONAL"
+--------------------------------
+A successful build, container start or reachable login page is not completion.
+The system is locally operational only when the real target Windows host serves
+all required Arabic workflows to intended authenticated LAN clients; approved
+staff accounts/catalog/company assets are configured; documents, reports and
+activated sounds work offline from the WAN; automatic backup has succeeded in
+the real scheduled-account context; restoration to a separate new test volume
+has passed; staff can operate the workflows; and all AT/NFR gates below pass.
+
+MANDATORY GATES
+---------------
+
+G01 - Requirements and governance
+  [PASS] Archived KB hash is frozen and verified.
+  [PASS] D01-D20 remain recorded as KB defaults, not user-confirmed amendments.
+  [BLOCKED] Report authorization decision 00.02 is not approved.
+  [BLOCKED] Catalog/settings/operations delegation mapping is not approved.
+  [BLOCKED] Developer, host operator and production/business approvers are not named.
+  [BLOCKED] Approved logo, staff roster, prices and real samples are missing.
+  Required evidence:
+    docs/evidence/00.01-baseline-verification.txt
+    docs/implementation-decisions.md
+    docs/setup-inputs.txt
+    docs/operator-ownership.txt
+
+G02 - Working implementation and data integrity
+  [NOT RUN] Production source, migrations, locked dependencies and pinned images exist.
+  [NOT RUN] Database constraints/guards enforce the documented invariants.
+  [NOT RUN] Idempotency, optimistic concurrency and row-lock behavior is proven.
+  [NOT RUN] Restarting containers with intact storage preserves committed data/files.
+  [NOT RUN] OpenAPI and implementation agree with the approved API contract.
+
+G03 - Required CRUD and lifecycle workflows
+  [NOT RUN] Authorized user/role, catalog and company-settings CRUD works with guards.
+  [NOT RUN] Order create/read/eligible update/delete works with authoritative pricing.
+  [NOT RUN] Order lifecycle is only PENDING_PAYMENT -> PAID -> REFUNDED.
+  [NOT RUN] Invoice issuance is separate, immutable and locks commercial content.
+  [NOT RUN] Printing is side-effect free; receipts/refunds preserve history.
+  [NOT RUN] Task create/read/eligible update/delete works independently of orders.
+  [NOT RUN] Task lifecycle is only CREATED -> IN_PROGRESS -> COMPLETED or FAILED.
+  [NOT RUN] Only the claiming technician closes an InProgress task.
+  [NOT RUN] Secure attachment upload/download and cleanup rules work.
+  [NOT RUN] Eight manager reports and complete Arabic exports work consistently.
+  [NOT RUN] SSE refresh, replay/deduplication and activated local sounds work.
+
+G04 - Authorization and security
+  [BLOCKED] Report/delegation authorization policy awaits 00.02.
+  [NOT RUN] Every read/write/file/document/report route is backend-authorized.
+  [NOT RUN] Ownership/state guards cannot be bypassed by combined roles or direct API.
+  [NOT RUN] Last-usable-manager, session revocation and protected roles are proven.
+  [NOT RUN] Technician sees no order finance/report data or financial event payloads.
+  [NOT RUN] CSRF, secure sessions, TLS, throttling and upload defenses pass.
+  [NOT RUN] PostgreSQL/backend/diagnostic ports are not exposed to LAN clients.
+
+G05 - Arabic interface and documents
+  [NOT RUN] All custom UI/errors/notifications/permissions are Arabic and RTL.
+  [BLOCKED] Approved updated logo assets are unavailable.
+  [NOT RUN] Invoice, receipt and every report export render searchable joined Arabic.
+  [NOT RUN] No clipped tables, corrupt mixed-direction identifiers or English defaults.
+  [NOT RUN] Issued documents use immutable approved company/logo/template snapshots.
+
+G06 - Offline and LAN operation
+  [NOT RUN] With WAN disconnected and LAN available, login and every workflow works.
+  [NOT RUN] No runtime CDN, font, analytics, package, image-pull or license dependency.
+  [NOT RUN] Server/LAN failure never reports a false successful mutation.
+  [NOT RUN] Intended client PCs trust local TLS and can use the reserved local endpoint.
+
+G07 - Acceptance and nonfunctional verification
+  [NOT RUN] AT01-AT50 all pass with durable evidence paths.
+  [NOT RUN] NFR01-NFR15 all pass with durable evidence paths.
+  [NOT RUN] No skipped, assumed or file-existence-only result is counted as passing.
+  [NOT RUN] Required concurrency tests use independent sessions and real PostgreSQL.
+  [NOT RUN] Arabic visual/PDF checks include manual inspection on final artifacts.
+
+  Required evidence index:
+    AT01 AT02 AT03 AT04 AT05 AT06 AT07 AT08 AT09 AT10
+    AT11 AT12 AT13 AT14 AT15 AT16 AT17 AT18 AT19 AT20
+    AT21 AT22 AT23 AT24 AT25 AT26 AT27 AT28 AT29 AT30
+    AT31 AT32 AT33 AT34 AT35 AT36 AT37 AT38 AT39 AT40
+    AT41 AT42 AT43 AT44 AT45 AT46 AT47 AT48 AT49 AT50
+
+    NFR01 NFR02 NFR03 NFR04 NFR05 NFR06 NFR07 NFR08
+    NFR09 NFR10 NFR11 NFR12 NFR13 NFR14 NFR15
+
+G08 - Backup, restore and failure recovery
+  [NOT RUN] Daily 03:00 backup succeeds under the real Windows scheduled account.
+  [NOT RUN] Backup contains coherent DB dump, finalized files, config and manifest.
+  [NOT RUN] Failure leaves the previous verified snapshot usable and reports failure.
+  [NOT RUN] Restore is performed into a separate new database volume and staging path.
+  [NOT RUN] Restored counts, invariants, hashes, documents, roles and sequences pass.
+  [NOT RUN] Low-space, process crash and container restart tests pass on disposable data.
+  [NOT RUN] Monthly restore-drill ownership and evidence location are assigned.
+
+G09 - Target host, performance and startup
+  [BLOCKED] Actual inventory is recorded in docs/host-check.txt. Hardware/numeric
+            Windows requirements pass, but WSL/Docker are not operational and
+            post-EOL Windows/Docker support eligibility is unverified.
+  [BLOCKED] KB WSL cap is only staged, not applied to a hosting account; AC sleep
+            remains set to 30 minutes and Windows Time reports unsynchronized.
+            See docs/startup-observations.txt.
+  [NOT RUN] Cold reboot/start procedure is measured on the real target host.
+  [NOT RUN] Ten-user and historical-volume load test meets or dispositionally resolves
+            the p95, event, upload and PDF targets without weakening safety/durability.
+  [NOT RUN] Resource use includes Windows/WSL/Docker/renderer/backup overhead.
+  [BLOCKED] Disk capacity/envelopes are measured in docs/storage-budget.txt, but
+            representative agency files, real growth and retained-backup volume
+            are unavailable; storage is not approved for launch.
+
+G10 - Real configuration and staff operation
+  [BLOCKED] Actual staff identities and role assignments are unavailable.
+  [BLOCKED] Actual catalog prices/unit confirmations are unavailable.
+  [BLOCKED] Approved logo variants are unavailable.
+  [NOT RUN] Bootstrap manager credential is changed and no default secret remains.
+  [NOT RUN] Staff demonstrate their permitted workflows on the final LAN clients.
+  [NOT RUN] Operator demonstrates start, health check, backup failure and restore drill.
+  [NOT RUN] Known limitations and escalation steps are acknowledged by the approvers.
+
+NON-NEGOTIABLE SAFETY BOUNDARY
+------------------------------
+- Development, migration experiments, concurrency/load tests, crash tests, volume
+  deletion, restore drills, low-disk tests and power/interruption simulations use
+  disposable databases, volumes, file roots and copied fixtures only.
+- Never perform destructive storage or power-loss testing on the only live records,
+  the only verified backup, or the only production host state.
+- Before any destructive test, record exact disposable targets, prove they are not
+  production, and preserve the last verified recovery point.
+- Real financial use remains prohibited while any mandatory gate is BLOCKED,
+  NOT RUN, FAILED or lacks reviewable evidence.
+
+RECOVERY AND RESOURCE LIMITS TO ACKNOWLEDGE
+-------------------------------------------
+- The requested Desktop backup is on the same PC/disk boundary and cannot protect
+  against loss, theft or failure of that disk/PC.
+- With one successful daily backup, recovery can lose committed work after the last
+  successful consistent snapshot (approaching 24 hours, or longer after failures).
+- The initial two-hour recovery objective starts only after Docker is operational
+  and a valid backup is available; it is a measured test target, not a guarantee.
+- The 4 GB WSL cap, proposed container ceilings, CPU allocations and 20% objective
+  are starting targets to measure, not guarantees of total Windows resource use.
+- Startup after Windows reboot is not assumed unattended until tested on the host.
+
+RELEASE DECISION
+----------------
+Overall status: NOT APPROVED
+Reason: foundational governance/inputs are blocked and implementation/testing has
+not begun. No real financial or production-task use is authorized.
+
+Required final sign-off:
+  Developer:                         [MISSING]
+  Windows host operator:             [MISSING]
+  Production configuration approver: [MISSING]
+  Business-rule approver:            [MISSING]
+  Release version/hash:              [NOT BUILT]
+  Evidence index:                    [NOT AVAILABLE]
+  Approval date/time:                [NOT APPROVED]

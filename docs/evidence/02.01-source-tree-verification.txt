@@ -1,0 +1,98 @@
+ROWAD 02.01 SOURCE TREE / LOCAL BUILD VERIFICATION
+=================================================
+
+Checked: 2026-09-21 (Asia/Riyadh)
+Result: PASS FOR SOURCE-TREE FOUNDATION ONLY
+
+Repository initialization
+-------------------------
+`git init -b main` succeeded inside the `rowad` directory.
+Branch: main.
+Remote: none configured; no cloud repository or hosted CI is required.
+Git is local to this folder. The parent KB source files outside `rowad` were not
+added to this repository.
+
+Layout and module boundaries
+----------------------------
+Present and tracked:
+  frontend/src/app and src/shared;
+  frontend/src/features/orders, tasks, catalog, admin, reports;
+  backend/src/main/java/com/rowad/identity, catalog, orders, documents,
+  payments, tasks, reporting, notifications, operations;
+  backend/src/main/resources/db/migration;
+  deployment/nginx, scripts, templates;
+  tests/e2e and release.
+
+The Java packages contain only package-info declarations. The migration folder
+contains only a README. Neither constitutes business logic, authorization,
+database schema or an acceptance-test pass. Reporting remains blocked by 00.02.
+
+Pinned local source dependencies
+--------------------------------
+Backend parent/BOM: Spring Boot 4.1.1; Java release 21 in backend/pom.xml.
+Frontend package manager: pnpm 11.19.0; Node 24.19.0.
+Frontend direct dependencies: React/React DOM 19.3.0, TypeScript 7.0.2,
+Vite 8.3.0 and matching React types.
+Frontend lockfile: frontend/pnpm-lock.yaml, copied byte-for-byte from the
+previously verified connected-build lock.
+Lockfile SHA-256:
+  ef846f5cb3f9db6ab178f000dd5eb2894184190529640ef918e2d0e9cbaac572
+The POM and Spring BOM resolve exact transitive versions from the prepared Maven
+repository; the production dependency inventory and full image lock remain later
+release work. No floating `latest` app dependency was added.
+
+Actual offline checks in this repository
+----------------------------------------
+Backend (Temurin 21.0.12.1+1, Maven 3.9.16):
+  `mvn -o -Dmaven.repo.local=C:\RowadBuildCache\packages\maven-repository test`
+    PASS: 1 context test, 0 failures, 0 errors, 0 skipped.
+  same command with `package`
+    PASS: repackaged Spring Boot jar built locally, 9,110,280 bytes.
+
+Frontend (Node 24.19.0, pnpm 11.19.0):
+  `pnpm install --offline --frozen-lockfile --store-dir C:\RowadBuildCache\packages\pnpm-store`
+    PASS: 23 packages reused, 0 downloaded.
+  `pnpm typecheck`
+    PASS: TypeScript no-emit check.
+  `pnpm build`
+    PASS: Vite 8.3.0, 15 modules transformed, static dist built.
+
+These are scaffold/build checks, not business workflow tests.
+
+Git source-safety checks
+------------------------
+`.gitignore` excludes `.env` credentials, secret key/certificate types, uploads,
+backup/database directories and artifacts, customer design formats, archives,
+dependency caches, node_modules, Maven target and Vite dist. Explicit
+`*.env.example` templates and status-register files remain trackable.
+
+`git check-ignore` was exercised against example forbidden paths including
+node_modules, dist, target, `.env`, credentials.env, customer PSD/AI, uploads,
+rowad_pgdata and backup archives. They are ignored. Safe example/status files
+are included in the staged tree.
+
+The staged filename audit found no forbidden runtime/secret/design path or file
+extension. A staged-content scan for private-key headers, cloud/live-token
+patterns and credential assignments matched only the clearly disposable 01.03
+PostgreSQL smoke-test password and the 01.03 LAN verification token. Neither is a
+real service credential; no production secret was found.
+
+The exact archived KB is protected from Git text normalization by
+`docs/KNOWLEDGE_BASE.md -text`. Its working-tree SHA-256 remains:
+  ba60c4c2ec5803172f5eb7486e7a62812986de98a0e2aa81808ad4e16af62f07
+
+Clean-index checkout check
+--------------------------
+Performed using `git checkout-index --all --prefix` into a new disposable
+directory under C:\RowadBuildCache\smoke. The exported staged tree contained
+only tracked source, safe templates, docs and fixture scripts. It contained no
+node_modules, target, dist, customer-artwork, upload, secrets, database or backup
+payload, and the archived KB hash remained unchanged. The temporary checkout was
+not used as a production release.
+
+Scope boundary
+--------------
+No production Compose stack, migrations, financial features, identity rules,
+client data or live credentials exist in this scaffold. The source tree is ready
+for the next vertical slice; docs/release-gate.txt still blocks real use.
+

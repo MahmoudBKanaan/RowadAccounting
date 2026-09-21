@@ -1,0 +1,12 @@
+ROWAD APPROVED BRAND ASSET REGISTER
+==================================
+
+Status: MISSING - no approved production logo asset is present
+Required authority: LogoSpecs.pdf
+
+Do not place reconstructed, portfolio-derived or unapproved logo files here.
+For each approved file, record:
+  filename | variant | media type | dimensions | SHA-256 | approved by | date
+
+No approved entries.
+

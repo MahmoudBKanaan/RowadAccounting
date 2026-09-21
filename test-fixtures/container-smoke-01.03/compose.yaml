@@ -1,0 +1,49 @@
+name: rowad-host-smoke-0103
+
+services:
+  db:
+    image: postgres:17.11-bookworm@sha256:91eb910c44c7ed13f7f1a4ccadaa9ca72ef14cddc04cacb6e070e48eb44731a3
+    platform: linux/amd64
+    container_name: rowad-host-smoke-0103-db
+    environment:
+      POSTGRES_DB: rowad_host_smoke
+      POSTGRES_USER: rowad_smoke
+      POSTGRES_PASSWORD: rowad-smoke-disposable-only
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C.UTF-8
+    volumes:
+      - pgtest:/var/lib/postgresql/data
+    networks:
+      - dbtest
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rowad_smoke -d rowad_host_smoke"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: "no"
+
+  http:
+    image: nginx:1.28.0-alpine@sha256:09ab424a8c788f8d0fe3a64429f6d19dfa526885c8609b748d0943a75dcb9f8c
+    platform: linux/amd64
+    container_name: rowad-host-smoke-0103-http
+    ports:
+      - "0.0.0.0:18080:80"
+    volumes:
+      - ./www:/usr/share/nginx/html:ro
+    networks:
+      - httptest
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+    restart: "no"
+
+volumes:
+  pgtest:
+    name: rowad_host_smoke_0103_pgtest
+
+networks:
+  dbtest:
+    name: rowad_host_smoke_0103_dbnet
+    internal: true
+  httptest:
+    name: rowad_host_smoke_0103_httpnet

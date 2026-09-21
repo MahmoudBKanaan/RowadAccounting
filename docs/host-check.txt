@@ -1,0 +1,275 @@
+ROWAD ACTUAL HOST INVENTORY AND COMPATIBILITY CHECK
+===================================================
+
+Checked: 2026-09-21, Asia/Riyadh
+Host scope: the current iMac Windows installation
+Change policy: read-only inventory; no Windows feature, WSL or Docker installation
+Overall deployment verdict: STOP - CURRENT HOST IS NOT READY OR SUPPORT-VERIFIED
+
+The hardware exposes the required virtualization capabilities, but the currently
+selected software platform cannot yet run the required Linux amd64 containers.
+Virtual Machine Platform is not operational, the installed WSL launcher cannot
+report the required semantic version, no Linux distribution is installed, and
+Docker is absent. Windows 10 Pro standard support has ended; ESU enrollment and
+Docker support eligibility for this exact post-EOL configuration are unverified.
+
+DATA-COLLECTION SOURCES
+-----------------------
+- About Windows (`winver.exe`) was launched and read through its Windows UI.
+- Windows System Information (`msinfo32.exe`) System Summary was read through its
+  Windows UI rather than relying on the earlier KB hardware description.
+- Task Manager was launched. Automated inspection failed because Task Manager ran
+  at a higher Windows integrity level than the UI inspection helper; it is not
+  counted as verification evidence.
+- Read-only PowerShell/CIM, `systeminfo`, WSL and Docker commands supplied the
+  detailed command results below.
+- Current official Docker and Microsoft primary documentation was checked on
+  2026-09-21; exact URLs and conclusions appear below.
+
+ACTUAL HOST MEASUREMENTS
+------------------------
+
+Computer
+  Manufacturer/model: Apple Inc. iMac17,1
+  System type: x64-based PC
+  Platform role: Desktop
+
+CPU
+  Model: Intel Core i5-6600 @ 3.30 GHz
+  Measured maximum clock: 3301 MHz
+  Cores/logical processors: 4 / 4
+  VM monitor-mode extensions: Yes
+  Second Level Address Translation (SLAT): Yes
+  Virtualization enabled in firmware: Yes
+  Data Execution Prevention available: Yes
+
+Memory
+  Installed: 24.0 GB (25,661,399,040 bytes reported by CIM)
+  Total usable at inspection: 23.9 GB / 24,473 MB
+  Available at System Information inspection: approximately 12.7 GB
+
+Windows
+  Edition: Microsoft Windows 10 Pro, 64-bit
+  Version: 22H2
+  OS build from winver: 19045.7725
+  Registry build/UBR: 19045 / 7725
+  Installation type: Client
+  BIOS mode / boot method: UEFI
+  BIOS: Apple Inc. 529.120.1.0.0, dated 2024-03-14
+  Boot device: \Device\HarddiskVolume1
+  Secure Boot state: Unsupported
+  Virtualization-based security: Not enabled
+  Hypervisor currently present: False
+
+Storage
+  Physical device: Samsung SSD 870 EVO 1TB
+  Type/bus: SSD / SATA
+  Health/operational status: Healthy / OK
+  Physical capacity: 1,000,204,886,016 bytes (approximately 1.00 TB decimal,
+  931.51 GiB binary)
+  Windows C: volume: NTFS, 493,993,586,688 bytes (460.07 GiB)
+  C: free: 317,676,220,416 bytes (295.86 GiB, 64.3%)
+  Boundary: the rest of the physical disk is not assumed available to Windows;
+  only the measured C: free capacity is usable for planning until partition/storage
+  layout is deliberately reviewed.
+
+Docker prerequisite service
+  Windows Server (`LanmanServer`): Running, Automatic
+
+COMMAND AND UI RESULTS
+----------------------
+
+`winver`
+  Result: SUCCESS.
+  UI output: Microsoft Windows, Version 22H2 (OS Build 19045.7725), Windows 10 Pro.
+  Personal licensing identity displayed by winver is intentionally omitted.
+
+`wsl --version`
+  Result: FAILED / unsupported option.
+  Output: "Invalid command line option: --version" followed by legacy/inbox WSL
+  help. Therefore the required WSL semantic version cannot be established and is
+  not assumed to be 2.1.5 or later.
+
+`wsl --status`
+  Result: BLOCKED.
+  Output: default version is 2, followed by "Please enable the Virtual Machine
+  Platform Windows feature and ensure virtualization is enabled in the BIOS."
+  Firmware virtualization is measured enabled, so the current missing operational
+  prerequisite is the Windows Virtual Machine Platform/WSL setup.
+
+`wsl --list --verbose`
+  Result: NO DISTRIBUTIONS.
+  Output: Windows Subsystem for Linux has no installed distributions.
+
+WSL executable/package checks
+  `C:\Windows\System32\wsl.exe` file/product version: 10.0.19041.3636.
+  `LxssManager`: Running, Manual.
+  `vmcompute`: not found.
+  `hns`: not found.
+  Microsoft Store WSL package query failed because the Appx module could not load
+  in this execution environment; Store-package presence remains unverified.
+  Optional-feature state query required elevation and could not be read directly.
+  The explicit `wsl --status` failure remains the operational evidence.
+
+`docker version`
+  Result: FAILED.
+  Output: `docker` is not recognized as a command.
+
+`docker compose version`
+  Result: FAILED.
+  Output: `docker` is not recognized as a command.
+
+Docker installation checks
+  Docker Desktop executable at standard machine path: absent.
+  Docker CLI at standard Docker Desktop path: absent.
+  Docker Desktop executable at checked user path: absent.
+  `com.docker.service`: not found.
+  Docker version, Compose version, engine mode and Linux-container smoke test are
+  therefore NOT AVAILABLE / NOT RUN.
+
+Task Manager
+  Launch result: SUCCESS.
+  Inspection result: FAILED because the window had higher Windows integrity than
+  the authorized UI helper; accessibility was limited to the window title and a
+  screenshot capture also failed. No Task Manager value is claimed as verified.
+  The CPU/RAM/virtualization/storage measurements above come from the successfully
+  inspected Windows System Information UI and independent read-only CIM/systeminfo
+  queries.
+
+OFFICIAL COMPATIBILITY CHECK
+----------------------------
+
+Checked date: 2026-09-21
+
+Docker Desktop Windows requirements
+  Source:
+  https://docs.docker.com/desktop/setup/install/windows-install/
+
+  Current documented WSL 2 backend requirements include:
+  - Windows 10 64-bit Enterprise/Pro/Education 22H2 build 19045
+  - WSL version 2.1.5 or later and WSL 2 enabled
+  - x86-64 CPU with SLAT
+  - at least 8 GB RAM
+  - hardware virtualization enabled in BIOS/UEFI
+  - LanmanServer enabled and Automatic
+  - a Windows version within Microsoft's servicing timeline
+
+  Host comparison:
+  - Edition/version/build number: numeric requirement PASS.
+  - Architecture/SLAT/RAM/firmware virtualization: PASS.
+  - LanmanServer: PASS.
+  - WSL 2.1.5+: FAIL/UNVERIFIED; `--version` is unsupported.
+  - Operational WSL 2/Virtual Machine Platform: FAIL.
+  - Docker Desktop/engine: NOT INSTALLED.
+  - Linux amd64 container execution: NOT RUN and cannot currently be proven.
+  - Supported servicing status: UNVERIFIED; see Windows lifecycle below.
+
+Microsoft Windows 10 lifecycle
+  Source:
+  https://learn.microsoft.com/en-us/lifecycle/products/windows-10-home-and-pro
+
+  Windows 10 Home/Pro normal support ended on 2025-10-14. This host is Windows 10
+  Pro 22H2 and the check date is 2026-09-21. It is therefore outside the normal
+  support lifecycle.
+
+Microsoft Windows 10 ESU
+  Sources:
+  https://learn.microsoft.com/en-us/windows/whats-new/extended-security-updates
+  https://learn.microsoft.com/en-us/windows/release-health/release-information
+
+  Build 19045.7725 is listed as the 2026-09 security build for Windows 10 receiving
+  extended servicing. Receiving or having that build does not by itself prove this
+  machine's ESU enrollment, entitlement or Docker Desktop support. ESU status was
+  not safely established in this inventory and remains UNVERIFIED. Microsoft notes
+  that ESU supplies critical/important security updates but does not restore normal
+  general product support.
+
+Microsoft WSL requirements
+  Sources:
+  https://learn.microsoft.com/en-us/windows/wsl/faq
+  https://learn.microsoft.com/en-us/windows/wsl/install-manual
+
+  Microsoft documents that WSL 2 requires both Windows Subsystem for Linux and
+  Virtual Machine Platform, plus hardware virtualization. Hardware support is
+  present, but the actual WSL status explicitly reports Virtual Machine Platform
+  as not enabled/operational.
+
+PLATFORM DECISION AND STOP CONDITION
+------------------------------------
+
+Current answer to "Can this selected platform run the required Linux amd64
+containers now?": NO - NOT IN ITS CURRENT CONFIGURATION.
+
+Do not install project dependencies, configure production directories, or continue
+host-specific deployment while this gate is stopped. Do not move the application
+to cloud as an implicit workaround.
+
+Before host-specific work resumes, the project owner must explicitly choose and
+record one supported path:
+  1. retain this iMac/Windows 10 host only after Windows servicing/ESU and current
+     Docker Desktop support eligibility are confirmed, then deliberately enable/
+     update WSL 2 to at least 2.1.5, enable Virtual Machine Platform, reboot, install
+     Docker Desktop and pass a Linux amd64 container smoke test; or
+  2. approve a different supported local Windows host/platform.
+
+Enabling Windows features, rebooting and installing Docker are separate authorized
+implementation steps. They were not performed by this inventory.
+
+RECHECK REQUIRED AFTER PLATFORM WORK
+------------------------------------
+- `winver`
+- `wsl --version` showing 2.1.5 or later
+- `wsl --status`
+- `wsl --list --verbose`
+- `docker version`
+- `docker compose version`
+- Docker engine reports Linux/x86_64 mode
+- disposable `linux/amd64` container smoke test
+- current Docker/Microsoft support status on the recheck date
+
+01.03 PRECONDITION RECHECK AND DISPOSABLE TEST DISPOSITION
+----------------------------------------------------------
+
+Checked: 2026-09-21 (Asia/Riyadh)
+
+Commands re-run before attempting the container proof:
+  `docker version`
+    FAIL - Docker command is not installed/resolvable.
+  `docker compose version`
+    FAIL - Docker command is not installed/resolvable.
+  `wsl --status`
+    FAIL - requests enabling Virtual Machine Platform; operational WSL 2 remains
+    unavailable even though firmware virtualization is enabled.
+  `wsl --list --verbose`
+    FAIL - no Linux distributions are installed.
+
+Decision at this gate:
+  STOP remains in force. Enabling Windows features, rebooting and installing
+  Docker were not inferred from instruction 01.03 because the prerequisite
+  supported-platform decision required above has not been supplied.
+
+Disposable test project prepared at:
+  test-fixtures/container-smoke-01.03
+
+The project pins PostgreSQL 17.11-bookworm and a test-only Nginx HTTP probe to
+resolved Linux/amd64 manifest digests. It uses only explicitly named disposable
+containers, a volume, two networks, TCP 18080 and an optional Private/LocalSubnet
+firewall rule. The host runner forbids the production `rowad_pgdata` volume and
+refuses implicit image pulls. Cleanup is scoped and requires preserved host and
+second-PC PASS evidence.
+
+Actual 01.03 results:
+  Linux container execution: NOT RUN / BLOCKED
+  Linux/amd64 image architecture inspection: NOT RUN / BLOCKED
+  Disposable Linux volume mount: NOT RUN / BLOCKED
+  UTF-8 database creation: NOT RUN / BLOCKED
+  Arabic insert/read before restart: NOT RUN / BLOCKED
+  Arabic read after restart: NOT RUN / BLOCKED
+  Local HTTP service: NOT RUN / BLOCKED
+  Different-LAN-PC HTTP test: NOT RUN / BLOCKED
+  Scoped resource cleanup: NOT RUN / BLOCKED
+
+No Docker resource or firewall rule was created or removed during this check.
+Detailed evidence and the exact remaining completion rule are in:
+  docs/evidence/01.03-container-execution-verification.txt
+

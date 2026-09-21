@@ -1,0 +1,112 @@
+ROWAD 01.02 TOOLCHAIN VERIFICATION EVIDENCE
+==========================================
+
+Run date: 2026-09-21 (Asia/Riyadh)
+Result: PARTIAL PASS; container-platform portion BLOCKED
+
+Actual version checks
+---------------------
+git --version
+  PASS: git version 2.53.0.windows.3
+java -version / javac -version
+  PASS: Eclipse Temurin 21.0.12.1+1 LTS / javac 21.0.12.1
+mvn --version
+  PASS: Apache Maven 3.9.16, Java 21.0.12.1, Windows amd64
+node --version
+  PASS: v24.19.0
+npm --version
+  PASS: 11.17.0
+pnpm --version
+  PASS: 11.19.0
+docker version / docker compose version
+  BLOCKED: command unavailable; Docker is not installed.
+wsl --version / wsl --status
+  BLOCKED: modern version report unavailable; Virtual Machine Platform is not
+  operational and no Linux distribution is installed. See 01.01 evidence.
+
+Framework availability checks
+-----------------------------
+React official versions/release pages: React 19.3.0 available.
+Spring official 4.1.1 release and system requirements: available and compatible
+with tested Java 21/Maven 3.9.16.
+PostgreSQL official 17.11 release/support pages: available and supported.
+Outcome: all three KB baseline values resolved without substitution.
+
+Protected-cache checks
+----------------------
+icacls C:\RowadBuildCache
+  PASS: inheritance removed; Full Control only for current user, SYSTEM and
+  Administrators, with object/container inheritance.
+
+Downloaded artifact checksum checks
+-----------------------------------
+MinGit-2.53.0.3-64-bit.zip
+  bytes 41300221
+  SHA-256 0d7c85a26e45668b35d0d0aeb763289376cfc039e55e0938a617ed0dfa32e433
+  PASS: matches GitHub release asset digest.
+OpenJDK21U-jdk_x64_windows_hotspot_21.0.12.1_1.zip
+  bytes 205073461
+  SHA-256 f9d6e191ab098c0d416e7d588a24420a8621cd2f4720dab2459b8b7b2d2d8b4e
+  PASS: matches Adoptium checksum.
+node-v24.19.0-win-x64.zip
+  bytes 37304352
+  SHA-256 57f71ab3652e797d84acddc79c81cc9ff1c6ddb2a1974cdb83f00fee9bff4c73
+  PASS: matches nodejs.org SHASUMS256.txt.
+apache-maven-3.9.16-bin.zip
+  bytes 9395475
+  SHA-256 5af3b743dd8b876b5c45da33b676251e5f1687712644abb4ee519ca56e1d89ce
+  SHA-512 ed41650d42485cfc243fad22158caf9cbb5dc408ce7a09ddb94dd42a019de929ca43065bfa450612cf12bf78b5cafa3884b96c090de326ff590448c933454af3
+  PASS: SHA-512 matches Apache distribution checksum.
+pnpm-11.19.0.tgz
+  bytes 8776044
+  SHA-256 b9e49603540d04107b98e93917a30e6114970d403c23e40309a44ea9c2bca7fd
+  PASS: packed exact registry version; registry integrity is in toolchain lock.
+
+Spring Boot smoke
+-----------------
+Source root: C:\RowadBuildCache\smoke\spring-boot
+Durable manifest: docs/evidence/01.02-spring-boot-pom.xml
+Manifest SHA-256:
+  4c94cc4393e019667170550d78ef54d81ee6c7c6cffc6ed79f8f32048a45adb3
+Connected command outcome:
+  dependency:go-offline package -> BUILD SUCCESS; executable jar created.
+Offline command outcome:
+  Maven -o test with C:\RowadBuildCache\packages\maven-repository
+  -> BUILD SUCCESS; 1 test, 0 failures, 0 errors, 0 skipped.
+
+TypeScript/React smoke
+----------------------
+Source root: C:\RowadBuildCache\smoke\typescript
+Durable package manifest: docs/evidence/01.02-typescript-package.json
+Durable lockfile: docs/evidence/01.02-typescript-pnpm-lock.yaml
+Package SHA-256:
+  9d62a1519ebf1c172b90f61430ec3af9c8271f38f215e8f5a7eb27dea92525a6
+Lock SHA-256:
+  ef846f5cb3f9db6ab178f000dd5eb2894184190529640ef918e2d0e9cbaac572
+Resolved exact direct packages:
+  react 19.3.0; react-dom 19.3.0; @types/react 19.3.0;
+  @types/react-dom 19.3.0; typescript 7.0.2; vite 8.3.0.
+Offline verification procedure:
+  1. Safely removed only the disposable smoke node_modules and dist directories.
+  2. Ran pnpm install --offline --frozen-lockfile with the protected store.
+  3. Result: 23 packages reused, 0 downloaded.
+  4. Ran tsc --noEmit: PASS.
+  5. Ran vite build: PASS; 14 modules transformed.
+
+PostgreSQL image manifest check
+-------------------------------
+Authenticated Docker Registry v2 query for postgres:17.11-bookworm:
+  OCI index sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652
+  linux/amd64 child sha256:91eb910c44c7ed13f7f1a4ccadaa9ca72ef14cddc04cacb6e070e48eb44731a3
+  PASS: exact linux/amd64 manifest resolved.
+  NOT RUN: image download/load/start because Docker is unavailable.
+
+Final assertion
+---------------
+PASS: connected Java and TypeScript dependency preparation and builds.
+PASS: both small projects rebuild from their prepared stores with no downloads.
+PASS: actual tools, artifacts, lockfile and PostgreSQL digest are recorded.
+BLOCKED: Docker/Compose, WSL/Linux amd64 execution, OCI image export, and full
+production image-digest manifest. Instruction 01.02 must remain blocked until
+those named checks pass; file existence is not counted as feature evidence.
+

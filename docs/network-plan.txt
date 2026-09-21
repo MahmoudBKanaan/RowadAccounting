@@ -1,0 +1,189 @@
+ROWAD LOCAL NETWORK AND HTTPS PLAN
+==================================
+
+Instruction: 01.05
+Recorded: 2026-09-21 (Asia/Riyadh)
+Status: PARTIAL / BLOCKED PENDING NETWORK-OPERATOR ACTION AND CLIENT TESTS
+
+Authority and non-assumptions
+-----------------------------
+This plan records live values measured on the target Windows host. The current
+DHCP lease is not represented as a reservation. No router setting, adapter address,
+network category, firewall rule, certificate, DNS record or port forwarding was
+changed. No example subnet is used as production data.
+
+Measured active LAN configuration
+---------------------------------
+Windows computer name: DESKTOP-14K1456
+Active adapter: Wi-Fi 2
+Adapter: Broadcom 802.11ac Network Adapter
+Interface GUID: 4387E106-CA89-452C-B235-491ADC4AB190
+Physical MAC: 28-F0-76-1B-B0-08
+Network/profile name: Da2026_4G
+Windows network category: Public
+Observed link speed: 144 Mbps
+
+Current IPv4 address: 192.168.1.12
+Assignment: DHCP (PrefixOrigin and SuffixOrigin both DHCP)
+Prefix: /24
+Subnet mask: 255.255.255.0
+Exact private subnet: 192.168.1.0/24
+Broadcast address: 192.168.1.255
+Default gateway: 192.168.1.1
+DHCP server: 192.168.1.1
+IPv4 DNS server: 192.168.1.1
+Lease obtained: 2026-09-21 13:43:56 +03:00
+Lease expires: 2026-09-22 16:43:54 +03:00
+Gateway ping from 192.168.1.12: PASS
+
+Address reservation status
+--------------------------
+192.168.1.12 is a current DHCP lease, not a proven fixed address. The short lease
+expiry is direct evidence that the address cannot yet be used as permanent TLS,
+proxy or firewall identity.
+
+Preferred change, subject to the network operator:
+  - reserve 192.168.1.12 on the router/DHCP service at 192.168.1.1;
+  - bind it to physical Wi-Fi MAC 28-F0-76-1B-B0-08;
+  - confirm it is valid and conflict-free in the router's real DHCP/reservation
+    range before saving;
+  - renew the host lease, reboot and confirm the same address/subnet/gateway;
+  - retain DHCP on the host instead of inventing a static address outside router
+    management.
+
+No reservation was created because router/network-operator authority and access
+were not supplied. A static address was not set on Windows because doing so without
+the router's allocation plan could cause an address conflict or disconnect the
+host.
+
+Local host-name status
+----------------------
+Actual Windows name: DESKTOP-14K1456
+Primary DNS suffix: none
+Router DNS-only lookup through 192.168.1.1: FAIL (name does not exist)
+Local LLMNR/multicast-style lookup: observed as 192.168.1.12
+Different-PC resolution: NOT RUN
+
+Therefore DESKTOP-14K1456 is only a candidate SAN, not an approved LAN DNS name.
+No invented `rowad.local`, public DNS name or hosts-file dependency is adopted.
+If the network operator provides a router-local DNS name, it must be tested from
+every intended client before inclusion in the certificate. IP-only access remains
+possible after the address is genuinely reserved.
+
+Single authenticated HTTPS entry point
+--------------------------------------
+Proposed endpoint after reservation:
+  https://192.168.1.12/
+Proposed port: TCP 443
+Inventory result: no listener on TCP 443 at the time of this check.
+
+Only the Nginx/web reverse proxy will publish a host/LAN port. It must require the
+application's authenticated session even when accessed from the host itself.
+
+The following must remain Docker-internal or loopback-only and have no LAN port
+mapping:
+  - Spring Boot/backend HTTP and management/diagnostic ports;
+  - PostgreSQL 5432;
+  - PDF/maintenance interfaces;
+  - Docker socket and container-management channels.
+
+No router port forwarding, UPnP mapping, public DNS, WAN listener or public ACME
+dependency is allowed. Inventory found no listeners on ports 80, 443, 5432, 8080,
+8443 or 18080 and no existing ROWAD firewall rule.
+
+Local CA and server-certificate plan
+------------------------------------
+Do not issue the certificate until the address reservation and optional name are
+proven. The final server certificate SAN extension, not the Common Name alone,
+will contain:
+  - IP:192.168.1.12 only if that address is successfully reserved; and
+  - DNS:DESKTOP-14K1456 only if intended client PCs resolve it consistently, or a
+    different operator-approved local DNS name after it is actually configured.
+
+Proposed local PKI separation:
+  CA private key/recovery: C:\RowadData\secrets\pki-ca
+  Server certificate/key: C:\RowadData\secrets\tls-server
+  Public CA/server material: C:\RowadData\config\pki-public
+
+All three directories currently have protected ACLs limited to SYSTEM,
+Administrators and the current administrative provisioner. Before issuance, the
+dedicated hosting/backup identities from 01.04 must receive only their required
+rights.
+
+CA rules:
+  - generate locally using an approved, recorded profile;
+  - mark it CA=true with keyCertSign/cRLSign use;
+  - encrypt and separately protect its signing key and recovery record;
+  - never copy or mount the CA signing key into web/app/database containers;
+  - distribute only the public CA certificate to approved client trust stores;
+  - keep an issuance/renewal record and verify fingerprints out of band.
+
+Server certificate rules:
+  - serverAuth EKU, appropriate digital-signature/key-encipherment use;
+  - exact final SAN IP/name values, with no wildcard or public identity;
+  - server private key available only to the web proxy through a read-only,
+    narrowly scoped secret mount;
+  - renewal is a planned local operator task and requires re-verifying the
+    reservation/name before issuance;
+  - app/backend/database containers never receive the CA key.
+
+No CA, signing key or server certificate has been generated yet. Empty protected
+directories are preparation, not certificate or trust evidence.
+
+Windows Firewall and network category
+-------------------------------------
+Current active category: Public
+Planned rule after operator approval and successful HTTPS binding:
+  Direction: inbound
+  Protocol/port: TCP 443
+  Profile: Private only
+  Remote scope: 192.168.1.0/24 only
+  Program/service: the final approved web/Docker entry mechanism
+  Authentication: still required by the application
+
+Do not add an Any-profile, Any-subnet or broad Docker/backend/PostgreSQL allow
+rule. The network operator must confirm that Da2026_4G is the controlled business
+LAN before Windows changes it to Private or enables the scoped rule. The current
+Public profile is a blocker, not a reason to widen the firewall.
+
+Client verification plan
+------------------------
+The intended PC/laptop inventory is not supplied, so no client is marked tested.
+After the network operator completes the reservation/profile decision:
+
+For each intended client, record device/owner and run:
+  1. confirm it is on the approved 192.168.1.0/24 LAN;
+  2. resolve the approved name if one is used and ensure it maps to the reserved IP;
+  3. reach TCP 443 while other LAN entry ports remain closed;
+  4. install/verify the local CA public certificate in the approved trust store;
+  5. open the exact HTTPS URL with a valid chain, hostname/IP match and no warning;
+  6. verify unauthenticated access is redirected/denied and authenticated login
+     works only through the single entry point;
+  7. verify direct backend, PostgreSQL and diagnostic connections fail;
+  8. repeat with WAN unavailable while LAN remains available.
+
+Negative boundary checks must also confirm that a non-intended network/profile
+cannot use the firewall rule and that the router has no WAN forwarding.
+
+Protected host settings
+-----------------------
+Machine-readable measured values and plan state:
+  C:\RowadData\config\network-settings.json
+
+The file contains no router password, private key or application secret. It must
+be updated after reservation/reboot and again after certificate/client tests.
+
+Completion blockers
+-------------------
+1. Network operator has not approved or created the 192.168.1.12 DHCP reservation.
+2. Active Windows network profile is Public, not approved Private.
+3. No router-local DNS name is configured/proven from clients.
+4. Intended PC/laptop inventory is missing; reachability/trust/authentication and
+   negative-port checks are NOT RUN.
+5. Docker/web proxy is unavailable, so the actual HTTPS listener cannot be tested.
+6. Final certificate issuance is intentionally waiting for stable SAN values.
+
+01.05 is complete only when those items have durable evidence. Current measured
+values are sufficient to prepare Section 18 inputs but are not a reservation or
+connectivity proof.
+

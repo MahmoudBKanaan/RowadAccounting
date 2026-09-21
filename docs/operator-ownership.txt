@@ -1,0 +1,133 @@
+ROWAD OWNERSHIP AND OPERATING RESPONSIBILITIES
+==============================================
+
+Current status:
+  BLOCKED - responsible people have not been named by the project owner.
+
+The same person may hold multiple roles, but every role below requires an explicit
+name and acknowledgement. Codex/automation is not recorded as the accountable
+human developer, operator or approver.
+
+NAMED OWNERS
+------------
+Developer / technical maintainer
+  Name: [MISSING]
+  Contact/escalation route: [MISSING]
+  Acceptance: [MISSING]
+
+Windows host operator
+  Name: [MISSING]
+  Contact/escalation route: [MISSING]
+  Acceptance: [MISSING]
+
+Production configuration approver
+  Name: [MISSING]
+  Authority: approves host/LAN/TLS paths, company/logo settings, staff assignments,
+             catalog prices/units, backup destination and production activation.
+  Acceptance: [MISSING]
+
+Business-rule decision approver / project owner
+  Name: [MISSING]
+  Authority: resolves KB conflicts and approves changes to confirmed requirements
+             or documented defaults, including report/delegation authorization.
+  Acceptance: [MISSING]
+
+Backup/restore drill witness
+  Name: [MISSING]
+  Acceptance: [MISSING]
+
+RESPONSIBILITY BOUNDARIES
+-------------------------
+Developer / technical maintainer
+  - Implements only approved requirements/decisions and preserves migration safety.
+  - Maintains source, lockfiles, tests, offline bundle, scripts and operator docs.
+  - Records commands/results; never claims unrun AT/NFR checks passed.
+  - Uses disposable resources for destructive, crash, load and restore testing.
+  - Escalates ambiguous business/security rules instead of silently choosing them.
+
+Windows host operator
+  - Protects the dedicated Windows account, local CA material and secret files.
+  - Maintains reserved LAN address, private firewall scope and client TLS trust.
+  - Starts/verifies Docker after reboot using the tested runbook; does not assume a
+    Compose restart policy starts Docker before Windows login.
+  - Monitors disk, container health, backup age/failures and local clock accuracy.
+  - Does not reset Docker, delete volumes, prune backups or overwrite live data as
+    an improvised fix. Escalates and preserves evidence first.
+
+Production configuration approver
+  - Confirms exact company details and approved updated logo before first issuance.
+  - Confirms staff identities/roles and actual VAT-inclusive catalog prices/units.
+  - Confirms production directories are local and the Desktop backup is not cloud-
+    redirected or synchronized.
+  - Authorizes production opening only after every release gate passes.
+
+Business-rule decision approver / project owner
+  - Resolves 00.02 report and administration-delegation conflicts.
+  - Approves any amendment to D01-D20 or the confirmed scope.
+  - Accepts documented exclusions and recovery/resource limitations.
+  - Does not ask operators to bypass immutable financial/task state rules.
+
+Backup/restore drill witness
+  - Confirms the selected snapshot is verified and the restore targets are separate.
+  - Witnesses record/hash/invariant/document/login/sequence checks.
+  - Records drill time, recovered cutoff, defects and remediation evidence.
+
+PRODUCTION/TEST SEPARATION
+--------------------------
+Production identifiers must be recorded before implementation testing begins:
+  Production project/release root: [MISSING]
+  Production Compose project name:  [MISSING]
+  Production database volume:       rowad_pgdata (reserved; never a test target)
+  Production upload root:           C:\RowadData\uploads (reserved)
+  Production config/secrets roots:  C:\RowadData\config / secrets (reserved)
+  Production backup repository:     [MISSING - resolve real local Desktop path]
+
+Disposable test identifiers:
+  Must have an obvious rowad-test/disposable name, separate database volume,
+  upload root, config/secrets and backup repository. A destructive test record must
+  show the resolved absolute targets and the proof that none is production.
+
+Destructive actions prohibited on sole live data:
+  - database-volume or upload-tree deletion
+  - restore over the existing live database/files
+  - simulated disk exhaustion, power loss or filesystem corruption
+  - migration experiments or downgrade tests
+  - restic prune/forget experiments against the only verified repository
+  - Docker factory reset or broad host cleanup
+
+OPERATING LIMITS AND REQUIRED ACKNOWLEDGEMENTS
+----------------------------------------------
+1. Same-disk backup cannot recover from loss/failure/theft of that disk or PC.
+2. Daily recovery may lose work committed after the last successful snapshot;
+   exposure approaches 24 hours and is longer if scheduled runs fail.
+3. Two-hour recovery is a measured target after Docker and a valid backup are
+   available, not a contractual guarantee.
+4. CPU/RAM/container limits and the 20% objective are measured starting targets,
+   not guarantees of total Windows resource use.
+5. The app records external payment/refund declarations; it moves no money and
+   does not replace the separate official tax-invoicing system.
+6. Issued unpaid orders, terminal tasks and confirmed financial events have the
+   documented irreversible limitations; operators may not edit around them.
+
+INCIDENT STOP CONDITIONS
+------------------------
+Stop real mutations and escalate when any of these occurs:
+  - unknown or conflicting production configuration
+  - backup older than 26 hours, failed backup or unverified repository access
+  - critical free-space warning or unexplained file/hash mismatch
+  - database/attachment invariant failure
+  - certificate/private-key compromise or unauthorized account activity
+  - uncertain result of a financial command after connection failure
+  - clock reversal/drift affecting business timestamps
+
+Do not report recovery or business success until the authoritative server state is
+checked. Preserve logs and surviving data; never destroy the only evidence/copy.
+
+OWNERSHIP APPROVAL
+------------------
+Developer:                         [MISSING]  Date: [MISSING]
+Windows host operator:             [MISSING]  Date: [MISSING]
+Production configuration approver: [MISSING]  Date: [MISSING]
+Business-rule approver:            [MISSING]  Date: [MISSING]
+Backup/restore witness:            [MISSING]  Date: [MISSING]
+

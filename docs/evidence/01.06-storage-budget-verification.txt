@@ -1,0 +1,76 @@
+ROWAD 01.06 STORAGE BUDGET VERIFICATION
+=======================================
+
+Checked: 2026-09-21 (Asia/Riyadh)
+Result: PARTIAL PASS / BLOCKED BY MISSING AGENCY SAMPLES
+
+Actual file inventory
+---------------------
+Scanned root:
+  C:\Users\mbk73\OneDrive\Desktop\Accounting App
+Files: 34
+Bytes: 712404
+Design-like extensions found: 1
+Design-like bytes: 228274
+Only design-like file: KNOWLEDGE_BASE.pdf (specification, not agency attachment)
+Approved entries in test-fixtures/adobe-samples/SAMPLE-STATUS.txt: 0
+
+Conclusion: no attachment-size distribution or agency intake rate can be measured.
+
+Actual volume inventory
+-----------------------
+C: fixed NTFS volume, Healthy / OK
+Capacity: 493993586688 bytes (460.07 GiB)
+Free: 323027087360 bytes (300.84 GiB)
+Used: 170966499328 bytes (159.22 GiB; 34.61%)
+
+Current preparation sizes:
+  C:\RowadApp: 0 bytes
+  C:\RowadData: 5543 bytes at measurement
+  C:\RowadBuildCache: 570867423 bytes
+  C:\RowadBuildTools: 497505328 bytes
+
+Arithmetic assertions
+---------------------
+PASS: 50 x 2 x 100,000,000 = 10,000,000,000 bytes/day = 9.31 GiB.
+PASS: 7-day live intake = 70,000,000,000 bytes = 65.19 GiB.
+PASS: seven-day full provisional envelope = 262,498,251,264 bytes
+      = 244.47 GiB.
+PASS: current free minus envelope = 60,528,836,096 bytes = 56.37 GiB.
+PASS: 14-day version = 381.37 GiB, exceeding current free by 80.53 GiB.
+PASS: 30-day version = 694.30 GiB, exceeding current free by 393.46 GiB.
+PASS: 50 GB/day boundary fits one day but exceeds current free after two days
+      under the same headroom model.
+
+Threshold assertions
+--------------------
+80% used leaves 98798717338 bytes (92.01 GiB) free.
+90% used leaves 49399358669 bytes (46.01 GiB) free.
+Minimum operational free-space floor is provisionally 50,000,000,000 bytes
+(46.57 GiB), so upload admission stops just before the 90% threshold or earlier
+when the measured operation/staging forecast requires it.
+
+No-deletion assertion
+---------------------
+The budget does not authorize deletion of referenced attachments, issued PDFs,
+database history or backups outside the KB retention process. Missing capacity is
+a stop/admission/architecture issue, not a silent retention change.
+
+Unmeasured items
+----------------
+NOT RUN: representative agency attachment median/p90/p95/max and format mix.
+NOT RUN: actual tasks/files/bytes per business day.
+NOT RUN: NFR03 database/index/WAL and stored Arabic PDF growth.
+NOT RUN: report-temp peak.
+NOT RUN: custom dump and backup-staging peak.
+NOT RUN: initial restic size, dedup ratio and retained-snapshot growth.
+NOT RUN: Docker/WSL virtual-disk growth.
+NOT RUN: restore-to-new-volume space peak.
+
+Final assertion
+---------------
+The target disk can hold the documented seven-day mathematical upper-envelope and
+headroom at the measurement time. It cannot be approved for launch because the
+workload is unmeasured and the illustrative sustained 10 GB/day case exceeds the
+disk before even the 14-daily retention horizon completes.
+

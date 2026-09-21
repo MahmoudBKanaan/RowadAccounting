@@ -1,0 +1,364 @@
+ROWAD IMPLEMENTATION PROGRESS
+=============================
+
+Status legend
+-------------
+[ ] Not started
+[~] Implemented but a named downstream integration check is pending
+[x] Implemented and verified with evidence
+[!] Blocked by a failed check or unresolved prerequisite
+
+Evidence rule
+-------------
+A file's existence is not test evidence. Each completed instruction records the commands/checks actually run, their outcomes, and paths to durable evidence. New instruction IDs are added to this same register when their full instruction text is supplied; IDs are never renumbered.
+
+Instruction registry
+--------------------
+
+00.01 [x] Create the project baseline and decisions file
+  Changed files:
+    - docs/KNOWLEDGE_BASE.md
+    - docs/implementation-decisions.md
+    - docs/progress.txt
+    - docs/evidence/00.01-baseline-verification.txt
+  Verification:
+    - Archived KB SHA-256 equals the supplied expected SHA-256.
+    - Archived KB bytes equal the supplied source bytes.
+    - Decision file contains exactly one adopted row for each D01-D20 and labels each as Default.
+    - No decision amendment is recorded; unresolved authorization conflicts remain explicitly open.
+  Evidence paths:
+    - docs/evidence/00.01-baseline-verification.txt
+    - docs/implementation-decisions.md
+  Blockers: none
+
+00.02 [!] Resolve the contradictory report authorization rule before coding it
+  Changed files: none
+  Verification: not run
+  Evidence paths: none
+  Blockers: requires a project-owner authorization decision
+
+00.03 [x] Record implementation details the KB does not specify
+  Changed files:
+    - docs/implementation-decisions.md
+    - docs/validation-contract.txt
+    - docs/progress.txt
+    - docs/evidence/00.03-validation-contract-verification.txt
+  Verification:
+    - Task number and every newly introduced field limit are explicitly classified as implementation defaults.
+    - KB-fixed order numbering and task text limits remain unchanged.
+    - Username normalization, catalog classification/history and ZIP handling are explicit.
+    - The 400/422/409 split and duplicate-command outcomes are unambiguous.
+    - Last-usable-manager protection preserves administration without adding edit-all or technician-takeover rights.
+    - Unresolved 00.02 authorization questions remain blockers.
+  Evidence paths:
+    - docs/evidence/00.03-validation-contract-verification.txt
+    - docs/implementation-decisions.md
+    - docs/validation-contract.txt
+  Blockers: none for 00.03; 00.02 remains independently blocked
+
+00.04 [!] Prepare the real company, staff and design inputs
+  Changed files:
+    - docs/setup-inputs.txt
+    - docs/progress.txt
+    - docs/evidence/00.04-setup-input-verification.txt
+    - assets/branding/approved/ASSET-STATUS.txt
+    - test-fixtures/adobe-samples/SAMPLE-STATUS.txt
+  Verification:
+    - Company name, CR, VAT and supplied address match the archived KB exactly.
+    - Phone, email and website remain blank/unapproved.
+    - Address spelling صاحية اللبن is protected pending explicit correction.
+    - Starter items retain KB names/units, null prices and inactive state.
+    - Production branding and test samples have isolated intake directories.
+    - No logo, staff identity, price or sample was fabricated.
+  Evidence paths:
+    - docs/evidence/00.04-setup-input-verification.txt
+    - docs/setup-inputs.txt
+    - assets/branding/approved/ASSET-STATUS.txt
+    - test-fixtures/adobe-samples/SAMPLE-STATUS.txt
+  Blockers:
+    - LogoSpecs.pdf and approved updated logo exports are missing.
+    - Actual staff roster/role assignments are missing.
+    - Actual catalog prices and unit confirmations are missing.
+    - Real approved agency Adobe/design samples are missing.
+
+00.05 [!] Define the real completion and safety boundary
+  Changed files:
+    - docs/release-gate.txt
+    - docs/operator-ownership.txt
+    - docs/progress.txt
+    - docs/evidence/00.05-release-boundary-verification.txt
+  Verification:
+    - Real financial use is explicitly prohibited until every mandatory gate passes.
+    - Working CRUD/state/Arabic documents/access/offline/AT/NFR/restore/staff gates are mandatory.
+    - Same-disk backup, daily recovery exposure, resource and two-hour target limits are recorded.
+    - Destructive development/recovery tests are confined to proven disposable copies.
+    - Missing accountable names are visible and are not replaced with invented identities.
+  Evidence paths:
+    - docs/evidence/00.05-release-boundary-verification.txt
+    - docs/release-gate.txt
+    - docs/operator-ownership.txt
+  Blockers:
+    - Developer, Windows host operator, production configuration approver,
+      business-rule approver and backup/restore witness names are missing.
+    - 00.02 report/delegation authorization is unresolved.
+    - 00.04 real production inputs are missing.
+    - Application implementation and all release verification remain not run.
+  Section 00 status: INCOMPLETE
+
+01.01 [x] Inventory the actual host before installing dependencies
+  Changed files:
+    - docs/host-check.txt
+    - docs/release-gate.txt
+    - docs/progress.txt
+    - docs/evidence/01.01-host-inventory-verification.txt
+  Verification:
+    - winver and System Information UI outputs were read from the actual host.
+    - CPU/RAM/Windows/UEFI/virtualization/SSD/free-space measurements are recorded.
+    - WSL/Docker/Compose successes and failures are recorded without assumptions.
+    - Current official Docker/Microsoft requirements were checked on 2026-09-21.
+    - Linux amd64 capability is explicitly NOT RUN and not represented as verified.
+    - Host-specific deployment is stopped pending an explicit supported-platform decision.
+  Evidence paths:
+    - docs/evidence/01.01-host-inventory-verification.txt
+    - docs/host-check.txt
+  Inventory result: COMPLETE
+  Deployment gate: STOP - current host is not ready/support-verified
+  Blockers:
+    - Windows 10 Pro normal support ended; ESU/Docker eligibility is unverified.
+    - WSL 2.1.5+ cannot be verified and Virtual Machine Platform is not operational.
+    - No Linux distribution is installed.
+    - Docker Desktop/engine/Compose are not installed.
+    - Linux amd64 smoke test cannot run.
+
+01.02 [!] Prepare a connected build environment without adding runtime Internet use
+  Changed files:
+    - docs/toolchain-lock.txt
+    - docs/progress.txt
+    - docs/evidence/01.02-toolchain-verification.txt
+    - docs/evidence/01.02-typescript-pnpm-lock.yaml
+    - docs/evidence/01.02-typescript-package.json
+    - docs/evidence/01.02-spring-boot-pom.xml
+  Protected external build locations:
+    - C:\RowadBuildCache
+    - C:\RowadBuildTools
+  Verification:
+    - Git 2.53.0.windows.3, Temurin JDK 21.0.12.1+1, Maven 3.9.16,
+      Node 24.19.0, npm 11.17.0 and pnpm 11.19.0 were actually executed.
+    - React 19.3.0, Spring Boot 4.1.1 and PostgreSQL 17.11 are available as
+      written in the KB; no baseline was silently substituted.
+    - A Spring Boot 4.1.1/Java 21 test passed both connected and offline from
+      the prepared Maven repository (1 test, 0 failures/errors/skips).
+    - A React 19.3.0/TypeScript test installed from a frozen pnpm lock, then
+      reinstalled offline with 23 packages reused and 0 downloaded; typecheck
+      and Vite production build passed.
+    - Portable tool archives were checksum-verified in an ACL-protected cache.
+    - PostgreSQL 17.11-bookworm OCI index and linux/amd64 manifest digests were
+      resolved and pinned in the manifest.
+  Evidence paths:
+    - docs/evidence/01.02-toolchain-verification.txt
+    - docs/evidence/01.02-typescript-pnpm-lock.yaml
+    - docs/evidence/01.02-typescript-package.json
+    - docs/evidence/01.02-spring-boot-pom.xml
+    - docs/toolchain-lock.txt
+    - docs/host-check.txt
+  Blockers:
+    - 01.01 still has a STOP result: supported Windows/Docker/WSL eligibility
+      requires an explicit platform decision.
+    - Docker Desktop/Engine/Compose are not installed, so Linux amd64 image
+      download, load, execution and PostgreSQL startup are not tested.
+    - App and Nginx images/base versions do not yet exist, so their exact image
+      digests and the complete self-contained OCI release bundle are pending.
+  Instruction result: BLOCKED; connected non-container toolchain preparation is verified
+
+01.03 [!] Prove Linux-container execution with disposable storage
+  Changed files:
+    - docs/host-check.txt
+    - docs/progress.txt
+    - docs/evidence/01.03-container-execution-verification.txt
+    - test-fixtures/container-smoke-01.03/compose.yaml
+    - test-fixtures/container-smoke-01.03/run-host-test.ps1
+    - test-fixtures/container-smoke-01.03/lan-client-test.ps1
+    - test-fixtures/container-smoke-01.03/cleanup-test.ps1
+    - test-fixtures/container-smoke-01.03/www/index.html
+    - test-fixtures/container-smoke-01.03/README.md
+  Verification:
+    - Docker/Compose commands were rechecked and remain unavailable.
+    - WSL still reports Virtual Machine Platform unavailable and no installed
+      Linux distribution.
+    - The prepared project pins Linux/amd64 PostgreSQL 17.11 and a disposable
+      HTTP probe, uses only explicit test resources and refuses implicit pulls.
+    - All PowerShell test/cleanup scripts passed static syntax parsing.
+    - No container, volume, network, port rule or production data was changed.
+  Evidence paths:
+    - docs/evidence/01.03-container-execution-verification.txt
+    - docs/host-check.txt
+    - test-fixtures/container-smoke-01.03/README.md
+  Blockers:
+    - Required supported-platform decision from 01.01 has not been supplied.
+    - Docker Desktop/Engine/Compose and operational WSL/Linux are unavailable.
+    - Linux execution, persistent test storage, Arabic restart survival and
+      second-PC LAN connectivity therefore remain NOT RUN.
+  Instruction result: BLOCKED; disposable test definition is prepared but runtime proof is absent
+
+01.04 [!] Create the protected Windows storage layout
+  Changed paths/files:
+    - C:\RowadApp
+    - C:\RowadData\uploads
+    - C:\RowadData\reports-temp
+    - C:\RowadData\config
+    - C:\RowadData\secrets
+    - C:\RowadData\backup-staging
+    - C:\RowadData\config\storage-layout.json
+    - docs/progress.txt
+    - docs/evidence/01.04-storage-layout-verification.txt
+  Verification:
+    - All application/data paths exist on the local fixed NTFS C: volume.
+    - Every operational path passed actual UTF-8 write/read/delete testing as
+      the current administrative provisioner.
+    - Directory ACL inheritance is disabled; Full Control is limited to SYSTEM,
+      Administrators and DESKTOP-14K1456\mbk73.
+    - The protected configuration file has the same explicit protected ACL.
+    - No direct non-special SMB share exposes RowadApp or RowadData.
+    - Windows Known Folder resolution was performed and corroborated with the
+      current user's User Shell Folders registry value.
+    - The resolved Desktop is under OneDrive, so the Arabic backup folder was
+      deliberately not created there.
+    - `rowad_pgdata` remains only a reserved future external Linux Docker volume;
+      no Windows/Desktop PostgreSQL storage was created.
+  Evidence paths:
+    - docs/evidence/01.04-storage-layout-verification.txt
+    - C:\RowadData\config\storage-layout.json
+  Blockers:
+    - No owner-approved dedicated Windows hosting account name/credential exists,
+      and the current process is not elevated for local-account creation.
+    - The current user's Desktop is OneDrive-redirected; an approved genuinely
+      local Desktop backup repository is unresolved.
+    - Hosting-account and backup-operator effective access cannot be tested until
+      those identities/destinations exist.
+  Instruction result: BLOCKED; local directory/ACL portion is verified
+
+01.05 [!] Reserve the LAN entry point and prepare local HTTPS inputs
+  Changed paths/files:
+    - docs/network-plan.txt
+    - docs/progress.txt
+    - docs/evidence/01.05-network-plan-verification.txt
+    - C:\RowadData\config\network-settings.json
+    - C:\RowadData\secrets\pki-ca
+    - C:\RowadData\secrets\tls-server
+    - C:\RowadData\config\pki-public
+  Verification:
+    - Measured actual DHCP address 192.168.1.12/24 and exact private subnet
+      192.168.1.0/24 on physical Wi-Fi MAC 28-F0-76-1B-B0-08.
+    - Measured gateway/DHCP/DNS 192.168.1.1 and successful gateway reachability.
+    - Recorded current Public network category and DHCP lease expiration; neither
+      a fixed address nor Private status is assumed.
+    - Router DNS does not resolve DESKTOP-14K1456; local-only name resolution is
+      not counted as cross-client DNS proof.
+    - Ports 80/443/5432/8080/8443/18080 had no listeners and no ROWAD firewall
+      rule existed at inventory time.
+    - Protected CA/server/public-material directories were created without keys;
+      CA signing-key container mounts are prohibited by the recorded plan.
+    - One future authenticated HTTPS entry is planned on TCP 443, Private profile,
+      remote scope 192.168.1.0/24; backend/database exposure and router forwarding
+      remain prohibited.
+  Evidence paths:
+    - docs/evidence/01.05-network-plan-verification.txt
+    - docs/network-plan.txt
+    - C:\RowadData\config\network-settings.json
+  Blockers:
+    - Network operator has not approved/created a DHCP reservation for 192.168.1.12.
+    - Active adapter profile is Public and was not widened or changed silently.
+    - No stable router-local DNS name is configured/proven.
+    - Intended client inventory and different-PC HTTPS/reachability checks are absent.
+    - Docker/proxy and final certificate do not yet exist for end-to-end testing.
+  Instruction result: BLOCKED; actual Section 18 network inputs are recorded
+
+01.06 [!] Measure storage requirements using agency files
+  Changed files:
+    - docs/storage-budget.txt
+    - docs/progress.txt
+    - docs/release-gate.txt
+    - docs/evidence/01.06-storage-budget-verification.txt
+  Verification:
+    - Measured C: as a healthy local fixed NTFS volume with 493993586688 bytes
+      capacity and 323027087360 bytes (300.84 GiB) free.
+    - Scanned all 34 project files; no approved representative agency/Adobe
+      attachment exists, so no workload distribution was fabricated.
+    - Recomputed KB 19.6 as a capacity scenario: 10,000,000,000 bytes/day,
+      explicitly not an agency-production assertion.
+    - A provisional seven-day scenario including live files, database/PDF,
+      reports, backup staging, release images, initial backup and 50 GB reserve
+      totals 244.47 GiB and leaves 56.37 GiB measured margin.
+    - The equivalent 14-day and 30-day high-intake envelopes exceed current free
+      space by 80.53 GiB and 393.46 GiB respectively.
+    - Actual-volume 80%/90% warning thresholds and a 50,000,000,000-byte minimum
+      admission reserve are recorded without authorizing historical deletion.
+  Evidence paths:
+    - docs/evidence/01.06-storage-budget-verification.txt
+    - docs/storage-budget.txt
+    - test-fixtures/adobe-samples/SAMPLE-STATUS.txt
+  Blockers:
+    - No approved representative agency file set or real daily intake counts exist.
+    - Database/PDF, report, dump/staging, restic/dedup/retention, Docker/WSL and
+      restore peak sizes remain unmeasured.
+    - The current disk cannot sustain the illustrative 10 GB/day case through the
+      14-daily retention horizon with the provisional safety allowances.
+  Instruction result: BLOCKED; disk and scenario envelope measured, launch not approved
+
+01.07 [!] Apply the KB resource and uptime starting settings
+  Changed files:
+    - docs/startup-observations.txt
+    - docs/evidence/01.07-startup-resource-verification.txt
+    - docs/release-gate.txt
+    - docs/progress.txt
+    - C:\RowadData\config\hosting-wslconfig.pending
+  Verification:
+    - Exact KB [wsl2] 4GB/2-processors/1GB-swap values were staged but not
+      applied to the current user's profile or an absent hosting account.
+    - Active Balanced power plan, sleep/hibernate settings and available sleep
+      states were actually read; no global power change was made.
+    - Windows zone is Arab Standard Time/UTC+03:00, but Windows Time reports
+      unsynchronized Local CMOS Clock, so clock reliability is not verified.
+    - The host identity, absent Docker/operational WSL, one Illustrator process,
+      and three memory/CPU samples were measured without claiming production load.
+    - No reboot, sign-out, WSL shutdown, power change or design-job interruption
+      was performed while the 01.01 host/platform STOP remains in force.
+  Evidence paths:
+    - docs/evidence/01.07-startup-resource-verification.txt
+    - docs/startup-observations.txt
+    - C:\RowadData\config\hosting-wslconfig.pending
+  Blockers:
+    - Supported platform and dedicated hosting account are not yet approved.
+    - WSL 2/Docker are not operational, so the cap and startup path cannot run.
+    - Sleep/hibernation service settings are not applied; time is unsynchronized.
+    - Full reboot/login/locked-session drill and representative resource load
+      have not been measured.
+  Instruction result: BLOCKED; exact WSL values and host observations recorded
+
+02.01 [x] Initialize the source tree and local build conventions
+  Changed files:
+    - README.md; .gitignore; .gitattributes; .editorconfig
+    - docs/source-to-code-map.md
+    - docs/progress.txt
+    - docs/evidence/02.01-source-tree-verification.txt
+    - frontend/ source, package manifest and pnpm lockfile
+    - backend/ source, POM, test and migration placeholder
+    - deployment/ safe layout/template; tests/e2e/; release/
+  Verification:
+    - Git repository initialized locally on main with no remote.
+    - All nine KB backend module packages and the proposed frontend/deployment/
+      test/release directories are tracked in the source tree.
+    - The frontend frozen lock installed offline with 23 packages reused and
+      zero downloaded; TypeScript and Vite builds passed.
+    - Backend Maven test and package passed offline; 1 context test passed.
+    - Ignore and staged-path/content scans excluded real secrets, client artwork,
+      uploads, database/backup payloads, caches and generated outputs.
+    - A disposable clean-index checkout was inspected and preserved the KB hash.
+    - Empty/scaffold modules and migration placeholder are not counted as
+      implemented application features.
+  Evidence paths:
+    - docs/evidence/02.01-source-tree-verification.txt
+    - docs/source-to-code-map.md
+    - frontend/pnpm-lock.yaml
+    - backend/pom.xml
+  Blockers: none for 02.01; host, authorization and release gates remain separate

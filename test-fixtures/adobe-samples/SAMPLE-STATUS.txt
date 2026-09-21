@@ -1,0 +1,13 @@
+ROWAD ADOBE/DESIGN TEST SAMPLE REGISTER
+=======================================
+
+Status: MISSING - no real agency sample has been supplied or approved
+
+This directory is TEST ONLY. It must not contain live customer artwork unless the
+project owner explicitly approves and sanitizes it for fixture use.
+
+For each sample, record:
+  filename | format/application | bytes | SHA-256 | expected behavior | approval
+
+No approved entries.
+

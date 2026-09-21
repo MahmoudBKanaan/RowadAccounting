@@ -1,0 +1,155 @@
+ROWAD VALIDATION AND COMMAND CONTRACT
+=====================================
+
+Status: implementation defaults for KB-unspecified details
+Authority: docs/KNOWLEDGE_BASE.md remains authoritative
+Decision source: docs/implementation-decisions.md, I001-I007
+
+GENERAL TEXT RULES
+------------------
+- Count Unicode code points after the field's stated normalization and trimming.
+- Reject NUL, isolated surrogate values, disallowed control characters and bidi
+  override/isolate controls in ordinary user-entered text.
+- Preserve accepted Arabic and mixed-language display text; do not reverse text.
+- Optional text is stored as null when blank after trimming.
+- Validation messages exposed to users are Arabic.
+
+IDENTIFIERS AND USER FIELDS
+---------------------------
+taskDisplayNumber
+  Format: T-[0-9]{8}
+  Range: T-00000001 through T-99999999
+  Allocation: dedicated non-cycling backend sequence; gaps allowed; never reused
+
+username
+  Required; 3-64 code points after normalization.
+  Normalize: trim Unicode whitespace; Arabic/Persian digits to ASCII; NFKC;
+  lowercase using Locale.ROOT.
+  Allowed: Unicode letters/digits plus dot, underscore and hyphen.
+  First/last: letter or digit. Internal whitespace and format/control characters
+  are rejected. normalized_username is unique.
+
+displayName
+  Required; 1-200 code points after trimming.
+
+ORDER AND BUYER FIELDS
+----------------------
+customerName
+  Optional; if present, 1-200 code points after trimming.
+
+customerPhone
+  KB rule unchanged: optional; normalize supported digit shapes to ASCII; when
+  present it must match ^05[0-9]{8}$ exactly.
+
+buyerVatNumber
+  Optional; if present, 1-30 characters after digit normalization and trimming.
+  Allowed characters: Unicode letters/digits, ASCII space, hyphen and slash.
+  This is a presentation reference, not a legal-validity determination.
+
+buyerAddress
+  Optional; if present, 1-500 code points after trimming.
+
+orderLineNote
+  Optional; if present, 1-500 code points after trimming.
+
+Order numbering, line counts, discount choices, quantity/money precision and
+maximums remain exactly as specified in KB §§6-7.
+
+CATALOG FIELDS
+--------------
+catalogItemName
+  Required Arabic display name; 1-200 code points after trimming.
+
+catalogUnit
+  Required; 1-50 code points after trimming.
+
+catalogKind
+  Required enum: PRODUCT or SERVICE.
+  Arabic labels: منتج or خدمة.
+
+categoryName
+  Required Arabic display name; 1-100 code points after trimming.
+
+categoryIdentity
+  UUID primary identity plus immutable stable code. Seed codes are PRINTING,
+  SIGNAGE, PROMOTIONAL, DESIGN, FABRICATION, INSTALLATION and OTHER. Categories
+  are active/retired records and are not hard-deleted when referenced.
+
+Historical order lines snapshot category identity/code/name and catalog kind.
+Historical product reports use those snapshots, not the live catalog values.
+
+TASK TEXT FIELDS
+----------------
+title
+  KB rule unchanged: required; 1-200 code points after trimming.
+
+description
+  KB rule unchanged: optional; maximum 5,000 code points.
+
+conditions
+  KB rule unchanged: optional; maximum 2,000 code points.
+
+failureReason
+  KB rule unchanged: required for FAILED; meaningful nonblank text; 1-2,000
+  code points after trimming.
+
+FILE FIELDS AND ZIP POLICY
+--------------------------
+originalFilename
+  Required; 1-255 code points after filename sanitization, including extension.
+
+ZIP is disabled by default. When explicitly enabled, only .zip is accepted and
+it remains an opaque authenticated download. Validate signature/central directory
+without extraction; reject encryption, multi-disk, nesting, path traversal,
+duplicate normalized entry names, forbidden executable/script entries, malformed
+archives and more than 1,000 entries. The outer file maximum remains exactly
+100,000,000 bytes. Never extract or preview archive contents on the server.
+
+OPTIONAL REFUND NOTE
+--------------------
+refundNote
+  Optional; if present, 1-1,000 code points after trimming.
+
+HTTP VALIDATION SPLIT
+---------------------
+400 Bad Request
+  The request contract cannot be interpreted: malformed JSON/multipart, invalid
+  UTF-8, wrong JSON primitive type, duplicate JSON keys, malformed UUID/date/query,
+  or missing/invalid required Idempotency-Key or If-Match header.
+
+422 Unprocessable Content
+  The request is syntactically/type-valid but violates field or business-input
+  validation: blank required value, length/pattern/range error, invalid enum,
+  cross-field incompatibility, zero-value order, missing design, or equivalent
+  validation that is not a current-state conflict.
+
+409 Conflict
+  Stale version, same idempotency key with a different hash, uniqueness conflict,
+  invalid lifecycle transition, already-applied command under another key, or a
+  lost concurrent technician claim. Existing KB authorization and inaccessible-
+  entity behavior remains 401/403/404 as applicable.
+
+DUPLICATE COMMANDS
+------------------
+- Same Idempotency-Key + same request hash: replay original status/body/location;
+  perform no new side effect.
+- Same key + different request hash: 409 IDEMPOTENCY_KEY_REUSED.
+- Invoice issue repeated under another key: 200 with existing invoice.
+- Payment/refund/start/complete/fail repeated under another key: 409
+  COMMAND_ALREADY_APPLIED with current resource reference; no side effect.
+- Create order/task with a new key: a new create command, subject to normal rules.
+
+LAST USABLE MANAGER
+-------------------
+- Protected manager role always contains users.manage and roles.manage.
+- After any relevant proposed mutation, at least one active user with that role
+  and a valid local credential must remain.
+- Evaluate under database locking in the same transaction, including self-edits.
+- Reject a violating mutation with 409 LAST_USABLE_MANAGER.
+- This invariant grants no edit-all, task takeover or unresolved report access.
+
+UNRESOLVED SOURCE CONFLICTS
+---------------------------
+- Report authorization remains blocked under instruction 00.02.
+- Catalog/settings/operations delegation remains unresolved.
+- Refunds and user/role administration remain manager-protected.

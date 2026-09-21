@@ -1,0 +1,151 @@
+ROWAD 01.07 RESOURCE AND STARTUP OBSERVATIONS
+===========================================
+
+Observed 2026-09-21, Asia/Riyadh. Status: BLOCKED / PARTIALLY PREPARED.
+
+This is an inventory and pending configuration, not an operational 24/7 proof.
+The host/platform STOP in docs/host-check.txt remains in force. No production
+data, Windows power policy, login behavior, WSL instance, Docker engine, or real
+design work was interrupted for this check.
+
+WSL starting configuration
+--------------------------
+KB §18.2 specifies exactly:
+
+  [wsl2]
+  memory=4GB
+  processors=2
+  swap=1GB
+
+The identical pending file is protected at:
+  C:\RowadData\config\hosting-wslconfig.pending
+
+It is intentionally not named `.wslconfig`, so WSL will not silently apply it to
+the current user's personal profile. A dedicated Windows hosting account has not
+been created or approved (01.04). Its profile path and SID are unknown. The
+current `C:\Users\mbk73\.wslconfig` does not exist and was not created.
+
+Current `wsl --version` is unsupported by the installed legacy/inbox command.
+`wsl --status` reports Virtual Machine Platform is not operational. Docker is
+absent. There is therefore no verified WSL 2 workflow in which to test the cap.
+
+After the supported-platform and hosting-account decisions, while no real jobs
+are running: place the exact file in that account's Windows profile as
+`.wslconfig`; inspect any existing file before editing; verify WSL version and
+configuration; perform a controlled WSL shutdown/restart only after an operator
+checks for running jobs; and measure effective memory/CPU/swap under the hosting
+session. Do not call the pending file an applied cap.
+
+Windows power observation
+-------------------------
+Active plan: Balanced, GUID 381b4222-f694-41f0-9685-ff5bb260df2e.
+`powercfg /a` reports Hibernate and Fast Startup available. S1/S2/S3 and S0
+Low Power Idle are unavailable on the current boot; Hybrid Sleep requires S3.
+
+Current Sleep after setting:
+  AC: 0x708 = 1800 seconds = 30 minutes.
+  DC: 0x384 = 900 seconds = 15 minutes.
+
+Current Hibernate after setting:
+  AC: 0 seconds (automatic timeout disabled).
+  DC: 0 seconds (automatic timeout disabled).
+
+Current Allow hybrid sleep setting:
+  AC: On.
+  DC: On.
+
+No power setting was changed. The AC standby timer is not the KB's desired
+service-operation setting; the absence of S3 on this boot is not a substitute
+for a deliberate uptime policy. Disabling the system's Hibernate feature can
+also affect Fast Startup and requires an elevated operator session. Once the
+host/platform and service-operation session are approved, the operator must
+apply AC sleep=Never and the agreed hibernation policy, document before/after
+`powercfg` values, verify behavior with the hosting session locked, and confirm
+design-workstation use is not adversely affected. Do not assume changing the
+power plan alone prevents reboot, outage, or Windows update downtime.
+
+Clock and Riyadh date/time
+--------------------------
+Host local timestamp observed: 2026-09-21T23:00:49+03:00.
+Independent UTC clock observed in the same check sequence:
+  2026-09-21 20:01:06 UTC.
+The date and UTC+03:00 offset are consistent with Riyadh.
+
+Windows time-zone ID: Arab Standard Time.
+Display name: (UTC+03:00) Kuwait, Riyadh.
+Base offset: +03:00; daylight saving support: False.
+
+However, `w32tm /query /status` reports:
+  Leap Indicator: 3 (not synchronized)
+  Stratum: 0
+  Source: Local CMOS Clock
+  Last Successful Sync Time: unspecified.
+
+`w32tm /query /configuration` and `/query /source` returned Access denied in the
+current non-elevated process. W32Time service is Running, startup type Manual.
+The local clock appears plausible but is NOT proven synchronized or reliable for
+financial timestamps, backup schedules, certificates, or report boundaries.
+The operator must configure/verify an approved time source, then demonstrate a
+successful sync and stable Riyadh local display. WAN-disconnected operation
+must not require an online time query during normal business use.
+
+Startup and account observation
+-------------------------------
+Current signed-in identity: DESKTOP-14K1456\mbk73.
+Current process elevation: False.
+Dedicated ROWAD hosting account: NOT CREATED (see 01.04).
+Docker Desktop/Engine/Compose: NOT INSTALLED (see 01.02/01.03).
+Verified WSL 2.1.5+ and Linux containers: NOT AVAILABLE.
+Last Windows boot reported by Win32_OperatingSystem:
+  2026-09-21 16:43:26 local time.
+
+No full reboot or hosting-account login was initiated. No Docker start-on-sign-in
+or pre-login behavior was measured. The KB operating model is a dedicated hosting
+account signed in with its Windows session locked, not routine sign-out and not
+password-based auto-logon. Docker's start-on-sign-in and Compose restart
+policies are not evidence of pre-login availability.
+
+Required observed startup drill, after platform approval and disposable test
+setup: record shutdown start and first successful host login; start/verify Docker
+Desktop under the hosting session; verify Linux engine, Compose health, database
+readiness and migrations; run the idempotent local start script; verify authenticated
+HTTPS and a read/write test on disposable data; lock the session; confirm service
+remains available from a second LAN PC. Record timestamps, total downtime, each
+manual step, and any failed/retried step. Test pre-login availability separately
+if that behavior is proposed; never infer it from restart policies.
+
+Resource observation and 20% target
+-----------------------------------
+Physical host: Intel i5-6600, 4 logical processors, 24 GB installed (01.01).
+Win32_OperatingSystem reported 25,059,960 KiB visible and 13,685,384 KiB free
+at one read. Three one-second `Get-Counter` samples reported available memory
+13,400 / 13,367 / 13,359 MiB. Total CPU samples were 5.51% / 35.58% / 4.69%.
+
+Adobe Illustrator was open; one sample reported approximately 2,154,295,296
+bytes working set. This proves only that a design application process was present,
+not that representative production design work was active. Docker/WSL/app/db/PDF
+renderer and backup were absent, so no total ROWAD overhead or 10-user peak can be
+measured. The sample is not an NFR12 result.
+
+The KB's 4 GB WSL cap and two logical processors are starting constraints, not a
+guarantee of total host usage below 20%. Twenty percent of 24 GB is 4.8 GB; host
+Docker processes, page cache, WSL/kernel and Windows overhead must be included.
+The two-processor WSL setting is not a 20% CPU quota. Do not disable PostgreSQL
+fsync, synchronous_commit, full_page_writes, backups, checks, or required workflows
+to meet a resource target. Profile/tune only after measuring real design workload,
+ten clients, PDF generation and backup peaks on the approved host.
+
+Completion blockers
+-------------------
+1. 01.01 supported Windows/Docker/WSL platform choice is unresolved.
+2. 01.04 dedicated hosting account and its Windows profile do not exist.
+3. Pending `.wslconfig` cannot be applied or verified against a working WSL 2.
+4. Host sleep/hibernation settings have not been changed for service operation.
+5. Windows Time is not synchronized, despite correct apparent Riyadh zone/offset.
+6. No full reboot/login/engine-start or locked-session uptime drill was run.
+7. No representative design workload plus application/backup resource measurement
+   exists; the 20% target is unverified.
+
+01.07 must remain blocked until actual application of settings and observed
+startup/resource evidence exist. A pending config file is not a passing feature.
+

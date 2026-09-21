@@ -1,0 +1,79 @@
+ROWAD 01.05 NETWORK / HTTPS INPUT VERIFICATION
+==============================================
+
+Checked: 2026-09-21 (Asia/Riyadh)
+Result: PARTIAL PASS / BLOCKED
+
+Measured host facts
+-------------------
+PASS: active adapter is Wi-Fi 2 / Broadcom 802.11ac Network Adapter.
+PASS: physical MAC is 28-F0-76-1B-B0-08.
+PASS: current DHCP IPv4 is 192.168.1.12/24.
+PASS: exact subnet is 192.168.1.0/24, mask 255.255.255.0.
+PASS: gateway/DHCP/IPv4 DNS are 192.168.1.1.
+PASS: gateway ping succeeds from source 192.168.1.12.
+PASS: DHCP lease dates were captured; reservation is not inferred.
+PASS: active Windows network category is Public.
+PASS: no listener was found on 80, 443, 5432, 8080, 8443 or 18080.
+PASS: no existing firewall rule with ROWAD name/group was found.
+
+Name verification
+-----------------
+Actual Windows name: DESKTOP-14K1456
+Router DNS-only query to 192.168.1.1: FAIL / NXDOMAIN.
+Local LLMNR/multicast-style resolution: 192.168.1.12 observed.
+Different-PC name resolution: NOT RUN.
+Disposition: do not treat the Windows name as approved DNS/SAN proof yet.
+
+Protected-input verification
+----------------------------
+Created protected directories:
+  C:\RowadData\secrets\pki-ca
+  C:\RowadData\secrets\tls-server
+  C:\RowadData\config\pki-public
+
+Each has inheritance disabled and Full Control only for SYSTEM, Administrators and
+DESKTOP-14K1456\mbk73. No key/certificate was generated. The planned CA directory
+is explicitly forbidden from container mounts.
+
+Protected machine-readable settings:
+  C:\RowadData\config\network-settings.json
+
+Reservation / mutation checks
+-----------------------------
+NOT DONE: router DHCP reservation.
+NOT DONE: Windows static address.
+NOT DONE: network profile change from Public to Private.
+NOT DONE: firewall rule.
+NOT DONE: local DNS record or hosts-file changes.
+NOT DONE: router forwarding, UPnP or public DNS.
+NOT DONE: CA/server certificate issuance.
+
+These were withheld because the network operator, router access/allocation plan,
+intended-client inventory and stable TLS identity were not supplied. Broadening
+the firewall to compensate for the Public profile is prohibited.
+
+Planned boundary
+----------------
+One authenticated HTTPS web-proxy entry: TCP 443 on the reserved host address.
+Future firewall scope: Private profile and 192.168.1.0/24 only.
+No LAN mappings: PostgreSQL 5432, backend, diagnostics, PDF/maintenance or Docker.
+No router forwarding/public DNS/online ACME dependency.
+
+Final checks still required
+---------------------------
+BLOCKED: reservation survives lease renewal and reboot.
+BLOCKED: optional hostname resolves from every intended client.
+BLOCKED: final SAN certificate matches the reserved IP/name and chains to trusted
+         local CA without a warning.
+BLOCKED: each intended PC/laptop reaches authenticated HTTPS.
+BLOCKED: direct database/backend/diagnostic ports are unreachable.
+BLOCKED: Public/non-intended networks are not permitted.
+BLOCKED: WAN-disconnected/LAN-available workflow.
+
+Conclusion
+----------
+Actual address/subnet inputs have been measured for Section 18, but 01.05 remains
+blocked because neither the address nor name is reserved and client reachability
+has not been proven.
+

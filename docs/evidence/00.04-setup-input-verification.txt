@@ -1,0 +1,35 @@
+ROWAD 00.04 SETUP-INPUT VERIFICATION
+Date: 2026-09-21
+
+Checks:
+  PASS - archived KB hash remains
+    ba60c4c2ec5803172f5eb7486e7a62812986de98a0e2aa81808ad4e16af62f07
+  PASS - exact company display name matches KB.
+  PASS - CR is exactly 1009047542.
+  PASS - VAT registration is exactly 312329387200003.
+  PASS - address is exactly الرياض, صاحية اللبن, شارع حائل, ١٣٧٦٢.
+  PASS - phone, email and website are explicitly blank/unapproved.
+  PASS - address spelling is guarded pending explicit pre-issuance correction.
+  PASS - all 30 starter catalog IDs/names/units match the archived KB.
+  PASS - every starter catalog price remains MISSING and every item false/inactive.
+  PASS - approved brand and test-sample intake locations are separate.
+  PASS - no placeholder logo/sample is represented as an approved file.
+  PASS - progress correctly records 00.04 as blocked, not complete.
+
+Input search performed:
+  - Project workspace file inventory
+  - C:\Users\mbk73\.codex\attachments recursive filename search for LogoSpecs,
+    RowadPortfolio, portfolio/logo PDFs and common Adobe design extensions
+
+Search result:
+  No LogoSpecs.pdf, approved updated logo export or real agency design sample was
+  found. The workspace ROWAD.docx was not treated as identity authority.
+
+Completion status:
+  BLOCKED - required real inputs are missing; no placeholders count as approval.
+
+Missing completion inputs:
+  1. LogoSpecs.pdf plus approved original/exported updated logo variants.
+  2. Actual staff identities and approved role assignments.
+  3. Actual VAT-inclusive prices and confirmation/correction of starter units.
+  4. Real, approved agency Adobe/design sample files, including large examples.

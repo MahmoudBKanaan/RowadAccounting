@@ -1,0 +1,39 @@
+ROWAD 01.01 HOST-INVENTORY VERIFICATION
+Date: 2026-09-21 Asia/Riyadh
+
+Checks:
+  PASS - archived KB hash remains unchanged.
+  PASS - winver UI was run and records Windows 10 Pro 22H2 build 19045.7725.
+  PASS - Windows System Information UI measured iMac17,1, i5-6600, 24 GB,
+         UEFI boot and firmware virtualization/SLAT support.
+  PASS - live CIM/systeminfo readings agree with the recorded OS, CPU and RAM.
+  PASS - Samsung SSD 870 EVO type/capacity and time-of-check C: free space are
+         recorded. Free-space validation allows normal post-check drift.
+  PASS - WSL --version/status/list outputs and their failures are recorded.
+  PASS - Docker and Compose command-not-found results/absent paths are recorded.
+  PASS - Task Manager inspection failure caused by higher integrity is recorded
+         and is not treated as verified data.
+  PASS - official Docker and Microsoft primary-source URLs/check date are present.
+  PASS - Windows numeric requirements pass while post-EOL servicing/Docker support
+         remains explicitly unverified.
+  PASS - Linux amd64 execution is NOT RUN and the current host answer is NO.
+  PASS - deployment stops without installing dependencies or moving to cloud.
+  PASS - progress records the inventory complete with a STOP deployment gate.
+
+Commands/UI inspected:
+  winver; System Information; Task Manager; wsl --version; wsl --status;
+  wsl --list --verbose; docker version; docker compose version; Win32 OS/system/
+  CPU/BIOS/disk/volume CIM queries; Get-PhysicalDisk; systeminfo; WSL/Docker path,
+  service and Windows-version registry checks.
+
+Verification-harness note:
+  Initial assertions used an abbreviated SSD-name selector and exact live free
+  bytes. The SSD selector was corrected and free-space verification was changed
+  to compare the recorded time-of-check value within normal drift; no host result
+  or deployment verdict was altered.
+
+Inventory status:
+  COMPLETE
+
+Deployment status:
+  STOP - NOT READY / SUPPORT UNVERIFIED

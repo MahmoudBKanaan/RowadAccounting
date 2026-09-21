@@ -1,0 +1,212 @@
+ROWAD CONNECTED BUILD TOOLCHAIN LOCK
+====================================
+
+Instruction: 01.02
+Recorded: 2026-09-21 (Asia/Riyadh)
+Overall status: PARTIAL / BLOCKED AT THE CONTAINER PLATFORM GATE
+
+Scope and authority
+-------------------
+This file records actual tools and artifacts resolved on the connected build
+machine. It does not approve this PC as the production host and it does not
+replace the STOP result in docs/host-check.txt. No dependency may be fetched by
+the running ROWAD system. Version changes require an explicit recorded decision,
+updated lockfiles/digests, and renewed evidence.
+
+Resolved build tools
+--------------------
+Git
+  Exact version: 2.53.0.windows.3
+  Verified executable:
+    C:\Users\mbk73\.cache\codex-runtimes\codex-primary-runtime\dependencies\native\git\cmd\git.exe
+  Offline archive: C:\RowadBuildCache\installers\MinGit-2.53.0.3-64-bit.zip
+  Archive bytes: 41300221
+  Archive SHA-256: 0d7c85a26e45668b35d0d0aeb763289376cfc039e55e0938a617ed0dfa32e433
+  Source checksum: Git for Windows release asset digest; matched.
+
+Java Development Kit
+  Distribution: Eclipse Temurin JDK 21.0.12.1+1 LTS, Windows x64
+  java/javac: 21.0.12.1
+  Installed path: C:\RowadBuildTools\temurin-21.0.12.1\jdk-21.0.12.1+1
+  Offline archive: C:\RowadBuildCache\installers\OpenJDK21U-jdk_x64_windows_hotspot_21.0.12.1_1.zip
+  Archive bytes: 205073461
+  Archive SHA-256: f9d6e191ab098c0d416e7d588a24420a8621cd2f4720dab2459b8b7b2d2d8b4e
+  Source checksum: Adoptium release checksum; matched.
+
+Apache Maven
+  Exact version: 3.9.16
+  Installed path: C:\RowadBuildTools\maven-3.9.16\apache-maven-3.9.16
+  Offline archive: C:\RowadBuildCache\installers\apache-maven-3.9.16-bin.zip
+  Archive bytes: 9395475
+  Archive SHA-256: 5af3b743dd8b876b5c45da33b676251e5f1687712644abb4ee519ca56e1d89ce
+  Published SHA-512: ed41650d42485cfc243fad22158caf9cbb5dc408ce7a09ddb94dd42a019de929ca43065bfa450612cf12bf78b5cafa3884b96c090de326ff590448c933454af3
+  Source checksum: Apache distribution checksum; matched.
+
+Node.js and package managers
+  Node.js: 24.19.0, Windows x64
+  npm bundled with Node: 11.17.0
+  Node installed path: C:\RowadBuildTools\node-v24.19.0\node-v24.19.0-win-x64
+  Node offline archive: C:\RowadBuildCache\installers\node-v24.19.0-win-x64.zip
+  Node archive bytes: 37304352
+  Node archive SHA-256: 57f71ab3652e797d84acddc79c81cc9ff1c6ddb2a1974cdb83f00fee9bff4c73
+  Source checksum: nodejs.org SHASUMS256.txt; matched.
+  pnpm: 11.19.0
+  pnpm installed path: C:\RowadBuildTools\pnpm-11.19.0
+  pnpm offline package: C:\RowadBuildCache\installers\pnpm-11.19.0.tgz
+  pnpm package bytes: 8776044
+  pnpm package SHA-256: b9e49603540d04107b98e93917a30e6114970d403c23e40309a44ea9c2bca7fd
+  pnpm registry integrity: sha512-eIHz7VkNRyxKlV4riLISF5ERYGbcyIy8o4SeybYPG7qm0syyIfqR2k4cZb7yvL43k2Wup6xTnHv4be3DobItzg==
+
+Container platform
+------------------
+Docker Desktop: NOT INSTALLED / NOT VERIFIED
+Docker Engine: NOT INSTALLED / NOT VERIFIED
+Docker Compose: NOT INSTALLED / NOT VERIFIED
+WSL 2.1.5 or later: NOT VERIFIED; current inbox/legacy WSL reports that Virtual
+Machine Platform must be enabled and no Linux distribution is installed.
+
+Decision: do not install Docker Desktop, enable WSL prerequisites, or claim Linux
+amd64 execution while docs/host-check.txt has a STOP result. The Windows 10 host's
+post-EOL/ESU and Docker support eligibility requires an explicit supported-platform
+decision. This is a prerequisite failure, not a version substitution.
+
+KB baseline availability and compatibility check
+------------------------------------------------
+Checked against primary sources on 2026-09-21:
+
+React 19.3
+  Resolution: AVAILABLE as React 19.3.0; no substitution.
+  Exact smoke versions: react 19.3.0 and react-dom 19.3.0.
+  Primary source: https://react.dev/versions
+  Release source: https://react.dev/blog/2026/09/09/react-19-3
+
+Spring Boot 4.1.1
+  Resolution: AVAILABLE; no substitution.
+  Compatibility: official requirements permit Java 17 through 26 and Maven
+  3.6.3 or later. The tested JDK 21.0.12.1 and Maven 3.9.16 are within range.
+  Primary source: https://spring.io/blog/2026/08/20/spring-boot-4-1-1-available-now/
+  Requirements: https://docs.spring.io/spring-boot/system-requirements.html
+
+PostgreSQL 17.11
+  Resolution: AVAILABLE and supported; no substitution.
+  Primary source: https://www.postgresql.org/docs/17/release-17-11.html
+  Support source: https://www.postgresql.org/support/versioning/
+
+Exact TypeScript smoke dependency lock
+--------------------------------------
+Package manager declaration: pnpm@11.19.0
+Node engine declaration: 24.19.0
+  react                    19.3.0
+  react-dom                19.3.0
+  @types/react             19.3.0
+  @types/react-dom         19.3.0
+  typescript               7.0.2
+  vite                     8.3.0
+
+Durable lockfile:
+  docs/evidence/01.02-typescript-pnpm-lock.yaml
+  SHA-256: ef846f5cb3f9db6ab178f000dd5eb2894184190529640ef918e2d0e9cbaac572
+Package manifest:
+  docs/evidence/01.02-typescript-package.json
+  SHA-256: 9d62a1519ebf1c172b90f61430ec3af9c8271f38f215e8f5a7eb27dea92525a6
+
+Relevant registry integrity values captured in the lock:
+  react@19.3.0:
+    sha512-E8LUcbtBWt20bbl2YoHfx4ZDBdxVTfOKtCZn9cDSJ4l6/nuoApcpIBcj47t2wZoVX8g2ZHuMHbiShgCR1T5Sog==
+  react-dom@19.3.0:
+    sha512-JDk8dgif51OjFoDE70+OT9ICyYr+69HlmihNwp1+Nsfbna3t5sIiCa9ZJktDmQ4/1b/rn26hIAR2uYXDMr5r0Q==
+  typescript@7.0.2:
+    sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==
+  vite@8.3.0:
+    sha512-lhZBVvEHefgE+HQZC9O7EBJgCU/nVzFNl7vkS4RE0APtWLP02/8QVIkQtzBxPquh7lq5/78NHipTj7ODQ6XuyQ==
+
+Spring Boot smoke dependency lock
+---------------------------------
+Parent/BOM: org.springframework.boot:spring-boot-starter-parent:4.1.1
+Java release: 21
+Direct dependencies:
+  org.springframework.boot:spring-boot-starter
+  org.springframework.boot:spring-boot-starter-test (test scope)
+Build plugin:
+  org.springframework.boot:spring-boot-maven-plugin (managed at 4.1.1)
+Durable POM: docs/evidence/01.02-spring-boot-pom.xml
+POM SHA-256: 4c94cc4393e019667170550d78ef54d81ee6c7c6cffc6ed79f8f32048a45adb3
+Prepared repository: C:\RowadBuildCache\packages\maven-repository
+
+PostgreSQL image pin
+--------------------
+Source tag queried: docker.io/library/postgres:17.11-bookworm
+OCI index digest:
+  sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652
+Linux amd64 child-manifest digest:
+  sha256:91eb910c44c7ed13f7f1a4ccadaa9ca72ef14cddc04cacb6e070e48eb44731a3
+Resolution method: authenticated Docker Registry v2 manifest query on 2026-09-21.
+
+Important limitation: the digest is resolved but the image is NOT downloaded,
+loaded, or executed because Docker is unavailable. The production Compose file
+must use an approved digest. App and Nginx image digests remain deliberately
+UNRESOLVED until their Dockerfiles/base-image versions are selected; no floating
+"latest" value has been invented.
+
+Protected connected-build cache
+-------------------------------
+Cache root: C:\RowadBuildCache
+Tool root: C:\RowadBuildTools
+Cache areas: installers, packages, checksums, images, smoke
+ACL inheritance: removed.
+Full control principals only:
+  DESKTOP-14K1456\mbk73
+  NT AUTHORITY\SYSTEM
+  BUILTIN\Administrators
+
+Prepared dependency stores:
+  Maven: C:\RowadBuildCache\packages\maven-repository
+  pnpm:  C:\RowadBuildCache\packages\pnpm-store\v11
+  npm:   C:\RowadBuildCache\packages\npm-cache
+
+The cache is a build input, not a production runtime dependency. It is presently
+on the same physical Windows host; it must be copied into the approved release
+media/repository and protected according to the final operator plan. Its existence
+alone is not backup evidence.
+
+Smoke-build results
+-------------------
+Spring Boot 4.1.1 / Java 21:
+  Connected dependency preparation and package: PASS.
+  Offline Maven test using only the prepared local repository: PASS.
+  Tests: 1 run, 0 failures, 0 errors, 0 skipped.
+  A first command-line attempt failed because a PowerShell -D argument was parsed
+  incorrectly. The command harness was corrected; no dependency/version changed.
+
+React/TypeScript/Vite:
+  Connected frozen install and build: PASS.
+  A transient registry socket failure occurred during initial preparation; the
+  exact same versions were retried and resolved without substitution.
+  Offline frozen reinstall: PASS; 23 resolved/reused, 0 downloaded.
+  tsc --noEmit: PASS.
+  vite 8.3.0 production build: PASS; 14 modules transformed.
+
+Offline release rule
+--------------------
+The eventual LAN-host release must contain, at minimum:
+  - digest-pinned Linux amd64 OCI images for web, app, db and any approved
+    maintenance image;
+  - Compose/config templates, migration set, local fonts/static assets, bundled
+    browser/PDF dependencies and exact release manifest;
+  - checksums, setup/start/backup/restore scripts and operator instructions.
+
+Production startup must perform no package install, dependency download, image
+pull, CDN/font request, license lookup, or other WAN request. Container images are
+to be built/pulled, scanned/tested, saved into the release bundle, transferred
+locally, checksum-verified and loaded before WAN-disconnected acceptance testing.
+
+Open blockers before 01.02 can be marked complete
+--------------------------------------------------
+1. Approve a supported Windows/Docker/WSL platform after the 01.01 STOP result.
+2. Install and verify Docker Desktop/Engine/Compose on that approved platform.
+3. Prove Linux amd64 image load/run and PostgreSQL 17.11 startup.
+4. Select exact app and Nginx base images, pin their Linux amd64 digests, build
+   production images, and save all OCI images into the protected offline bundle.
+5. Re-run the Java and TypeScript builds in the real repository once its build
+   manifests exist; these smoke projects prove the toolchain, not the application.
+

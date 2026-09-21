@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "releaseVersion": "REPLACE_WITH_APPROVED_VERSION",
+  "targetPlatform": "linux/amd64",
+  "images": {
+    "web": null,
+    "app": null,
+    "db": "postgres:17.11-bookworm@sha256:91eb910c44c7ed13f7f1a4ccadaa9ca72ef14cddc04cacb6e070e48eb44731a3"
+  },
+  "migrationVersion": null,
+  "archiveChecksums": {},
+  "approvalStatus": "NOT_APPROVED_TEMPLATE_ONLY"
+}
+

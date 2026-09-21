@@ -1,0 +1,41 @@
+ROWAD 00.01 BASELINE VERIFICATION
+Date: 2026-09-21
+
+Source requirements file:
+  C:\Users\mbk73\OneDrive\Desktop\Accounting App\KNOWLEDGE_BASE.md
+
+Archived requirements file:
+  docs/KNOWLEDGE_BASE.md
+
+Expected SHA-256:
+  ba60c4c2ec5803172f5eb7486e7a62812986de98a0e2aa81808ad4e16af62f07
+
+Actual archived SHA-256:
+  ba60c4c2ec5803172f5eb7486e7a62812986de98a0e2aa81808ad4e16af62f07
+
+Hash result:
+  PASS
+
+Byte-for-byte source/archive comparison:
+  PASS
+
+Implementation-default register check:
+  PASS
+  - Source default rows: 20
+  - Recorded default rows: 20
+  - IDs: D01-D20 in source order
+  - Decision and reason/boundary text: exact match after removing only the added
+    classification column
+
+Silent-rewrite check:
+  PASS
+  - No requirement bytes changed in the archived copy.
+  - Decision amendment register contains no amendments.
+  - Known authorization conflicts remain explicitly open rather than being
+    silently resolved.
+
+Verification commands/checks performed:
+  - PowerShell Get-FileHash -Algorithm SHA256 on source and archive
+  - .NET byte-array SequenceEqual comparison of source and archive
+  - Parsed comparison of all Markdown table rows D01-D20
+  - Decision amendment-register inspection

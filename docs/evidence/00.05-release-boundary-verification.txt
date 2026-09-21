@@ -1,0 +1,28 @@
+ROWAD 00.05 RELEASE-BOUNDARY VERIFICATION
+Date: 2026-09-21
+
+Checks:
+  PASS - archived KB hash remains unchanged.
+  PASS - release status is NOT APPROVED and real financial use is prohibited.
+  PASS - working CRUD and the exact order/task lifecycle boundaries are mandatory.
+  PASS - Arabic UI/documents, permissions, offline LAN operation and staff operation
+         are mandatory release gates.
+  PASS - all 50 unique acceptance IDs (AT01-AT50) are explicitly listed.
+  PASS - all 15 unique nonfunctional IDs (NFR01-NFR15) are explicitly listed.
+  PASS - restore must succeed into a separate new database volume/staging target.
+  PASS - same-disk backup limitations and daily recovery exposure are explicit.
+  PASS - two-hour recovery, resource ceilings and 20% figures are test targets,
+         not guarantees.
+  PASS - destructive/crash/load/restore testing is limited to proven disposable
+         databases, volumes, paths and copied fixtures.
+  PASS - five accountable ownership roles are explicitly MISSING rather than
+         assigned invented identities.
+  PASS - 00.02 and 00.04 remain blocked and Section 00 remains INCOMPLETE.
+
+Verification method:
+  PowerShell assertions over release/ownership/progress content, unique AT/NFR
+  identifier counts and archived KB SHA-256 verification.
+
+Completion status:
+  BLOCKED - accountable people are unnamed and predecessor decisions/inputs remain
+  unresolved. The safety boundary is defined, but production is not approved.

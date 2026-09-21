@@ -1,0 +1,43 @@
+ROWAD 01.07 VERIFICATION EVIDENCE
+================================
+
+Checked: 2026-09-21, Asia/Riyadh. Result: BLOCKED.
+
+KB defaults verified: [wsl2], memory=4GB, processors=2, swap=1GB.
+Exact pending file: C:\RowadData\config\hosting-wslconfig.pending.
+Hosting account `.wslconfig`: NOT APPLIED; account is absent.
+Current personal profile `.wslconfig`: absent and not changed.
+WSL version: NOT VERIFIED; `--version` unsupported.
+WSL operation: FAIL; Virtual Machine Platform unavailable.
+Docker: absent.
+
+Power inventory:
+  Active Balanced plan GUID 381b4222-f694-41f0-9685-ff5bb260df2e.
+  Sleep after: AC 1800 seconds; DC 900 seconds.
+  Hibernate after: AC 0; DC 0; Hibernate capability available.
+  Hybrid sleep: AC On; DC On.
+  Power policy changes: NONE.
+
+Clock inventory:
+  Local zone: Arab Standard Time, UTC+03:00, no DST.
+  Host local date/time was consistent with independent UTC plus 3 hours.
+  Windows Time leap indicator 3, stratum 0, Local CMOS Clock, last sync
+  unspecified: FAIL / not synchronized.
+  Configuration/source query: Access denied in non-elevated process.
+
+Startup inventory:
+  Hosting account: absent.
+  Full reboot/login/Docker start and locked-session test: NOT RUN.
+  Pre-login availability: NOT RUN, not assumed from Compose restart policy.
+
+Resource inventory:
+  Host 4 logical CPUs; 24 GB installed.
+  Available memory samples: 13,400 / 13,367 / 13,359 MiB.
+  Total CPU one-second samples: 5.51% / 35.58% / 4.69%.
+  Illustrator present; one working-set sample about 2.154 GB.
+  Real design workload + WSL/Docker/app/db/PDF/backup: NOT RUN.
+  20% whole-host target: NOT VERIFIED.
+
+No host power setting, WSL instance, running design process, Docker service,
+Windows login policy, or production record was changed by this instruction.
+

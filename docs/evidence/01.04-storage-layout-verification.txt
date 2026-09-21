@@ -1,0 +1,128 @@
+ROWAD 01.04 WINDOWS STORAGE LAYOUT VERIFICATION
+===============================================
+
+Checked: 2026-09-21 (Asia/Riyadh)
+Result: PARTIAL PASS / BLOCKED
+
+Created local paths
+-------------------
+  C:\RowadApp
+  C:\RowadData
+  C:\RowadData\uploads
+  C:\RowadData\reports-temp
+  C:\RowadData\config
+  C:\RowadData\secrets
+  C:\RowadData\backup-staging
+
+Drive check
+-----------
+Win32_LogicalDisk C:
+  DriveType: 3 (local fixed disk)
+  FileSystem: NTFS
+  VolumeName: Main
+  Size at check: 493993586688 bytes
+  Free at check: 323068190720 bytes
+
+Result: PASS for the application/data paths. They are on a local fixed NTFS
+volume, not under the current user's OneDrive tree.
+
+Actual ownership and ACLs
+-------------------------
+Owner on every created directory:
+  DESKTOP-14K1456\mbk73
+
+Explicit inheritable Full Control rules on every directory:
+  NT AUTHORITY\SYSTEM
+  BUILTIN\Administrators
+  DESKTOP-14K1456\mbk73
+
+ACL inheritance is disabled on every directory. No Everyone, BUILTIN\Users,
+Authenticated Users, Guest or anonymous ACE is present. The protected local
+configuration file has inheritance disabled and the same three explicit rules:
+  C:\RowadData\config\storage-layout.json
+
+The current identity is a local Administrators-group member, but the running
+process is not elevated. It is the current provisioner and has not been silently
+declared the dedicated ROWAD hosting account.
+
+Writability test
+----------------
+For each operational path below, a unique temporary file was created, written in
+UTF-8, read and content-compared, then explicitly deleted:
+  PASS C:\RowadApp
+  PASS C:\RowadData\uploads
+  PASS C:\RowadData\reports-temp
+  PASS C:\RowadData\config
+  PASS C:\RowadData\secrets
+  PASS C:\RowadData\backup-staging
+
+No test file remained after verification.
+
+Dedicated Windows hosting account
+---------------------------------
+Local-user inventory contains no dedicated ROWAD hosting account.
+Creation status: BLOCKED / NOT CREATED.
+
+Reasons:
+  - the project owner has not supplied/approved the account identity;
+  - a secure credential must be established without writing it into source or
+    evidence files; and
+  - the current process is not elevated, while local-account creation requires
+    administrative elevation.
+
+No passwordless, shared, fabricated-credential or repurposed personal account was
+created. After the account exists, its SID must be granted only the exact runtime
+rights required for RowadApp/uploads/reports-temp/config/secrets/backup-staging,
+then access must be tested under that identity before this instruction can pass.
+
+Known Folder Desktop check
+--------------------------
+Resolution method:
+  [Environment]::GetFolderPath(DesktopDirectory), corroborated by
+  HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders.
+
+Resolved Desktop:
+  C:\Users\mbk73\OneDrive\Desktop
+OneDrive environment root:
+  C:\Users\mbk73\OneDrive
+Future subfolder candidate:
+  C:\Users\mbk73\OneDrive\Desktop\نسخ_رواد_الاحتياطية
+Candidate exists: False
+
+Result: FAIL for the KB local-only backup requirement. The resolved Desktop is
+inside OneDrive and therefore is a cloud-redirection path. The Arabic candidate
+folder was deliberately not created there. An approved genuinely local Desktop
+repository remains unresolved.
+
+PostgreSQL storage boundary
+---------------------------
+Production storage remains reserved as external Linux Docker volume:
+  rowad_pgdata
+
+It was not created by 01.04 because Docker is unavailable and production storage
+must not be simulated with a Windows directory. No live PostgreSQL file or volume
+was created on the Windows Desktop or in C:\RowadData.
+
+LAN sharing check
+-----------------
+Get-SmbShare found no direct non-special share for C:\RowadApp or C:\RowadData.
+The standard administrative C$ share exists and is marked Special; no anonymous or
+ordinary ROWAD share was created. NTFS ACLs contain no ordinary-user grant.
+
+Protected configuration
+-----------------------
+Actual paths, ownership, ACL principals, rejected Desktop candidate, reserved
+PostgreSQL volume and share status are recorded in:
+  C:\RowadData\config\storage-layout.json
+
+The file contains no password or application secret.
+
+Completion rule
+---------------
+01.04 remains blocked until:
+  1. the dedicated hosting account is owner-approved, securely created and tested;
+  2. its least-required directory rights are applied and verified;
+  3. a genuinely local Desktop backup destination is resolved via the appropriate
+     account's Windows Known Folder and the Arabic subfolder is created/protected;
+  4. the backup account/operator can write it while ordinary LAN users cannot.
+

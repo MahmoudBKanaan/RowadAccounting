@@ -1,0 +1,189 @@
+ROWAD LIVE SETUP INPUT REGISTER
+===============================
+
+Status: BLOCKED - required real operational inputs are not yet supplied
+Prepared: 2026-09-21
+Authority: docs/KNOWLEDGE_BASE.md, especially §§3, 12.2, 21, 23 and 24.2
+
+CLASSIFICATION
+--------------
+[VERIFIED] Copied exactly from the authoritative knowledge base.
+[APPROVED] Separately approved by the project owner for live use.
+[MISSING] Required before live setup; no value or asset has been invented.
+[TEST ONLY] Fixture data that must never be imported into production.
+
+COMPANY RECORD
+--------------
+Legal display name [VERIFIED]
+  شركة رواد التقدم للدعاية و الإعلان
+
+Commercial registration [VERIFIED]
+  1009047542
+
+VAT registration [VERIFIED]
+  312329387200003
+
+Address [VERIFIED - preserve exactly until an explicit correction]
+  الرياض, صاحية اللبن, شارع حائل, ١٣٧٦٢
+
+Phone [MISSING / intentionally blank]
+
+Email [MISSING / intentionally blank]
+
+Website [MISSING / intentionally blank]
+
+Currency [VERIFIED]
+  SAR, displayed as ر.س
+
+VAT rate [VERIFIED for this MVP]
+  15%, included in entered prices
+
+Time zone [VERIFIED]
+  Asia/Riyadh
+
+Interface [VERIFIED]
+  Arabic only, RTL
+
+Address control:
+  The spelling صاحية اللبن must not be corrected, normalized or replaced from
+  another source. Only an explicit project-owner/company-settings approval made
+  before the first invoice issuance may change it. The approved value at issue
+  time is snapshotted into the document.
+
+APPROVED BRAND ASSETS
+---------------------
+Required authority:
+  LogoSpecs.pdf, updated Arabic ر/ت monogram and turquoise/purple identity.
+
+Available authoritative source:
+  [MISSING] LogoSpecs.pdf was not found in the project workspace or supplied
+  attachment store on 2026-09-21.
+
+Approved exported variants:
+  [MISSING] No production logo files have been supplied or approved.
+
+Target intake directory:
+  assets/branding/approved/
+
+Rules:
+  - Do not reconstruct, trace, recolor or approximate a logo.
+  - Do not use the older Latin R-style portfolio logo as an application asset.
+  - Do not import phone, email, website or the older portfolio address.
+  - The portfolio may be consulted only for secondary style/service context.
+  - After LogoSpecs.pdf and its original exports are supplied, record each exact
+    filename, variant, media type, dimensions, SHA-256 and project-owner approval
+    in assets/branding/approved/ASSET-STATUS.txt.
+  - Required variants and usage must be taken from the guide itself, not guessed.
+
+LIVE STAFF ACCOUNTS
+-------------------
+Status:
+  [MISSING] No actual staff identities or assignments have been supplied.
+
+Required fields for each live account:
+  - Arabic display name
+  - requested username
+  - one or more roles: موظف / أمين الصندوق / مدير / فني طباعة
+  - active-at-launch decision
+  - manager confirmation of the assignment
+
+Credential handling:
+  Do not record passwords in this file or source control. Bootstrap/reset
+  credentials are generated locally, protected, expire through the forced-change
+  flow and are delivered out of band. Test identities must use an obvious TEST-
+  prefix and a disposable database; they are never promoted to live accounts.
+
+Live staff intake table:
+  [MISSING - awaiting project-owner supplied roster]
+
+  Display name | Requested username | Role(s) | Active | Approved by | Status
+  -------------|--------------------|---------|--------|-------------|-------
+               |                    |         |        |             | MISSING
+
+INITIAL CATALOG INPUTS
+----------------------
+The KB supplies starter names and proposed units but no selling prices. Every
+record therefore remains active=false and priceGross=null until a manager supplies
+and approves the actual VAT-inclusive price and confirms or corrects the unit.
+
+ID   | Arabic item/service                         | KB starter unit | Live priceGross | Live activation
+-----|---------------------------------------------|-----------------|-----------------|----------------
+P001 | طباعة بنر                                   | متر مربع        | MISSING         | false
+P002 | واجهات كلادينج                              | متر مربع        | MISSING         | false
+P003 | حروف بارزة مضيئة                            | قطعة            | MISSING         | false
+P004 | طباعة استيكرات                              | متر مربع        | MISSING         | false
+P005 | تركيب استيكر سيارات                         | خدمة            | MISSING         | false
+P006 | تصنيع ستاندات                               | قطعة            | MISSING         | false
+P007 | طباعة أعلام                                 | قطعة            | MISSING         | false
+P008 | مطبوعات ورقية                               | قطعة            | MISSING         | false
+P009 | لوحات إرشادية                               | قطعة            | MISSING         | false
+P010 | طباعة تيشيرتات وملبوسات                     | قطعة            | MISSING         | false
+P011 | تصنيع دروع أكريليك                          | قطعة            | MISSING         | false
+P012 | طباعة أختام                                 | قطعة            | MISSING         | false
+P013 | قواعد مكتب                                  | قطعة            | MISSING         | false
+P014 | دروع كريستال                                | قطعة            | MISSING         | false
+P015 | تصميم هوية بصرية                            | خدمة            | MISSING         | false
+P016 | طباعة منتجات دعائية                         | قطعة            | MISSING         | false
+P017 | طباعة فلكس                                  | متر مربع        | MISSING         | false
+P018 | طباعة استيكر شفاف                           | متر مربع        | MISSING         | false
+P019 | طباعة استيكر أرضيات                         | متر مربع        | MISSING         | false
+P020 | طباعة كانفاس                                | متر مربع        | MISSING         | false
+P021 | طباعة مباشرة على أكريليك                    | متر مربع        | MISSING         | false
+P022 | طباعة مباشرة على فوركس                      | متر مربع        | MISSING         | false
+P023 | طباعة بوسترات                               | قطعة            | MISSING         | false
+P024 | رول أب                                      | قطعة            | MISSING         | false
+P025 | قص استيكر                                   | متر مربع        | MISSING         | false
+P026 | قص وحفر ليزر                                | خدمة            | MISSING         | false
+P027 | تصميم جرافيك                                | خدمة            | MISSING         | false
+P028 | تغليف مطبوعات بطبقة حماية                   | متر مربع        | MISSING         | false
+P029 | تركيب لوحات                                 | خدمة            | MISSING         | false
+P030 | تركيب مطبوعات على الجدران                   | متر مربع        | MISSING         | false
+
+Prices must be positive VAT-inclusive SAR values with at most two decimal places.
+No price in a test fixture, portfolio or previous system may be copied into this
+table without explicit live approval.
+
+REAL AGENCY FILE-SAMPLE INTAKE
+------------------------------
+Status:
+  [MISSING] No actual agency Adobe/design samples were found.
+
+Target test-only directory:
+  test-fixtures/adobe-samples/
+
+For every format the agency actually uses, collect a non-confidential or expressly
+approved representative file and record:
+  - exact extension and producing application/version when known
+  - byte size and SHA-256
+  - expected upload/download behavior
+  - whether thumbnail preview is expected or download-only
+  - project-owner approval to use it as a test fixture
+
+The acceptance set must include representative native/project formats actually
+used by the agency, safe raster/PDF examples, a large valid file near the
+100,000,000-byte boundary, and separately generated hostile/invalid fixtures for
+rejection tests. Real customer artwork must not be committed without explicit
+approval and sanitization. The 100,000,001-byte rejection fixture may be generated
+test data; it is not production input.
+
+LIVE/TEST SEPARATION
+--------------------
+- assets/branding/approved/ contains only approved production identity assets.
+- test-fixtures/adobe-samples/ contains only explicitly approved test samples.
+- Test users, customers, prices and files are visibly marked TEST and remain in
+  disposable test storage/databases.
+- Live staff rosters, bootstrap credentials and live catalog prices are loaded
+  through protected local setup input, not reused from fixtures or committed with
+  secrets.
+
+RELEASE BLOCKERS
+----------------
+1. LogoSpecs.pdf and approved original/exported updated logo variants are missing.
+2. Actual staff roster and role assignments are missing.
+3. Actual VAT-inclusive catalog prices and unit confirmations are missing.
+4. Real, approved agency design/Adobe sample files are missing.
+
+Instruction 00.04 cannot be marked complete until these inputs are supplied,
+validated and recorded with hashes/approvals. No placeholder may be treated as a
+passing production asset or live setup record.
+

@@ -1,0 +1,83 @@
+ROWAD 01.03 CONTAINER EXECUTION VERIFICATION
+============================================
+
+Checked: 2026-09-21 (Asia/Riyadh)
+Result: BLOCKED / EXECUTION NOT RUN
+
+Precondition recheck
+--------------------
+docker version
+  FAIL: `docker` is not recognized; Docker CLI/engine is not installed.
+
+docker compose version
+  FAIL: `docker` is not recognized; Compose is not installed.
+
+wsl --status
+  FAIL: reports that Virtual Machine Platform must be enabled and firmware
+  virtualization must be available. Firmware virtualization was already measured
+  as enabled in 01.01, so the missing Windows feature/operational WSL remains the
+  immediate WSL failure.
+
+wsl --list --verbose
+  FAIL: Windows Subsystem for Linux has no installed distributions.
+
+Safety disposition
+------------------
+Because the prerequisite failed, no container, volume, network, published port or
+firewall rule was created or removed. In particular, `rowad_pgdata` was not read,
+mounted, changed or removed. No Linux architecture, PostgreSQL restart persistence,
+Arabic database value or second-PC LAN connection is claimed as verified.
+
+Prepared disposable project
+----------------------------
+Path: test-fixtures/container-smoke-01.03
+
+Explicit resources:
+  Compose project: rowad-host-smoke-0103
+  Containers: rowad-host-smoke-0103-db, rowad-host-smoke-0103-http
+  Volume: rowad_host_smoke_0103_pgtest
+  Networks: rowad_host_smoke_0103_dbnet, rowad_host_smoke_0103_httpnet
+  Port: TCP 18080
+  Optional firewall rule: ROWAD-01.03-Disposable-HTTP-18080
+
+Image pins resolved from Docker Registry v2 on 2026-09-21:
+  PostgreSQL 17.11-bookworm Linux/amd64:
+    sha256:91eb910c44c7ed13f7f1a4ccadaa9ca72ef14cddc04cacb6e070e48eb44731a3
+  Nginx 1.28.0-alpine Linux/amd64 disposable probe:
+    sha256:09ab424a8c788f8d0fe3a64429f6d19dfa526885c8609b748d0943a75dcb9f8c
+
+The host script requires the images to be preloaded and uses `--pull never`; it
+does not add a runtime Internet dependency. It checks Linux/amd64 engine and image
+architecture, validates that the rendered Compose configuration does not mount
+`rowad_pgdata`, writes/reads Arabic UTF-8 data, restarts PostgreSQL, verifies the
+same value and named Linux volume mount, and verifies local HTTP.
+
+The second-PC script separately verifies TCP/HTTP and the fixed response token.
+The cleanup script refuses to run without both host and LAN PASS evidence, checks
+Compose ownership, removes only the named project resources and optional exact
+firewall rule, performs no global prune, and retains the evidence files.
+
+Static verification completed
+-----------------------------
+PASS: all three PowerShell scripts parse with zero syntax errors.
+PASS: Compose uses the PostgreSQL 17.11 Linux/amd64 digest from 01.02.
+PASS: production volume `rowad_pgdata` appears only in safety checks/documentation,
+      never as a Compose volume source or cleanup target.
+PASS: cleanup is evidence-gated and resource-scoped.
+
+Runtime checks still required
+-----------------------------
+NOT RUN: Docker Engine reports Linux/x86_64.
+NOT RUN: both digest-pinned images inspect as linux/amd64.
+NOT RUN: disposable PostgreSQL volume mount exists on Linux storage.
+NOT RUN: Arabic UTF-8 value survives container restart.
+NOT RUN: local HTTP returns the verification token.
+NOT RUN: a different LAN PC reaches TCP/HTTP port 18080.
+NOT RUN: evidence-gated cleanup removes only the named disposable resources.
+
+Completion rule
+---------------
+01.03 remains blocked until the supported-platform decision is recorded, WSL and
+Docker are operational, the two runtime evidence files contain PASS markers, and
+the scoped cleanup passes. Preparing scripts is not evidence of container support.
+

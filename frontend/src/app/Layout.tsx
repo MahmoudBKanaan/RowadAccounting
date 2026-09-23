@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
-import { brandAssets } from "../shared/assets/brand";
+import { BrandLogo } from "../shared/assets/BrandLogo";
 import { ar } from "../shared/i18n/ar";
 import { useSession } from "./SessionProvider";
 import { navigationFor } from "./session";
@@ -8,7 +8,7 @@ import { ConnectionBanner, EventConnectionStatus } from "../shared/components/Co
 import { SystemStatusBanner } from "../shared/components/SystemStatusBanner";
 import { SoundActivation } from "../shared/notifications/SoundActivation";
 
-/** Authenticated RTL shell. Text identity remains until original artwork is approved. */
+/** Authenticated RTL shell. The header keeps the supplied mark visible on every route. */
 export function Layout() {
   const { me, logOut } = useSession();
   const navigate = useNavigate();
@@ -24,10 +24,8 @@ export function Layout() {
   return <div className="app-shell" lang="ar" dir="rtl">
     <aside className="sidebar" aria-label="التنقل الرئيسي">
       <div className="brand">
-        {brandAssets.fullColor
-          ? <img className="brand__logo" src={brandAssets.fullColor} alt={ar.app} />
-          : <><span className="brand__name">رواد</span>
-            <span className="brand__description">نظام الإدارة المحلي</span></>}
+        <span className="brand__name">رواد</span>
+        <span className="brand__description">نظام الإدارة المحلي</span>
       </div>
       <nav className="navigation" aria-label="الأقسام">
         <p className="navigation__label">مساحة العمل</p>
@@ -45,8 +43,11 @@ export function Layout() {
           <span className="navigation__dot" aria-hidden="true" />{ar.navigation.account}</NavLink>
     </nav><p className="sidebar__note">تظهر الأقسام بحسب صلاحيات حسابك.</p>
     </aside>
-    <div className="workspace"><header className="topbar"><div className="topbar__identity">
-      <span className="topbar__kicker">مساحة العمل</span><strong>{me.displayName}</strong></div>
+    <div className="workspace"><header className="topbar"><div className="topbar__brand">
+      <BrandLogo className="topbar__logo" />
+      <div className="topbar__identity">
+        <span className="topbar__kicker">مساحة العمل</span><strong>{me.displayName}</strong>
+      </div></div>
       <div className="topbar__actions"><span className="topbar__environment">نسخة تطوير محلية</span>
         <button type="button" className="topbar__logout" onClick={signOut}>تسجيل الخروج</button></div>
     </header><main className="content">

@@ -30,6 +30,7 @@ test("production HTML and CSS reference only bundled assets", () => {
   }
 
   assert.ok(existsSync(join(dist, "assets", "icons", "info.svg")));
+  assert.ok(existsSync(join(dist, "assets", "logos", "rowad-mark.png")));
   assert.ok(existsSync(join(dist, "assets", "fonts", "Almarai-Regular.ttf")));
   assert.ok(existsSync(join(dist, "assets", "fonts", "Almarai-Bold.ttf")));
   assert.ok(existsSync(join(dist, "assets", "fonts", "OFL.txt")));

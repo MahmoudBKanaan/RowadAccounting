@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import { ApiError } from "../../shared/api/client";
 import { useSession } from "../../app/SessionProvider";
 import { safeReturnPath } from "../../app/routePolicy";
+import { BrandLogo } from "../../shared/assets/BrandLogo";
 import "./auth.css";
 
 export function LoginPage() {
@@ -37,6 +38,7 @@ export function LoginPage() {
   }
 
   return <section className="auth-card" aria-labelledby="login-title">
+    <BrandLogo className="auth-card__logo" />
     <p className="eyebrow">دخول محلي آمن</p>
     <h1 id="login-title">تسجيل الدخول</h1>
     <p>استخدم حسابك الشخصي. لا تُحفظ كلمة المرور في هذا المتصفح.</p>

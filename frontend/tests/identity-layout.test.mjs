@@ -20,7 +20,7 @@ test("business vocabulary exactly matches the archived KB labels", () => {
   assert.equal(ar.app, "نظام رواد لإدارة الطلبات والمهام");
 });
 
-test("UI colors and local font are separate from still-missing approved logo", () => {
+test("UI colors and local font retain the supplied full-color app mark", () => {
   for (const color of ["#21194d", "#4be0cf", "#ae3ff2", "#f6f7fb", "#20243a", "#e3e5ef"]) {
     assert.ok(tokens.includes(color), color);
   }
@@ -28,7 +28,7 @@ test("UI colors and local font are separate from still-missing approved logo", (
   assert.match(tokens, /\/assets\/fonts\/Almarai-Bold\.ttf/);
   assert.equal(brandAssets.fullColor, null);
   assert.equal(brandAssets.fullMonochrome, null);
-  assert.equal(brandAssets.monogram, null);
+  assert.equal(brandAssets.monogram, "/assets/logos/rowad-mark.png");
   assert.equal(brandAssets.minimumScreenWidthPx, 120);
   assert.equal(brandAssets.minimumPrintWidthMm, 35);
   assert.match(css, /\.brand__logo\s*\{[^}]*min-width:\s*120px;/s);

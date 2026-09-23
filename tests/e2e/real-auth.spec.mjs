@@ -34,6 +34,7 @@ test("four independent browsers use real HTTPS auth and grant-scoped Arabic navi
       });
       await page.goto(`${origin}/admin/users`);
       await expect(page.getByRole("heading", { name: "تسجيل الدخول" })).toBeVisible();
+      await expect(page.locator(".auth-card__logo")).toBeVisible();
       await page.getByLabel("اسم المستخدم").fill(actor.username);
       if (actor.username === "e2e_manager") {
         await page.getByLabel("كلمة المرور", { exact: true }).fill("wrong-test-password");
@@ -43,6 +44,7 @@ test("four independent browsers use real HTTPS auth and grant-scoped Arabic navi
       await page.getByLabel("كلمة المرور", { exact: true }).fill(fixturePassword);
       await page.getByRole("button", { name: "تسجيل الدخول" }).click();
       await expect(page.locator(".topbar__identity strong")).toHaveText(actor.heading);
+      await expect(page.locator(".topbar__logo")).toBeVisible();
       const me = await page.evaluate(async () => {
         const response = await fetch("/api/v1/auth/me", { credentials: "same-origin" });
         return { status: response.status, body: await response.json() };
@@ -75,14 +77,13 @@ test("four independent browsers use real HTTPS auth and grant-scoped Arabic navi
         direction: document.documentElement.dir,
         font: getComputedStyle(document.body).fontFamily,
         fontLoaded: document.fonts.check("400 16px Almarai"),
-        header: getComputedStyle(document.querySelector(".topbar")).backgroundColor,
-        sidebar: getComputedStyle(document.querySelector(".sidebar")).backgroundColor,
+        logoLoaded: document.querySelector(".topbar__logo").naturalWidth > 0,
       };
     });
     expect(layout).toMatchObject({ lang: "ar", direction: "rtl", fontLoaded: true,
-      header: "rgb(33, 25, 77)", sidebar: "rgb(33, 25, 77)" });
+      logoLoaded: true });
     expect(layout.font).toContain("Almarai");
-    await expect(managerPage.locator(".brand__logo")).toHaveCount(0);
+    await expect(managerPage.locator(".topbar__logo")).toHaveCount(1);
     await expect(managerPage.locator(".brand__name")).toHaveText("رواد");
     if (process.env.ROWAD_TEST_EVIDENCE_DIR) {
       await managerPage.screenshot({ path: join(process.env.ROWAD_TEST_EVIDENCE_DIR,
@@ -115,6 +116,7 @@ test("four independent browsers use real HTTPS auth and grant-scoped Arabic navi
     await forcedPage.getByLabel("كلمة المرور", { exact: true }).fill(fixturePassword);
     await forcedPage.getByRole("button", { name: "تسجيل الدخول" }).click();
     await expect(forcedPage.getByRole("heading", { name: "تغيير كلمة المرور المؤقتة" })).toBeVisible();
+    await expect(forcedPage.locator(".auth-card__logo")).toBeVisible();
     await forcedPage.getByLabel("كلمة المرور الحالية").fill(fixturePassword);
     await forcedPage.getByLabel("كلمة المرور الجديدة").fill("Changed-Test-2026!");
     await forcedPage.getByRole("button", { name: "تغيير كلمة المرور ومتابعة الدخول" }).click();

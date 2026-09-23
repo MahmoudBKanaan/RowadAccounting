@@ -1,4 +1,5 @@
 .auth-card { width: min(100%, 520px); margin: 2rem auto; padding: 2rem; background: #fff; border: 1px solid #ded8eb; border-radius: 16px; box-shadow: 0 18px 50px #20134012; }
+.auth-card__logo, .auth-status__logo { display: block; width: 120px; min-width: 120px; height: 120px; margin: 0 auto 1rem; object-fit: contain; }
 .auth-card h1 { margin: .25rem 0 .75rem; color: #241b45; }
 .auth-card h2 { margin: 1.5rem 0 .5rem; font-size: 1.15rem; color: #241b45; }
 .auth-card p { color: #655f74; line-height: 1.7; }

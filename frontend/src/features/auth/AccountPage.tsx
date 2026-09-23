@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { ApiError } from "../../shared/api/client";
 import { useSession } from "../../app/SessionProvider";
+import { BrandLogo } from "../../shared/assets/BrandLogo";
 import "./auth.css";
 
 function PasswordForm({ forced }: { forced: boolean }) {
@@ -48,6 +49,7 @@ function PasswordForm({ forced }: { forced: boolean }) {
 
 export function ForcedChangePage() {
   return <section className="auth-card" aria-labelledby="forced-title">
+    <BrandLogo className="auth-card__logo" />
     <h1 id="forced-title">تغيير كلمة المرور المؤقتة</h1>
     <p>يجب تغييرها قبل فتح بيانات العمل. بعد الحفظ، سجّل الدخول بالكلمة الجديدة.</p>
     <PasswordForm forced />

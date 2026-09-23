@@ -866,7 +866,8 @@ public final class OpenApiCatalog {
                 "components", map("securitySchemes", map("sessionCookie", map("type", "apiKey",
                         "in", "cookie", "name", "SESSION")), "schemas", schemas,
                         "responses", errorResponses));
-        return new ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(doc) + "\n";
+        return new ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(doc)
+                .replace("\r\n", "\n").replace("\r", "\n") + "\n";
     }
 
     public static void main(String[] args) throws Exception {

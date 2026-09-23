@@ -37,7 +37,8 @@ export function LoginPage() {
     } finally { setBusy(false); }
   }
 
-  return <section className="auth-card" aria-labelledby="login-title">
+  return <main className="login-screen" lang="ar" dir="rtl">
+    <section className="auth-card" aria-labelledby="login-title">
     <BrandLogo className="auth-card__logo" />
     <p className="eyebrow">دخول محلي آمن</p>
     <h1 id="login-title">تسجيل الدخول</h1>
@@ -50,5 +51,6 @@ export function LoginPage() {
       {error && <p className="auth-error" role="alert">{error}</p>}
       <button disabled={busy}>{busy ? "جارٍ الدخول…" : "تسجيل الدخول"}</button>
     </form>
-  </section>;
+    </section>
+  </main>;
 }

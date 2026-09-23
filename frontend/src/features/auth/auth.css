@@ -1,5 +1,9 @@
 .auth-card { width: min(100%, 520px); margin: 2rem auto; padding: 2rem; background: #fff; border: 1px solid #ded8eb; border-radius: 16px; box-shadow: 0 18px 50px #20134012; }
-.auth-card__logo, .auth-status__logo { display: block; width: 120px; min-width: 120px; height: 120px; margin: 0 auto 1rem; object-fit: contain; }
+.login-screen { min-height: 100vh; min-height: 100dvh; display: grid;
+  grid-template-columns: minmax(0, 1fr); place-items: center; padding: 1.5rem; }
+.login-screen > .auth-card { margin: 0; }
+.auth-card .auth-card__logo, .auth-status .auth-status__logo { display: block;
+  width: 120px; min-width: 120px; height: 120px; margin: 0 auto 1rem; object-fit: contain; }
 .auth-card h1 { margin: .25rem 0 .75rem; color: #241b45; }
 .auth-card h2 { margin: 1.5rem 0 .5rem; font-size: 1.15rem; color: #241b45; }
 .auth-card p { color: #655f74; line-height: 1.7; }
@@ -14,3 +18,8 @@
 .auth-identity { margin: 1rem 0; display: grid; gap: .7rem; }
 .auth-identity div { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem; border: 1px solid #eeeaf5; border-radius: 8px; }
 .auth-identity dt { color: #655f74; }.auth-identity dd { margin: 0; color: #241b45; }
+
+@media (max-width: 640px) {
+  .login-screen { padding: 1rem; }
+  .login-screen > .auth-card { padding: 1.5rem; }
+}

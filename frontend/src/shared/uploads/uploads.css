@@ -1,0 +1,13 @@
+.upload-field { border: 1px solid #d9dee9; border-radius: .6rem; padding: 1rem; }
+.upload-field > label { display: block; margin-block: .7rem; }
+.upload-field select, .upload-field input { margin-inline: .5rem; }
+.upload-list { list-style: none; padding: 0; display: grid; gap: .7rem; }
+.upload-list li { display: flex; align-items: flex-start; gap: .8rem; padding: .7rem;
+  border: 1px solid #d9dee9; border-radius: .5rem; }
+.upload-list__icon { flex: none; min-width: 3rem; padding: .5rem; text-align: center;
+  background: #f1f4f9; border-radius: .3rem; }
+.upload-list__details { min-width: 0; flex: 1; display: grid; gap: .3rem; }
+.upload-list__details bdi { overflow-wrap: anywhere; }
+.upload-list__details progress { max-width: 100%; }
+.upload-list__actions { display: grid; gap: .4rem; }
+@media (max-width: 42rem) { .upload-list li { flex-wrap: wrap; } }

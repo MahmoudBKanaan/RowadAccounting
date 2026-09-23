@@ -16,6 +16,8 @@
 
 # Business records and runtime storage must never enter source control.
 **/uploads/
+!frontend/src/shared/uploads/
+!frontend/src/shared/uploads/**
 **/reports-temp/
 **/backup-staging/
 **/backups/

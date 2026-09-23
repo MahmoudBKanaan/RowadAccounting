@@ -16,8 +16,8 @@ concurrency:
 
 jobs:
   source-checks:
-    name: Source and recovery scripts
-    runs-on: windows-2025
+    name: Source inventory and syntax
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -46,6 +46,15 @@ jobs:
           }
           & ./tests/validate-acceptance-matrix.ps1
           if ($LASTEXITCODE -ne 0) { throw 'Acceptance matrix validation failed.' }
+
+  windows-release-guards:
+    name: Windows recovery and release guards
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Run portable release guard tests
         shell: pwsh
         run: |

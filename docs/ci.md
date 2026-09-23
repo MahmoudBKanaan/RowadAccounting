@@ -15,9 +15,9 @@ pwsh -NoProfile -File deployment/scripts/test.ps1 -FreshDatabase
 ```
 
 `.github/workflows/ci.yml` runs on `dev` pushes, pull requests targeting
-`dev`, and manual dispatch. Its source job checks the committed inventory,
-PowerShell syntax, acceptance matrix, and portable release guards. Its full
-job uses the same local test runner on an ephemeral Windows runner with a
+`dev`, and manual dispatch. An Ubuntu source job checks the committed inventory,
+PowerShell syntax and acceptance matrix. A Windows job runs recovery and release
+guards. The full job uses the same local test runner on an ephemeral Windows runner with a
 PostgreSQL 17.11 disposable cluster, Java 21, Node 24.19.0, and exact npm
 lockfiles. `-ConnectedDependencies` permits dependency downloads only on the
 GitHub runner; the local default remains offline. The workflow uploads only

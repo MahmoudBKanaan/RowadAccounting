@@ -1,0 +1,33 @@
+16.02 Arabic report templates and splitting — 2026-09-23
+
+Eight UTF-8 Arabic report mappings and one offline print stylesheet live under
+backend/src/main/resources/documents/reports. ReportPdfWriter reads only the
+saved 16.01 manifest and bounded row chunks. It includes the active filters,
+selected date basis, creation and generation times, saved requester name,
+complete report totals, row count, clear row identifiers and per-part sums.
+The Almarai font is embedded in the HTML sent to the existing offline
+Chromium helper. All row text is escaped, and states/events have Arabic labels.
+
+The writer plans parts using actual escaped HTML size, caps each PDF at 2,000
+rows, and emits a ZIP when more than one PDF is required. The ZIP contains
+numbered PDFs and manifest.json with each part's row interval, row count,
+SHA-256 and additive row totals, plus the complete saved report totals.
+Missing or mismatched spool parts fail before an output artifact is published.
+Every render goes through LocalPdfRenderer's existing single worker queue.
+The future report job worker will call this writer; status, storage and
+download remain subsequent Section 16 work.
+
+Verification:
+- Focused ReportPdfWriterTests passed 5/5. They cover all eight layouts, a 2,001-row ZIP with
+  every selected identifier, matching 2,000/1 part counts and 230,115.00
+  gross row total, long-row adaptive splitting, missing-part failure, and a
+  real Chromium PDF render.
+- The real 80-row A3 PDF has four pages. Poppler rendered the first and last
+  pages for visual review: Arabic letters join, columns fit, and table
+  headings repeat on all four pages. Unicode NFKC extraction found all 80
+  order identifiers, the Arabic title/customer/status and 9,200.00 gross
+  total. The final sample is output/pdf/16.02-arabic-report-sample-final.pdf.
+- The combined export/query/controller/API-contract/writer run passed 27
+  executed tests, with the environment-gated real-Chromium test skipped in
+  that run; it passed separately with ROWAD_RENDERER_JAR configured.
+- A full backend/browser suite was not rerun for this item.

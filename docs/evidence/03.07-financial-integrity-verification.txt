@@ -1,0 +1,58 @@
+03.07 FINANCIAL INTEGRITY GUARDS — VERIFICATION
+Date: 2026-09-22 (Asia/Riyadh)
+Target: marked disposable PostgreSQL 17.11 database only; no live records.
+
+Source baseline
+  Frozen docs/KNOWLEDGE_BASE.md SHA-256:
+  BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07
+  The 15% inclusive VAT rate and financial-state/immutability rules are KB
+  requirements/defaults already classified there, not new owner decisions.
+
+Migration handling
+  V3 already defines input, mode, discount, phone, money and line-count checks,
+  and deferred line/order reconciliation. V4 already defines unique payment,
+  refund, invoice and receipt relationships, deferred state consistency,
+  immutable document/event triggers and limited runtime-role privileges.
+  Their applied checksums were not changed. V7 is already present, so V007
+  would collide with its numeric version; V8 was used for this instruction.
+  V8 adds the fixed current 15% line-rate check, freezes issued-unpaid lines,
+  rejects commercial rewrites during a payment transition, and prevents
+  backwards or unrelated locked-order version/timestamp edits. It grants no
+  administrative bypass.
+
+Command and outcome
+  deployment/scripts/test.ps1 -FreshDatabase
+  PASS: empty disposable database migrated through V1-V8; Flyway validation
+  and Hibernate schema validation passed. 54 backend tests, 0 failures,
+  0 errors, 0 skipped. Frontend tests, typecheck, build, bundle check and the
+  synthetic four-context browser smoke test passed. Disposable server stopped.
+  Complete logs/XML: tests/evidence/20260922-020635-9f73ec89/
+
+Direct rowad_runtime SQL checks
+  backend/src/test/java/com/rowad/DatabaseIntegrityTests.java: 5 passed.
+  Invalid mode/discount/phone, amount and quantity bounds, non-15% rate and
+  positive inputs rounded to a zero-value line were rejected. A line/order
+  total mismatch failed at actual commit, and its transaction left no order.
+  Paid-without-payment, refunded-without-refund, and pending-with-payment
+  states failed at actual commit. After invoice issuance, direct insert,
+  update and delete of order lines, order commercial edits and order deletion
+  failed; a simultaneous paid transition and commercial rewrite failed.
+  Locked version/timestamp-only edits failed. Runtime SQL could not update or
+  delete invoice/receipt snapshots or payment/refund events (SQLSTATE 42501);
+  a valid bounded invoice PDF-cache fill succeeded, then replacement failed.
+  Earlier FinancialMigrationTests also exercise full matching refund amounts,
+  document/event immutability triggers, duplicate-action uniqueness and
+  positive financial lifecycles with migration privileges.
+  XML: tests/evidence/20260922-020635-9f73ec89/
+    TEST-com.rowad.DatabaseIntegrityTests.xml
+
+Additional checks
+  Archived KB hash unchanged. git diff --check found no whitespace errors
+  (Git emitted only existing LF-to-CRLF working-copy notices).
+
+Boundary
+  These are database-integrity guards, not authorization or a released
+  financial workflow. The application still needs actor checks, service-level
+  lock/recheck transactions, idempotency, Arabic response mapping and browser
+  negative tests before order/payment/refund routes may be used. The existing
+  report-access conflict under 00.02 remains unresolved.

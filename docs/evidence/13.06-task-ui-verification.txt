@@ -1,0 +1,48 @@
+13.06 connected Arabic task UI — disposable verification
+Date: 2026-09-23 (Asia/Riyadh)
+
+The task queue and detail now read the real scoped /api/v1/tasks endpoints.
+The queue provides جديدة, قيد التنفيذ, مكتملة, فاشلة, server pagination/search
+and the technician-facing مهامي قيد التنفيذ filter. Detail shows saved title,
+description, شروط التنفيذ, snapshotted option labels, assignment and timestamps,
+failure reason, and protected attachment download links. Existing create/edit
+uses the real task and staged DESIGN/MOCKUP upload APIs. Action presentation
+comes from backend availableActions; the backend remains the authorization and
+state authority. START/COMPLETE/FAIL use stable idempotency keys, and uncertain
+responses retain an explicit same-key reconciliation path. Completion/failure
+dialogs state that outcomes are final; the failure dialog requires a reason.
+There is no order selector, payment gate, reassignment or post-start proof upload.
+
+Fresh guarded runner: deployment/scripts/test.ps1 -FreshDatabase
+Evidence directory: tests/evidence/20260923-021625-0e93c81b
+The runner used only the marked rowad_test_0205 PostgreSQL database,
+disposable file roots and loopback HTTPS service. It did not touch production
+records. Results: backend 293 tests, 0 failures, 0 errors, 1 skipped (the
+optional LocalPdfRenderIntegrationTest lacked rowad.renderer.jar); frontend
+33/33 unit tests, typecheck, build and bundle check passed; browser 24/24
+passed. git diff --check returned no whitespace errors.
+
+tasks-ui.spec.ts specifically used separate employee and technician browser
+contexts. The employee created a task with a DESIGN and a MOCKUP PDF, title,
+description, conditions and the saved تطبيق على فوركس option. The technician
+found it in جديدة, claimed it, found it through مهامي قيد التنفيذ, completed
+it through the Arabic confirmation, and found it in مكتملة. The employee
+created a second task; the same technician claimed it, saw blank failure
+reason rejected, submitted a valid reason, and found it in فاشلة. The test
+checked that employee execution controls and technician edit controls are
+absent, terminal controls disappear after closure, and no order/financial
+fields appear in task detail. The updated six-session authorization browser
+test also passed, including missing-task error views instead of placeholders.
+
+Primary evidence:
+- tests/evidence/20260923-021625-0e93c81b/browser-test.log
+- tests/evidence/20260923-021625-0e93c81b/frontend-test.log
+- tests/evidence/20260923-021625-0e93c81b/frontend-typecheck.log
+- tests/evidence/20260923-021625-0e93c81b/frontend-build.log
+- tests/evidence/20260923-021625-0e93c81b/frontend-bundle.log
+- tests/evidence/20260923-021625-0e93c81b/TEST-com.rowad.tasks.TaskAttachmentBindingIntegrationTests.xml
+- tests/evidence/20260923-021625-0e93c81b/TEST-com.rowad.documents.LocalPdfRenderIntegrationTest.xml
+
+Limit: agency staff operation on the intended Windows/LAN host is not yet
+verified. This UI slice is tested; the overall local-operational release gate
+is not yet met.

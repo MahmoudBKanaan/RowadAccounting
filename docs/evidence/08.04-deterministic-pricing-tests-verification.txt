@@ -1,0 +1,33 @@
+ROWAD 08.04 DETERMINISTIC AND BOUNDARY PRICING TEST VERIFICATION
+Date: 2026-09-22 (Asia/Riyadh)
+Status: COMPLETE for the pure pricing test requirement.
+
+Test fixtures only: 115.00, 80.00 and all other prices in the pricing test
+classes are examples from the KB or boundary fixtures. They were not inserted
+into the production catalog and are not recommended agency prices.
+
+Coverage:
+- 115.00 x 2 with 10%: gross 207.00, net 180.00, VAT 27.00.
+- Manual 80.00 x 1: gross 80.00, net 69.57, VAT 10.43.
+- 115.00 at 20%: gross 92.00, net 80.00, VAT 12.00.
+- Catalog discounts 0/5/10/20; exact-cent largest-remainder distribution;
+  equal-remainder line-position ties; fractional quantities and 100 lines.
+- Exact 1,000,000.00 unit, 100,000.000 quantity and 100,000,000.00 order
+  boundary cases, plus one-cent-over rejection. Negative/zero inputs, excess
+  money/quantity precision, rounded-zero lines, >100 lines, unsupported
+  discounts and manual-plus-discount are rejected.
+- Fifty repeated calculations of the same multi-line input compare every
+  line/order monetary toPlainString value with the original result.
+
+Verification:
+- Focused Maven run: 12 pricing tests passed, 0 failed or skipped:
+  OrderPricingServiceTests 7, DiscountAllocatorTests 2 and
+  DiscountAllocatorAndTaxCalculatorTests 3.
+- Full deployment/scripts/test.ps1 -FreshDatabase: PASSED on the marked
+  disposable PostgreSQL cluster. Backend 160 tests passed, 0 failed/skipped;
+  frontend 23 tests, typecheck, production build and bundle check passed;
+  local HTTPS browser suite passed 8/8.
+- Evidence: tests/evidence/20260922-114014-27d6e2ec/summary.txt;
+  tests/evidence/20260922-114014-27d6e2ec/backend.log;
+  the three matching TEST-com.rowad.orders.pricing.*.xml reports in that
+  evidence directory.

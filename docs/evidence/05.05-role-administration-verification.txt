@@ -1,0 +1,35 @@
+05.05 ROLE ADMINISTRATION VERIFICATION — 2026-09-22
+
+Result: role API and Arabic UI implemented and verified in disposable tests;
+live staff/browser acceptance is still pending.
+
+Final clean runner: tests/evidence/20260922-061058-27881ae9/summary.txt
+Command: deployment/scripts/test.ps1 -FreshDatabase
+Result: PASS — 119 backend tests, 4 frontend tests, frontend typecheck and
+production build, bundled-asset check, 3 Playwright tests. PostgreSQL 17.11
+was disposable. No production database or staff credentials were used.
+
+CompleteSchemaTests verifies all 26 permission keys and Arabic labels, exact
+four-role explicit grant sets (36 assignments), and no cashier inheritance.
+The new HTTPS AuthHttpIntegrationTests role case verifies:
+- non-manager direct API denial for role and permission routes;
+- fixed 26-key catalog, no orders.update.all, custom role creation/duplicate
+  code/unknown-key/refund-grant rejection;
+- union of assigned-role grants for a multi-role user, while copied
+  users.manage and roles.manage do not open protected manager routes;
+- If-Match required/stale handling, Arabic metadata/grant edit, immediate
+  old-session revocation, assigned-role deletion refusal, manager-role
+  deletion refusal, and safe unassigned custom-role deletion.
+PolicyDecisionTests additionally verifies that copied refunds.confirm is not
+sufficient for refund authorization without protected manager membership.
+The actual refund endpoint remains planned, so its end-to-end route behavior
+is not claimed here.
+
+The production-bundle Playwright role test covers the Arabic list/editor,
+fixed permission picker, refund checkbox restriction, versioned edit and
+delete confirmation. It simulates same-origin API responses; it does not prove
+a real browser-to-HTTPS-backend workflow.
+
+Remaining acceptance evidence: use the UI against the actual HTTPS backend
+with approved staff assignments on the target LAN host. This does not make
+the whole application ready for real financial records.

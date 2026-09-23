@@ -1,0 +1,42 @@
+20.04 PostgreSQL custom-format dump stage — 2026-09-23
+=======================================================
+
+Implementation:
+- deployment/maintenance-entrypoint.sh writes pg_dump --format=custom
+  directly to a .dump.partial file in mounted stable staging, never through
+  PowerShell text redirection. It compares PostgreSQL client/server major 17,
+  checks exit status, nonempty PGDMP header, pg_restore --list exit and at
+  least one archive object before promoting dump/list/metadata files.
+- deployment/scripts/Backup-DumpStage.ps1 rechecks header, listing, major,
+  migration version and SHA-256, then records app/release ID, DB version,
+  schema, dump time, files and "fullRestoreVerified=false" in a protected
+  recovery JSON. backup.ps1 -DumpOnly invokes it while holding the host mutex,
+  authenticated maintenance lease and 30-second heartbeat; it does not
+  publish a successful restic backup. setup.ps1 now provisions the least-
+  privilege read-only rowad_backup login from the existing protected secret.
+
+Disposable proof:
+- Exact marked rowad-shape database, PostgreSQL 17.11 and app were used.
+  A test-only rowad_backup role and test secret were created for the probe.
+- Before dump, app status was SNAPSHOTTING/blocked=true. The direct mounted
+  PostgreSQL client ran dump-list with exit 0. pg_restore listing contained
+  309 objects. Archive header was PGDMP; archive length was 1,520,429 bytes
+  for generation probe-2004b. SHA-256:
+  dfaa99ae1e2dc29e4bea6553becf752bd46c29d753adf5b6377076abe0020065
+- The host validation wrote probe-2004b.recovery.json while status remained
+  SNAPSHOTTING/blocked=true. It records appVersion=shape-18-08,
+  databaseMajor=17, migrationVersion=21, sanityCheck=PG_RESTORE_LIST_ONLY,
+  fullRestoreVerified=false. Status then advanced to VERIFYING and the test
+  owner released the lease; final status was IDLE.
+- The test-only backup role, test secret and Compose token were removed;
+  disposable app/DB services were stopped as found. The disposable archive,
+  listing, metadata and manifest remain under
+  C:\RowadBuildCache\disposable\18-08-production-shape\backup-staging.
+- PowerShell setup preflight regression tests passed; PowerShell parser and
+  container sh -n checks passed.
+
+Limits: The real protected C:\RowadData install and backup repository are not
+provisioned on this host, so production -DumpOnly has not been exercised.
+Listing/nonempty checks are only initial sanity checks, not a full restore.
+Sections 20.05-21 must snapshot the complete recovery set and restore a copy
+before any backup is reported successful.

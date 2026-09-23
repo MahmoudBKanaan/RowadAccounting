@@ -1,0 +1,54 @@
+ROWAD 07.03 — ARABIC CATALOG EDITOR VERIFICATION
+Recorded: 2026-09-22 (Asia/Riyadh)
+Status: PARTIAL / OWNER DECISION BLOCKED
+
+Implementation
+--------------
+- Arabic catalog route, search and server-side all/active/inactive filters,
+  real database category choices, kind/unit/inclusive-price editor,
+  activation and safe retirement confirmation are wired to actual APIs.
+- The browser obtains management access through an all-items read before it
+  renders editor controls. The production CatalogManageAccess guard still
+  returns 403 until the project owner resolves instruction 00.02. No runtime
+  grant or protected-manager rule was invented.
+- Edits and retirement send If-Match; a stale version or uncertain transport
+  response requires refresh before resubmission. Backend validation messages
+  are surfaced in Arabic. No inventory/warehouse/cost/purchase fields added.
+- GET /api/v1/catalog/categories and the item status filter were added for
+  the editor, documented in OpenAPI and I035.
+
+Checks actually run
+-------------------
+1. deployment/scripts/generate-openapi.ps1: PASS; Java compile and generated
+   docs/openapi.yaml succeed with 51 catalogued routes.
+2. deployment/scripts/test.ps1 -FreshDatabase: backend PASS, 137 PostgreSQL
+   tests; frontend PASS, 21 tests, typecheck, production build and bundle
+   check. The first browser run had 5/6 pass; one stale assertion expected
+   the previous generic catalog placeholder. The actual screenshot showed
+   the new fail-closed message and disabled add control.
+3. tests/e2e/auth-and-roles.spec.ts was corrected to assert the new blocked
+   state and a real HTTPS GET status=all 403. deployment/scripts/test.ps1
+   -BrowserOnly: PASS, all 6 browser tests on the marked disposable stack.
+
+Remaining acceptance gates
+--------------------------
+- A project-owner 00.02 decision must authorize catalog administration. The
+  runtime guard remains closed, so a manager cannot yet configure P001's
+  price or activate it through the UI. No live mutation success is claimed.
+- Order entry and its item picker are not implemented. The employee seeing
+  the newly activated seed item in that picker cannot be verified yet.
+- Once both gates are met, rerun the actual manager-price/activation and
+  employee-picker browser flow plus negative delegated-access tests.
+
+Evidence
+--------
+- tests/evidence/20260922-095452-1b50b50f/summary.txt
+- tests/evidence/20260922-095452-1b50b50f/backend.log
+- tests/evidence/20260922-095452-1b50b50f/frontend-test.log
+- tests/evidence/20260922-095452-1b50b50f/browser-test.log
+- tests/evidence/20260922-100121-c0c9c80e/summary.txt
+- tests/evidence/20260922-100121-c0c9c80e/browser-test.log
+- tests/evidence/20260922-100121-c0c9c80e/browser-junit.xml
+- backend/src/test/java/com/rowad/catalog/CatalogServiceIntegrationTests.java
+- frontend/tests/catalog-api.test.mjs
+- tests/e2e/auth-and-roles.spec.ts

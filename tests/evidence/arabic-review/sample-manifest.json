@@ -1,0 +1,57 @@
+[
+  {
+    "Name": "16.05-current-financial-position.pdf",
+    "Bytes": 43045,
+    "Sha256": "ce36e47e872d339b55865f8d431a6856e044fc26514dff862ebca4850a12749b"
+  },
+  {
+    "Name": "16.05-internal-vat.pdf",
+    "Bytes": 45012,
+    "Sha256": "67867d090ceca981f61cdb876d7ca7c8a173bf1f657b8b0e0e6fa58683310c94"
+  },
+  {
+    "Name": "16.05-order-register-2001.zip",
+    "Bytes": 648892,
+    "Sha256": "0aa2fe560e79ef40a655122ca43bc5898c52eca91c121d1dee53dead849fc63b"
+  },
+  {
+    "Name": "16.05-order-register.pdf",
+    "Bytes": 59599,
+    "Sha256": "41992f3984f6e2edbe8ec6be49d9aae278fb45628fa31435038eda31f3bf8834"
+  },
+  {
+    "Name": "16.05-payment-refund-activity.pdf",
+    "Bytes": 50458,
+    "Sha256": "169aaddb752ddd1df6b1961b23b19d27c1400dde23cfcd6d9bfe7fc422ee824c"
+  },
+  {
+    "Name": "16.05-products-services.pdf",
+    "Bytes": 53411,
+    "Sha256": "c50e2dcde021641e07a654bd3edbdcf51651ea6ea38893648d3a8fdbe2f2d6f8"
+  },
+  {
+    "Name": "16.05-sales-by-employee.pdf",
+    "Bytes": 50743,
+    "Sha256": "6b1d16986cf863fd021d12b493a0c44af76b678ca16e1d9f075e8c01086d2d0a"
+  },
+  {
+    "Name": "16.05-task-overview.pdf",
+    "Bytes": 62745,
+    "Sha256": "5e7c558916d9c49d6b0ca0ec7f7c9280ed6a4fe88c78d39ce56562bc133f4195"
+  },
+  {
+    "Name": "16.05-technician-activity.pdf",
+    "Bytes": 52442,
+    "Sha256": "b273b01a8586cf3bdba6621a613347846dcd2182eaaece463ab413c5498acb7c"
+  },
+  {
+    "Name": "invoice-100-lines-test-only.pdf",
+    "Bytes": 84354,
+    "Sha256": "2eee5c7f1f47797be327828c937e4621e774dbb1d3a135fbc46f9459e36a24ba"
+  },
+  {
+    "Name": "receipt-test-only.pdf",
+    "Bytes": 28485,
+    "Sha256": "91868b5bfd161375939ec6d407d47e30a9a92253b1c3a954783bebeccc79921d"
+  }
+]

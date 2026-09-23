@@ -1,0 +1,30 @@
+/* KB §12.2 approximate UI-only colors. These are not official logo color codes. */
+:root {
+  --ui-indigo: #21194d;
+  --ui-turquoise: #4be0cf;
+  --ui-purple: #ae3ff2;
+  --ui-canvas: #f6f7fb;
+  --ui-text: #20243a;
+  --ui-border: #e3e5ef;
+  --ui-surface: #fff;
+  --ui-muted: #60647b;
+  --ui-sidebar-muted: #b9b4d5;
+  --ui-sidebar-active: #493f73;
+  --ui-focus: #4be0cf;
+}
+
+@font-face {
+  font-family: Almarai;
+  src: url("/assets/fonts/Almarai-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Almarai;
+  src: url("/assets/fonts/Almarai-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}

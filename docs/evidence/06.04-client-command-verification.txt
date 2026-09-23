@@ -1,0 +1,71 @@
+Instruction 06.04 — reliable client command handling
+Date: 2026-09-22 (Asia/Riyadh)
+
+Result: the shared client command mechanism, connection/maintenance signals
+and current administration UI protections are implemented. End-to-end
+lost-response verification for an actual order/payment/task route remains
+pending because those command routes and screens do not yet exist.
+
+Implemented:
+  - A CommandIntent owns one cryptographically generated idempotency key,
+    frozen JSON payload, operation, path and optional quoted If-Match version.
+    A repeated submit click does not send again. Only an explicit reconcile
+    action may replay an uncertain intent with its same key and payload.
+    An in-memory registry retains a named intent across route navigation in
+    the same tab and refuses changed data under the same name. The accepted
+    operation names are the backend's eight defined idempotent namespaces.
+  - A dispatch callback distinguishes failure before command fetch from a
+    request whose response was lost. The latter remains "uncertain" rather
+    than "failed"; generic 5xx and invalid responses are also conservative.
+    A specific LOCAL_MAINTENANCE rejection is treated as not submitted.
+    Conflicting versions produce an Arabic refresh state, never a silent
+    overwrite. Signed-bigint versions are transported as decimal text without
+    JS rounding or overflow.
+  - /api/v1/auth/me and the login response expose only maintenanceActive,
+    not the protected maintenance control token or operator details. The
+    existing read-only auth refresh polls every 30 seconds and on focus;
+    background refresh does not count as human session activity.
+  - The client observes connection loss and maintenance; the authenticated
+    shell and open staff/role dialogs show Arabic banners. Mutations are
+    disabled while unavailable/read-only and centrally refused by apiRequest.
+    Open dialog text remains only in React memory. The user can check the
+    connection from within a dialog without discarding the draft.
+  - Current staff/role edits/deletes use versionHeader. A lost response or
+    409 disables repeating the current admin action and offers inspection/
+    refresh; admin routes do not yet have an idempotency contract, so this
+    does not claim automatic reconciliation for those actions.
+  - The OpenAPI MeResponse component was regenerated for maintenanceActive.
+
+Tests actually run:
+  - Full test.ps1 -FreshDatabase on marked disposable PostgreSQL: PASSED;
+    129 backend, 18 frontend and 5 browser tests, plus typecheck, production
+    build, backend package and local-bundle verification.
+  - Client lost-response unit test simulates a server commit followed by a
+    lost response, then an explicit same-key replay. It observes one server
+    effect and a confirmed result, with unchanged key and body. Other tests
+    cover offline before dispatch, maintenance, 409 and exact If-Match.
+  - Staff browser test checks maintenance and lost connection while a dialog
+    is open: save disabled, Arabic banner displayed, draft retained in memory,
+    and save enabled only after a successful connection check.
+  - After limiting command operation names and signed-bigint versions, a
+    final frontend npm test/typecheck/build/verify:bundle follow-up and
+    targeted staff browser test passed.
+
+Evidence paths:
+  frontend/tests/commands.test.mjs
+  tests/e2e/users.spec.mjs
+  tests/evidence/20260922-083322-5213bc83/summary.txt
+  tests/evidence/20260922-083322-5213bc83/backend.log
+  tests/evidence/20260922-083322-5213bc83/frontend-test.log
+  tests/evidence/20260922-083322-5213bc83/browser-junit.xml
+  docs/openapi.yaml
+
+Limits and pending integration:
+  - The simulated lost-response test verifies the shared protocol, not a
+    real order/payment/task HTTP route. Wire CommandIntent and the outcome
+    notice into each later business screen, then test a dropped response
+    after a real PostgreSQL commit. No such route is claimed complete here.
+  - Intent keys/payloads are in-memory only. Browser reload/logout discards
+    them to avoid an offline transaction store; an unresolved operation after
+    reload requires checking the authoritative record before any new action.
+    There is no offline queue or PWA service worker.

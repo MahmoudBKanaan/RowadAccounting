@@ -1,0 +1,6 @@
+# Example format only. No logo is approved by this file.
+# Store the real manifest outside source control in a host-protected local path.
+# Set ROWAD_LOGO_APPROVAL_MANIFEST to that absolute path for the app container.
+# After owner approval, each non-comment line is exactly:
+# <lowercase SHA-256 of exact PNG bytes> <FULL_COLOR|MONOCHROME|MONOGRAM>
+# Never put the CA signing key, credentials, customer files or unapproved art here.

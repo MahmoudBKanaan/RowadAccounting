@@ -1,0 +1,62 @@
+20.03 host-owned consistency barrier — disposable verification
+Date: 2026-09-23 (Asia/Riyadh)
+
+Code and safety boundary:
+- deployment/scripts/Invoke-LocalMaintenanceControl.ps1 invokes only fixed
+  authenticated /internal/maintenance operations over app-container loopback.
+  The maintenance key is expanded inside the container, not sent through the
+  LAN proxy or exposed in the host command line. Canonical backend/Dockerfile
+  already asserts curl availability in the built app image.
+- deployment/scripts/backup.ps1 owns a named host mutex, the lease token and
+  a 30-second heartbeat job. It requires its own owner ID, blocked QUIESCED
+  phase and zero local active work before advancing to SNAPSHOTTING or doing
+  any copy. It releases only after the synchronous reader has stopped; if the
+  process crashes or an expired token cannot release, the backend stays
+  blocked until controlled recovery.
+- Normal production invocation fails before acquiring any lease. The only
+  implemented copy path requires an exact marked disposable fixture and app
+  container labelled project=rowad-barrier-test/service=app. It does not
+  generate a database dump, restic snapshot or usable recovery generation.
+- The production app has one writer process. Another app writer against the
+  same DB/upload root would invalidate process-local drain accounting and is
+  outside the supported Compose model.
+
+Observed test:
+- Built an isolated rowad-barrier-test Compose project with PostgreSQL 17.11,
+  a separate rowad_dev database and new named pgdata/uploads volumes. The
+  local app image ran the current backend JAR; 21 migrations completed and
+  the app became healthy. No production volume, C:\RowadData mount or public
+  port was used.
+- The local control status began IDLE and accepted the guarded probe. During
+  the copy it reported SNAPSHOTTING, blocked=true, localActiveWork=0 and the
+  script's owner ID. heartbeatAt and leaseExpiresAt advanced during a
+  90-second hold. The disposable file copy SHA-256 matched its source:
+  AA2E41A7D3688EEF3E3FC659B11CC4E188D8CD390987485216C84A8F68FEE8A6.
+- Test-only e2e_employee login remained usable for GET /auth/me during
+  SNAPSHOTTING. A concurrent authenticated multipart POST /api/v1/uploads
+  returned HTTP 503, code LOCAL_MAINTENANCE and Arabic maintenance feedback.
+  Status was SNAPSHOTTING both before and after that request. The disposable
+  temporary_upload count stayed at one (from an earlier post-release control
+  upload); the rejected upload added no row.
+- After the probe completed, status returned IDLE with blocked=false. A
+  normal backup.ps1 invocation refused production work and left IDLE intact.
+  An app container without the configured key failed closed at the client.
+- Before cleanup, exact Compose labels/names were checked: only
+  rowad-barrier-test-app-1, rowad-barrier-test-db-1, pgdata/uploads volumes
+  and the private network. Those disposable Docker resources were removed.
+  The marked probe source/marker remain for repeat testing; its output copy
+  was removed after the checksum was recorded.
+- PowerShell scripts parsed and git diff --check reported no whitespace
+  errors. Earlier 17.02 integration tests cover admitted payment, upload and
+  PDF-render work draining or being denied at QUIESCED; this host probe adds
+  a real Windows-to-container control and upload denial during copying.
+
+Open before DONE:
+- Implement the actual matching-major pg_dump, validation, finalized-upload
+  and config snapshot under this same held lease; keep heartbeat and reader
+  ownership across those steps. Do not run production backup.ps1 yet.
+- Prove concurrent real payment and PDF worker races against the complete
+  host recovery set, including restart/crash and a full restore-to-new-volume
+  drill. The test probe is not a completed backup or recovery point.
+- Resolve the local non-OneDrive Desktop repository and production deployment
+  configuration before scheduling or approving live use.

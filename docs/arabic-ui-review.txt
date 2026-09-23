@@ -1,0 +1,74 @@
+Instruction 06.06 — Arabic custom UI and interaction audit
+Review date: 2026-09-22 (Asia/Riyadh)
+Baseline: archived docs/KNOWLEDGE_BASE.md §§3.2, 12, 15.1; NFR01 and AT40.
+
+Result: PASS for the currently implemented application-owned shell, auth,
+staff/role administration, list controls and dialogs. NOT A COMPLETE AT40
+release pass: business documents, report charts, uploads and date pickers
+are not yet implemented. Repeat this audit when each is connected.
+
+Current control inventory and review:
+  - Global document: lang=ar and dir=rtl. Local Almarai loaded in Edge and
+    Chrome; no external font/CDN requests. Technical usernames, IDs and
+    user-entered Latin text remain allowed and are direction-isolated where
+    displayed. No language switch or second-language UI is present.
+  - Pagination/search: Arabic custom labels, loading/empty/error/conflict
+    states and 25/50/100 options. Search uses an explicitly Arabic clear
+    button; the native search-input clear control was removed by using an
+    accessible text searchbox. The surrounding form and button say بحث.
+  - Validation: login and password forms use noValidate and app-owned Arabic
+    messages for empty/short values; staff and role forms already use
+    noValidate. English browser constraint bubbles are not used for these
+    forms. Backend API business errors remain Arabic. Native password
+    manager/autofill UI belongs to the browser, not to app translation.
+  - Dialogs: staff/role editor, confirmation, deletion and one-time
+    credential surfaces use Arabic controls. A shared focus hook moves focus
+    inside on open, traps Tab/Shift+Tab, supports Escape where dismissal is
+    safe, and returns focus to the opener or a page-heading fallback.
+    The one-time credential dialog deliberately requires explicit closure
+    instead of Escape so a temporary secret is not dismissed accidentally.
+  - Long text: a 179-character mixed Arabic/Latin display-name draft and
+    Latin username stayed intact at 1024px, with no page-level horizontal
+    overflow. The native single-line input scrolls internally. This is
+    presentation evidence, not permission to exceed the 200-character rule.
+  - Dates: only the custom Riyadh Gregorian formatter is present. No date
+    picker is implemented; audit its labels, calendar headings, weekday
+    names and keyboard behavior when a picker is added.
+  - Uploads: no active upload control is implemented. Audit custom file
+    selection/progress/error/cancel text and native filename display when
+    task upload screens arrive. Preserve user-supplied file extensions.
+  - Charts: none is rendered; reports are policy-blocked placeholders.
+    Audit Arabic axes, legend, tooltips, table equivalent and empty/error
+    states when reports are authorized and implemented.
+  - App-owned print views: invoice/receipt/report print views are not yet
+    implemented. Audit document/PDF Arabic joining, headings, pagination,
+    numerical identifiers and clipping when connected. The operating
+    system's native browser/printer dialogs may use the workstation's
+    language and are explicitly outside the app translation promise.
+
+Automated/browser evidence:
+  - Full browser-only runner: 6 tests passed against real local HTTPS auth
+    and marked disposable PostgreSQL. Arabic-shell test ran both installed
+    Microsoft Edge and Google Chrome in en-US browser contexts.
+  - Final frontend follow-up: 20 tests, typecheck, production build and
+    bundled-local-asset verification passed.
+  - The shell test checked Arabic empty-login and account validation,
+    custom button/label/alert text, RTL/local font, no external requests,
+    pagination labels, long mixed-direction draft, 1024px layout, Tab trap,
+    Escape and focus return. Existing role/staff tests still passed.
+  - Screenshots manually reviewed: Edge and Chrome long-Arabic editor views
+    showed no clipped dialog or unreadable controls. Background page content
+    below the fixed viewport is visible in a full-page screenshot; the
+    modal overlay itself correctly covers the interactive viewport.
+
+Evidence paths:
+  tests/e2e/arabic-shell.spec.ts
+  tests/evidence/20260922-085741-7b25094b/summary.txt
+  tests/evidence/20260922-085741-7b25094b/browser-junit.xml
+  tests/evidence/20260922-085741-7b25094b/browser-artifacts/06.06-edge-long-arabic-dialog.png
+  tests/evidence/20260922-085741-7b25094b/browser-artifacts/06.06-chrome-long-arabic-dialog.png
+
+Re-audit trigger: every newly connected business screen or third-party
+component, especially date pickers, task upload controls, report charts,
+invoice/receipt/report print views and notification/sound UI. Run the
+Arabic-shell browser suite plus a visual review at each such integration.

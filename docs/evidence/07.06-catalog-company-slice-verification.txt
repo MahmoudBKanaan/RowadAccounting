@@ -1,0 +1,61 @@
+ROWAD 07.06 CATALOG AND COMPANY SLICE VERIFICATION
+===================================================
+
+Date: 2026-09-22 (Asia/Riyadh)
+Status: PARTIAL / BLOCKED. All latest disposable checks passed, but real
+company/catalog administration cannot be released before owner decision 00.02.
+
+Final checks
+------------
+- deployment/scripts/test.ps1 -FreshDatabase returned PASSED from the marked
+  disposable PostgreSQL cluster `rowad_test_0205`, not production storage.
+- Backend: 146 tests, 0 failures/errors/skips. The new test-only slice
+  exercises company settings and MONOGRAM fixture selection, priced P001 seed
+  activation at TEST-ONLY 17.25 SAR, employee active-item lookup and verified
+  order-line snapshot, retirement, stale-version conflict, role denial and
+  safe deletion of an unused custom fixture. All changes roll back.
+- Existing catalog history and company/logo tests also ran: referenced items
+  and issued-document fixtures retain their old line/company/logo snapshots.
+  They are database fixtures, not real issued PDFs.
+- Catalog HTTP request parsing was corrected after an initial browser check
+  returned 400 for the expected decimal-string price. The final contract
+  test verifies decimal text parses to BigDecimal, JSON numbers are rejected
+  as malformed, and invalid text is rejected by business validation.
+  Regenerated docs/openapi.yaml reflects the wire request.
+- Frontend: 23 tests passed, including the company PUT transport's CSRF,
+  If-Match and editable-field payload; TypeScript typecheck, production build
+  and local-only bundle check passed.
+- Browser: 8/8 tests passed against local HTTPS. The real manager's direct
+  catalog/settings writes and all-items read returned 403 as required while
+  00.02 is unresolved. Employee active lookup exposed no unpriced seed item;
+  technician route/API denied catalog financial data. A separately labelled
+  test-only browser response fixture exercised the company form's versioned
+  submission and future-document notice; it did not write live settings.
+
+Evidence paths
+--------------
+- tests/evidence/20260922-105607-476486a8/summary.txt
+- tests/evidence/20260922-105607-476486a8/backend.log
+- tests/evidence/20260922-105607-476486a8/frontend-test.log
+- tests/evidence/20260922-105607-476486a8/frontend-typecheck.log
+- tests/evidence/20260922-105607-476486a8/frontend-build.log
+- tests/evidence/20260922-105607-476486a8/browser-junit.xml
+- tests/evidence/20260922-105607-476486a8/TEST-com.rowad.catalog.CatalogCompanySliceIntegrationTests.xml
+- tests/evidence/20260922-105607-476486a8/TEST-com.rowad.shared.api.ApiContractTests.xml
+- backend/src/test/java/com/rowad/catalog/CatalogCompanySliceIntegrationTests.java
+- backend/src/test/java/com/rowad/catalog/CatalogHistoryITTests.java
+- frontend/tests/company-logo-api.test.mjs
+- tests/e2e/catalog-and-company.spec.ts
+
+Unmet done-when conditions
+--------------------------
+1. The project owner must explicitly resolve catalog/settings delegation
+   under 00.02 before the production management gates can open. No test-only
+   override is installed in the runtime application.
+2. No owner-approved logo exports/LogoSpecs.pdf, actual catalog prices, or
+   live contacts were provided. TEST-ONLY 17.25 SAR, test email and generated
+   PNG exist only inside rolled-back disposable tests, never live company data.
+3. The actual order-entry UI and issue/PDF renderer are not yet built, so the
+   complete real admin-to-employee UI and historical document acceptance
+   flow cannot be claimed. The implemented read/selection and old-snapshot
+   boundaries are verified at service/database level only.

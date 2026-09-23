@@ -1,0 +1,62 @@
+14.01 authenticated scoped SSE — disposable verification
+Date: 2026-09-23 (Asia/Riyadh)
+
+Implementation checked:
+- GET /api/v1/events is authenticated, same-origin and text/event-stream.
+  Invalid Last-Event-ID returns an Arabic 400; replay and live sends read only
+  committed domain_event rows. Change frames contain event ID, event type,
+  opaque entity UUID and version, never stored JSON payload or amounts.
+- EventRecipientPolicy rechecks current active account, recipient role and
+  parent task/order read grant/ownership. TASK_STARTED and TASK_DELETED use
+  task scope; INVOICE_ISSUED resolves the invoice's original order. Unknown
+  event types are denied. Task creation writes a technician-role event in the
+  same transaction as its owner event and saved task.
+- The stream rechecks a fresh JDBC session, human-idle and absolute deadlines,
+  authorization version and grants before live/replayed delivery. Logout or
+  session invalidation closes the old stream; reset/grant revocation uses the
+  existing registered cancellation callback. Background checks never record
+  human activity. A maximum of 64 local streams and ~20-second heartbeat
+  are configured; dev Nginx disables buffering for this route.
+
+Commands and outcomes:
+- deployment/scripts/generate-openapi.ps1: passed; /events is marked
+  implemented with its current authorization contract.
+- deployment/scripts/test.ps1 -FreshDatabase on the final source: backend
+  299 tests, zero failures/errors, one existing optional PDF-render integration
+  check skipped; frontend 33/33 tests, typecheck, production build and
+  local-asset check passed; 26/26 real HTTPS browser specs passed. The runner
+  completed with PASSED status and stopped its disposable service/cluster.
+  Evidence: tests/evidence/20260923-040652-8d113ea9.
+- Earlier superseded diagnostic runs exposed an obsolete test expectation for
+  the formerly blocked /events route, a flaky task-editor upload prerequisite
+  in the new SSE spec, and an empty-queue assertion in a separate role test
+  after a browser-only run reused task fixtures. The expectation was updated,
+  the SSE spec now creates its prerequisite through the real authenticated
+  upload/task APIs, and the final full run used a fresh database. No failed
+  diagnostic run is counted as completion evidence.
+- git diff --check: no whitespace errors (Git printed only existing Windows
+  LF-to-CRLF working-copy notices).
+
+The SSE browser spec used separate employee, cashier and technician sessions.
+It observed owner order/invoice notices, a technician-role new-task notice,
+no financial notice/amount in the technician's live stream, no financial
+notice in the technician's replay from before the order event, an Arabic
+invalid-cursor response, and closure/401 after technician logout. The
+existing HTTPS session test also verified that an open event stream does not
+renew the human-idle deadline, and the existing outbox integration test
+verified current-role/active-account recipient checks.
+
+Primary evidence:
+- tests/evidence/20260923-040652-8d113ea9/summary.txt
+- tests/evidence/20260923-040652-8d113ea9/TEST-com.rowad.identity.AuthHttpIntegrationTests.xml
+- tests/evidence/20260923-040652-8d113ea9/TEST-com.rowad.EventOutboxIntegrationTests.xml
+- tests/evidence/20260923-040652-8d113ea9/frontend-test.log
+- tests/evidence/20260923-040652-8d113ea9/frontend-typecheck.log
+- tests/evidence/20260923-040652-8d113ea9/frontend-build.log
+- tests/evidence/20260923-040652-8d113ea9/browser-test.log
+
+Limits: These are disposable loopback/HTTPS tests, not proof of the eventual
+Windows LAN/production Nginx path. The application notification client,
+query invalidation, sound UX, reconnect-gap summary, retention/cleanup and
+long-running host-load checks are later work. The report authorization
+decision under 00.02 remains blocked and was not changed by this feature.

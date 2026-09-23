@@ -1,0 +1,45 @@
+16.01 Durable report export creation — 2026-09-23
+
+POST /api/v1/report-jobs uses the same eight-type registry, filter parser and
+query dispatcher as the report screen. The requester must hold reports.export.
+Unknown report types, unsupported filters/date bases and page/size arguments
+are rejected. An idempotency key binds the canonical type and filters.
+
+The creation transaction uses PostgreSQL REPEATABLE READ. It records the
+requester, canonical filters and asOf; saves the complete manifest, summary,
+totals and all rows as bounded JSONB parts; and makes the PENDING job visible
+only when the entire dataset commits. A later edit, refund or deletion cannot
+change the saved input. A failed or oversized materialization rolls back the
+job and all parts. The queue is serialized with a transaction advisory lock
+and capped at 32 active jobs, 100,000 rows and 128 MiB per job, and 512 MiB
+for unexpired inputs. Parts have at most 100 rows and 1 MiB of JSONB text.
+The input expires after 24 hours. Cleanup deletes expired parts and fails
+unrendered jobs; this spool is not a new business history or permanent report
+retention feature.
+
+Verification: focused ReportQueriesIT, ReportControllerTests and
+ApiContractTests passed 23/23 against the marked disposable PostgreSQL 17.11
+cluster and migration V21. The tests check every report family, authorization
+and idempotency, multiple spool parts, and saved input after a draft edit and
+a later refund. The expiry test checks deletion and failure state.
+
+The real HTTPS browser case passed 1/1 in
+tests/evidence/20260923-160713-1fe93fd2. It checked manager creation (202),
+same-key replay, changed-filter conflict (409), CSRF rejection and technician
+denial (403). The first broader backend run reused prior test data and hit
+fixture-dependent authentication failures. A fresh-database run then passed
+the authentication suite but found two stale migration-version assertions,
+which were updated to V21. That run also had Spring context errors in
+PolicyIntegrationTests (missing migration readiness contributor) and
+OrderPositionIntegrationTests (missing Clock bean); it was stopped before
+completion, so a full-suite pass is not claimed. The two context classes
+subsequently passed in isolation (4/4 and 3/3), as did RowadApplicationTests
+and the corrected version-nine upgrade check. Two seed-exact schema tests
+still failed against the reused database because other test cases had added
+catalog and role rows. A separate concurrent Maven build collided with one
+browser packaging attempt; the subsequent exclusive package and HTTPS run
+passed.
+
+The PDF renderer, status endpoint, download endpoint and enabled UI export
+action belong to later Section 16 work. This item verifies export creation
+and durable queued input only.

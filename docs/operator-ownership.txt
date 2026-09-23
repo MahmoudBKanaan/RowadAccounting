@@ -4,6 +4,9 @@ ROWAD OWNERSHIP AND OPERATING RESPONSIBILITIES
 Current status:
   BLOCKED - responsible people have not been named by the project owner.
 
+Live-event and browser-sound operating instructions:
+  docs/operator-live-notifications.md
+
 The same person may hold multiple roles, but every role below requires an explicit
 name and acknowledgement. Codex/automation is not recorded as the accountable
 human developer, operator or approver.
@@ -108,6 +111,8 @@ OPERATING LIMITS AND REQUIRED ACKNOWLEDGEMENTS
    does not replace the separate official tax-invoicing system.
 6. Issued unpaid orders, terminal tasks and confirmed financial events have the
    documented irreversible limitations; operators may not edit around them.
+   For mistaken or uncertain payment/refund confirmations, follow
+   docs/financial-mistakes.txt and preserve the original records.
 
 INCIDENT STOP CONDITIONS
 ------------------------
@@ -130,4 +135,3 @@ Windows host operator:             [MISSING]  Date: [MISSING]
 Production configuration approver: [MISSING]  Date: [MISSING]
 Business-rule approver:            [MISSING]  Date: [MISSING]
 Backup/restore witness:            [MISSING]  Date: [MISSING]
-

@@ -1,0 +1,17 @@
+.pending-screen {
+  max-width: 780px;
+  margin-top: 26px;
+  padding: clamp(26px, 4vw, 46px);
+  border: 1px solid var(--ui-border);
+  border-radius: 14px;
+  background: var(--ui-surface);
+}
+.pending-screen h1 { margin: 0 0 16px; color: var(--ui-indigo); font-size: clamp(24px, 3vw, 34px); }
+.pending-screen p:not(.eyebrow) { color: var(--ui-muted); line-height: 1.9; }
+.pending-screen__warning {
+  padding: 12px 14px;
+  border: 1px solid #eadfb0;
+  border-radius: 9px;
+  background: #fffbeb;
+}
+.pending-screen .text-link { display: inline-block; margin-top: 18px; }

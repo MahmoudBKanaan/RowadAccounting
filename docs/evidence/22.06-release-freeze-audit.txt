@@ -1,0 +1,55 @@
+22.06 release freeze audit — 2026-09-23 (Asia/Riyadh)
+====================================================
+
+Result: BLOCKED. No source commit or final release candidate was frozen.
+No production setup, business data, backup repository, or restore target was
+changed during this audit.
+
+Evidence and commands:
+- tests/evidence/RELEASE-UNASSIGNED/22.06-gate-audit.json is the machine-readable
+  audit of progress, the acceptance ledger, the release gate, and the latest
+  available development bundle manifest.
+- Invoke-ReleaseGateAudit.ps1 returned BLOCKED: 88 open Section 00-21 items,
+  all 65 AT/NFR rows without a release-bound PASS, and no clean final-format
+  candidate. The audit reports 156 reasons, including the release-gate status.
+- tests/release/release-gate-audit.Tests.ps1 passed a complete fixture and
+  rejected open integration, unrun acceptance and mismatched candidate data.
+- tests/release/package-release.Tests.ps1 passed valid, corrupt, missing-file
+  and sensitive-file fixture checks.
+- Offline backend unit smoke ran DiscountAllocatorAndTaxCalculatorTests,
+  DiscountAllocatorTests and SessionPolicyTests: seven tests passed with no
+  failures, errors or skips. This is a focused financial/session-policy check,
+  not release-wide financial/security integration acceptance.
+- package-release.ps1 -VerifyOnly -BundlePath release/dev-20260923-validated-2
+  returned VERIFIED DEVELOPMENT_ONLY_NOT_APPROVED. This checks that package's
+  own manifest and bytes; it does not validate current source or installation.
+
+Candidate identity at audit time:
+- Git HEAD: 09c6999eec7d6090ed76e9f8eff1de8e990875ff (main).
+- Working tree: 35 modified, 645 untracked, one deleted path before this audit;
+  the application source is substantially untracked. Counts may increase as
+  other work continues. The development manifest says workingTreeClean=false.
+- Latest available package: dev-20260923-validated-2, status
+  DEVELOPMENT_ONLY_NOT_APPROVED. It predates later source and script changes.
+- No exact candidate source commit, image digest set, schema identity and
+  acceptance ledger combination exists for installation approval.
+
+Release blockers that cannot be resolved by relabeling evidence:
+- Approved business delegation mapping, actual staff/catalog/prices/logo and
+  named operator/business approvers are missing.
+- No completed scheduled production Desktop snapshot exists. The Desktop is
+  OneDrive redirected, so the requested protected local restic destination is
+  not yet available. The user explicitly confirmed no completed snapshot.
+- No final package has passed offline installation and a full restored-copy
+  workflow. The available recovery tests are disposable and partial.
+- The host and intended LAN clients have not passed all Arabic, print, sound,
+  performance and WAN-disconnected checks. The prior load probe found small
+  invoice PDF runs above the ten-second limit under peak contention.
+- 00-21 integration items and the AT01-AT50/NFR01-NFR15 ledger are open; some
+  tests are still skipped or depend on real staff/agency samples.
+
+The next freeze requires a committed clean source tree, resolution of each
+open item, approved operational inputs, a complete protected local snapshot,
+and exact-package offline install/recovery plus release-bound acceptance
+evidence. The audit must pass on that exact final-format manifest; a prior
+development bundle cannot stand in for it. No business rule was changed.

@@ -1,0 +1,51 @@
+23.07 — final launch decision, 2026-09-23 (Asia/Riyadh)
+========================================================
+
+DECISION: NOT LAUNCHED. Normal staff access and production business writes
+remain unauthorized. No production firewall, account, Compose or maintenance
+state was changed for this check.
+
+Authority: the requested "Appendix G" was not found in either available
+KNOWLEDGE_BASE.md copy or the repository text search. The available canonical
+gate is docs/release-gate.txt, read with KB §24.2. Do not represent the
+missing appendix as reviewed. If a separate Appendix G exists, attach it and
+reconcile its requirements before approval.
+
+Required launch record (unknown is not a pass):
+  Approved source/release commit: NOT RECORDED. Current checkout HEAD was
+    09c6999eec7d6090ed76e9f8eff1de8e990875ff, with 667 changed/untracked
+    entries at inspection; it is not a frozen, approved release commit.
+  Approved app/web/maintenance image manifest and digests: MISSING.
+  Production host/account and reserved LAN address: NOT APPROVED/RECORDED.
+  Production HTTPS/TLS and approved-client checks: NOT VERIFIED; no local
+    TCP 443 listener was present at inspection.
+  Real catalog, company assets, individual staff accounts: NOT VERIFIED.
+  Last coherent production snapshot ID / Riyadh cutoff: NONE VERIFIED.
+  Proven full production-compatible restore and scheduled backup: NOT VERIFIED.
+  Named operating owner and business/release approvers: MISSING.
+  Riyadh launch time: NOT SET; no launch occurred.
+
+Open objective gates:
+- docs/release-gate.txt remains NOT APPROVED with G01-G10 open items,
+  including AT01-AT50 and NFR01-NFR15 final evidence.
+- docs/evidence/23.05-staff-pilot-preflight.txt: synthetic tests are not
+  staff signoff; backend API contract mismatch, two failed browser cases and
+  skipped environment-specific cases remain.
+- docs/evidence/23.06-first-production-recovery-point.txt: no protected
+  production install/backup config, no approved local Desktop repository, no
+  scheduled account run, no first successful snapshot or restore record.
+- docs/operator-ownership.txt has no named accountable operator/approvers.
+
+The available KB requires real host/LAN/TLS, offline workflow, Arabic PDF,
+10-user/resource, backup-to-new-volume restore, reboot/start, configuration
+and staff acceptance evidence before business use. A development build,
+synthetic browser pass, folder existence or running disposable containers
+does not satisfy these gates.
+
+Reopen decision only after every mandatory gate is evidenced and signed by
+the named human approvers. Record the frozen release commit and image hashes,
+host/LAN/TLS identity, verified restic snapshot ID and cutoff, scheduled-run
+result, tested restore, operator assignment and exact Riyadh opening time.
+Then enable only the already-tested staff roles/routes; do not relax state or
+ownership guards. Record incidents via supported commands and logs, never
+through direct changes to locked financial/task rows.

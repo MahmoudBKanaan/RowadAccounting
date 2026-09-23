@@ -1,0 +1,58 @@
+{
+  "manifestVersion": 1,
+  "status": "BUILD_ONLY_NOT_APPROVED",
+  "targetPlatform": "linux/amd64",
+  "source": {
+    "commit": null,
+    "workingTreeClean": null,
+    "knowledgeBaseSha256": null
+  },
+  "operatorHandover": {
+    "installGuide": null,
+    "startupGuide": null,
+    "previousKnownGoodReleaseId": null,
+    "previousKnownGoodManifestSha256": null,
+    "hostOperator": null,
+    "secondOperatorDisposableInstallVerified": false,
+    "observedRebootDowntimeSeconds": null
+  },
+  "tools": {
+    "java": null,
+    "maven": null,
+    "node": null,
+    "npm": null
+  },
+  "dependencies": {
+    "backendEmbeddedLibraries": [],
+    "frontendPackages": [],
+    "browserTestPackages": []
+  },
+  "schema": {
+    "latestVersion": null,
+    "migrations": []
+  },
+  "developmentBaseImages": [],
+  "productionImages": [],
+  "maintenanceTools": {
+    "postgresMajor": null,
+    "postgresClientVersion": null,
+    "resticVersion": null,
+    "linuxImageBuildContext": null,
+    "linuxRestic": null,
+    "windowsRestic": null,
+    "windowsPostgresBin": null,
+    "imageBuiltAndExported": false
+  },
+  "imageExportStatus": "NOT_STARTED",
+  "runtimeAssets": {
+    "fonts": [],
+    "sounds": [],
+    "logos": [],
+    "rendererExecutable": null,
+    "rendererHelperJar": null,
+    "rendererVersion": null,
+    "gaps": []
+  },
+  "testEvidence": [],
+  "artifacts": []
+}

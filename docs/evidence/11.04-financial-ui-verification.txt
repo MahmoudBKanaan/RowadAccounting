@@ -1,0 +1,46 @@
+11.04 Arabic payment, receipt and refund UI verification
+========================================================
+Date: 2026-09-22
+
+Scope
+-----
+The cashier's pending-order action confirms the complete saved server total
+already received outside the application. The protected manager's paid-order
+action records the complete original payment as refunded, with only an
+optional note. Existing authorized receipts become printable through the
+read-only authenticated PDF route only when the render status is READY.
+
+Checks and outcomes
+-------------------
+1. deployment/scripts/test.ps1 -FreshDatabase
+   Backend: 214 tests, 0 failures, 0 errors, 1 skipped.
+   Frontend: 24 tests passed; typecheck, production build and bundle check
+   passed. This run's browser phase stopped before test execution because
+   of a syntax error in the new browser spec. The spec was corrected.
+   Evidence: tests/evidence/20260922-214618-5278a8e1/backend.log,
+   frontend-test.log, frontend-typecheck.log, frontend-build.log and
+   frontend-bundle.log.
+2. deployment/scripts/test.ps1 -BrowserOnly
+   21/22 browser cases passed. One older refund test used an ambiguous exact
+   text locator after the detail added a second visible refund label. The
+   locator was narrowed to the status badge. The financial-actions case
+   itself passed, including a simulated lost payment response and identical
+   idempotency key on explicit reconciliation.
+   Evidence: tests/evidence/20260922-215610-dffaa9a1/browser-test.log.
+3. deployment/scripts/test.ps1 -BrowserOnly
+   22/22 browser cases passed over the disposable PostgreSQL and local HTTPS
+   service. The new financial-actions case confirms role/state-gated actions,
+   exact amount and external-action warnings, same-key payment reconciliation,
+   refreshed PAID and REFUNDED detail, preserved receipt identity and the
+   existing READY receipt's authenticated PDF link. The older refund route
+   case also passes with its corrected status locator.
+   Evidence: tests/evidence/20260922-220239-3b10cee9/summary.txt,
+   browser-test.log and browser-junit.xml.
+
+Limits
+------
+The READY receipt status in the new browser UI test is a controlled render
+response; backend document rendering and PDF reads have separate integration
+and browser coverage. No physical printer, actual cash movement or production
+staff account was exercised. These UI commands record external financial
+actions; they do not transfer funds.

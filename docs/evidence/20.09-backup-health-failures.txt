@@ -1,0 +1,46 @@
+20.09 backup health and failure scenarios — 2026-09-23
+
+Status/UI:
+- BackupStatusManifest computes lastSuccessAgeSeconds from the actual
+  lastSuccessfulAtUtc, not from lastAttemptAtUtc. Its overdue threshold is
+  strictly greater than 26 hours. A failed attempt preserves the true age.
+- The protected Arabic manager operations page shows that age alongside the
+  actual last-success time, latest attempt, failure and overdue warning.
+- BackupStatusManifestTests passed the exact 26-hour boundary, failed-attempt
+  age preservation, incomplete snapshot rejection and restore separation.
+  Frontend build and typecheck passed. The manager failure-state Playwright
+  fixture was added but not run against a live service in this check.
+
+Disposable failure coverage:
+- tests/release/backup-status-restic.Tests.ps1 passed: after a good snapshot,
+  a rejected second success ID, a missing restic secret and an unreachable
+  Docker engine left the prior snapshot identity and cutoff intact. A restic
+  dump read back its original file bytes, and repository listing still showed
+  exactly the prior generation. The failed attempt did not invoke retention.
+- 20.02 preflight evidence covers an oversized disk-reserve requirement,
+  missing credential, stopped database and overlapping attempt while keeping
+  the prior success record. The current 20.02 regression had one later
+  timing-sensitive mutex assertion failure; it is not claimed green here.
+- 20.07 disposable barrier evidence covers a killed host process, an active
+  labeled reader, unexpired stale lease and app restart. Writes stayed blocked
+  until the guarded recovery verified owner, reader absence and expiry.
+
+Measured local snapshot proxy (tests/evidence/backup/duration-probe.json):
+- 96 MiB of random-byte, incompressible design-file proxies in two files;
+  then an 8 MiB in-place change. Initial restic command 16.352 s, incremental
+  7.745 s. Repository bytes 100,680,617 then 109,536,050; growth 8,855,433.
+  After the 14/8/12 retention + prune run, bytes remained 109,536,050;
+  reclaimed bytes 0 for this small two-snapshot fixture. These are observed
+  bytes and timings, not a production capacity projection.
+
+Open before DONE:
+- The actual app write-pause interval (quiesce through safe release) was not
+  measured with realistic installed data. The local timing probe had no app
+  lease, dump, database size or full referenced upload set.
+- Mid-command pg_dump and restic interruption with a complete generation,
+  followed by live authenticated writes resuming under the safe lease, still
+  needs a disposable end-to-end integration run. Existing 20.07 evidence
+  killed a file-copy hold, not the real dump or restic reader.
+- No approved non-OneDrive Desktop repository, protected production config,
+  actual scheduled run or monthly full restore drill exists here. Automatic
+  coherent backups therefore cannot be declared verified.

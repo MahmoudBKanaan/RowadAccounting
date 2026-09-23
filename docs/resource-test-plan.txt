@@ -1,0 +1,110 @@
+ROWAD 18.04 RESOURCE STARTING BUDGET AND HOST TEST PLAN
+==================================================
+Prepared: 2026-09-23. Authority: KB §18.2, NFR12 and AT49.
+Status: CONFIGURED STARTING VALUES; LIVE CAPACITY TEST BLOCKED.
+
+Starting configuration
+----------------------
+Production Compose caps app at 1792 MiB (parent JVM, renderer JVM, Chromium,
+Node and native memory together), db at 768 MiB and web at 128 MiB. A future
+one-shot maintenance/backup container or process is budgeted at about 256 MiB
+while running; it is not a fourth long-running service and is not yet defined.
+Its launcher must enforce `mem_limit: 256m` (or an equivalent one-shot Docker
+memory limit) before use and may need revision after
+backup profiling. App JVM starts -Xms128m/-Xmx512m in the pinned app image;
+the heap is only part of the 1792 MiB ceiling.
+
+Database starts max_connections=40, shared_buffers=128MB, work_mem=2MB and
+maintenance_work_mem=64MB. The app Hikari maximum pool is 10, both in the
+application default and production Compose. work_mem is per sort/hash operation,
+not a total process cap; 2MB is a conservative starting value, not a measured
+optimum. fsync, synchronous_commit and full_page_writes remain on.
+
+The pending KB WSL setting is 4GB memory, 2 processors and 1GB swap, applied
+only after a supported hosting account/WSL setup is approved. It is not active
+on this host. Normal service limits total 2688 MiB; adding the 256 MiB
+maintenance trial yields 2944 MiB, leaving 1152 MiB inside a 4096 MiB WSL
+cap for WSL/kernel, Docker Linux processes and filesystem cache. Windows-side
+Docker Desktop memory and other host activity are outside that arithmetic.
+Swap is not counted as spare physical RAM.
+
+Optional CPU trial: deployment/compose.cpu-trial.yaml sets app 0.45, db 0.20,
+web 0.05 CPU units only when explicitly included with the production file.
+The 0.70-core sum is 17.5% of four logical host processors before Windows,
+WSL, Docker, backup and design-work overhead. It is not a guarantee that
+whole-host CPU stays at 20%. Do not freeze those quotas before latency tests.
+
+Prerequisites for a valid measurement
+-------------------------------------
+1. Clear the supported Windows/WSL/Docker host gate, verify Linux/amd64 engine,
+   load approved image digests, and provision the external rowad_pgdata volume.
+2. Apply the pending 4GB/2-processor/1GB WSL setting to the approved hosting
+   account only during an authorized maintenance window. Record the effective
+   setting after restart. Do not interrupt real jobs to run this test.
+3. Start the actual Compose stack with protected credentials/configuration and
+   verified readiness. Use disposable but realistic data for destructive load
+   and backup/restore tests. Keep production data untouched by test fixtures.
+4. Record physical/usable memory, free disk, Windows build, Docker/Compose/WSL
+   versions, image digests, app commit, DB settings and active design program.
+
+Run matrix (at least 15 minutes each after warm-up)
+---------------------------------------------------
+A. Idle Windows/design baseline, then idle healthy ROWAD stack.
+B. Ordinary work: ten authenticated clients with representative order,
+   catalog, task, upload and report reads/writes against realistic history.
+C. PDF peak: one serialized Arabic document render, then the largest permitted
+   realistic report export and a 100 MB streamed upload; record each separately.
+D. Backup peak: consistent DB dump plus task-file/recovery-config snapshot under
+   the future one-shot maintenance process, including retention/cleanup work.
+E. Combined peak: ordinary clients + PDF or backup + representative Illustrator
+   design work on the host. Do not assume merely opening Illustrator is enough.
+F. Repeat B-E without, then with, the optional CPU trial override. If quotas
+   slow PDF/backup or normal work, record that result and do not retain them.
+
+Measurements and evidence per run
+---------------------------------
+- Capture Windows total CPU and available physical memory once per second.
+  Record idle and peak median/p95/maximum, not a single point sample. Windows
+  total counters are the whole-host result and include virtualization overhead.
+  A PowerShell starting capture is:
+    Get-Counter '\Processor(_Total)\% Processor Time','\Memory\Available MBytes' -SampleInterval 1 -MaxSamples 900
+- Record Docker Desktop/WSL/Vmmem process working set and CPU deltas, Docker
+  container memory/CPU/restarts/OOM, WSL effective memory/swap/page pressure,
+  PostgreSQL connections and temp-file spill, DB and app log errors, disk I/O
+  latency and remaining local free space. Use container stats for attribution;
+  do not add them to Windows totals, which would double count memory/CPU.
+  Run `docker stats --no-stream` at each phase boundary and sample it during
+  peaks; use `docker inspect` for OOM/restart counts and verify Linux memory
+  pressure/swap from the running WSL instance.
+- Record ordinary request latency, queue time and end-to-end PDF/backup
+  completion, plus any timeouts, refused connections, OOM kills or restart
+  loops. Compare with the same work without CPU quotas and with the design
+  program's own responsiveness. Include the backup process in host totals.
+- Check SHOW max_connections/shared_buffers/work_mem/maintenance_work_mem/
+  fsync/synchronous_commit/full_page_writes inside PostgreSQL and Hikari max
+  pool from the running app configuration. Preserve the exact commands and
+  redacted outputs with test timestamps and image digests.
+- Repeat the combined peak while WAN is disconnected but LAN works. Normal
+  operation must not make a runtime download or external license request.
+
+Decision rule
+-------------
+Pass only after ordinary, PDF, backup and combined design-work runs finish
+without data loss, OOM/restart loops or unacceptable response/finish times;
+record measured host CPU/RAM against the approximate 20% objective. If Windows
+total use, WSL pressure or design latency exceeds the agreed operating margin,
+mark a capacity blocker and propose a measured memory/CPU/workload change.
+Keep durability settings enabled. Any tuned values go into versioned Compose,
+application settings and this record, followed by a repeat of the same matrix.
+
+Current observation / blocker
+-----------------------------
+At this turn, Docker Compose CLI is v5.5.1 but dockerDesktopLinuxEngine is not
+reachable. WSL reports docker-desktop as its default distro and version 2;
+effective WSL resource limits and any Linux workload cannot be inspected.
+Windows reported 24472.6 MiB usable, 12182.9 MiB free at one read. Five
+one-second samples showed available memory 12067-12143 MiB and total CPU
+91.44-100%. These samples are a busy-host baseline only; they are not an
+application resource measurement or proof of a sustained 20% target. No
+ordinary/PDF/backup/container/design-work peak ran. Capacity is therefore an
+explicit unresolved release blocker rather than a claimed pass.

@@ -1,0 +1,45 @@
+10.06 authenticated PDF reads and printing — 2026-09-22
+
+Implemented:
+- GET /api/v1/invoices/{id}/pdf and /api/v1/receipts/{id}/pdf query only
+  existing cached PostgreSQL PDF bytes. Each GET checks current session,
+  document.print own/all grant and the original sales-order creator in SQL.
+  A guessed or already-known URL provides no bypass. Neither service nor
+  controller depends on issue, payment, numbering, renderer or job mutation.
+- READY returns the identical cached PDF with no-store, inline PDF content
+  type/disposition, nosniff and same-origin resource policy. Missing or
+  inaccessible IDs return 404; no document-print grant returns 403; pending
+  and failed caches return documented Arabic 409 codes.
+- The order page opens the authenticated URL in a new tab only when READY.
+  Before issuance, invoice print is disabled; before a receipt exists, its
+  print button is disabled. Normal browser/PDF-viewer printing is used; the
+  app makes no claim that physical printing succeeded.
+
+Verification:
+- Disposable PostgreSQL invoice/receipt tests check pending/failed/ready
+  responses, repeated identical bytes, owner/all/technician boundaries,
+  unchanged document number/HTML, no pre-issuance invoice or sequence use,
+  no second payment, and read-only HTTP response headers.
+- HTTPS test checks anonymous/revoked 401 and authenticated missing-ID 404,
+  proving the PDF routes reach the scoped handler rather than denyAll.
+- Browser test checks pre-issuance disabled print controls and an issued/READY
+  print link points only to the authenticated PDF GET route.
+- The fresh full-suite run at
+  tests/evidence/20260922-191751-16ad8398 ran 197 backend tests
+  (0 failures, 1 expected skip), 24 frontend tests, a successful
+  production bundle/package build, and 15/16 browser tests. The last,
+  unrelated users.spec.mjs browser test hit its 30-second timeout.
+  It passed alone on immediate rerun in 5.9 seconds (8.0 seconds total).
+  The PDF browser test orders-page.spec.ts passed in the full run.
+- After the final financial-invariance assertions were added, all 9
+  DocumentSnapshotIntegrationTests passed again against the marked
+  disposable PostgreSQL cluster. XML:
+  tests/evidence/10.06-targeted-20260922/TEST-com.rowad.documents.DocumentSnapshotIntegrationTests.xml
+
+Open verification:
+- A user must still exercise actual browser PDF-viewer print, cancel and
+  workstation printer-failure behavior on the intended LAN browsers/host.
+  The application has no print command that could alter financial state, but
+  a native printer dialog cannot be asserted by the current automated suite.
+- Linux/WAN-disconnected deployment remains an earlier host verification
+  gap; this read-only slice does not claim that host is operational.

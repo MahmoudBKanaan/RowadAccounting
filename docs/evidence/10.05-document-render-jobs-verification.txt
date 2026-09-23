@@ -1,0 +1,48 @@
+10.05 durable document rendering — 2026-09-22
+
+Implemented:
+- PostgreSQL SKIP LOCKED claim of due PENDING/RETRY or expired RUNNING jobs.
+  Claim token, worker ID, 180-second lease and attempt count commit before
+  rendering. A stale token cannot write the cache or job outcome.
+- One scheduled local worker uses the retained invoice/receipt snapshot and
+  the 10.04 renderer. Maintenance admission prevents output work during a
+  consistent backup. If the helper is absent, jobs remain pending rather
+  than being consumed into false failures.
+- One transaction persists PDF bytea, SHA-256, READY state and SUCCEEDED job;
+  the existing database guard independently verifies the checksum and limits
+  stored bytes to 10 MB. Failure leaves snapshot/order lock intact and
+  schedules bounded backoff or terminal FAILED.
+- Authenticated, creator-scoped status and explicit same-job retry endpoints
+  for both document types. Failed status returns the exact KB Arabic message.
+  OpenAPI documents five attempts and 5/30/120/600-second backoff.
+- The order detail UI reads scoped invoice render status, shows the exact
+  failure message and offers explicit retry only when the backend says the
+  existing failed job is eligible. An uncertain retry response is reconciled
+  through status rather than treated as a definite failure.
+
+Verification:
+- Disposable PostgreSQL test simulates an expired claim, rejects stale-token
+  success/failure, exhausts automatic retries, resets the same job, persists
+  the cache and verifies original invoice number/HTML/order lock remain.
+- A receipt fixture verifies bytea/checksum persistence and creator/all
+  document scope without changing the payment or historical snapshot.
+- A direct worker test feeds the retained snapshot through the worker to a
+  deterministic test renderer and confirms one cache write and no second
+  document. The test PDF byte fixture validates persistence only.
+- Final fresh-database suite: 195 backend tests (one expected native-renderer
+  skip), 24 frontend tests and 16 browser tests passed:
+    tests/evidence/20260922-185404-b5aa0b46/summary.txt
+- Final targeted worker/document suite: 9 tests passed against the marked
+  disposable PostgreSQL cluster, including the last worker test:
+    tests/evidence/10.05-targeted-20260922/TEST-com.rowad.documents.DocumentSnapshotIntegrationTests.xml
+- After the UI addition, frontend typecheck, 24 unit tests, production build
+  and one bundle-asset check all passed locally. The disposable database
+  server was stopped after the targeted run.
+
+Open boundary:
+- A real OS-level Chromium/app kill during a job and subsequent live restart
+  still require a supported host/runtime exercise. The local Windows machine
+  has no Docker/WSL engine; Linux/WAN-disconnected recovery is unverified.
+- Authenticated PDF download is a later feature and is not represented by the
+  render-status routes. These PDF byte fixtures prove database persistence,
+  not visual validity; actual visual PDF QA is recorded under 10.04.

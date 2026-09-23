@@ -1,0 +1,42 @@
+Instruction 06.01 — RTL layout and updated identity
+Date: 2026-09-22 (Asia/Riyadh)
+
+Result: PARTIAL / BLOCKED ON APPROVED BRAND SOURCE.
+
+Implemented and checked:
+  - frontend/src/app/Layout.tsx is the authenticated RTL shell. It renders
+    text-only "رواد" while approved artwork is unavailable; no old Latin
+    logo, reconstructed monogram or substitute graphic is served.
+  - frontend/src/shared/i18n/ar.ts centralizes the exact vocabulary found in
+    archived KB §§3.2, 10.1 and 12.1. This archived KB has no Appendix A
+    heading/content; source text was not invented or silently rewritten.
+  - frontend/src/shared/styles/tokens.css contains the KB §12.2 UI-only
+    approximate colors and references locally bundled Almarai Regular/Bold.
+    frontend/public/assets/fonts/OFL.txt carries the SIL OFL 1.1 license.
+  - Screen 120px and print 35mm full-logo minimum rules are in CSS for the
+    eventual approved asset, with intrinsic aspect ratio maintained. The
+    exact two-dot-height clear space and approved monochrome variant cannot
+    be verified without LogoSpecs.pdf and the original exports.
+
+Checks actually run:
+  - npm test: 7 passed (includes KB-vocabulary and pending-brand tests).
+  - npm run typecheck: passed.
+  - npm run build: passed.
+  - npm run verify:bundle: passed; HTML/CSS reference only local assets.
+  - deployment/scripts/test.ps1 -BrowserOnly: 5 passed against real local
+    HTTPS/backend/disposable PostgreSQL. Browser asserted lang=ar, dir=rtl,
+    loaded Almarai, indigo header/sidebar, no approved logo element and zero
+    remote HTTP(S) asset requests. No financial production data was used.
+  - Visual review of the manager/users screenshot: RTL navigation and table
+    headers/rows are legible, with no decorative image behind the table.
+
+Durable browser evidence:
+  tests/evidence/20260922-072840-528d57af/summary.txt
+  tests/evidence/20260922-072840-528d57af/browser-test.log
+  tests/evidence/20260922-072840-528d57af/browser-junit.xml
+  tests/evidence/20260922-072840-528d57af/browser-artifacts/06.01-manager-layout.png
+
+Remaining before [x]: owner-supplied LogoSpecs.pdf, approved updated Arabic
+monogram/full-color/full-monochrome originals or exports, recorded approval
+and checksums, exact clear-space measurement, visual logo-size/color/print
+checks, then rerun offline bundle and browser verification.

@@ -1,0 +1,12 @@
+.task-attachments { list-style: none; padding: 0; display: grid; gap: .75rem; }
+.task-attachment { display: flex; align-items: center; gap: 1rem; padding: .75rem;
+  border: 1px solid #d9dee9; border-radius: .6rem; background: #fff; }
+.task-attachment__preview { width: 5rem; height: 5rem; flex: none; display: grid;
+  place-items: center; overflow: hidden; background: #f1f4f9; border-radius: .4rem; }
+.task-attachment__preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.task-attachment__details { min-width: 0; flex: 1; display: grid; gap: .15rem; }
+.task-attachment__name { overflow-wrap: anywhere; }
+.task-attachment__kind, .task-attachment__details small { color: #536078; }
+.task-attachment a { white-space: nowrap; }
+@media (max-width: 40rem) { .task-attachment { flex-wrap: wrap; }
+  .task-attachment a { margin-inline-start: 6rem; } }

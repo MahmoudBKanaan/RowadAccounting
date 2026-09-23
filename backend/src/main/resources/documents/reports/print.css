@@ -1,0 +1,28 @@
+@page{size:A3 landscape;margin:13mm 10mm 17mm;@bottom-center{content:"صفحة " counter(page) " من " counter(pages);font-family:Almarai,sans-serif;font-size:8pt;color:#4d5564}}
+*{box-sizing:border-box}
+html,body{font-family:Almarai,sans-serif;color:#1e293b;background:white}
+body{direction:rtl;font-size:8pt;line-height:1.5;margin:0}
+h1,h2,p{margin:0}
+h1{font-size:17pt;color:#24306b}
+h2{font-size:10pt;margin:4mm 0 1mm;color:#24306b}
+header{border-bottom:1px solid #93a0ba;padding-bottom:3mm}
+header p,footer{color:#475569}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:2mm 5mm;margin:3mm 0}
+.meta div{display:flex;gap:2mm}
+.meta b{min-width:27mm}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5mm 3mm;margin:0}
+dt{font-weight:700}
+dd{margin:0;overflow-wrap:anywhere}
+section{margin:2mm 0}
+table{border-collapse:collapse;width:100%;table-layout:auto}
+thead{display:table-header-group}
+th,td{border:1px solid #cbd5e1;padding:1.2mm;vertical-align:top;text-align:right;overflow-wrap:anywhere}
+th{background:#eef2ff;color:#24306b;font-size:7.4pt;font-weight:700}
+td{font-size:7.2pt}
+tr{break-inside:avoid;page-break-inside:avoid}
+tbody tr:nth-child(even){background:#f8fafc}
+.sequence{width:10mm;white-space:nowrap}
+small{display:block;color:#64748b;font-size:6pt;direction:ltr;text-align:right}
+bdi{unicode-bidi:isolate;white-space:nowrap}
+.part-total{break-inside:avoid}
+footer{margin-top:5mm;padding-top:2mm;border-top:1px solid #cbd5e1;font-size:7pt}

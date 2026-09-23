@@ -1,0 +1,63 @@
+ROWAD 03.03 financial document and event schema verification
+=========================================================
+Date: 2026-09-22 Asia/Riyadh
+Scope: marked disposable native PostgreSQL 17.11 at 127.0.0.1:55435 only.
+No production records, staff accounts, actual invoices or design uploads were used.
+
+Migration numbering:
+  The existing catalog/order migration has Flyway numeric version 3, so
+  V003 would collide with it. This instruction is implemented as
+  backend/src/main/resources/db/migration/V4__documents_and_finance.sql.
+  Previously applied migration files were not changed.
+
+Final command:
+  .\deployment\scripts\test.ps1 -FreshDatabase
+  Status: PASSED
+  Full logs and JUnit XML: tests/evidence/20260922-012702-f25ba692/
+  Backend: 31 tests; 0 failures, errors or skips, including 7 dedicated
+  FinancialMigrationTests and 8 catalog/order regression tests. Flyway
+  applied V1-V4 to an empty marked disposable PostgreSQL database and
+  Hibernate validated the entity mappings. Frontend tests (2), typecheck,
+  production build, bundle check (1) and four-context synthetic browser
+  smoke test (1) passed. The local PostgreSQL server was stopped afterward.
+
+Verified financial constraints and behavior:
+  - One invoice per order and one distinct I-######## invoice number; one
+    payment per order, one full refund per order/payment, and one receipt
+    per payment/order with a distinct R-######## receipt number.
+    Duplicate invoice and receipt numeric values across separate orders
+    were rejected by the database.
+  - The reciprocal sales_order.invoice_id link resolves to that same order.
+    Receipt issuance can precede an invoice; its invoice reference remains
+    null rather than being backfilled later.
+  - Invoice/receipt actor and versioned logo references, JSON/HTML issue
+    snapshots, template version, and creation time are preserved. Payment
+    and refund rows are insert-only. Actor foreign keys prevent removal of
+    referenced users.
+  - Deferred checks reject PAID without payment/receipt and REFUNDED without
+    a full matching refund. Payment/refund NUMERIC(16,2) net/VAT/gross
+    amounts must match the order and original payment respectively.
+  - An issued document's identity/snapshot cannot be edited or deleted;
+    only bounded PDF render-cache columns can change before READY. READY
+    requires nonempty bytea, matching SHA-256, and render time. Once READY,
+    the PDF cannot be replaced. The database's 10,000,000-byte PDF cap is
+    provisional implementation default I009, not a KB-prescribed limit.
+  - Runtime role can insert/read events but not delete payments or alter
+    invoice snapshots; only renderer cache columns are updateable.
+
+Earlier fresh-database runs failed while extending the tests: legacy 03.02
+fixtures did not include payment/receipt rows, and the new before-update
+document trigger initially compared a generated number and then referenced
+receipt-only columns in an invoice expression. The fixtures and guard were
+corrected; the final fresh run above passed. Failed-run evidence remains in
+tests/evidence/20260922-011948-f627e8bc/,
+tests/evidence/20260922-012229-f560a97f/ and
+tests/evidence/20260922-012321-61d96e48/ for audit.
+
+Boundaries: this is schema/mapping verification, not a live financial workflow.
+No invoice/payment/refund/PDF API, actual Arabic PDF renderer, service-level
+idempotency, authorization or authenticated browser acceptance is released.
+The PDF bytea test uses a small synthetic payload and checksum, not a real
+rendered 100-line Arabic invoice. All real business and recovery gates remain.
+The archived KB SHA-256 remains
+BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07.

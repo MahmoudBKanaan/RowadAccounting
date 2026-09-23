@@ -1,0 +1,112 @@
+دليل تثبيت رواد المحلي — 19.06 (مسودة مقيدة، 2026-09-23)
+=======================================================
+
+الحد الحالي: نجح اختبار شكل التطبيق على مشروع Docker معزول (18.08)، ونجح
+اختبار فحص المُثبّت قبل تغيير البيانات (19.02). لم يُنفّذ تثبيت كامل بواسطة
+مشغّل ثانٍ، ولم تُعتمد حزمة FINAL أو حساب الاستضافة أو شهادة الإنتاج أو النسخ
+والاستعادة. لذلك لا يُسمح باستخدام هذه الخطوات لبيانات مالية حقيقية حتى يوقع
+المخوّلون بوابة docs/release-gate.txt. لا تخلط الحزمة التجريبية release/out
+مع حزمة صور إنتاجية معتمدة.
+
+المسؤول والمواضع
+-----------------
+يسجل المالك في docs/operator-ownership.txt اسم مشغّل Windows، المطور، معتمد
+الإعداد/الإصدار وشاهد الاستعادة وأرقام الاتصال. يستخدم المشغّل حساب Windows
+مخصصاً للاستضافة ثم يقفل جلسته، ولا يعتمد على تسجيل دخول تلقائي بكلمة مرور.
+المواضع المقصودة: C:\RowadData للبيانات والإعدادات والأسرار والسجلات؛
+C:\RowadApp\releases\<release-id> لحزمة غير متزامنة مع السحابة؛ ومجلد
+Desktop المحلي الفعلي لحفظ restic، وليس Desktop الواقع تحت OneDrive.
+لا تضع أسراراً أو ملفات عمل في Git أو الحزمة أو على أجهزة العملاء.
+
+قبل التثبيت — يتطلب قراراً واعتماداً
+------------------------------------
+1. أثبت دعم Windows/WSL 2/Docker Linux amd64 على المضيف، تطبيق سقف WSL
+   ووقت الرياض، سياسة عدم النوم، حجز 192.168.1.3/24 على شبكة Private، وعدم
+   توجيه المنفذ 443 من الإنترنت. راجع docs/host-check.txt و
+   docs/startup-observations.txt. هذه البنود غير مكتملة حالياً.
+2. احتفظ بالحزمة السابقة المعروفة النجاح كاملة تحت معرّف إصدار مختلف في
+   C:\RowadApp\releases، مع manifest.json وأرشيفات images و
+   handover/source-and-lockfiles.zip وبصماتها. لا تحذفها عند نقل الإصدار
+   الجديد. احتفظ كذلك بمرجع commit المصدر المعلن في manifest وبكائناته
+   محلياً إذا توفر أرشيف Git مع الإصدار؛ إن كانت الشجرة غير نظيفة، لا تصف
+   commit وحده بأنه مصدر الحزمة. احتفظ بنسخة بيانات متسقة منفصلة؛ أرشيف
+   Docker لا يحتوي قاعدة البيانات أو الملفات المركبة.
+3. سلّم نسخة الإصدار الجديد إلى C:\RowadApp\releases\<release-id> على
+   قرص محلي محمي. تأكد أن manifest.status يساوي FINAL_PENDING_APPROVAL،
+   وأن missingFinal فارغة، وأن كل اعتماد إنتاجي سُجل خارج الحزمة. في
+   PowerShell 7 من حساب المخوّل، استبدل <release-id> فقط بعد اعتماد قيمته:
+
+     $bundle = 'C:\RowadApp\releases\<release-id>'
+     pwsh -NoProfile -File "$bundle\inventory\deployment\scripts\package-release.ps1" -VerifyOnly -BundlePath $bundle
+     Get-FileHash -Algorithm SHA256 -LiteralPath "$bundle\manifest.json"
+
+   قارن البصمة بقيمة وافق عليها المسؤول عبر قناة مستقلة، لا بقيمة نسختها
+   من الحزمة نفسها. يتحقق الأمر الأول من جرد الملفات وصورها وبصماتها؛
+   لا يشغّل التطبيق ولا يصلح الحزمة المعدلة. فُحص أرشيف commit بأمر
+   `git bundle verify` على جهاز التحضير؛ لا يلزم تثبيت Git على مضيف التشغيل.
+4. أنشئ C:\RowadData محلياً بصلاحيات المشغّل وSYSTEM/Administrators فقط.
+   بعد فحص ACL، نفّذ أداة التجهيز مرة واحدة على موضع فارغ؛ ترفض الكتابة
+   فوق ملفات موجودة:
+
+     pwsh -NoProfile -File "$bundle\inventory\deployment\scripts\Initialize-ProductionHostFiles.ps1"
+
+   سيحتاج حساب الاستضافة/النسخ المعتمد إلى الحقوق المحددة لاحقاً، لا منحاً
+   عاماً لـ Everyone. وافق على إعداد الشركة والشعار والأسعار والمستخدمين.
+5. بعد تحقق حجز IP، أنشئ الشهادة المحلية ثم قاعدة الجدار الناري من جلسة
+   مسؤول مرتفعة، وبعد فحص الشبكة/الموجّه. هذان الأمران لا يُنفذان بمجرد
+   توفر الملف، بل بعد الموافقة البشرية على عنوان الشبكة:
+
+     pwsh -NoProfile -File "$bundle\inventory\deployment\scripts\New-ProductionTls.ps1" -ReservedIp 192.168.1.3 -ReservationVerified
+     pwsh -NoProfile -File "$bundle\inventory\deployment\scripts\Set-ProductionFirewall.ps1" -LanAndRouterVerified
+
+   تحفظ CA الخاصة في C:\RowadData\secrets\pki-ca
+   والخادم في secrets\tls-server، والعامة في config\pki-public. خزّن كلمة
+   استرداد CA في سجل منفصل. راجع
+   docs/client-trust-ar.txt لتثبيت شهادة CA العامة فقط على الأجهزة المعتمدة؛
+   لا تتجاوز تحذير المتصفح ولا تنقل مفتاح CA أو مفتاح الخادم إليها.
+
+فحص المُثبّت والتثبيت الأول — لا يُستخدم على بيانات حية قبل الاعتماد
+---------------------------------------------------------------------
+انسخ inventory\deployment\templates\setup.config.example.json إلى ملف
+محمي خارج الحزمة، مثلاً C:\RowadData\config\setup.config.json. املأ
+bundlePath، approvedManifestSha256 المستقلة، Desktop المحلي الفعلي، اسم
+المدير المعتمد والعنوان/المسارات المعتمدة؛ لا تضع كلمات مرور في JSON.
+المثال يحوي مواضع REPLACE_WITH ولا يصلح للتنفيذ كما هو. ثم:
+
+  $setup = "$bundle\inventory\deployment\scripts\setup.ps1"
+  $config = 'C:\RowadData\config\setup.config.json'
+  pwsh -NoProfile -File $setup -ConfigPath $config -PreflightOnly
+  pwsh -NoProfile -File $setup -ConfigPath $config
+
+تتحقق preflight من سلامة الحزمة، البصمة المعتمدة، الشهادة، الشبكة، السعة
+والمواضع المحمية دون إنشاء حجم قاعدة بيانات. التثبيت الأول، إن سمحت جميع
+الشروط، يحمّل الصور المحلية من الحزمة، ينشئ rowad_pgdata، يهيئ الأدوار،
+يشغّل Flyway والخدمات، ويكتب سجل التثبيت في
+C:\RowadData\config\installation.json. لا تشغّل الأمر الثاني إن كان حجم
+قاعدة/ملفات عمل موجودة بلا سجل مطابق؛ أوقف التنفيذ واطلب مراجعة استعادة.
+كلمة مرور المدير الأولية تُقرأ محلياً فقط من الملف المحمي
+C:\RowadData\secrets\manager-initial.txt ويغيّرها المدير فوراً؛ لا ترسلها
+في بريد أو تذكرة ولا تعيد تنفيذ bootstrap للحصول على كلمة جديدة.
+
+التحقق والتسليم
+----------------
+توقع ملفي C:\RowadData\config\release\compose.yaml وproduction.env.
+لا تنشر production.env. يراجع المشغّل حالة db/app/web عبر خطوات
+docs/startup-ar.txt، ثم يختبر HTTPS من عميل موثوق على
+https://192.168.1.3/ وتسجيل الدخول والحفظ التجريبي وPDF. يجب إغلاق
+5432/8080/9090 عن LAN. يسجل المشغّل الثاني الحساب والخطوات والنتيجة،
+وأي اختلاف في المسارات أو زمن البدء. يجب أن تظل هذه الخطوة «غير مجربة»
+إلى أن تتوفر حزمة نهائية ونسخة قابلة للإتلاف ويعيدها مشغّل مستقل فعلاً.
+لا يُستعاض عن نجاح التثبيت بوجود سياسة restart: unless-stopped.
+
+موقع أدوات النسخ/الاستعادة
+--------------------------
+داخل الحزمة: inventory\deployment\scripts\backup.ps1 و
+Invoke-MaintenanceTool.ps1، وimages\maintenance.tar، و
+runtime\maintenance\restic.exe وruntime\maintenance\windows-pg17-bin.
+قد يختلف ترتيب runtime بعد الحزم؛ اقرأ manifest.json ولا تخمّن موضع أداة.
+يتيح backup.ps1 تهيئة مستودع جديد مرة واحدة بعد تحقق Desktop المحلي؛ راجع
+docs/backup-repository-ar.txt. أما النسخ اليومي فيه فما زال حاجزاً تجريبياً
+وليس نسخاً صالحاً، وrestore.ps1 غير
+موجود. لا تجدول النسخ ولا تنفذ استعادة أو تنظيف مستودع حتى يكتمل قسما
+20–21 وتنجح تجربة منفصلة. اقرأ docs/recovery-ar.txt لحدود الاستعادة.

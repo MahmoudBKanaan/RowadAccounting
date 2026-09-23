@@ -1,0 +1,8 @@
+{
+  "expectedWindowsIdentity": "HOST\\RowadHostingAccount",
+  "currentBundlePath": "C:\\RowadApp\\releases\\current-release-id",
+  "candidateBundlePath": "C:\\RowadApp\\releases\\candidate-release-id",
+  "expectedCurrentManifestSha256": "REPLACE_WITH_64_LOWERCASE_HEX",
+  "approvedCandidateManifestSha256": "REPLACE_WITH_64_LOWERCASE_HEX",
+  "expectedSnapshotId": "REPLACE_WITH_64_LOWERCASE_HEX"
+}

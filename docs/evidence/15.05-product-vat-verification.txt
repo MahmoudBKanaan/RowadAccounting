@@ -1,0 +1,34 @@
+15.05 Product/services and internal VAT summary
+Date: 2026-09-23 (Asia/Riyadh)
+
+Scope
+- ProductServiceQuery reads saved line snapshots under creation or issue date,
+  item, category, current order status and creator filters. Totals use only
+  matching lines; quantityByUnit does not add unlike units.
+- InternalVatQuery requires an explicit issue or event date basis. Issue mode
+  selects invoices issued in the period and displays all recorded allocations
+  for that cohort as of the read. Event mode selects invoices touched by
+  payment/refund in the period, displays their original issued values once,
+  and restricts allocations to events in the period. Current issued values
+  exclude refunded invoices and are not reduced by refund events again.
+- The Arabic view identifies the VAT data as internal operational information,
+  not a statutory return.
+
+Verification
+- ReportReadIntegrationTests: two issued 230.00 orders have 400.00 net,
+  60.00 VAT and 460.00 gross; one is paid in September and refunded in
+  October. Original issued remains 400.00 net / 60.00 VAT, recorded paid and
+  refund are each 200.00 net / 30.00 VAT, and current non-refunded issued
+  is 200.00 net / 30.00 VAT. September event allocation contains payment only;
+  October contains refund only. Mixed piece/metre quantities are separate.
+- OrderPositionIntegrationTests: a 10% discounted two-line 207.00 order
+  contributes 103.50 gross / 90.00 net / 13.50 VAT / 11.50 discount when
+  filtered to one matching item, while order-register item filtering returns
+  the whole 207.00 order.
+- ReportControllerTests: both routes dispatch through the guarded report
+  controller and internal VAT rejects a missing date basis.
+- Backend focused suite: ReportReadIntegrationTests,
+  OrderPositionIntegrationTests and ReportControllerTests passed 9/9 against
+  the marked disposable PostgreSQL 17.11 test cluster. The expanded filter
+  fixture passed its 4/4 integration-test rerun.
+- Frontend TypeScript typecheck: PASS. Vite production build: PASS.

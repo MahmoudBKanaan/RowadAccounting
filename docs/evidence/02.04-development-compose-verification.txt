@@ -1,0 +1,61 @@
+02.04 development Compose verification — 2026-09-22 Asia/Riyadh
+==============================================================
+
+Scope: source-level development configuration only. This is not a production
+deployment test or an AT/NFR acceptance result.
+
+Primary documentation checked online on 2026-09-22:
+  Compose health-gated startup:
+    https://docs.docker.com/compose/how-tos/startup-order/
+  Compose --env-file interpolation:
+    https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/
+  Published-port host binding:
+    https://docs.docker.com/reference/compose-file/services/
+  Compose bridge networking:
+    https://docs.docker.com/compose/how-tos/networking/
+  Image manifests: Docker Hub registry V2 API for library/postgres,
+    library/eclipse-temurin and library/nginx. Exact digest results are in
+    docs/toolchain-lock.txt. Metadata retrieval is not an image pull/run.
+
+Checks actually performed:
+  1. Parsed deployment/compose.dev.yaml using cached SnakeYAML 2.6 with
+     duplicate keys disallowed. Top-level keys were [name, services, networks,
+     volumes]; services were [db, app, web]. Result: PASS for YAML syntax.
+     This does NOT replace `docker compose config --quiet` validation.
+  2. Inspected Compose and Nginx source: the only `ports:` entry is
+     `127.0.0.1:8443:8443`; db and app have no published ports. App's container
+     environment overrides dev bind address to 0.0.0.0 inside its project
+     network only, while production application-prod.yml remains unchanged.
+     Its management address stays 127.0.0.1 inside the app container. Nginx
+     routes `/api/` to app:8080 without rewriting the prefix. Result: PASS
+     for static isolation configuration, runtime binding UNVERIFIED.
+  3. Named volumes resolve under fixed project `rowad-dev` to
+     `rowad-dev_pgdata` and `rowad-dev_uploads`. The Compose file has no
+     `rowad_pgdata` or `C:\RowadData` reference, and its documented `down`
+     command has no `--volumes`. Result: PASS for source-level separation,
+     actual Docker resource identity UNVERIFIED.
+  4. Ran deployment/scripts/New-DevCertificate.ps1 in disposable
+     C:\RowadBuildCache\disposable\rowad-dev-cert-02-04. Loaded the PEM
+     certificate and private key with .NET. Subject CN=localhost;
+     HasPrivateKey=True; SAN DNS=localhost, IP=127.0.0.1; expiration
+     2026-10-22 00:04:53Z. Result: PASS. This generated key is test-only,
+     outside the repository, and was not trusted as a production CA.
+  5. `git check-ignore -v` showed `deployment/templates/dev.env.example`
+     explicitly unignored, while `deployment/templates/dev.env` and
+     `deployment/dev-data/certs/localhost.key` are ignored. Result: PASS.
+  6. `git diff --check` found no whitespace errors. Git emitted only the
+     existing Windows LF/CRLF working-copy warnings.
+
+Not performed:
+  - Docker/Compose command execution: binaries absent on this host.
+  - PostgreSQL container initialization, app readiness inside the image,
+    Nginx `nginx -t`, HTTPS curl, Secure-cookie browser flow, and resource
+    deletion/shutdown behavior. These require the resolved supported host
+    and are acceptance blockers, not passing checks.
+
+Required continuation after 01.01-01.03 host clearance:
+  Use the exact commands in deployment/README.md. Capture `docker compose
+  config --quiet`, `up -d --wait`, `ps`, Nginx/app/db logs, HTTPS shell response,
+  proxied deny-all API response, and readiness/DB migration state. Verify only
+  `rowad-dev` resources are affected by `down`, with no production resources
+  mounted or removed. Do not mark 02.04 [x] before this evidence exists.

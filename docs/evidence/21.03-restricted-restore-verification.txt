@@ -1,0 +1,42 @@
+21.03 — restricted restored-copy verification, 2026-09-23
+========================================================
+
+Status: PARTIAL / NOT A RESTORE DRILL OR PRODUCTION SIGN-OFF.
+
+Implemented:
+- restore.ps1 -VerifyRecovered now routes an exact confirmed snapshot and
+  protected config/destination to the guarded Restore-Host.ps1 -Prepare path.
+  The latter accepts only the approved bundle and selected isolated restore
+  volume and starts only PostgreSQL, not the LAN app/web services.
+- The recorded restore-transient-metadata.sql policy replaces any captured
+  old lease with a fresh, write-blocked RECOVERY marker in the same transaction
+  that removes report jobs, temporary uploads, cleanup jobs and sessions and
+  retries interrupted document jobs. These excluded temporary artifacts are
+  not represented as recovered business files.
+- Preparation checks the restored migration level, manifest counts, every
+  stored invoice/receipt PDF digest, referenced attachment sizes/SHA-256,
+  financial payment/refund/receipt relationships, task lifecycle/identity
+  relationships and four number sequences. An invariant failure leaves the
+  restore blocked.
+- MaintenanceService.release and controlledRecovery reject RECOVERY. A stale
+  captured lease or a generic reader-stopped assertion cannot open writes.
+  A disposable integration test confirms both token-release and generic
+  recovery rejection while reads remain possible.
+
+Verification performed:
+- PowerShell parser: restore.ps1 and Restore-Host.ps1 syntax valid.
+- Offline backend test compilation: passed.
+- Marked loopback disposable PostgreSQL test:
+  MaintenanceBarrierIntegrationTests#capturedRecoveryLeaseCannotBeUnlockedByGenericReaderRecovery
+  passed. No production DB or volume was used.
+
+Still required before 21.03 DONE:
+- No approved final snapshot/bundle, protected production config or isolated
+  restored instance is available. The new script path and business-invariant
+  SQL have not been exercised on an actual restored snapshot.
+- A protected manager login and authorization check against that exact
+  restricted restored copy has not been performed. Do not expose the copy on
+  the LAN or declare it ready for cutover. The independent disposable drill's
+  manager login is useful evidence but is not a substitute for this gate.
+- Review the guarded 21.04 sequence/cutover evidence and operator approval
+  before changing RECOVERY to IDLE on a new production volume.

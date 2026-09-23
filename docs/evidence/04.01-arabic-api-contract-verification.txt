@@ -1,0 +1,55 @@
+Instruction 04.01 — Arabic API contracts and serialization
+Date: 2026-09-22 (Asia/Riyadh)
+
+Source: frozen docs/KNOWLEDGE_BASE.md SHA-256
+BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07
+(rechecked after implementation; unchanged).
+
+Implementation:
+- shared/api holds the four-field Arabic ApiError, request ID filter, MVC
+  exception mapping, security-filter writer, money/quantity/UTC/page DTOs,
+  order/task request projections and OpenApiCatalog. The preexisting
+  OrderNumber continues to serialize as an eight-digit JSON string.
+- shared/validation holds zero-based page/default 25/max 100 parsing,
+  allowlisted order sorting/filters, escaped bound search values, command
+  header grammar, Arabic/Persian mobile normalization, allowed discounts,
+  code-point text bounds and unsafe-control rejection. Ownership predicates
+  and business-state checks remain service work, not query parameters.
+- The Jackson 3 mapper rejects duplicate keys, scalar coercion, unknown
+  fields and trailing JSON. The Arabic error mapper distinguishes malformed
+  400 input from semantically invalid 422 fields, and supports KB statuses
+  401/403/404/409/413/415/429/503 without exposing framework text.
+- docs/openapi.yaml is generated JSON-in-YAML by the offline script from 50
+  Java route definitions and record components. All 38 paths are under
+  /api/v1, all 50 operation IDs are unique, and no public diagnostics appear.
+  Each operation is explicitly planned or blocked-owner-decision. Report
+  routes and disputed catalog/settings/operations administration remain
+  blocked. No business controller was enabled by this step.
+- Generic object responses on not-yet-built business routes are deliberately
+  marked as planned contracts, not assertions of completed response DTOs.
+  The exact order/error/page request and response projections already present
+  are generated from Java records; the test fails if the spec becomes stale.
+
+Final verified run: tests/evidence/20260922-030033-8ecf28c5/
+  summary.txt: PASSED against reset, marked disposable PostgreSQL 17.11.
+  backend.log: 11 migrations validated; 77 tests, 0 failures/errors/skips.
+    ApiContractTests checks exact string serialization, UTC, leading zeroes,
+    Arabic/unsafe text, 400/422 query split, safe bound filter behavior,
+    header grammar, DTO/spec synchronization and blocked routes.
+    ApiExceptionHandlerTests checks Arabic 400/422/404/409/413/415/429/503.
+    ApiSecurityIntegrationTests checks actual HTTP denials and request IDs.
+    Existing schema, sequence and integrity suites remain green.
+  frontend-test.log, frontend-typecheck.log, frontend-build.log,
+    frontend-bundle.log: passed.
+  browser-test.log/browser-junit.xml: one synthetic isolated four-context
+    browser smoke test passed; real login/role browser tests await identity.
+
+OpenAPI structural inspection: 50 operations, 50 distinct operation IDs,
+38 /api/v1 paths, ApiError fields code/message/fieldErrors/requestId,
+OrderNumber pattern ^[0-9]{8}$, MoneyAmount string schema, and reports
+marked blocked-owner-decision. git diff --check had no whitespace errors;
+normal Windows line-ending notices only.
+
+Boundary: this completes the shared contract infrastructure, not business
+CRUD, actor authorization, report policy, uploads or live session workflows.
+The owner must resolve 00.02 before blocked routes can be implemented.

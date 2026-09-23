@@ -1,0 +1,28 @@
+13.02 task list/detail read verification — disposable environment
+Date: 2026-09-23 (Asia/Riyadh)
+
+Only the guarded rowad_test_0205 PostgreSQL database, per-suite isolated
+schema and disposable upload root were used. No live production records were
+queried or changed by these tests.
+
+TaskAttachmentBindingIntegrationTests covers task list/read scope: an
+employee sees only own tasks; seeded cashier, manager and technician see all;
+another employee's guessed task UUID and attached file ID return not found.
+The option filter can match two selected codes while each task appears once
+in rows and totalElements. Status, creator, technician, creation interval,
+display-number search, pagination and personal assigned InProgress filters
+are exercised. Details include saved specifications, option labels, attached
+file references, assignee/start data and version, with only released
+UPDATE/DELETE action hints. Serialized detail contains no order ID or gross
+total. ApiContractTests rejects malformed/unknown task filters and checks
+that docs/openapi.yaml matches generated Java DTO/route definitions.
+TaskAttachmentBindingIntegrationTests passed 17/17 and ApiContractTests passed
+11/11 in the focused disposable run. FileDownloadIntegrationTests passed 8/8:
+the HTTPS route requires a session, returns the scoped task/detail and
+attached file without storage secrets or financial fields, and revocation
+removes access. The task-list HTTPS assertion also checks the returned page
+contains the searched task once.
+
+Limits: no browser task-list screen or real staff/agency-file operation was
+completed in this instruction. The actual Windows/Docker production mount
+remains unverified; this is not a release-gate completion.

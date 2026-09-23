@@ -1,0 +1,75 @@
+11.01 exactly-once whole-order payment verification — 2026-09-22
+
+Implemented boundary
+--------------------
+- POST /api/v1/orders/{id}/payment is an authenticated, CSRF-protected command.
+- The command requires the effective payments.confirm grant. It does not require
+  protected-manager membership; the seeded CASHIER role owns this grant, and the
+  normal approved non-protected grant union/delegation model remains in force.
+- The route accepts no request body. Any amount, payment method, bank reference,
+  deposit, partial-payment or gateway payload is rejected with the Arabic
+  PAYMENT_BODY_NOT_ALLOWED 400 response before the service is invoked.
+- Actor and confirmation time come only from the current server-side session and
+  server clock.
+
+Atomic transaction
+------------------
+- IdempotencyService claims actor + payments.confirm + Idempotency-Key + canonical
+  order target before the business effect. Authorization is rechecked on every
+  replay.
+- PaymentService locks the sales_order row and accepts only PENDING_PAYMENT. It
+  reads the persisted order lines and saved net/VAT/gross values under that lock;
+  it never accepts or recalculates a client payment amount.
+- In that same transaction it inserts one immutable order_payment, creates one
+  retained receipt-v2 snapshot, advances the separate receipt sequence, inserts
+  one receipt, changes the order to PAID/version+1, creates one receipt render job,
+  inserts one ORDER_PAID event, and records the completed idempotency result.
+- The receipt captures the invoice identity only when the order already had an
+  invoice at confirmation time. Payment remains valid without prior issuance.
+- Existing deferred financial constraints make PAID without the matching full
+  payment and receipt uncommittable. The order row lock serializes payment against
+  edit/delete/issue operations, and PAID immediately activates the existing
+  commercial-content guards.
+
+Verification
+------------
+- PaymentIntegrationTests cover a fresh isolated schema on the
+  marked disposable PostgreSQL 17.11 server. Coverage includes whole saved
+  totals, no-invoice and invoice-first receipts, grant/state denial, same-key
+  replay, simultaneous same-key clicks producing one payment/receipt/event, and
+  a forced late event-insert failure rolling back the payment, receipt, PAID
+  state and idempotency claim together.
+- The final targeted rerun passed PaymentIntegrationTests 5/5,
+  PaymentControllerTests 2/2 and ApiContractTests 9/9 (16/16 total).
+- PaymentControllerTests: 2/2 passed, including rejection of all client payment
+  payload fields.
+- ApiContractTests: 9/9 passed and docs/openapi.yaml matches the implemented route
+  and ConfirmedPayment response.
+- Full clean local suite passed: 204 backend tests with zero failures/errors
+  (one unrelated native renderer integration skipped in the ordinary clean-test
+  phase), 24 frontend unit tests, frontend typecheck/build/bundle verification,
+  and the then-current 18 real-HTTPS browser tests.
+- A follow-up real-HTTPS browser suite passed 19/19 after adding payments.spec.ts.
+  It signs in separate employee, cashier and manager sessions; creates a pending
+  employee order; confirms it as the cashier without an invoice; replays the same
+  key; rejects a second key, missing CSRF, manager access and invented payment
+  fields; and reads one PAID order/payment/receipt identity from both allowed
+  scopes.
+- The disposable PostgreSQL server was stopped after each completed runner.
+
+Evidence paths
+--------------
+- tests/evidence/20260922-203606-be2a8836/summary.txt
+- tests/evidence/20260922-203606-be2a8836/TEST-com.rowad.payments.PaymentIntegrationTests.xml
+- tests/evidence/20260922-203606-be2a8836/TEST-com.rowad.payments.PaymentControllerTests.xml
+- tests/evidence/20260922-203606-be2a8836/TEST-com.rowad.shared.api.ApiContractTests.xml
+- tests/evidence/20260922-204652-36925ac1/summary.txt
+- tests/evidence/20260922-204652-36925ac1/browser-junit.xml
+- tests/evidence/11.01-targeted-20260922/
+
+Remaining section boundary
+--------------------------
+- Refund confirmation remains Section 11.02 and is not inferred from payment.
+- Receipt rendering/printing uses the existing durable Section 10 worker and
+  authenticated read-only endpoints; rendering success is intentionally not part
+  of the payment transaction and cannot roll back or duplicate the payment.

@@ -1,0 +1,84 @@
+ROWAD 02.03 FRONTEND VERIFICATION
+=================================
+Date: 2026-09-21 Asia/Riyadh
+Scope: Arabic frontend shell, exact source lock and local browser preview only
+
+Dependency/tooling result
+-------------------------
+- Retained the KB baseline versions React/React DOM 19.3.0, TypeScript 7.0.2
+  and Vite 8.3.0. Exact added versions and checksums are in
+  docs/toolchain-lock.txt. React Router, TanStack Query, React Hook Form, Zod,
+  resolver and Vite React plugin peer ranges were checked against the current
+  npm registry on 2026-09-21 before installation.
+- Instruction 02.03 explicitly requested package-lock.json, so npm 11.17.0
+  superseded the 02.01 pnpm lock. This is I008, a tooling choice rather than
+  an amendment to a KB business rule. Only one current source lock remains.
+- The first npm lock attempt inspected the old pnpm-generated node_modules and
+  produced an oversized lock with pnpm/extraneous entries. That generated
+  dependency tree was moved, not deleted, to the protected disposable cache at
+  C:\RowadBuildCache\disposable\02-03-pnpm-node_modules. The contaminated
+  generated lock was discarded and regenerated cleanly with normal npm peer
+  checks: 78 package entries, zero pnpm paths, zero extraneous entries.
+- Connected npm ci: PASS, 33 packages installed. Offline npm ci using only the
+  prepared protected npm cache: PASS, 33 packages installed. No dependency
+  is installed by the production bundle or at application startup.
+
+Source and asset checks
+-----------------------
+- frontend/index.html is a single document with lang="ar" and dir="rtl".
+  main.tsx mounts one React root. Providers.tsx supplies BrowserRouter and a
+  shared TanStack QueryClientProvider. No business query runs in this shell.
+- Custom displayed text in the home route, navigation, warning and not-found
+  route is Arabic. English identifiers remain only in source/technical paths.
+  The only active navigation link is الرئيسية; unfinished business sections
+  are visibly disabled, including reports, rather than pretending to work.
+- React Hook Form 7.88.0, Zod 4.6.5 and the compatible Zod resolver 5.9.1 are
+  pinned. A reusable Zod helper emits explicit Arabic required/length messages.
+- Almarai Regular/Bold font files and their SIL OFL license were downloaded
+  unchanged from the Google Fonts repository into public/assets/fonts and are
+  bundled locally. Their SHA-256 values are in docs/toolchain-lock.txt.
+- public/assets/logos has no fabricated logo. An approved updated company
+  variant remains missing under docs/setup-inputs.txt. Generic info icon is
+  local; sound folder records that sounds are future work, not remote assets.
+- Vite server.proxy maps /api to 127.0.0.1:8080 in development configuration
+  only. The production build is static; Nginx configuration belongs to the
+  later deployment stage and is not claimed here.
+
+Executed verification
+---------------------
+1. `npm test`: PASS, one Arabic validation test; 0 failures/skips.
+2. `npm run typecheck`: PASS. The first run reported an untyped CSS side-effect
+   import; adding the standard vite/client type reference corrected it.
+3. `npm run build`: PASS; Vite transformed 138 modules and emitted one HTML,
+   local CSS and local JS asset. No Vite server is required to run that bundle.
+4. `npm run verify:bundle`: PASS, one test. Built HTML is ar/rtl; every HTML
+   script/link and CSS url() reference is non-HTTP and its local target exists.
+   Both local Almarai fonts, the font license and generic icon were found.
+5. Vite dev server at 127.0.0.1:5173: HTTP 200. A disposable loopback HTTP
+   probe at 127.0.0.1:8080 received /api/v1/proxy-smoke unchanged via Vite's
+   /api proxy and returned HTTP 200. This tests routing, not the real backend.
+6. Built-bundle preview at 127.0.0.1:4173: root HTTP 200 text/html, local
+   Almarai-Regular.ttf HTTP 200 with 152824 bytes, and SPA fallback for
+   /does-not-exist HTTP 200. A headless Edge screenshot of that route displayed
+   the Arabic "لم نعثر على هذه الصفحة" message and return link.
+7. Headless Edge desktop screenshot at 1440x900 showed the Arabic RTL shell,
+   warning, disabled modules and locally rendered Almarai. Source screenshots:
+   C:\RowadBuildCache\disposable\02-03-shell.png
+   C:\RowadBuildCache\disposable\02-03-notfound.png
+8. Production-preview browser netlog listed the page resources (HTML, JS,
+   CSS, two fonts and icon) at 127.0.0.1:4173. Four asset requests carrying
+   the page's local origin/referer were all local; none used an external host.
+   Edge itself also contacted Microsoft/Google background services, so this
+   was NOT counted as a WAN-disconnected browser acceptance test.
+9. Netstat showed 5173, 4173 and the disposable proxy probe 8080 listening
+   only on 127.0.0.1, not on a LAN wildcard address.
+
+Safety and remaining gates
+--------------------------
+- No production Nginx/HTTPS frontend, authentication, API client, protected
+  report route, business form, invoice or offline staff workflow exists yet.
+- Local asset inspection and browser smoke checks do not prove all future
+  screens are Arabic or that the complete system works without WAN access.
+- Frozen KB SHA-256 remained
+  ba60c4c2ec5803172f5eb7486e7a62812986de98a0e2aa81808ad4e16af62f07.
+- Result: 02.03 React shell PASS; production release NOT APPROVED.

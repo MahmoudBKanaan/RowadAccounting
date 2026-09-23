@@ -1,0 +1,50 @@
+18.06 logs, secrets and Windows mounts — 2026-09-23 (Asia/Riyadh)
+
+Prepared host files under C:\RowadData (outside the source checkout):
+- secrets\app.env: separate randomly generated migration/runtime passwords and
+  a separate maintenance-control token.
+- secrets\postgres-admin-password.txt: separate DB bootstrap/admin secret.
+- secrets\backup-db-password.txt: distinct future backup DB role password.
+- secrets\backup-repository-password.txt: distinct future restic repository
+  password. No backup DB role, restic repository or job was created.
+- config\upload-policy.properties: local copy of the reviewed bundled policy.
+- config\approved-logos.txt: comment-only, no logo approved by the file.
+- logs, status and uploads\multipart-temp directories were created.
+No credential values are in this evidence file or source control. Six values
+were checked in memory: six distinct, each at least 64 characters. Existing
+secret/config files were refused by the setup script rather than overwritten.
+
+ACL inventory: uploads, multipart-temp, reports-temp, config, policy, logos,
+secrets, app.env, all three password files, tls-server, logs, status and
+backup-staging exist. Each enumerated ACL allows only SYSTEM, Administrators
+and DESKTOP-14K1456\mbk73; no ordinary Users/Everyone access was found.
+The named dedicated hosting/backup accounts remain absent, so their minimum
+per-path rights and real container write compatibility cannot yet be proven.
+
+Logging: Compose config rendered with app/db/web and json-file rotation
+max-size=10m, max-file=3 for each service. App's production rolling file now
+uses 10 MB active plus two archives (three files total). Nginx production
+access logging is disabled and critical proxy errors go to rotated stderr.
+PostgreSQL's production command disables statement logging and parameter
+value logging, retaining terse error messages. The app production logger
+records only audited com.rowad events and excludes arbitrary framework
+exception messages. The existing safe failure logger emits identifiers/codes
+rather than request text, SQL or exception messages; current explicit log call
+sites were inspected for data leakage.
+
+Static mount check: app has six declared host mounts (uploads, report temp,
+two individual config files, read-only status, logs); web has only tls-server;
+db has the external database volume plus its separately declared admin secret.
+There is no app/web/db bind to pki-ca, backup password files, Desktop backup
+repository or source checkout. Compose publishes one web port and no app/db
+ports. Protected host files exist at each specified bind source, except the
+server TLS certificate files, which await 18.05 issuance.
+
+Live blockers: Docker Desktop Linux engine is unavailable and approved pinned
+app/web images are not present. No non-root/read-only container startup, PDF
+render, multipart upload, report temp write, status read or TLS read was run.
+The actual Desktop Known Folder is under OneDrive, so a non-cloud Desktop
+backup repository cannot be created without an approved local location.
+Production DB roles have not been created, separate off-host recovery escrow
+for the backup repository password is pending, and the CA/server certificate
+and client trust are still pending 18.05.

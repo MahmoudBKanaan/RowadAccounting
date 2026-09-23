@@ -1,0 +1,34 @@
+10.07 Arabic invoice issuance and separate printing — 2026-09-22
+
+Implemented:
+- The order detail checks effective issue-own/all grants for presentation;
+  the backend still reauthorizes and locks/rechecks issuance transactionally.
+- An explicit confirmation says the required irreversible Arabic sentence
+  and displays the saved server net/VAT/discount/gross totals before POST.
+- The issue POST uses the existing stable in-memory CommandIntent key. After
+  an uncertain response the order is read again and the same key can be
+  explicitly reconciled; no new-key automatic resubmission occurs.
+- The PDF control is a separate authenticated GET link, shown only at READY.
+  Pending, failure and same-job render retry remain visible. No PDF/print
+  control invokes issuance, payment or numbering.
+
+Verification:
+- Frontend typecheck, 24 unit tests and production build passed.
+- A targeted HTTPS integration test proves POST /orders/{id}/invoice reaches
+  the authorized service (404 for an absent ID) while a missing CSRF token
+  is denied. Its 1/1 passing XML is under tests/evidence/10.07-targeted-20260922.
+- Disposable PostgreSQL/HTTPS browser-only follow-up passed 17/17 tests:
+  tests/evidence/20260922-195133-00a007d1/summary.txt and browser-junit.xml.
+  The new invoice-actions.spec.ts test drops the first successful 201 issue
+  response, verifies the exact same key on explicit reconciliation, checks
+  one frozen invoice identity and no payment, then repeats PDF GETs and
+  confirms order status/gross/version are unchanged. orders-page.spec.ts
+  also verifies pre-issuance print disablement and manager read-only scope.
+- A prior browser run exposed a missing Spring Security allowlist route for
+  invoice POST. This was fixed and covered by the targeted HTTPS test; that
+  earlier failed run remains at tests/evidence/20260922-194206-020a95e3.
+
+Open verification:
+- Native browser PDF-viewer print, cancel and printer-failure behavior on
+  intended LAN workstations remains a release-gate manual check. Native OS
+  dialog language is outside application control.

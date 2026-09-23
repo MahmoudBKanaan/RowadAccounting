@@ -1,0 +1,47 @@
+Instruction 09.05 — connected Arabic order editor
+Date: 2026-09-22 (Asia/Riyadh)
+Environment: marked disposable PostgreSQL 17.11 rowad_test_0205 and local
+HTTPS browser service. No live agency records or production volumes used.
+
+Final fresh run: tests/evidence/20260922-144226-9afd1725/summary.txt — PASSED
+Command: .\deployment\scripts\test.ps1 -FreshDatabase
+Backend: 178 tests, 0 failures/errors/skips, including 9 API-contract tests.
+Frontend: 24 tests, 0 failures; typecheck, production build and local asset
+bundle verification passed.
+Browser: 14 real-HTTPS tests passed, including order-editor.spec.ts.
+
+Focused evidence:
+  backend/src/test/java/com/rowad/shared/api/ApiContractTests.java
+  tests/e2e/order-editor.spec.ts
+  tests/evidence/20260922-144226-9afd1725/backend.log
+  tests/evidence/20260922-144226-9afd1725/TEST-com.rowad.shared.api.ApiContractTests.xml
+  tests/evidence/20260922-144226-9afd1725/frontend-test.log
+  tests/evidence/20260922-144226-9afd1725/frontend-typecheck.log
+  tests/evidence/20260922-144226-9afd1725/frontend-build.log
+  tests/evidence/20260922-144226-9afd1725/frontend-bundle.log
+  tests/evidence/20260922-144226-9afd1725/browser-test.log
+  tests/evidence/20260922-144226-9afd1725/browser-junit.xml
+  docs/openapi.yaml
+
+Observed: an employee completed a real two-line CATALOG-mode order in the
+Arabic UI with optional customer/mobile/buyer fields and a line note. A
+server-side invalid quantity preview preserved the entered customer text;
+correcting it restored the authoritative preview. The saved detail showed
+the backend's eight-digit order number and 248.40 SAR gross. The same creator
+edited the pending draft to 144.90 SAR, retaining its number and two lines.
+A separate MANUAL-mode order saved 80.00 SAR gross, 69.57 net, 10.43 VAT,
+zero preset discount and the original 115.00 catalog reference price.
+
+Mode changes cleared incompatible discount/manual-price inputs. The UI has
+no editable catalog-mode price. A saved-line edit preview left the order
+version unchanged, and a manager without owner-edit rights received 403 on
+the direct edit-preview API. Create used an idempotency key; edit used the
+current If-Match version. Detail money and identifiers came from saved API
+responses, not browser-generated totals or temporary order numbers.
+
+The first attempted full run exposed a stale generated API schema; it was
+regenerated. An intermediate browser run exposed Jackson's rejection of an
+omitted primitive preview-only flag; the flag is now optional with false as
+its interpretation. The final fresh run above passed with those corrections.
+Report authorization and target-host deployment remain separate unresolved
+gates; this evidence does not claim the whole system is locally operational.

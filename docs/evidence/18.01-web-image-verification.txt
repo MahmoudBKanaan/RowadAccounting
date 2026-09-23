@@ -1,0 +1,48 @@
+18.01 production web image — local build verification, 2026-09-23
+
+Build inputs
+- frontend/package-lock.json and .npmrc (save-exact, engine-strict).
+- Pinned local Node 24.19.0/npm 11.17.0 with offline npm ci cache.
+- frontend/dist built with Vite; bundle verification checked Arabic RTL HTML,
+  local referenced HTML/CSS assets, fonts and no remote asset URLs.
+- deployment/web.Dockerfile uses the recorded Nginx 1.28.0-alpine OCI digest.
+  Only web/ and deployment/production.conf are copied from the generated
+  context. No npm, Maven, source bind, build command or online asset request
+  runs at container startup.
+
+Results
+- npm ci --offline: passed (33 packages); typecheck, production build and
+  verify:bundle: passed (1 bundle test).
+- Built linux/amd64 rowad/web:18-01-local-final, image ID
+  sha256:04650898b899f67a68e0175f1a24d7136bc5fe749152f0a6b4dec07231be7ad8,
+  approximately 74.9 MB. This is a local test tag, not a release-approved
+  registry digest. Base was explicitly pulled by immutable digest for build;
+  build RUN networking was disabled. No production runtime pull is configured.
+- nginx -t passed with a disposable localhost certificate and `app` test
+  mapping. Docker test container ran as UID 101 with read-only root, all
+  capabilities dropped and only a read-only disposable TLS bind. Sole
+  published port was 127.0.0.1:58445 to 8443; this is not the selected LAN
+  IP/production certificate.
+- HTTPS checks: / and /orders/example returned Arabic HTML/SPA 200;
+  Almarai-Regular.ttf returned 200, missing asset 404; /api/v1/auth/csrf
+  forwarded to the disposable upstream with X-Forwarded-Proto=https;
+  /api/v1/events returned text/event-stream, ready event and
+  X-Accel-Buffering=no. CSP/no-store/nosniff/frame/referrer headers present.
+  /internal/maintenance, /actuator/health/readiness, /api/v1/maintenance,
+  /api/v1/diagnostics/health and /api/unversioned all returned 404.
+  HTTPS trusted the disposable certificate when explicitly supplied to curl.
+- Proxy body-cap check: a 2,000,000-byte raw brand-asset request reached the
+  upstream intact (200), while 2,000,001 bytes returned 413. The separate
+  task multipart-upload route remains capped at 101,000,000 request bytes.
+- tests/e2e/web-image.spec.ts passed 1/1 in headless Edge: rendered the real
+  Arabic RTL login page, fetched API through the proxy, received the SSE
+  event and checked forbidden routes. The upstream was the disposable
+  tests/e2e/fixtures/web-proxy-upstream.mjs, not the production app.
+
+Limits
+- The full backend and business browser suites, live production app/API,
+  selected 192.168.1.3 LAN binding, approved CA/client trust, backup flow,
+  audible sound files and image archive/import have not been validated here.
+- deployment/scripts/build.ps1 now stages the web Dockerfile/config for a
+  future fully tested release/out; that full release builder was not run in
+  this slice. No production Compose or real customer data was started.

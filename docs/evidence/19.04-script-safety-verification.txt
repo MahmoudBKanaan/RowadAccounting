@@ -1,0 +1,45 @@
+19.04 Script logging and safe external command handling — focused evidence
+Date: 2026-09-23 (Asia/Riyadh)
+
+Implemented:
+- deployment/scripts/common.ps1 creates restricted local run/status directories,
+  app-independent atomic JSON status, per-run JSON-lines step events and a
+  guarded exact-run cleanup function. Records contain safe step identifiers,
+  exit codes and UTC times, not raw command output or arguments.
+- Invoke-RowadExternal drains stdout/stderr without a text pipeline. Binary
+  stdout can be written byte-for-byte to a CreateNew file directly within an
+  approved protected staging root. Nonzero process exit marks FAILED and
+  throws. Assert-RowadLastExit does the same for direct native commands.
+- setup.ps1 uses the shared exit check for its external steps and publishes
+  setup failure, verified-repeat, preflight and completed-install states. The
+  host directory provisioner and setup include a protected runs directory.
+- backup.ps1 publishes a separate run status for production attempts,
+  repository initialization and the disposable barrier probe. None writes
+  rowad-backup-status.properties or calls a probe a successful backup.
+
+Observed tests:
+- pwsh -NoProfile -File test-fixtures/script-logging-19.04/verify.ps1: PASS.
+  A child process exited 17; the run and latest status recorded FAILED/17;
+  promotion to SUCCEEDED was rejected; six bytes 00 FF 0A 0D 80 41 survived
+  binary stdout unchanged; a synthetic sensitive stderr marker was absent
+  from status; a forged broad cleanup target was rejected and the run file
+  remained. A direct native-exit check also persisted FAILED/23. No
+  application or database was needed.
+- pwsh -NoProfile -File deployment/scripts/backup.ps1: exit 1, with the
+  expected production-disabled exception. C:\RowadData\status\backup-last-run.json
+  recorded FAILED, never SUCCEEDED; no maintenance lease or backup was started.
+- pwsh -NoProfile -File tests/release/setup.Tests.ps1: PASS for invalid field,
+  manifest hash, cloud-Desktop and tampered archive refusals. No production
+  volume change. The latest protected setup run recorded FAILED after the
+  rejected preflight; it was not left looking like a successful install.
+- pwsh -NoProfile -File tests/release/backup-repository.Tests.ps1: PASS for
+  disposable restic init/check, recovery-secret use and reinit refusal.
+- All modified PowerShell scripts parsed; git diff --check passed.
+
+Not yet proven / no completion claim:
+- start.ps1 does not exist and a full production backup does not exist. Their
+  future external steps must use this common fail-closed contract. No real
+  first install, production backup or restore-to-new-volume was run here.
+- Script run status is protected host evidence, not proof that a backup is
+  recoverable. The operations-page backup-success manifest remains reserved
+  for the later fully verified backup workflow.

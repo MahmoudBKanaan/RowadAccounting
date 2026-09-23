@@ -1,0 +1,57 @@
+18.02 production app image and renderer verification — 2026-09-23
+
+Inputs and build
+- Canonical recipe: backend/Dockerfile, copied to deployment/app.Dockerfile
+  by deployment/scripts/build.ps1. Build context contained only the freshly
+  packaged backend/rowad-backend.jar and backend/rowad-renderer.jar plus the
+  recipe; no checkout, real secrets or host paths entered the context.
+- Maven offline package succeeded. Backend JAR SHA-256:
+  696DBEAD56B161276F43ABB31E3D48111090116A7832BCE3A1ECE20687F58019.
+  Renderer helper JAR SHA-256:
+  B733B8F22AF807999AD8BF2D53C9BA66E57BB704F192F78945E1EAE66336FB66.
+- Boot JAR inspection confirmed embedded invoice, receipt and report CSS,
+  Almarai Regular/Bold fonts and the migration resources. The helper contains
+  the Playwright Java 1.63.0 runtime. The pinned Temurin JRE 21.0.12_8 Noble
+  base digest is in backend/Dockerfile. Its connected build installed the
+  matching headless Chromium v1243 and required Linux libraries locally.
+- Built linux/amd64 local tag rowad/app:18-02-local, image ID
+  sha256:6c9f687ae1e3406072e6c64e203133c5a57deda1b60060d33fcfc4523c4a94ad.
+  This is a local test image ID, not an approved registry/release digest.
+
+Runtime isolation and resource contract
+- Image inspection: linux/amd64; USER 10001:10001; Java JAR entrypoint;
+  JAVA_TOOL_OPTIONS=-Xms128m -Xmx512m; production profile; local renderer
+  helper/driver and Chromium paths. The one-shot renderer has a 128 MiB child
+  heap and LocalPdfRenderer admits one active plus one waiting job.
+- The app ran with read-only root, all capabilities dropped, no-new-privileges,
+  memory limit 1,879,048,192 bytes (1,792 MiB), no privileged mode and no
+  published port. Only disposable upload, report-temp and log directories
+  were writable binds; /tmp was a UID-10001 tmpfs and /dev/shm was 256 MiB.
+  UID inside the container was rowad (10001); /opt/rowad was not writable and
+  /var/run/docker.sock was absent. Idle memory observation: 371.5 MiB.
+- Disposable PostgreSQL 17.11 was on a private test network with test-only
+  credentials. Production-profile Spring Boot and migrations started; the
+  container-local /actuator/health/readiness response was {"status":"UP"}.
+  The first boot fixture failed safely because a tmpfs hid the required
+  pre-created uploads/multipart-temp directory; pre-creating the production-
+  shaped upload bind fixed that fixture without relaxing app validation.
+
+Arabic PDF smoke test
+- InvoiceTemplateV2Test passed 1/1 and emitted a synthetic HTML invoice with
+  embedded Almarai fonts/assets. The built image ran LocalPdfRenderProcess
+  with --network none, read-only root, UID 10001, dropped capabilities,
+  no-new-privileges, 1,792 MiB memory and /tmp tmpfs. No runtime download,
+  secret, privileged host access or Docker socket was needed.
+- Produced a 28,560-byte one-page A4 PDF. pdfinfo reported Arabic title
+  "فاتورة", Chromium/Skia producer, no JavaScript, no encryption and A4 size.
+  Poppler-rendered page inspection showed legible right-to-left Arabic text,
+  proper invoice/customer/line/totals sections, no missing glyph blocks or
+  clipped text. The test-only PDF and PNG remain outside the repository at
+  C:\RowadBuildCache\disposable\18-02-arabic-fixtures-20260923.
+
+Open release gates
+- This test did not export, import, sign or approve a production image archive;
+  the selected offline LAN host, actual host mounts/secrets, long invoice load
+  and backup/recovery drill require separate release verification. Build-time
+  Ubuntu/Chromium downloads are intentionally confined to the connected
+  image build; production container startup has no download step.

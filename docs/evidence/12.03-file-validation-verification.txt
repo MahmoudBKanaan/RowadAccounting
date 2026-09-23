@@ -1,0 +1,35 @@
+12.03 FILE VALIDATION VERIFICATION - 22 September 2026
+
+Scope
+  FilenamePolicy rejects traversal, absolute paths, null/control characters,
+  unsafe separators, bidi controls, reserved device names, malformed extensions
+  and overlong UTF-8 display names. TemporaryUploadService stores that display
+  name separately from a random UUID storage key. FileValidationService ignores
+  browser MIME, classifies supported content by available signatures or safe
+  structure checks, and treats opaque native Adobe projects as storage-only.
+  It streams to disk with a bounded buffer, measures actual bytes, calculates
+  SHA-256 during the copy, checks the final file length, and deletes rejected
+  staging files. V17 persists validated name, class and hash.
+
+Focused isolated run
+  Maven target: FileValidationServiceTests,TemporaryUploadIntegrationTests
+  Environment: Windows, Java 21, local disposable PostgreSQL 17 test cluster.
+  Build snapshot: C:/RowadBuildCache/disposable/12-03-validation-snapshot-b94bb16d
+  Result: BUILD SUCCESS; 8 tests, 0 failures, 0 errors, 0 skipped.
+  Report: snapshot/target/surefire-reports/TEST-com.rowad.tasks.files.FileValidationServiceTests.xml
+  Report: snapshot/target/surefire-reports/TEST-com.rowad.tasks.files.TemporaryUploadIntegrationTests.xml
+
+  Cases covered: Arabic safe name, unrelated disk key, exact bytes and SHA-256;
+  opaque INDD; traversal, absolute and malformed names; renamed MZ executable;
+  active PDF, SVG event handler/external reference/entity and disguised HTML;
+  passive SVG; configured ZIP stored without extraction, with traversal and
+  executable entries rejected; actual 100,000,000-byte staging and extra-byte
+  rejection; owner scope; rejected payloads never reaching STAGED state.
+
+Acceptance gaps
+  test-fixtures/adobe-samples/SAMPLE-STATUS.txt says MISSING with no approved
+  agency entries. Synthetic fixtures cannot establish which native production
+  formats the agency actually uses or whether those exact files are accepted.
+  The future authenticated attachment/download UI must show escaped names,
+  send Content-Disposition attachment and X-Content-Type-Options: nosniff.
+  Full real-sample upload/download checksum verification remains open.

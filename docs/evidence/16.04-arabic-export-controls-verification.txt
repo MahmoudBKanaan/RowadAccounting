@@ -1,0 +1,22 @@
+16.04 Arabic report exports — 2026-09-23
+
+All eight report detail pages share ReportExportButton and ReportJobStatus.
+Creation sends the viewed report type, applied date basis and current validated
+filters, with page/size removed. The control uses an in-memory idempotency key
+and explicit same-key reconciliation after an uncertain response. Status
+polling cancels on unmount and keeps the captured filter descriptions, data
+asOf, row count, completion time and expiry visible. A new status check
+precedes each authenticated PDF/ZIP download. Expired files show an Arabic
+message and require a new explicit export. Report downloads do not invoke
+order, payment, invoice or receipt mutations.
+
+Verification:
+- Frontend 44/44 unit tests passed; TypeScript typecheck and Vite build passed.
+- Disposable HTTPS reports.spec.ts passed 2/2 in 3.4 minutes:
+  tests/evidence/20260923-173533-0f3afd15/browser-test.log.
+  The first test created jobs from all eight real views, checked POST filters,
+  waited for READY, downloaded each artifact and checked PDF/ZIP signatures.
+  It also confirmed technician 403 on status/download. The second test
+  confirmed anonymous/technician denial for all eight report reads.
+- Browser test runner packaged the local renderer and used a disposable,
+  private reports-temp root; its summary records PASSED.

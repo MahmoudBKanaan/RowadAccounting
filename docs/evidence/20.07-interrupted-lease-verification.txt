@@ -1,0 +1,49 @@
+20.07 interrupted backup lease — disposable host verification
+Date: 2026-09-23 (Asia/Riyadh)
+
+Implementation:
+- backup.ps1 writes C:\RowadData\status\backup-active-lease.json plus an exact
+  run-directory copy before Prepare. It records the owner, run ID, app ID and
+  host PID/start identity, without persisting the lease token.
+- Invoke-MaintenanceTool.ps1 labels every backup dump/reference container with
+  rowad.backup.run-id. Normal release checks Docker's full container list,
+  stops the heartbeat and confirms the app's blocked owner before passing
+  confirmedNoBackupReader to the authenticated local release endpoint.
+- Recover-InterruptedBackup.ps1 is inspect-only by default. -Recover requires
+  the original host process to be gone, no labeled Docker container, a single
+  app writer, matching blocked owner, and an expired durable heartbeat. It
+  uses the existing /internal/maintenance/recover endpoint, then records a
+  failed run and preserves the prior successful-backup timestamp. App/Docker
+  unavailability and any uncertainty leave the write block in place.
+- Cleanup of temporary recovery secrets now requires confirmed release. The
+  failed run staging and evidence are not deleted by the watchdog.
+
+Observed disposable test (rowad-barrier-test Compose project):
+- PostgreSQL 17.11 and the local app image ran on isolated named volumes. The
+  guarded backup barrier probe entered SNAPSHOTTING. Host run
+  607f7e9b2e0844fa85dbdf50afe81f33 was forcibly stopped during its copy
+  hold. Before and after termination, app status remained SNAPSHOTTING with
+  blocked=true and owner windows-backup-c1601d58ddc64db8873fd7f1a49f32ac.
+- The watchdog refused recovery while the heartbeat expiry was in the future.
+  It also refused while a Docker container carrying that run's reader label
+  remained active. With the app stopped, it refused because no single app
+  writer/status channel could be established. Direct PostgreSQL inspection
+  after app restart showed SNAPSHOTTING and business_writes_blocked=true.
+- Only in this disposable database, the stale lease expiry was moved into the
+  past for the test. Inspect-only reported that recovery was safe. -Recover
+  returned the app to IDLE/blocked=false and changed the host run from RUNNING
+  to FAILED/interrupted-recovered. The protected lease record became RECOVERED.
+- The first expiry check exposed a local-time parse error; it was corrected to
+  parse the app timestamp as UTC. A second pre-expiry check refused recovery.
+- PowerShell parsed all changed scripts. Pure helper checks refused a live
+  host process and labeled reader and accepted a stopped process with none.
+- After checking exact disposable Compose labels/names, the two test
+  containers, their private network and two named test volumes were removed.
+  The protected failed-run record and source probe files remain as evidence.
+
+Limits:
+- This was a disposable file-copy reader, not a complete pg_dump/restic
+  recovery generation. The actual maintenance-container crash window and a
+  complete production backup remain to be exercised before 20.07 is DONE.
+- The production backup command remains disabled. The current Desktop is
+  OneDrive-synced and not an approved production repository.

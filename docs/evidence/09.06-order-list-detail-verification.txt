@@ -1,0 +1,35 @@
+Instruction 09.06 — Arabic order list and detail actions
+Date: 2026-09-22 (Asia/Riyadh)
+Environment: marked disposable PostgreSQL 17.11 database rowad_test_0205,
+local HTTPS browser service, three separate employee/cashier/manager contexts.
+No live agency records or production storage were used.
+
+Final run: tests/evidence/20260922-150140-082a72dc/summary.txt — PASSED
+Command: .\deployment\scripts\test.ps1 -FreshDatabase
+Backend: 178 tests passed; no failures, errors or skips.
+Frontend: 24 tests passed; typecheck, production build and local bundle
+verification passed.
+Browser: 15 real-HTTPS tests passed, including orders-page.spec.ts.
+
+Focused evidence:
+  tests/e2e/orders-page.spec.ts
+  tests/evidence/20260922-150140-082a72dc/browser-test.log
+  tests/evidence/20260922-150140-082a72dc/browser-junit.xml
+  tests/evidence/20260922-150140-082a72dc/frontend-typecheck.log
+  tests/evidence/20260922-150140-082a72dc/frontend-build.log
+
+Observed: the employee's list found only their test order, although a cashier
+created another matching order. The manager's list found both but the detail
+had no edit or delete control. Employee detail displayed real creator, saved
+line name/note/reference and applied money snapshots, the Arabic pending
+state, and a separate unissued flag. Employee edit/delete appeared only for
+the eligible own pending/unissued order. Search, financial state, invoice
+state and page size persisted in the URL across reload. The five invoice,
+payment, refund and receipt action slots were disabled, with no false working
+route. A presentation-only intercepted issued/unpaid detail confirmed the
+exact KB lock notice, permanent-lock explanation and absence of edit/delete;
+it did not issue a real invoice. Previous backend and browser scope/ownership
+tests in this same run passed against real PostgreSQL and HTTPS.
+
+Report authorization and target-host deployment remain separate unresolved
+gates; this slice is not a claim that the whole system is operational.

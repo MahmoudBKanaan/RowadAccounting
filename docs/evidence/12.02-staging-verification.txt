@@ -1,0 +1,54 @@
+12.02 authenticated uploader-owned staging - 2026-09-22
+
+Implementation
+--------------
+- POST /api/v1/uploads accepts exactly one multipart file for an authenticated
+  tasks.create actor with CSRF. The existing admission filter holds at most
+  two stream slots through multipart parsing and handler completion, replying
+  UPLOAD_BUSY in Arabic with HTTP 429 when full.
+- TemporaryUploadService creates a STAGING row with owner, random opaque
+  upload ID, token and distinct random disk key. It streams through a 64 KiB
+  buffer to a local .part file, flushes it, then records actual size and STAGED
+  state. Exactly 100,000,000 file bytes are allowed; byte 100,000,001 fails.
+  The response exposes the upload ID, STAGED state, measured byte count and
+  24-hour expiry, but not token or disk key.
+- DELETE /api/v1/uploads/{id} applies the caller owner in the SQL query and
+  accepts only unconsumed STAGED/FAILED uploads. An unrelated user's ID gives
+  404 and cannot remove the file. The route requires CSRF.
+- V16 adds the STAGED lifecycle state without modifying older migrations.
+  The upload root must be an absolute local directory; production configuration
+  must provide the Linux-container ROWAD_UPLOAD_ROOT and bind-mount the distinct
+  ROWAD_HOST_UPLOAD_ROOT Windows directory. No task attachment or final file object is
+  created by staging.
+
+Verification
+------------
+- Clean disposable-database full run on 2026-09-22:
+  TemporaryUploadIntegrationTests 2/2 passed; AuthHttpIntegrationTests 11/11
+  passed, including real local HTTPS CSRF-less 403, owner-only cancellation
+  and cross-user 404. UploadPolicyTests 5/5 passed. The full run did not pass
+  overall: a pre-existing payment-race test failed and the OpenAPI generated
+  artifact was stale during that run. The artifact was then regenerated.
+- Focused offline Maven rerun after regeneration:
+  -Dtest=AuthHttpIntegrationTests#stagedMultipartNeedsCsrfAndOnlyItsUploaderCanCancel,
+  ApiContractTests,TemporaryUploadIntegrationTests,UploadPolicyTests
+  BUILD SUCCESS: 17 tests, 0 failures, 0 errors, 0 skipped. This includes
+  real PostgreSQL, local HTTPS, OpenAPI consistency, owner/CSRF and generated
+  100 MB actual-byte checks. The test MultipartFile deliberately reports size
+  1 and throws if getBytes() or transferTo() is used, proving the service uses
+  the bounded InputStream copy path.
+- Reports: backend/target/surefire-reports/TEST-com.rowad.tasks.files.
+  TemporaryUploadIntegrationTests.xml; TEST-com.rowad.identity.
+  AuthHttpIntegrationTests.xml; TEST-com.rowad.shared.api.ApiContractTests.xml;
+  TEST-com.rowad.tasks.files.UploadPolicyTests.xml.
+
+Open limitations
+----------------
+- The application has no connected task-form progress display yet. A browser
+  can monitor its request upload, but no frontend UI is claimed complete here.
+- The exact-limit test exercised the service streaming path; the real HTTPS
+  test used a small multipart payload. Docker/Nginx is unavailable on this
+  host, so full proxy transport, live two-stream contention and representative
+  Adobe sample validation remain unverified.
+- Staged-upload expiry cleanup, final verification and task attachment are
+  separate later work. No staged file is represented as a verified task file.

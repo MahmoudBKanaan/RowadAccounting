@@ -1,0 +1,52 @@
+15.02 Riyadh periods and consistent report reads - 2026-09-23
+
+Authority and boundary
+----------------------
+- KB §13.1-13.3 requires explicit report-family date bases, Riyadh-local
+  inclusive date selections converted to UTC [start,endExclusive), consistent
+  rows and totals, and non-multiplying item/option filters.
+- Section 00 decision I004 fixes historical product category identity and
+  Arabic label at the saved order-line snapshot. Report access decision 00.02
+  is separately resolved to delegated grants; this read layer does not add a
+  new authorization policy.
+
+Implementation
+--------------
+- ReportPeriodResolver adapts the 15.01 ReportRegistry/ReportFilter vocabulary
+  for all eight families. It rejects unrelated date bases and leaves an absent
+  start or end unbounded. End dates use the following Riyadh local midnight.
+- FinancialReportQuery now delegates its event period conversion to the same
+  resolver. Existing FinancialEventQuery retains actual paid_at/refunded_at
+  timestamps, not order creation or current status as a substitute.
+- ReportReadService uses a new REPEATABLE_READ transaction for every read and
+  derives summaries from its complete returned rows. This prevents a count
+  and its displayed rows from silently describing different database states.
+- ReportQueryRepository uses EXISTS for whole-order item selection and task
+  option selection. Product grouping sums only matching order_line snapshots,
+  keyed by saved item/category identities and labels, without joining live
+  catalog values or multiplying lines by task options.
+
+Verification
+------------
+- Marked disposable PostgreSQL 17.11 cluster, 20 Flyway migrations.
+- Final focused Maven run: ReportPeriodResolverTests 4/4,
+  ReportReadIntegrationTests 2/2, ReportRegistryTests 3/3; zero failures,
+  errors or skips. A separate FinancialEventQueryIntegrationTests run passed
+  1/1 after the shared resolver change.
+- A September 30 23:59:59.999999 Riyadh order is included before the October
+  1 midnight boundary; a record at the boundary is excluded and appears in
+  October. The same original order's invoice issued at that boundary appears
+  only under October's issue-date basis.
+- A two-line 230.00 order with an item filter contributes its full 230.00 to
+  the order register, but just 115.00 and 1.000 quantity to the matching-line
+  product report. Its saved category retains the old Arabic label after the
+  live category is renamed. A task with two application options contributes
+  one task, including when filtered by one option.
+- XML reports: tests/evidence/15.02-targeted-20260923/.
+
+Scope note
+----------
+- Separate report-family endpoint, pagination and export work remains open;
+  this entry verifies the shared period/snapshot/query foundation. A concurrent
+  shared full-suite run had unrelated build-directory and disposable-database
+  collisions, so its failure is not claimed as acceptance evidence here.

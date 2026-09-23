@@ -1,0 +1,42 @@
+11.05 period-aware payment/refund query verification - 2026-09-22
+
+Source and boundary
+-------------------
+- KB sections 9, 13.1-13.3 define immutable payment/refund facts, current-state
+  order measures, separate period event measures and Riyadh date boundaries.
+- FinancialEventQuery reads saved order status totals without joining lines,
+  reads payment and refund rows through their own timestamp columns, and
+  derives gross collections, refund outflow and signed net collections from
+  those same rows. Current and period reads each use one repeatable-read
+  transaction. FinancialReportQuery translates inclusive Riyadh calendar
+  dates to half-open UTC timestamps.
+- No HTTP route, report authorization rule, profit, ledger, payment-method or
+  new financial mutation was introduced.
+
+Verification
+------------
+- Ran offline Maven test phase against the marked disposable PostgreSQL 17.11
+  cluster with ROWAD_DB_URL, ROWAD_TEST_CLUSTER_DIR and the test-only roles set:
+  mvnw.cmd -o -B -ntp -Dmaven.repo.local=C:\RowadBuildCache\packages\maven-repository
+    -Dtest=FinancialEventQueryIntegrationTests test
+- Result: BUILD SUCCESS; 1 test, 0 failures, 0 errors, 0 skipped.
+- The fixture pays 115.00 at 2026-09-30 20:59:59 UTC (September 30,
+  23:59:59 Riyadh), then refunds 115.00 at 2026-09-30 21:00:00 UTC
+  (October 1, 00:00 Riyadh). September event net is +115.00, October event
+  net is -115.00, current paid and non-refunded value are both 0.00, and
+  recorded refunds remain visible as 115.00.
+- The same test adds one pending, one paid and one refunded order. It checks
+  the separate current-state balances, all-time recorded refunds and the
+  resulting period net values without double subtraction.
+
+Evidence
+--------
+- backend/target/surefire-reports/TEST-com.rowad.payments.FinancialEventQueryIntegrationTests.xml
+- backend/target/surefire-reports/com.rowad.payments.FinancialEventQueryIntegrationTests.txt
+
+Environment note
+----------------
+- A first full test-runner attempt could not clean backend/target because a
+  separate disposable HTTPS test process held the existing backend JAR open.
+  It stopped before compilation. The focused no-clean test subsequently ran
+  and passed after that separate process completed.

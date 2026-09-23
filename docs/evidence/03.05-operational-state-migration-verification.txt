@@ -1,0 +1,59 @@
+ROWAD 03.05 durable events, jobs and operational state verification
+===============================================================
+Date: 2026-09-22 Asia/Riyadh
+Scope: marked disposable native PostgreSQL 17.11 at 127.0.0.1:55435 only.
+No production events, reports, financial records or host backup state were used.
+
+Migration numbering:
+  The task/attachment migration already has Flyway numeric version 5, so
+  V005 would collide. This instruction uses
+  backend/src/main/resources/db/migration/V6__jobs_and_operational_state.sql.
+  Earlier migration files were not rewritten.
+
+Final command:
+  .\deployment\scripts\test.ps1 -FreshDatabase
+  Status: PASSED
+  Full logs and JUnit XML: tests/evidence/20260922-015049-098934ae/
+  Backend: 44 tests, 0 failures/errors/skips, including 6 dedicated
+  OperationalStateMigrationTests. Flyway applied V1-V6 to an empty marked
+  disposable PostgreSQL database and Hibernate validated all mappings.
+  Frontend unit tests (2), typecheck, production build, local-bundle check
+  (1) and four-context synthetic browser smoke test (1) passed. The local
+  PostgreSQL server was stopped afterward.
+
+Verified operational behavior:
+  - Domain events receive increasing event IDs and reject malformed
+    recipient-scope shapes. The queue records event type, entity/version,
+    owner or recipient and creation time with a small bounded JSON payload.
+  - Document jobs target exactly one real invoice or receipt. A duplicate
+    invoice target and incomplete RUNNING claim were rejected. Claim token,
+    worker ID, attempts, lease expiry and scheduled retry persisted.
+  - Report jobs retained requester, report type, JSON filters and as-of time.
+    Those request fields cannot be rewritten after enqueueing. READY state
+    requires complete artifact metadata and expiry exactly 24 hours after
+    completion; incomplete READY was rejected.
+  - The seeded singleton maintenance row is IDLE. A second row or active
+    phase without a blocking lease was rejected. A deliberately stale lease
+    remained write-blocking; expiry did not silently clear it.
+  - The same idempotency key was accepted for a different actor or operation,
+    but a duplicate actor/operation/key was rejected, even with another
+    request hash. Request identity and completed replay status/body cannot
+    be rewritten. The expiry floor is at least 24 hours after creation.
+  - Committed event and report-job rows were written through one Spring
+    application context, remained in PostgreSQL after that context closed,
+    and were read by a newly started context. Synthetic rows were then
+    explicitly cleaned from the disposable database.
+
+Due-work, stale-lease and expiry indexes exist for later workers/cleanup.
+The initial fresh run found a test-only second context started without the
+servlet security dependency; its failed evidence is at
+tests/evidence/20260922-014854-1c595732/. The final test used the normal
+ephemeral loopback web context and passed.
+
+Boundaries: no actual document/report worker, SSE sender/replay, maintenance
+write gate, backup procedure, HTTP idempotency service or cleanup scheduler
+is implemented by this schema step. Report routes and exports remain blocked
+pending the project-owner authorization decision in 00.02. The rows are
+internal coordination, not a generic audit-history UI. The archived KB
+SHA-256 remains
+BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07.

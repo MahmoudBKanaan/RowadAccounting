@@ -1,0 +1,58 @@
+Instruction 04.02 — Reusable authorization and lifecycle policies
+Date: 2026-09-22 (Asia/Riyadh)
+
+Source: frozen docs/KNOWLEDGE_BASE.md SHA-256
+BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07
+(rechecked after implementation; unchanged).
+
+Implementation:
+- SessionActor is a serializable server-created security principal containing
+  only user ID and auth_version. AuthorizationPolicy rejects anonymous,
+  inactive, missing and revoked sessions and queries current role grants and
+  protected SYSTEM_MANAGER membership from PostgreSQL. Request creator IDs
+  are not an authority source.
+- OrderPolicy requires the corresponding own grant, creator identity,
+  PENDING_PAYMENT, no invoice and a matching version for UPDATE/DELETE.
+  TaskPolicy requires own grant/creator/CREATED/current version for
+  UPDATE/DELETE, the technician grant and CREATED/current version for START,
+  and assigned self plus execution grant/IN_PROGRESS/current version for
+  COMPLETE/FAIL. Both return stable action names and Arabic denial reasons.
+- PolicyCommandGuard is transaction-mandatory, locks the current order/task
+  with FOR UPDATE, then evaluates the policy before returning it to a future
+  command service. No business command/controller is enabled yet.
+- ScopedReadService pushes own/all predicates into SQL for order/task lists
+  and detail, task-file references, and invoice/receipt references. No read
+  grant is 403; a missing or inaccessible UUID is 404. Report read/export
+  checks deny all actors while the 00.02 owner decision is outstanding.
+
+Verification:
+- Ran deployment/scripts/test.ps1 -FreshDatabase against the marked
+  disposable PostgreSQL 17.11 cluster (not production). Result PASSED:
+  84 backend tests, 0 failures/errors/skips; frontend tests, TypeScript
+  typecheck, production build and bundle check passed; synthetic four-context
+  browser smoke passed. Evidence: tests/evidence/20260922-031542-5b6853ef/.
+- PolicyDecisionTests covers the serializable principal, action names,
+  multi-grant order/task eligibility, ownership, invoice/paid/task-state
+  immutability, assignee identity and stale versions.
+- PolicyIntegrationTests covers live grant removal, auth-version revocation,
+  protected manager membership, own/all SQL list/detail/file/document scope,
+  guessed inaccessible UUID denial, report blocking, mandatory transactional
+  guards, and manager+employee+technician grants not bypassing ownership or
+  another technician's assignment.
+- An intermediate rerun failed because its new test expected 409 for a
+  non-creator manager trying to edit a task. The implementation correctly
+  returned 403 for ownership. The test was corrected to assert 403 for that
+  actor and separately assert 409 for the creator on the in-progress task.
+  Failed-run evidence is retained at tests/evidence/20260922-031348-a8a7b9db/;
+  the final fresh run above passed.
+- git diff --check reported no whitespace errors (Windows line-ending
+  conversion warnings only).
+
+Boundaries:
+- SecurityConfiguration still denies all business HTTP routes. No actual
+  login, CRUD commands, download/streaming route or report route exists;
+  future services must call the guard inside their write transactions and
+  use scoped reads/recheck permission at download time. Browser role test
+  uses synthetic contexts, not real accounts.
+- Report access and catalog/settings/operations delegation remain blocked
+  by unresolved owner instruction 00.02. No side of that conflict was chosen.

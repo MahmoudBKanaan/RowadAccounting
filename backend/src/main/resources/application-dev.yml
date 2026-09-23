@@ -1,0 +1,9 @@
+server:
+  address: 127.0.0.1
+  port: ${ROWAD_HTTP_PORT:8080}
+logging:
+  level:
+    com.rowad: DEBUG
+rowad:
+  upload:
+    root: ${ROWAD_UPLOAD_ROOT:${java.io.tmpdir}/rowad-dev-uploads}

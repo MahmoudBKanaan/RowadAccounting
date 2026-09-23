@@ -1,0 +1,58 @@
+03.08 TASK TRANSITION AND HISTORICAL REFERENCE VERIFICATION
+Date: 2026-09-22 (Asia/Riyadh)
+Target: marked disposable PostgreSQL 17.11 database only; no live records.
+
+Source baseline
+  Frozen docs/KNOWLEDGE_BASE.md SHA-256:
+  BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07
+  KB §§10-11 and 14 specify the four task field combinations, one-way
+  transitions, Created-only content/deletion, and retained references.
+
+Migration handling
+  V5 already implements the four status/null combinations, end >= start,
+  nonblank Failed-only reason, forward update transitions, content/option/
+  attachment locks, eligible Created deletion, and required design attachment.
+  V2-V6 already have RESTRICT references for historical users, catalog,
+  approved brand versions, files and documents; brand/document immutability
+  and limited grants remain unchanged. V8 exists, so requested V008 would
+  collide with its numeric Flyway version. V9 closes direct terminal/claimed
+  INSERT and claimed-task metadata-only edit gaps. V9 also fails migration
+  if rowad_runtime is a migrator member, powerful database role or schema/
+  database creator. No recovery route or edit-anything database role was added.
+
+Command and outcome
+  deployment/scripts/test.ps1 -FreshDatabase
+  PASS: empty marked disposable database migrated through V1-V9; Flyway and
+  Hibernate validation passed. Backend: 59 tests, 0 failures/errors/skips.
+  Frontend: tests, typecheck, production build and bundle check passed.
+  Synthetic four-context browser smoke passed. Disposable server stopped.
+  Complete logs/XML: tests/evidence/20260922-021342-24e53b34/
+
+Direct runtime-role checks
+  backend/src/test/java/com/rowad/TaskIntegrityTests.java: 5 passed.
+  Direct terminal INSERT, malformed Created/InProgress/Completed/Failed
+  combinations, blank Failed reason, end before start, backward/reopen and
+  direct-to-terminal transitions failed. Valid Created -> InProgress ->
+  Completed remained possible. After claim, task specifications, assignment,
+  version/timestamp-only edits, option insertion, attachment deletion and
+  task deletion failed. A Created task could be deleted with its references;
+  only after that could its unreferenced file and creator be removed.
+  Referenced users, catalog items/categories, issued orders and invoices
+  resisted routine hard deletion, while an unused catalog item was deletable.
+  Runtime SQL could not disable a table trigger, SET ROLE rowad_migrator or
+  delete an approved brand asset even when referenced by company settings.
+  XML: tests/evidence/20260922-021342-24e53b34/
+    TEST-com.rowad.TaskIntegrityTests.xml
+
+Additional checks
+  Archived KB hash unchanged. git diff --check found no whitespace errors
+  (only existing LF-to-CRLF working-copy notices).
+
+Boundary
+  The database runtime principal cannot identify the logged-in technician;
+  future claim/close services must lock and authorize the authenticated actor.
+  No recovery credential or web recovery endpoint has been introduced. The
+  current skeleton supplies a separate migrator credential to Flyway during
+  application startup; this is database-role separation, not complete process
+  isolation. Production credential handling and host recovery permissions
+  still require deployment review. No task business API is released here.

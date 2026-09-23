@@ -1,0 +1,79 @@
+ROWAD 02.02 BACKEND VERIFICATION
+================================
+Date: 2026-09-21 Asia/Riyadh
+Scope: backend source and a disposable native PostgreSQL test, not host deployment
+
+Source/configuration checks
+---------------------------
+- Java release 21 and Spring Boot BOM 4.1.1 are in backend/pom.xml.
+- The official Boot 4.1.1 starter modules resolved: Web MVC, Security,
+  Validation, Data JPA, Flyway, Session JDBC and Actuator. PostgreSQL JDBC
+  42.7.13 and Flyway PostgreSQL 12.4.0 resolved under that BOM.
+- Maven Wrapper 3.3.4 invokes Maven 3.9.16. The wrapper JAR and Maven ZIP
+  SHA-256 values are pinned and recorded in docs/toolchain-lock.txt.
+- Common configuration requires externally supplied runtime and separate
+  migration credentials. All profiles retain `ddl-auto: validate`, Flyway
+  enabled and Spring Session JDBC schema auto-initialization disabled.
+- Default/dev app and management listeners bind only 127.0.0.1. Prod app
+  listener is 0.0.0.0 for an internal container network; management remains
+  loopback. Neither prod Compose nor any host port mapping exists yet.
+- Each of the nine module owners has service/repository/controller package
+  boundaries, with no generic entity-save endpoint or business CRUD claim.
+- No source/requirements change was made to the frozen KB. Its SHA-256 remains
+  ba60c4c2ec5803172f5eb7486e7a62812986de98a0e2aa81808ad4e16af62f07.
+
+Disposable database setup
+-------------------------
+- Downloaded the EDB PostgreSQL 17.11 Windows x64 binary archive into the
+  protected build cache; verified ZIP SHA-256 in docs/toolchain-lock.txt.
+- Initialized a UTF-8 test cluster only at
+  C:\RowadBuildCache\disposable\02-02-postgres, bound to 127.0.0.1:55432.
+- Created test database rowad_smoke_0202 owned by rowad_migrator and a separate
+  rowad_runtime login. Test-only trust authentication applies only to this
+  loopback disposable cluster; it is not a deployment security design.
+- Flyway applied V1 (Spring Session JDBC tables). The integration test used
+  rowad_runtime for JPA/JDBC and rowad_migrator for Flyway, asserted schema
+  version 1, Flyway validation, runtime INSERT privilege and no TRUNCATE grant.
+- This native Windows smoke test is not the required Linux amd64 container
+  execution test. It does not clear the 01.01/01.03 host gate or authorize
+  use of rowad_pgdata or live records.
+
+Executed checks and outcomes
+----------------------------
+1. Connected Maven dependency:go-offline: PASS. The prepared Maven repository
+   contains resolved project and build plugin dependencies.
+2. `backend/mvnw.cmd -o -B -ntp ... package` with the disposable database:
+   PASS. Final verification: 5 tests, 0 failures, 0 errors, 0 skipped;
+   Spring Boot executable JAR produced. Integration is conditional on
+   ROWAD_DB_URL, so an unset variable skips that test and is not DB evidence.
+3. Normal JAR boot: PASS. Flyway V1 validation, Hibernate schema validation,
+   separate runtime connection and application startup observed.
+4. Internal readiness at 127.0.0.1:19090: HTTP 200 and `{"status":"UP"}`.
+   Netstat showed both app port 18080 and management port 19090 listening only
+   on 127.0.0.1. A `/api/v1/reports` request and a main-port actuator request
+   each returned HTTP 403 under the temporary deny-all security policy.
+5. Stopped only the disposable PostgreSQL cluster while the app was running:
+   readiness returned HTTP 503. The app was then stopped and the disposable
+   database restarted for subsequent tests.
+6. Unreachable database URL (127.0.0.1:55433): JAR startup failed during
+   Flyway initialization with connection refused; process exit code 1.
+7. Deliberately absent Flyway location with applied V1 in DB: the first check
+   revealed Flyway 12.4.0 logged that no migration was resolvable but still
+   started and exposed readiness UP. Added explicit MigrationHealthIndicator
+   startup verification of resolved/applied migration states. Retest: startup
+   exited 1 and closed both web servers. Unit tests preserve this regression.
+8. Arabic business-error foundation maps typed domain invalid-input to 422
+   and conflict to 409 with Arabic message and stable code: unit tests passed.
+   Full framework parsing/validation/security error localization is future
+   work and is not claimed complete by these tests.
+
+Safety/status
+-------------
+- No production Docker volume, company data, user account, Windows service,
+  firewall setting or business record was touched.
+- The disposable PostgreSQL server is stopped after verification; its test
+  cluster remains in the protected cache for reproducible follow-up tests.
+- The only implemented migration is a session store. Authentication, protected
+  grants, financial services, orders, reports and Arabic documents are absent.
+- Overall result: 02.02 source/bootstrap PASS; production/local operational
+  release remains NOT APPROVED under docs/release-gate.txt.

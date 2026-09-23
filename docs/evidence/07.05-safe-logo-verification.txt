@@ -1,0 +1,62 @@
+ROWAD 07.05 SAFE VERSIONED LOGO VERIFICATION
+=============================================
+
+Date: 2026-09-22 (Asia/Riyadh)
+Status: PARTIAL / BLOCKED. Technical intake and historical-reference tests
+passed; no real approved artwork was installed and the production management
+authorization rule is still unresolved under 00.02.
+
+Checks performed
+----------------
+- Regenerated docs/openapi.yaml with deployment/scripts/generate-openapi.ps1:
+  backend compile succeeded, including the brand upload/active-image routes.
+- deployment/scripts/test.ps1 -FreshDatabase completed with PASSED summary.
+  The script asserted its disposable PostgreSQL database/cluster and ran 142
+  backend tests with zero failures, 22 frontend tests with zero failures,
+  TypeScript typecheck, production frontend build, local-asset bundle check,
+  and 6 browser tests against the real local HTTPS backend with zero failures.
+- After adding a focused approval-list test, backend/mvnw.cmd
+  -Dtest=ApprovedLogoPolicyTests test completed with 1/1 passing.
+- CompanySettingsIntegrationTests (5/5) used disposable generated PNGs and
+  a test-only access/approval override, not a production logo. They verified
+  403 from production gates, exact new-image selection, immutable version
+  numbers, same-file replay without duplicate rows, 409 on stale conflicting
+  activation, protected active-image access, rejection of SVG, PNG+script
+  trailing data and oversized input, and retention of old PNG bytes/links in
+  invoice and receipt fixtures while a document job remains pending.
+- ApprovedLogoPolicyTests verified only an exact digest+variant is accepted;
+  wrong digest/variant, malformed manifest and missing manifest fail closed.
+- Browser tests verified a protected manager still gets 403 from company
+  settings and logo GET/POST under unresolved 00.02. This is deliberate,
+  not a claim that production logo administration is operational.
+- Existing V2 brand_asset immutability trigger and runtime SELECT/INSERT-only
+  privileges, plus invoice/receipt/company foreign keys, were reused. No
+  released migration was rewritten.
+
+Evidence paths
+--------------
+- tests/evidence/20260922-102813-c5d0b655/summary.txt
+- tests/evidence/20260922-102813-c5d0b655/browser-junit.xml
+- backend/target/surefire-reports/com.rowad.catalog.CompanySettingsIntegrationTests.txt
+- backend/target/surefire-reports/com.rowad.catalog.ApprovedLogoPolicyTests.txt
+- backend/target/surefire-reports/com.rowad.shared.api.ApiContractTests.txt
+- backend/src/test/java/com/rowad/catalog/CompanySettingsIntegrationTests.java
+- backend/src/test/java/com/rowad/catalog/ApprovedLogoPolicyTests.java
+- frontend/tests/company-logo-api.test.mjs
+- tests/e2e/auth-and-roles.spec.ts
+- docs/openapi.yaml
+
+Remaining gates
+---------------
+1. Obtain LogoSpecs.pdf and the owner's approved exact updated PNG exports;
+   record variant, size, dimensions, SHA-256 and approval. The protected
+   manifest template contains no approval entry. No older portfolio logo was
+   imported or reconstructed.
+2. Obtain the project-owner 00.02 decision for settings-management delegation
+   before opening the production gate. No permission grant alone opens it.
+3. Visually inspect real approved assets against the guide's clear-space
+   geometry, 120 px screen minimum and 35 mm print minimum. The current
+   company preview has provisional padding; no guide-based sign-off is claimed.
+4. Implement and test the actual issue/PDF renderer so a logo replacement can
+   be verified in real old/new documents. The current old/new check uses
+   immutable disposable database fixtures and a pending job row only.

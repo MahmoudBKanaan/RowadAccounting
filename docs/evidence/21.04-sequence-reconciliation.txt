@@ -1,0 +1,47 @@
+21.04 business sequence reconciliation — disposable verification
+Date: 2026-09-23 (Asia/Riyadh)
+
+Code:
+- deployment/scripts/Restore-NumberSequences.ps1 has fixed namespace/sequence
+  mappings for order, invoice, receipt and task. It checks PostgreSQL's
+  bigint/increment/min/max/NO CYCLE/CACHE 1 contract, the sequence's is_called
+  state, and the highest retained row. It never derives the next number from
+  rows alone.
+- deployment/scripts/restore.ps1 currently exposes only -VerifySequences and
+  -ApplySequenceDecision. It accepts a separate rowad-restore-* DB container
+  with no running app writer, sets durable blocked RECOVERY mode, optionally
+  reads a stopped surviving database, and requires a protected exact-snapshot
+  operator record before any setval. The record includes the backup cutoff,
+  unrecoverable window, known external numbers/references, approved operator,
+  rationale and explicit ceiling in each namespace. An unknown high-water
+  mark requires MANUAL_RESERVATION; absent/low decisions fail closed.
+- The original operator record is copied into the protected run directory and
+  its SHA-256 is recorded before sequence changes. The four targets are frozen
+  before setval. A partial failure can be rerun while writes remain blocked;
+  every target must be at least the then-current sequence allocation. Neither
+  this script nor its inspection action reopens writes.
+
+Observed disposable PostgreSQL 17.11 test:
+- Started only rowad-restore-sequence-test-db-1 in a private Compose project
+  and loaded test-fixtures/restore-sequence-21.04/fixture.sql. Restored
+  sequence high-water marks were order 5, invoice 2, receipt 1, task 3;
+  retained rows had order 4, invoice 2, receipt 1, task 3.
+- -VerifySequences entered RECOVERY/blocked=true and wrote a protected
+  inspection record. A manual decision recorded externally known values
+  order 7, invoice 3, receipt 3, task 6. A reservation of order 6 failed
+  before setval; order stayed at 5.
+- A corrected reservation of 9,4,5,7 succeeded. The next sequence values
+  were 10,5,6,8, without reusing restored or known external numbers. A new
+  decision reserved order 99999999; the next order nextval failed with
+  PostgreSQL sequence maximum error and the existing order row stayed readable.
+  The database remained RECOVERY/blocked=true throughout.
+- The disposable decision record was moved out of C:\RowadData into its
+  marked test directory. The exact test container, private network and named
+  volume were checked and removed. Changed PowerShell files parsed.
+
+Remaining before DONE:
+- This was a sequence-only fixture, not a full independently restored business
+  backup. 21.01–21.03 and 21.05 must supply the actual restore/release path;
+  the script deliberately has no creation-unblock command.
+- Exercise a real surviving DB or printed allocation evidence after a known
+  backup cutoff and confirm all four new business writes on the recovered app.

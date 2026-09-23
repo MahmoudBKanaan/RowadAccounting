@@ -1,0 +1,32 @@
+19.03 startup wrapper verification — 2026-09-23 (Asia/Riyadh)
+================================================================
+
+Scope: marked, disposable 18.08 production-shape Compose project only at
+C:\RowadBuildCache\disposable\18-08-production-shape. This is not the live
+Rowad installation. The project was stopped before the test and stopped again
+afterward. Its external database volume was not removed or initialized anew.
+The older shape had no maintenance-control token, so a disposable-only token
+was supplied temporarily in its Compose app environment and then removed.
+No production secret was used.
+
+Observed:
+- First complete start: db healthy; authenticated local summary reported
+  database=UP, migrations=UP, businessReadiness=UP, maintenancePhase=IDLE;
+  schema version matched 21; web healthy; wrapper exit 0.
+  A final run also reached the host-side HTTPS page with status 200 and
+  repeated the business/maintenance summary after HTTPS came up.
+- Repeated start: exit 0 and db/app/web container IDs unchanged.
+- Paused the exact marked disposable db container: wrapper exit 1 with Arabic
+  "database not ready" message, never reported success; db was unpaused.
+- Prepared a disposable maintenance lease: wrapper exit 1 with Arabic
+  PREPARING message, phase remained PREPARING after the refused start. The
+  test owner then released its own lease after confirming no backup reader;
+  phase returned to IDLE.
+- PowerShell parser: zero errors for start.ps1 and the local maintenance
+  status client.
+
+Still open before production DONE: complete final offline bundle, real
+approved host/config/certificate, second-operator login and Docker Desktop
+startup, LAN client trust and access, measured cold reboot, and production
+backup/restore drill. The wrapper does not make Docker start before Windows
+sign-in and does not clear a maintenance/restore lease.

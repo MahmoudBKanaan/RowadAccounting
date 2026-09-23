@@ -1,0 +1,9 @@
+# Optional profiling override only. Do not include during normal startup until
+# ordinary/PDF/backup latency and whole-host resource measurements pass.
+services:
+  app:
+    cpus: 0.45
+  db:
+    cpus: 0.20
+  web:
+    cpus: 0.05

@@ -1,0 +1,57 @@
+ROWAD 07.04 — COMPANY SETTINGS AND FUTURE-DOCUMENT VERIFICATION
+Recorded: 2026-09-22 (Asia/Riyadh)
+Status: PARTIAL / OWNER DECISION BLOCKED
+
+Implementation
+--------------
+- The existing V2 singleton still seeds the exact Appendix A company name,
+  CR 1009047542, VAT 312329387200003 and address containing صاحية اللبن.
+  Optional phone/email/website and logo remain unset. No portfolio contact
+  text was imported and no live company setting was edited.
+- Versioned GET/PUT /api/v1/admin/company routes and validated settings
+  service exist. A production CompanySettingsAccess guard keeps both 403
+  until the 00.02 delegation rule is approved. Test-only override exercises
+  the command mechanics in a transaction rolled back after each test.
+- CompanySnapshotInput copies current identity, approved-or-blank contacts,
+  SAR/Asia-Riyadh presentation, logo identity/version and settings version
+  under a shared row lock in an issue transaction. Future renderers must use
+  persisted document snapshots, never current company settings.
+
+Checks actually run
+-------------------
+1. deployment/scripts/test.ps1 -FreshDatabase: PASS on the marked disposable
+   PostgreSQL cluster. 140 backend tests, 21 frontend tests, typecheck,
+   production build, local-asset check and 6 browser tests passed.
+2. CompanySettingsIntegrationTests: 3 real-PostgreSQL tests passed. They
+   verified exact source seeds/null optional fields; denied production
+   service reads/updates; validated input and stale-version 409; inserted
+   old invoice/receipt JSON snapshots, changed settings only in the test
+   transaction, then inserted later invoice/receipt JSON snapshots. Old
+   document addresses stayed unchanged; later snapshots used the test edit.
+3. tests/e2e/auth-and-roles.spec.ts: real HTTPS manager GET and PUT to
+   /api/v1/admin/company both returned 403 with valid session/CSRF/version.
+4. deployment/scripts/generate-openapi.ps1: PASS after nullable contact/logo
+   schema adjustments. Offline Maven ApiContractTests: 7/7 PASS against the
+   regenerated docs/openapi.yaml.
+
+Remaining acceptance gates
+--------------------------
+- The project owner has not chosen the 00.02 settings authorization mapping.
+  Production GET/PUT cannot be used to approve/update settings yet.
+- The actual invoice/receipt issue commands and renderers are not built.
+  The test-only fixture proves the snapshot boundary, not end-to-end issuance
+  or PDF immutability. Repeat the old/new document check through real issue
+  commands before marking 07.04 complete.
+- Approved logo files and real contact values remain missing. Do not invent
+  or import them from the older portfolio.
+
+Evidence
+--------
+- tests/evidence/20260922-100925-1c84c17c/summary.txt
+- tests/evidence/20260922-100925-1c84c17c/backend.log
+- tests/evidence/20260922-100925-1c84c17c/browser-test.log
+- tests/evidence/20260922-100925-1c84c17c/browser-junit.xml
+- backend/target/surefire-reports/com.rowad.catalog.CompanySettingsIntegrationTests.txt
+- backend/target/surefire-reports/com.rowad.shared.api.ApiContractTests.txt
+- backend/src/test/java/com/rowad/catalog/CompanySettingsIntegrationTests.java
+- tests/e2e/auth-and-roles.spec.ts

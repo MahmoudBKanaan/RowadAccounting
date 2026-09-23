@@ -1,0 +1,44 @@
+.status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px;
+  border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.status-badge--success { color: #176a4a; background: #e6f6ef; }
+.status-badge--warning { color: #77540d; background: #fff4ce; }
+.status-badge--danger { color: #8d2636; background: #fff3f4; }
+.status-badge--info { color: #245c83; background: #e8f5fc; }
+.status-badge--neutral { color: #654d61; background: #f2eef0; }
+.detail-panel { min-width: 0; padding: 24px; border: 1px solid var(--ui-border);
+  border-radius: 12px; background: var(--ui-surface); }
+.detail-panel h2 { margin: 0 0 18px; color: var(--ui-indigo); font-size: 19px; }
+.detail-panel__summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 17px; margin: 0; }
+.detail-panel__summary div { min-width: 0; }
+.detail-panel__summary dt { color: #656982; font-size: 12px; }
+.detail-panel__summary dd { margin: 7px 0 0; color: var(--ui-text);
+  font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.read-only-notice { display: flex; gap: 9px; padding: 13px 16px;
+  border: 1px solid #eadfb0; border-radius: 9px; background: #fffbeb;
+  color: #735e1f; font-size: 12px; line-height: 1.8; }
+.available-action { display: inline-grid; gap: 5px; }
+.available-action button { min-height: 38px; border: 1px solid #453479; border-radius: 8px;
+  padding: 7px 12px; background: #453479; color: #fff; font: inherit; cursor: pointer; }
+.available-action--danger { border-color: #a52c41 !important; background: #a52c41 !important; }
+.available-action button:disabled { opacity: .55; cursor: not-allowed; }
+.available-action small { color: #735e1f; font-size: 11px; }
+.attachment-list { list-style: none; display: grid; gap: 10px; margin: 0; padding: 0; }
+.attachment-list li { display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+  min-width: 0; padding: 12px; border: 1px solid var(--ui-border); border-radius: 8px;
+  font-size: 12px; }
+.attachment-list__file { display: inline-flex; gap: 6px; min-width: 0; max-width: 100%;
+  unicode-bidi: isolate; }
+.attachment-list__file bdi { overflow-wrap: anywhere; }
+.attachment-list button { margin-inline-start: auto; border: 1px solid #453479;
+  border-radius: 8px; padding: 7px 11px; background: #fff; color: #453479;
+  font: inherit; cursor: pointer; }
+.attachment-list button:focus-visible, .available-action button:focus-visible {
+  outline: 2px solid var(--ui-indigo); outline-offset: 2px; }
+.conflict-notice { display: grid; gap: 8px; padding: 12px 15px; border: 1px solid #eadfb0;
+  border-radius: 9px; background: #fffbeb; color: #735e1f; font-size: 12px; line-height: 1.7; }
+.conflict-notice button { justify-self: start; min-height: 36px; padding: 7px 12px;
+  border: 1px solid currentColor; border-radius: 8px; background: transparent;
+  color: inherit; font: inherit; cursor: pointer; }
+.conflict-notice button:focus-visible { outline: 2px solid var(--ui-indigo);
+  outline-offset: 2px; }

@@ -1,0 +1,32 @@
+Instruction 09.01 — transactional order creation
+Date: 2026-09-22 (Asia/Riyadh)
+Environment: marked disposable PostgreSQL 17.11 database rowad_test_0205;
+real local HTTPS backend/browser service. No live agency records used.
+
+Full fresh run:
+  tests/evidence/20260922-122329-853e19ad/summary.txt — PASSED
+  Backend: 165 tests, 0 failures/errors/skips.
+  Frontend: 24 tests, 0 failures; typecheck, production build and bundled-
+  asset checks passed. Browser: 9 tests passed.
+
+Follow-up browser run after adding order-create HTTPS coverage:
+  tests/evidence/20260922-123023-1c95e82b/summary.txt — PASSED
+  Browser: 10 tests passed, including order-create.spec.ts.
+
+Evidence details:
+  backend/src/test/java/com/rowad/orders/OrderCreationIntegrationTests.java
+  tests/e2e/order-create.spec.ts
+  backend/src/main/java/com/rowad/orders/OrderService.java
+  backend/src/main/java/com/rowad/orders/OrderRepository.java
+  backend/src/main/java/com/rowad/orders/OrderController.java
+  docs/openapi.yaml
+
+Observed: employee CATALOG 115.00 x 2 with 10% discount committed 207.00
+gross, 180.00 net, 27.00 VAT, 23.00 discount; cashier MANUAL 80.00 x 2
+committed 160.00 gross while preserving 115.00 catalog reference price.
+The saved order was PENDING_PAYMENT, with a padded eight-digit number,
+creator, version 0, line snapshot, one ORDER_CREATED event and no invoice or
+payment. Exact same-key replay returned the same saved result with one order;
+changed payload returned 409. Stale catalog failed before an order committed.
+Real HTTPS checks also rejected missing CSRF, invented totals/creator fields
+and technician creation. The tests do not claim a live production release.

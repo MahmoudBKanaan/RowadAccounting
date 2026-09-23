@@ -1,0 +1,30 @@
+15.03 order register and current financial position - 2026-09-23
+
+Authority: KB §13.1-13.3, §15.03; delegated report-read grant resolved by owner.
+
+Implementation:
+- Fixed, bound order predicate supports creation period, creator and item;
+  register also supports status, customer, normalized mobile, eight-digit
+  number and invoice issue state. Item selection uses EXISTS and preserves
+  the complete saved order total for multi-line orders.
+- Both queries use fresh repeatable-read transactions for totals and rows.
+  Result metadata carries Arabic date basis and active filter descriptions.
+- Current position separately reports pending gross, currently paid gross,
+  recorded full refunds and non-refunded order value (pending plus paid).
+  Refunded orders contribute zero to currently paid. This is current state,
+  not cash collected or profit.
+- Both Arabic pages show real filtered data and summaries. The fixed report
+  route retains the delegated reports.read authorization check.
+
+Verification:
+- Disposable PostgreSQL 17.11, 20 Flyway migrations: OrderPositionIntegrationTests
+  2/2 and ReportControllerTests 2/2 passed, zero failures/errors/skips.
+- Fixture has a discounted two-line pending order: 230.00 before discount,
+  23.00 discount, 180.00 net, 27.00 VAT, 207.00 gross. An item filter includes
+  the whole 207.00. One paid 115.00 order and one refunded 115.00 order bring
+  register gross to 437.00. Current paid is 115.00, recorded refunds 115.00,
+  and non-refunded order value 322.00.
+- Register filters for status, creator, customer, mobile, number, item and
+  issue state passed; SQL wildcard input was treated as text.
+- Regenerated docs/openapi.yaml and reran ApiContractTests: 11/11 passed.
+- Frontend production build passed; frontend unit suite passed 40/40.

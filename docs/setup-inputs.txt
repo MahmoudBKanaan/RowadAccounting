@@ -62,6 +62,17 @@ Available authoritative source:
 Approved exported variants:
   [MISSING] No production logo files have been supplied or approved.
 
+Safe application intake prepared for 07.05:
+  The backend accepts exact, owner-approved PNG bytes only. Record the final
+  export's variant and SHA-256 in a host-protected local manifest outside the
+  repository, using deployment/templates/approved-logos.example.txt as the
+  syntax example. Point ROWAD_LOGO_APPROVAL_MANIFEST to that absolute file.
+  Do not add a digest before checking LogoSpecs.pdf and obtaining the project
+  owner's approval of that exact export. The example file approves nothing.
+  The company screen applies the KB 120 px minimum screen width and provisional
+  padding; exact clear space and print sizing still require the missing guide
+  and original exported artwork for visual sign-off.
+
 Target intake directory:
   assets/branding/approved/
 
@@ -186,4 +197,3 @@ RELEASE BLOCKERS
 Instruction 00.04 cannot be marked complete until these inputs are supplied,
 validated and recorded with hashes/approvals. No placeholder may be treated as a
 passing production asset or live setup record.
-

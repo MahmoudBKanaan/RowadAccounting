@@ -1,0 +1,40 @@
+Instruction 09.04 — permanent eligible order deletion
+Date: 2026-09-22 (Asia/Riyadh)
+Environment: marked disposable PostgreSQL 17.11 rowad_test_0205 and local
+HTTPS browser service. No live agency records or production volumes used.
+
+Final fresh run: tests/evidence/20260922-135735-b85108ef/summary.txt — PASSED
+Command: .\deployment\scripts\test.ps1 -FreshDatabase
+Backend: 177 tests, 0 failures/errors/skips, including four committed
+OrderDeleteIntegrationTests.
+Frontend: 24 tests, 0 failures; typecheck, production build and local asset
+bundle verification passed.
+Browser: 13 real-HTTPS tests passed, including order-delete.spec.ts.
+
+Focused evidence:
+  backend/src/test/java/com/rowad/orders/OrderDeleteIntegrationTests.java
+  tests/e2e/order-delete.spec.ts
+  tests/evidence/20260922-135735-b85108ef/TEST-com.rowad.orders.OrderDeleteIntegrationTests.xml
+  tests/evidence/20260922-135735-b85108ef/browser-junit.xml
+  tests/evidence/20260922-135735-b85108ef/backend.log
+  docs/openapi.yaml
+
+Observed: only the creator with orders.delete.own could delete a current,
+pending, unissued draft. Its lines disappeared in the same commit; one
+ORDER_DELETED event remained. A later order received a strictly greater
+number, and replaying the original create key did not resurrect the deleted
+row. Repeated DELETE returned 404; a stale If-Match while present returned
+409. An inactive owner could no longer receive the deletion event.
+
+Other employee, cashier and manager-only accounts were denied. Issued,
+paid and refunded records remained, including invoice, payment, receipt
+and refund rows. Simultaneous edit/delete commands produced exactly one
+committed update-or-delete outcome. Test-only issue/payment transactions
+holding the same order lock committed first and forced a waiting delete to
+409 without partial removal. The HTTPS UI displayed an Arabic irreversible
+warning for the eligible owner, cancelled without deleting, then confirmed
+the permanent deletion; a manager saw no delete action. Missing CSRF and
+If-Match headers and stale versions were rejected through the real route.
+
+The complete multi-line create/edit UI and live invoice/payment commands
+are later instructions; this step does not claim those workflows complete.

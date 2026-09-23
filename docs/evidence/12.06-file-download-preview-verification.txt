@@ -1,0 +1,50 @@
+ROWAD 12.06 - FILE DOWNLOAD AND SAFE PREVIEW VERIFICATION
+======================================================
+
+Date: 2026-09-22 (Asia/Riyadh)
+Status: PARTIAL - code and isolated integration verified; browser/host checks pending
+
+Environment:
+  Disposable backend build copy: C:\RowadBuildCache\disposable\rowad-1205-build
+  Disposable PostgreSQL 17.11 database: rowad_test_0205, isolated test schema
+  Disposable local upload root; temporary loopback HTTPS test connector
+  Java 21.0.12.1, Spring Boot 4.1.1, offline Maven repository
+  Production database, production volume and C:\RowadData not used.
+
+Backend command:
+  .\mvnw.cmd -q -o -B -ntp
+    -Dmaven.repo.local=C:\RowadBuildCache\packages\maven-repository
+    -Dtest=FileDownloadIntegrationTests,ThumbnailServiceBoundsTests test
+
+Result:
+  FileDownloadIntegrationTests: 7 run, 0 failures, 0 errors, 0 skipped.
+  ThumbnailServiceBoundsTests: 1 run, 0 failures, 0 errors, 0 skipped.
+  Source reports: tests/evidence/12.06-file-download-preview-20260922/
+
+Frontend commands and result:
+  npm test: 27 passed, 0 failed; includes 3 attachment API tests.
+  npm run typecheck: passed.
+  npm run build: passed (Vite 8.3.0).
+  npm run verify:bundle: 1 passed, 0 failed; no remote bundle assets.
+
+Cases covered:
+  - Parent-task own/all authorization on every file/thumbnail request;
+    guessed, unbound and post-revocation IDs return no file bytes.
+  - Loopback HTTPS session route rejects anonymous requests, serves an
+    authenticated original and stops after the same account is disabled.
+  - Native/PDF/SVG originals download with identical bytes, safe encoded
+    attachment filename, octet-stream, no-store and nosniff headers.
+  - PNG/JPEG source is decoded and re-encoded to bounded PNG; SVG is never
+    inlined. Crafted 25-megapixel raster is refused for preview but remains
+    available as an authorized download.
+  - One decoder job has no queue; a busy/slow decoder yields bounded
+    rejection and a five-second request timeout.
+  - Read-only task detail returns authorized attachment metadata without
+    filesystem paths or storage keys; frontend renders safe image preview,
+    fallback and download links.
+
+Limitations:
+  - A real browser E2E traversal of the task detail screen is not yet
+    recorded. The page is read-only; task create/list/claim UI is not released.
+  - The actual Windows/Docker upload mount and agency native-file samples
+    remain to be verified. No hardware power-loss or universal format claim.

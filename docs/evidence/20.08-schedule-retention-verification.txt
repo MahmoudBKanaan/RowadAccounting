@@ -1,0 +1,36 @@
+20.08 schedule and retention verification — 2026-09-23
+
+Implemented in source:
+- A stable rowad-production restic tag on each new backup generation.
+- Exclusive retention-preview, retention-apply and prune operations with
+  14 daily, eight weekly and 12 monthly plus keep-last 1. Retention requires
+  a published successful snapshot, confirms that it is the latest tagged
+  production snapshot, and verifies that it remains after forget. It records
+  its result separately from backup and does not alter backup success.
+- A weekly repository check path with a separate status record.
+- A daily 03:00 and logon-trigger scheduling definition using the interactive
+  hosting account, StartWhenAvailable and bounded retries. The wrapper
+  deduplicates a completed Riyadh-local day and waits up to 30 minutes for
+  Docker. A distinct monthly task is guarded on a qualified full restore
+  drill implementation, which is not yet present.
+
+Verification:
+- tests/release/retention-policy.Tests.ps1 passed on a marked disposable
+  local restic repository using the pinned offline maintenance image. Dry-run
+  changed nothing; applying policy preserved the latest production snapshot
+  and an unrelated-tag snapshot.
+- PowerShell scripts parsed, and maintenance-entrypoint.sh passed sh -n.
+- Read-only host inspection: timezone is Arab Standard Time and the account
+  is DESKTOP-14K1456\mbk73. Desktop is C:\Users\mbk73\OneDrive\Desktop.
+  C:\RowadData\config\backup-run.json, repository approval record and backup
+  status manifest are absent. No Rowad scheduled tasks were found.
+
+Not verified / not complete:
+- No tasks were registered. The current Desktop is cloud-synced, contrary
+  to the KB, and the approved protected production files are absent.
+- The monthly full restore drill is not implemented/qualified; registering
+  it as successful would misrepresent recovery readiness.
+- No scheduler-triggered backup/retention/check/drill has been tested in
+  the actual account context. Return codes, unattended credential access,
+  missed-run timing and full restore remain acceptance work on the approved
+  production-like host.

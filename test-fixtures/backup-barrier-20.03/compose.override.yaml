@@ -1,0 +1,9 @@
+# Disposable test only. Use with deployment/compose.dev.yaml and an explicit
+# rowad-barrier-test project; never with deployment/compose.yaml or live data.
+services:
+  app:
+    image: rowad/app:18-08-current
+    pull_policy: never
+    # The disposable named upload volume starts root-owned. No production
+    # account, secret or host data is mounted in this test project.
+    user: "0:0"

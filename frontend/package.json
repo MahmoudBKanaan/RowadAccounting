@@ -3,24 +3,32 @@
   "private": true,
   "version": "0.0.1",
   "type": "module",
-  "packageManager": "pnpm@11.19.0",
+  "packageManager": "npm@11.17.0",
   "engines": {
     "node": "24.19.0"
   },
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
+    "dev": "vite",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --experimental-strip-types --test tests/validation.test.mjs tests/runner-failure.test.mjs tests/api-client.test.mjs tests/identity-layout.test.mjs tests/format-and-forms.test.mjs tests/list-primitives.test.mjs tests/commands.test.mjs tests/route-policy.test.mjs tests/catalog-api.test.mjs tests/company-logo-api.test.mjs tests/order-preview-api.test.mjs tests/task-attachments-api.test.mjs tests/task-files.test.mjs tests/task-api.test.mjs tests/event-query-policy.test.mjs tests/sound-manager.test.mjs tests/report-schema.test.mjs",
     "typecheck": "tsc --noEmit",
-    "build": "vite build"
+    "build": "vite build",
+    "verify:bundle": "node --test tests/bundle-assets.test.mjs"
   },
   "dependencies": {
+    "@hookform/resolvers": "5.9.1",
+    "@tanstack/react-query": "5.103.2",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "react-hook-form": "7.88.0",
+    "react-router": "8.4.0",
+    "zod": "4.6.5"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.1",
     "typescript": "7.0.2",
     "vite": "8.3.0"
   }
 }
-

@@ -1,0 +1,77 @@
+14.06 live event verification - 2026-09-23 (Asia/Riyadh)
+
+Scope and method
+- Four separate Edge browser contexts on this PC used authenticated employee,
+  technician, cashier and manager sessions against a real disposable Spring
+  backend, PostgreSQL and local HTTPS proxy. This is a same-PC client test,
+  not the KB's distinct-LAN-PC acceptance run.
+- The browser test created, started, completed and failed tasks; issued,
+  paid and refunded an order. It observed only permitted SSE notices and
+  checked that the technician made no financial API requests and received no
+  order event or financial payload.
+- Three newly created disposable technician accounts each opened SSE, then
+  underwent password reset, deactivation or re-role. Their old sessions
+  received 401 afterward; an event stream could not be reopened.
+- A test proxy interrupted the backend during a payment. The UI retained the
+  last authorized order and displayed uncertainty, with no success claim.
+  On recovery, the same idempotency key resolved to one paid order.
+
+Measured local command-dispatch to permitted SSE observation (milliseconds)
+  TASK_CREATED 897; TASK_STARTED 1065; TASK_COMPLETED 1080;
+  TASK_FAILED 1063; INVOICE_ISSUED 964; ORDER_PAID 1065;
+  ORDER_REFUNDED 1052.
+These are seven disposable same-PC observations under that run, not a p95 or
+normal-load NFR05 measurement on the intended LAN host. All seven were below
+two seconds locally.
+
+The later isolated-cluster focused run measured, in the same event order:
+1529, 1042, 1135, 999, 1243, 2055 and 1071 ms. One local observation
+(ORDER_PAID) exceeded two seconds by 55 ms. Seven events per run are too few
+for a stable p95, and the intended host/load path remains unmeasured.
+The final payload-field rerun also passed and measured ORDER_PAID at 2119 ms
+from command dispatch. These intervals include the command processing time;
+the app's event commit timestamp is not exposed to browser clients.
+
+Targeted checks
+- EventAuthorizationITTests: 2/2 passed on disposable PostgreSQL in an
+  isolated build snapshot. It tests live recipient eligibility after role and
+  active-state changes and the four-field public notice shape.
+- The isolated frontend passed unit tests, TypeScript typecheck, production
+  build and bundled-asset check after the stale-order fix.
+- The three scenarios in tests/e2e/live-events.spec.ts passed in the isolated
+  browser-only HTTPS run. Existing replay-retention and event-fallback tests
+  also passed there.
+- A later focused four-test run against a separately marked disposable
+  PostgreSQL cluster passed all three live-events scenarios plus the existing
+  sound-notifications reconnect/backlog scenario. The sound test now waits
+  for the visible SSE break before creating the backlog event, removing a
+  delivery race in its setup. This proves one test-spy playback and no burst,
+  not actual audible output.
+
+Run boundaries
+- Isolated source/build snapshot:
+  C:/RowadBuildCache/disposable/14-06-event-validation-7c6e2b
+- Backend report and first browser-only evidence are under that snapshot's
+  tests/evidence/20260923-125603-69503c66 and
+  tests/evidence/20260923-130841-4e87f600 respectively.
+- The full isolated backend run failed in unrelated in-progress 15.01 report
+  fixture/OpenAPI tests. The first browser-only run had unrelated/stale report
+  authorization expectations and later sound/task UI failures. Do not count
+  either full run as passing. See their logs for exact errors.
+- Focused isolated-cluster pass:
+  tests/evidence/20260923-132345-7dae034c/browser-test.log and
+  browser-junit.xml under the snapshot above. The test-only cluster at
+  C:/RowadBuildCache/disposable/14-06-postgres was stopped afterward.
+- Final exact technician-notice field assertion passed 1/1 under
+  tests/evidence/20260923-132823-19cac091/browser-test.log in the same
+  isolated snapshot. The runner stopped the separate cluster afterward.
+
+Required real-world checks still open
+- The user directed that tests requiring two physical PCs be skipped. No
+  distinct-PC sound/visibility result is claimed. Approved local WAV files
+  are also absent, so automated playback spies do not establish audible AT41.
+- A read-only HEAD/GET at the supplied 192.168.1.1 returned a different login
+  page with /Cuscss/login.css, not an identifiable Rowad frontend. No Rowad
+  LAN endpoint was available for AT30/AT41/AT43 or NFR05 target-host evidence.
+- Actual LAN browser network traces, audible device behavior, replay gaps on
+  deployed proxy, ten-user load and host resource measurements remain open.

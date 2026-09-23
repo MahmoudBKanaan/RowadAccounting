@@ -1,0 +1,65 @@
+Instruction: 12.09 disk reserve protection and upload failure tests
+Date: 2026-09-23 (Asia/Riyadh)
+Status: partial; disposable tests pass, real host/agency acceptance remains open.
+
+Implementation checked:
+- StorageCapacityService measures total/usable bytes on the configured upload
+  volume, logical STAGING/STAGED and finalized byte totals, and current
+  PostgreSQL database size. Default admission keeps the provisional 50 GB
+  host reserve, 20 GiB backup forecast and 402 MB for two concurrent multipart
+  spool-plus-staging pairs. The 10 GiB database budget plus 1 MiB forecast is
+  a logical cap, not a probe of
+  the Docker PostgreSQL volume's physical free space.
+- A read failure or exhausted reserve blocks new uploads with Arabic 503.
+  The check runs before multipart parsing and again before disk staging.
+  80%/90% Arabic warnings are returned only to tasks.create users via the
+  narrow /api/v1/uploads/capacity endpoint and displayed on the task upload
+  field. Network loss is described as uncertain temporary staging, never as a
+  saved task. A multipart disk-I/O exception is not mislabeled as a successful
+  or ordinary malformed request.
+- Production configuration requires a pre-created multipart temporary
+  directory on the same upload mount; FileStore refuses a different or
+  symlinked destination. This configuration is not a substitute for testing
+  the actual Docker/Windows mount before launch.
+- No read/download path was blocked by this guard. Neither the capacity
+  service nor its failure handler deletes existing business data.
+
+Test results:
+- Backend Surefire XML: 52 tests, zero failures/errors across storage
+  thresholds (4), upload limits/admission (5), file validation (5), temporary
+  upload (6), attachment binding/claim races (14), protected downloads (8),
+  and Arabic/API contracts (10).
+- Exact 100,000,000-byte input passes; byte 100,000,001 is rejected even when
+  the claimed size is small. Ten attachments pass/eleven fail; a third global
+  upload slot is rejected. Malformed/traversal and active-content cases fail.
+- Simulated network interruption and disk-full-style stream IOException leave
+  failed temporary rows with no partial staging file; a prior valid staged
+  file remains byte-identical. This is not an actual full-disk drill.
+- Two concurrent 100 MB streams completed on disposable storage. In the
+  final full-suite run, sampled JVM heap use rose from 94,152,912 to
+  176,432,432 bytes; direct-buffer pool peak was 1,059,996 bytes. These are
+  process samples, not a production resource limit.
+- A separate JDK Native Memory Tracking run paused both streams at roughly
+  50 MB to permit a native snapshot. While both streams were active, NMT
+  reported total committed 491,753 KiB, including Java heap 245,760 KiB,
+  class 15,600 KiB, threads 2,280 KiB, code 33,664 KiB, GC 47,305 KiB,
+  internal 1,534 KiB and metaspace 82,029 KiB. Windows process working set
+  was 367,382,528 bytes and private bytes 541,945,856 at one nearby sample.
+  These are single disposable-host observations, not full-run maxima or
+  proof of the KB 20% host-resource target.
+- Frontend: 31 Node tests, typecheck and Vite production build pass; the
+  post-build local-asset and task-file subset passes 6/6.
+- git diff --check reports no whitespace errors (only existing line-ending
+  conversion warnings).
+
+Raw reports/logs:
+tests/evidence/12.09-storage-upload-20260923/
+
+Not yet verified:
+- Actual Windows/Docker upload-volume free-space reporting, the Linux
+  PostgreSQL volume's physical reserve, true disk-full conditions, staff
+  browser/network-loss behavior and sustained host/native-memory workload.
+- No approved agency design/Adobe sample files are available. AT33's
+  format-by-format upload/download SHA-256 acceptance cannot be claimed;
+  synthetic PDF/native fixtures and existing protected-download tests do not
+  substitute for those files. AT47 and full 12.09 DONE WHEN remain open.

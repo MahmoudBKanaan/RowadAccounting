@@ -1,0 +1,50 @@
+21.02 — isolated runtime/database/file restore implementation, 2026-09-23
+=====================================================================
+
+Status: IMPLEMENTED WITH GUARD TESTS; FULL RESTORE NOT YET VERIFIED.
+
+restore.ps1 -RestoreRuntime -ConfigPath <protected backup-run.json>
+-SnapshotId <exact 64-hex> -Destination <same staged isolated child>
+-ConfirmSnapshotId <same> -ConfirmDestination <same> continues only a
+matching STAGED 21.01 restore-active marker. It owns the backup/restore mutex,
+requires no live rowad app writer, checks the stage selection, published
+snapshot, dump/release/schema identities and newly created volume label.
+
+Restore-RuntimeStage.ps1 rechecks the custom dump, all four offline image
+archives and pinned Linux/amd64 IDs, loads without pulling, copies only
+manifest-listed protected configuration into the isolated runtime directory
+with protected ACLs, and rechecks every referenced finalized upload blob.
+It reapplies restricted ACLs to the isolated finalized-upload tree and blobs.
+It requires an empty newly labeled volume, starts a network-isolated PostgreSQL
+17 container without host ports or an application, recreates migration/runtime/
+backup roles from protected staged credentials, restores the custom-format
+archive with pg_restore --exit-on-error --no-owner --no-acl, and compares the
+migration level and business counts. The restored DB is set to RECOVERY with
+business writes blocked. Neither the app nor Flyway is started. A failed
+partial run is left isolated for inspection; it is never cut over or cleaned
+automatically.
+
+Checks run:
+- PowerShell parser accepted restore.ps1 and Restore-RuntimeStage.ps1.
+- tests/release/restore-runtime-guards.Tests.ps1 PASS: live/root, mismatched
+  destination and snapshot confirmations rejected without Docker writes.
+- tests/release/restore-stage.Tests.ps1 PASS after the entry-point change:
+  exact disposable restic stage, untouched source and live-target rejection.
+- tests/release/restore-runtime-postgres-smoke.ps1 PASS using a separate
+  labeled disposable Docker volume: PostgreSQL 17 image, empty-volume check,
+  non-root/network-isolated startup, role SQL, custom-format pg_dump and
+  pg_restore --exit-on-error --no-owner --no-acl --role=rowad_migrator,
+  read-only archive bind and exact row readback. It cleaned only its own test container and
+  volumes. This is a command-path smoke, not a coherent Rowad snapshot test.
+- A matching-looking stage with no protected C:\RowadData restore state/config
+  was rejected before any Docker work.
+
+Not proven / remain gated:
+- No approved production snapshot, protected backup-run config, local
+  non-OneDrive repository or complete approved release is present on this host.
+  Therefore no full pg_restore/role/file/permission run against a coherent
+  snapshot has executed here; the 21.02 DONE WHEN is not claimed.
+- Later Section 21 verification must clear transient metadata, independently
+  compare files/documents/invariants, reconcile number sequences and decide
+  cutover. Never start a newer app against this only restored copy or assume
+  image rollback reverses a schema migration.

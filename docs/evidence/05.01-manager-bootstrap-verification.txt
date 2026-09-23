@@ -1,0 +1,48 @@
+ROWAD 05.01 verification - 2026-09-22 (Asia/Riyadh)
+====================================================
+
+Scope: development-only disposable PostgreSQL 17.11 cluster at
+C:\RowadBuildCache\disposable\02-05-postgres, database rowad_test_0205.
+The real company host and live records were not touched. No manager was
+created in the primary test database or a live installation; the committed
+bootstrap test used a uniquely named isolated schema that was dropped after
+the disposable test.
+
+Command: .\deployment\scripts\test.ps1 -FreshDatabase
+Final result: PASSED, tests/evidence/20260922-044524-71b7c13a/summary.txt
+Backend: 105 tests, zero failures/errors/skips. Frontend tests, TypeScript
+check, production bundle check and synthetic four-context browser smoke passed.
+Flyway applied/validated through V13. The archived KB SHA-256 remained
+BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07.
+
+Relevant test reports:
+  tests/evidence/20260922-044524-71b7c13a/TEST-com.rowad.ManagerBootstrapIntegrationTests.xml
+  tests/evidence/20260922-044524-71b7c13a/TEST-com.rowad.PasswordServiceTests.xml
+  tests/evidence/20260922-044524-71b7c13a/TEST-com.rowad.CompleteSchemaTests.xml
+  tests/evidence/20260922-044524-71b7c13a/backend.log
+
+Checks observed:
+  - BCrypt cost 12 produced a one-way hash; matching, nonmatching and short
+    input cases passed. Measured single-hash elapsed time was 448 ms in the
+    final run (493 ms in the first clean run) on this build host.
+  - A clean isolated migrated schema created one protected manager with a
+    normalized username, a 24-hour temporary credential, and forced-change
+    state. Ordinary authorization rejected that state.
+  - A new initializer and DB connection could not bootstrap again after the
+    first transaction committed. An incorrect or expired temporary credential
+    failed; a valid first change replaced the hash, cleared expiry/forced
+    change, incremented auth_version, and could not be repeated.
+  - An upgrade fixture containing a pre-existing user consumed the bootstrap
+    marker. The runtime role has no DELETE on that marker; its update trigger
+    rejects a second consumption.
+
+Intermediate failure: tests/evidence/20260922-044334-ca7f6489/ recorded
+one new assertion expecting the text "false" while PostgreSQL JDBC returned
+"f". The assertion was corrected and the complete fresh runner passed above.
+
+Not yet verified/released: packaged command execution on the actual host,
+protected local file ACL and deletion behavior, production BCrypt work-factor
+timing, actual staff identity, HTTP login/change-password endpoint, and a
+controlled recovery path if the only manager's temporary credential expires.
+The current application security configuration still denies ordinary auth
+routes. Therefore 05.01 is [~], not [x], and no live account is usable yet.

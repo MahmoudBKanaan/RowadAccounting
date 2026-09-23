@@ -1,0 +1,32 @@
+18.04 resource starting budget - 2026-09-23
+
+Authority: KB §18.2, NFR12 and AT49.
+
+Configured:
+- Base Compose: app 1792 MiB, db 768 MiB, web 128 MiB. App's image begins
+  at -Xms128m/-Xmx512m; renderer/Chromium/native memory share the app cap.
+- Hikari maximum 10; PostgreSQL max_connections=40, shared_buffers=128MB,
+  work_mem=2MB, maintenance_work_mem=64MB, fsync=on,
+  synchronous_commit=on and full_page_writes=on.
+- CPU quotas 0.45/0.20/0.05 exist only in compose.cpu-trial.yaml and are not
+  applied to the normal stack. Future one-shot maintenance starts at 256 MiB.
+- 4 GB WSL/two processors/1 GB swap remains a pending, unapplied host setting.
+  2688 MiB normal containers plus 256 MiB maintenance leaves 1152 MiB inside
+  4096 MiB for WSL/kernel/cache; Windows Docker overhead is additional.
+
+Verification:
+- Docker Compose v5.5.1 rendered the base and optional trial configurations
+  with synthetic image digests and documentation-only IP 192.0.2.10.
+- JSON assertions passed for byte memory limits 1879048192/805306368/
+  134217728, Hikari 10, all DB command settings and durability flags. The
+  base had no cpus properties; trial override had 0.45/0.20/0.05.
+- docker info could not connect to dockerDesktopLinuxEngine. No production
+  container, PDF, backup, ten-client or combined design-work test ran.
+- Windows read-only observation: usable memory 24472.6 MiB; free physical
+  memory 12182.9 MiB at one read. Five one-second counters showed available
+  memory 12067-12143 MiB and total CPU 91.44-100%. The cause and duration of
+  the busy CPU were not established; this is not a capacity pass.
+
+Conclusion: configuration is reviewable and renders, but the 20% whole-host
+objective and ordinary/PDF/backup capacity remain explicit release blockers.
+Do not weaken PostgreSQL durability to meet the resource target.

@@ -1,0 +1,57 @@
+ROWAD 05.02 verification - 2026-09-22 (Asia/Riyadh)
+=================================================
+
+Command: .\deployment\scripts\test.ps1 -FreshDatabase
+Final result: PASSED, tests/evidence/20260922-050330-36b2c336/summary.txt
+Disposable PostgreSQL: C:\RowadBuildCache\disposable\02-05-postgres,
+database rowad_test_0205. No live records, production credentials or real
+host configuration were changed. The test identity was removed afterward.
+
+Backend: 110 tests, zero failures/errors/skips. Frontend tests, TypeScript
+typecheck, production bundle verification and synthetic browser-context
+smoke passed. Frozen KB SHA-256 remained
+BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07.
+
+Relevant evidence:
+  tests/evidence/20260922-050330-36b2c336/TEST-com.rowad.identity.AuthHttpIntegrationTests.xml
+  tests/evidence/20260922-050330-36b2c336/TEST-com.rowad.identity.SessionPolicyTests.xml
+  tests/evidence/20260922-050330-36b2c336/TEST-com.rowad.shared.api.ApiContractTests.xml
+  tests/evidence/20260922-050330-36b2c336/backend.log
+  tests/evidence/20260922-050330-36b2c336/frontend.log
+  docs/openapi.yaml
+
+Checks observed:
+  - The test server accepted HTTPS on 127.0.0.1 with a one-day disposable
+    PKCS12 certificate. The test client trusted only that certificate.
+    Certificate and temporary test user were removed after execution.
+  - GET /api/v1/auth/csrf created an anonymous server session. Login without
+    CSRF was 403; bad credentials were generic Arabic 401. Successful login
+    rotated the session cookie, returned current identity, and persisted
+    max_inactive_interval=3600 in Spring Session JDBC.
+  - SESSION cookies carried Secure, HttpOnly and SameSite=Lax. Old CSRF token
+    failed after login; a fresh token worked. Missing CSRF on an authenticated
+    multipart request was rejected before the still-blocked upload route.
+  - GET /auth/me worked for the session. Password change and logout required
+    CSRF, invalidated the session, and old credentials failed after change.
+    First-use forced-change login returned no permissions and its password
+    change cleared the required-change flag.
+  - Repeated background requests to the future /events path did not alter
+    humanAt. At the simulated 60-minute human-idle deadline the server
+    invalidated the session; at the 12-hour login deadline it did the same.
+    The unit test also showed normal human use renews only inactivity, never
+    the absolute deadline.
+  - The React same-origin client held CSRF in memory, added it to multipart
+    mutations without setting Content-Type, marked background traffic, and
+    retried one CSRF-specific rejection with a refreshed token.
+
+After the full runner, a small client guard was added to clear the stale
+in-memory token before a forced refresh. `npm test`, `npm run typecheck` and
+`npm run build` were rerun locally and passed (four frontend tests). No
+backend source was changed after the full runner.
+
+Limitations: The actual SSE stream and polling fallback are not yet built;
+these tests address their session-policy classification by calling the
+reserved route, which still denies business access. The browser smoke suite
+uses synthetic contexts, not a complete real staff login UI. Production LAN
+TLS, certificate trust, proxy headers and host login workflows remain to be
+verified before live release. The Docker CLI was unavailable in this shell.

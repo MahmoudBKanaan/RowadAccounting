@@ -1,0 +1,56 @@
+15.04 Payment/refund activity and employee sales reports - 2026-09-23
+
+Authority
+- KNOWLEDGE_BASE.md section 13.1-13.3 and implementation item 15.04.
+- Delegated reports.read access follows owner decision 00.02 and the 15.01 registry.
+
+Implementation
+- PaymentRefundActivityQuery reads original order_payment and order_refund
+  records by paid_at/refunded_at, respectively. The fixed actorId, eventType,
+  and orderId filters apply to event rows. Gross collections, refund outflow,
+  and signed net movement are independent aggregates from the same
+  repeatable-read database snapshot. A later refund does not alter the earlier
+  payment's period or cashier attribution.
+- EmployeeSalesQuery selects whole orders once, using explicit creation or
+  invoice-issue date basis, creatorId, current status, and EXISTS item filters.
+  Counts, original created and issued values, and current paid, pending,
+  refunded and discount amounts group by created_by. Cashier and refund actor
+  are not substituted for the order creator. Summaries derive from the full
+  unpaged employee result in one repeatable-read snapshot.
+- ReportController dispatches both fixed families through the existing filter
+  validation and delegated authorization. The Arabic views explain event
+  versus creator attribution, current versus historical measures, and display
+  active summaries, rows and pagination.
+
+Verification
+- Focused disposable PostgreSQL/backend command:
+  backend/mvnw.cmd -q -Dtest=FinancialEventQueryIntegrationTests,ReportControllerTests test
+  Result: 3 tests, 0 failures, 0 errors.
+- Fixed-clock fixture: payment at 2026-09-30T20:59:59Z appears in Riyadh
+  September with +115.00 gross collections; refund at
+  2026-09-30T21:00:00Z appears in Riyadh October with 115.00 refund outflow
+  and -115.00 net. The original payment remains attributed to the cashier;
+  the refund to the manager; employee sales stays with the order creator.
+  Separate components, issue date basis, current state and item selection
+  are asserted in FinancialEventQueryIntegrationTests.
+- Frontend: npm run typecheck, npm test (40/40), npm run build, and
+  npm run verify:bundle all passed.
+- The full fresh-database backend run at tests/evidence/20260923-132118-0f88e5a5
+  compiled and executed 314 tests; the new financial report and controller
+  tests passed. It had unrelated RefundIntegrationTests/PolicyIntegrationTests/
+  OrderPositionIntegrationTests context-startup errors and
+  TemporaryUploadIntegrationTests failures, so this is not a full-suite pass.
+
+Browser verification
+- tests/e2e/report-financial.spec.ts exercises separate employee, cashier and
+  manager sessions, both report APIs and the Arabic pages over local HTTPS.
+- Browser-only local HTTPS run: report-financial.spec.ts passed 1/1 against
+  the marked disposable database. It verified payment/refund event totals,
+  cashier and manager actor IDs, creator attribution, filtered current
+  refunded value, and both Arabic report tables. The broader browser run
+  finished 29/33, with failures in the older role, sound and task suites;
+  evidence is tests/evidence/20260923-133224-2419736d. In particular, the
+  role test still expected the manager's reports index to be blocked. That
+  stale assertion was updated to require the accessible reports heading;
+  the operations block remains asserted. The corrected role test has not
+  been rerun. The browser run is not cited as a full-suite pass.

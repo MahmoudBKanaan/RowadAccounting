@@ -1,0 +1,73 @@
+Instruction 04.03 — Safe command transactions and retries
+Date: 2026-09-22 (Asia/Riyadh)
+Status: PARTIAL — reusable transaction engine verified; concrete business
+commands and their end-to-end replay checks do not exist yet.
+
+Source: frozen docs/KNOWLEDGE_BASE.md SHA-256
+BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07
+(rechecked after implementation; unchanged).
+
+Implementation:
+- `shared/commands/CommandOperation` fixes the backend-owned namespaces and
+  minimum grants for create/issue/pay/refund/start/complete/fail. Refunds also
+  require protected SYSTEM_MANAGER membership. Every attempt, including a
+  replay, rechecks active session and an action-specific callback. No HTTP
+  request may choose an arbitrary operation name.
+- `CanonicalRequestHasher` sorts object keys, preserves array order,
+  normalizes exact decimal values, rejects floating-point/unsupported values
+  and hashes UTF-8 canonical JSON with SHA-256. `IdempotencyService` includes
+  the target UUID for non-create operations in the hash independently of the
+  caller-supplied payload.
+- A single PostgreSQL transaction inserts the actor/operation/key claim,
+  executes database-only business work, stores a successful result, and
+  commits both together. Concurrent same-key inserts serialize on the unique
+  constraint. Exact replay returns the stored status/resource/location/JSON
+  body; changed payload/target gives Arabic 409 IDEMPOTENCY_KEY_REUSED.
+  Callback failure rolls back the claim and effect; no 5xx result is saved as
+  a false success. Committed IN_PROGRESS anomalies fail closed with 409.
+- Existing V6 constraints guarantee expiry no earlier than 24 hours after
+  creation. No expiry cleanup is enabled yet; records remain longer. Future
+  cleanup must preserve business uniqueness and lifecycle rules.
+- `OrderRowLock` requires a transaction, locks a row and invokes the
+  action-specific authorization callback before returning it.
+  `AtomicTaskClaimer` performs a guarded single-statement Created-to-InProgress
+  update with authenticated technician ID and version increment. The future
+  start service must wrap claim plus event in the idempotency transaction.
+  Existing 04.02 policy guards still enforce stale `If-Match` edits under lock.
+
+Verification:
+- Ran deployment/scripts/test.ps1 -FreshDatabase against the marked
+  disposable PostgreSQL 17.11 cluster. Final result PASSED: 91 backend
+  tests, 0 failures/errors/skips; frontend test/typecheck/build/bundle and
+  synthetic four-context browser smoke passed. Raw logs and JUnit XML:
+  tests/evidence/20260922-034015-207ba094/.
+- `CommandContractTests`: canonical request equivalence and changed-payload
+  hash, unsupported floating point, successful-result shape.
+- `CommandTransactionIntegrationTests`: two session contexts sharing a key
+  produce one synthetic event effect; replay after lost response returns the
+  persisted result; changed payload/target conflicts; revoked grant blocks
+  replay; failed callback leaves neither effect nor key; all fixed operation
+  namespaces use the same protocol with eligible test grants; two technicians
+  competing for a real task yield one claimed state/event and a safe replay;
+  order row lock refuses use outside a transaction. Test fixtures were
+  removed by exact IDs from the disposable database; deferred constraints
+  were flushed and temporarily disabled test-only triggers restored within
+  the same migrator transaction. The following fresh-seed tests passed.
+- `PolicyIntegrationTests` from 04.02 continue to verify stale order/task
+  versions and ownership/assignment denial.
+- Two intermediate runs exposed and corrected test-fixture cleanup errors.
+  Their failed evidence is retained at tests/evidence/20260922-032509-095dd2c8/
+  and tests/evidence/20260922-032835-808ee550/. The final run above passed.
+- `git diff --check` returned 0; frozen KB hash still matches.
+
+Not yet verified / release blockers:
+- Real order/task create, invoice issue, payment, refund and task-close
+  services/routes are not implemented. The namespace loop uses synthetic
+  event effects, not those business commands. It does not satisfy the user's
+  end-to-end same-command/two-session acceptance check or after-key-expiry
+  reconciliation for each business entity. Do not mark 04.03 fully done or
+  release these actions until each service uses the transaction engine,
+  unique/lifecycle guards and command-specific negative tests.
+- No real login or authenticated browser command route exists; the HTTP
+  security configuration still denies business routes. The report access
+  conflict under 00.02 remains unresolved and blocked.

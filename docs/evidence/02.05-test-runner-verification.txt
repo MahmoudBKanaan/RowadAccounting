@@ -1,0 +1,79 @@
+ROWAD 02.05 local test runner verification
+===========================================
+Date: 2026-09-22 Asia/Riyadh
+Scope: test harness and disposable native PostgreSQL, not production or
+Linux-container host approval.
+
+Primary tool behavior checked online:
+  Playwright independent browser contexts:
+    https://playwright.dev/docs/browser-contexts
+  Playwright installed Microsoft Edge channel:
+    https://playwright.dev/docs/browsers
+
+Prepared tools:
+  - Java 21.0.12.1, offline Maven 3.9.16 wrapper/repository.
+  - Node 24.19.0/npm 11.17.0, offline npm cache.
+  - PostgreSQL 17.11 Windows binary in C:\RowadBuildTools, not production DB.
+  - Test-only @playwright/test 1.63.0; npm package metadata downloaded once,
+    then `npm ci --offline` passed. Existing local Microsoft Edge launched.
+
+Disposable database and guard:
+  - `deployment/scripts/test.ps1` initialized only
+    C:\RowadBuildCache\disposable\02-05-postgres with marker
+    ROWAD_DISPOSABLE_TEST_CLUSTER_0205, listening at 127.0.0.1:55435.
+  - Test DB rowad_test_0205 is owned by rowad_migrator, with separate
+    rowad_runtime. The test-only cluster uses loopback trust authentication;
+    this is not a deployment design. Its temporary migrator has the
+    pg_read_all_settings grant only so the Java guard can compare the server's
+    real data_directory before Spring/Flyway starts. The runner uses the
+    postgres superuser for the same read-only check before creating roles/DB.
+  - `DisposableDatabaseGuardTests` passed: fixed disposable target allowed,
+    production DB/port and production or synced paths rejected.
+  - The first normal harness attempt exposed the `pg_ctl` output-pipeline hang;
+    it was interrupted and fixed. The next attempt correctly refused to
+    migrate because PostgreSQL hid data_directory from the migrator; the grant
+    was confined to this marked disposable cluster. Neither attempt is
+    counted as a pass.
+
+Normal run:
+  Command: pwsh -NoProfile -File deployment/scripts/test.ps1
+  Exit code: 0
+  Reports: tests/evidence/20260922-002019-b0cab46c/
+  - Maven: 8 tests, 0 failures/errors/skips. Real PostgreSQL integration
+    applied/validated Flyway V1 and asserted limited runtime privileges.
+  - Frontend: 2 unit tests, 0 failures; TypeScript typecheck, Vite build
+    (138 modules), bundled-asset test all passed.
+  - Browser: 1 Playwright/Edge test passed. It simultaneously used four
+    independent contexts labelled employee, cashier, manager and technician,
+    checking distinct cookie/localStorage values at one loopback origin.
+    These are synthetic test actors, not authenticated business sessions.
+  - Runner summary is PASSED; local JUnit XML and logs are in that directory.
+  - The runner stopped the disposable PostgreSQL server after the run.
+
+Final guard-adjusted normal rerun:
+  Command: pwsh -NoProfile -File deployment/scripts/test.ps1
+  Exit code: 0
+  Reports: tests/evidence/20260922-002514-00117420/
+  - After adding explicit rejection of reparse points in every cache-path
+    component, the same 8 backend tests (0 skipped), 2 frontend tests,
+    typecheck, build, bundle test and 1 four-context Edge test all passed.
+  - PostgreSQL was again stopped by the runner. This is the verified result
+    for the final runner source in this instruction.
+
+Failure-propagation run:
+  Command: pwsh -NoProfile -File deployment/scripts/test.ps1 -InjectFrontendFailure
+  Exit code: 1 (expected)
+  Reports: tests/evidence/20260922-002153-4df28d06/
+  - Backend again passed 8/8 with no skips. The deliberate frontend assertion
+    failed 1/2 tests; the runner stopped, wrote FAILED, and did not falsely
+    report the later browser suite as passed. PostgreSQL stopped in finally.
+
+Safety and remaining work:
+  - The runner fixes the URL to jdbc:postgresql://127.0.0.1:55435/rowad_test_0205,
+    verifies marker/path and actual server data directory, and rejects
+    production names, RowadData, rowad_pgdata, OneDrive and reparse points.
+  - Report directories and actual account fixture paths are Git-ignored.
+  - Real accounts, authenticated cross-role negative checks, concurrent
+    business actions, and container PostgreSQL have not been implemented or
+    passed. They remain release gates rather than being inferred from this
+    harness smoke test.

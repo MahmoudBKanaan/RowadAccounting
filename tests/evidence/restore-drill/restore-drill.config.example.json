@@ -1,0 +1,10 @@
+{
+  "snapshotId": "REPLACE_WITH_PUBLISHED_64_HEX_SNAPSHOT_ID",
+  "origin": "https://127.0.0.1:8443",
+  "dbContainerId": "REPLACE_WITH_ISOLATED_RESTORE_DB_CONTAINER_ID",
+  "appContainerId": "REPLACE_WITH_ISOLATED_RESTORE_APP_CONTAINER_ID",
+  "repositoryPath": "C:\\Users\\OPERATOR\\Desktop\\نسخ_رواد_الاحتياطية",
+  "releaseBundlePath": "C:\\RowadApp\\releases\\MATCHING_RELEASE",
+  "designSamplePath": "C:\\RowadData\\recovery-inputs\\benign-design.pdf",
+  "designSampleSha256": "REPLACE_WITH_64_HEX_SHA256"
+}

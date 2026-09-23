@@ -1,0 +1,32 @@
+{
+  "origin": "https://127.0.0.1:55445",
+  "beganAt": "2026-09-23T19:40:11.192Z",
+  "finishedAt": "2026-09-23T19:40:20.045Z",
+  "pair": [
+    {
+      "label": "exact-a",
+      "fileBytes": 100000000,
+      "requestBytes": 100000216,
+      "status": 201,
+      "elapsedMs": 4368,
+      "body": "{\"uploadId\":\"e619dd3a-9a45-4051-b91a-24739f2b8883\",\"status\":\"STAGED\",\"byteSize\":100000000,\"expiresAt\":\"2026-09-24T19:40:14.059469Z\"}"
+    },
+    {
+      "label": "exact-b",
+      "fileBytes": 100000000,
+      "requestBytes": 100000216,
+      "status": 201,
+      "elapsedMs": 3883,
+      "body": "{\"uploadId\":\"f5cfdd39-3bef-4384-b1c3-38a9b3d13ee1\",\"status\":\"STAGED\",\"byteSize\":100000000,\"expiresAt\":\"2026-09-24T19:40:14.093467Z\"}"
+    }
+  ],
+  "extra": {
+    "label": "extra-byte",
+    "fileBytes": 100000001,
+    "requestBytes": 100000220,
+    "status": 403,
+    "elapsedMs": 4484,
+    "body": "{\"code\":\"FORBIDDEN\",\"message\":\"ليست لديك صلاحية لهذه العملية.\",\"fieldErrors\":{},\"requestId\":\"808db2d9-8203-48bb-a72c-aa8442f82e92\"}"
+  },
+  "pass": false
+}

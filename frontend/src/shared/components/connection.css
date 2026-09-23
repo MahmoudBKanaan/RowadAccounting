@@ -1,0 +1,35 @@
+.connection-banner, .command-outcome {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 15px;
+  border: 1px solid #dcbd6f;
+  border-radius: 10px;
+  background: #fff9e8;
+  color: #4b3710;
+  line-height: 1.7;
+}
+.connection-banner { margin-bottom: 20px; }
+.event-connection {
+  margin-bottom: 14px;
+  color: #315a48;
+  font-size: .85rem;
+  line-height: 1.6;
+}
+.event-connection--polling, .event-connection--reconnecting { color: #765000; }
+.connection-banner--offline { border-color: #e5a29b; background: #fff2f0; color: #69271e; }
+.connection-banner span:nth-child(2) { flex: 1; min-width: 220px; }
+.connection-banner button, .command-outcome button {
+  border: 1px solid currentColor;
+  border-radius: 7px;
+  background: #fff;
+  color: inherit;
+  padding: 7px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+.connection-banner button:focus-visible, .command-outcome button:focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 2px;
+}

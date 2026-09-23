@@ -1,0 +1,123 @@
+package com.rowad.payments;
+
+import com.rowad.documents.OrderDocumentInput;
+import com.rowad.operations.BusinessRuleException;
+import com.rowad.shared.api.MoneyAmount;
+import com.rowad.shared.api.QuantityAmount;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.Instant;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+/** Financial writes and saved-order snapshot reads while holding the order row lock. */
+@Repository
+public class PaymentRepository {
+    private final JdbcTemplate jdbc;
+
+    public PaymentRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+
+    record LockedOrder(UUID id, UUID creatorId, String status, UUID invoiceId,
+            String invoiceNumber, long version, OrderDocumentInput document) {}
+
+    LockedOrder lock(UUID orderId) {
+        List<LockedHeader> rows = jdbc.query("SELECT o.id,o.number_value,o.created_by,"
+                + "creator.display_name AS creator_name,o.created_at,o.customer_name,"
+                + "o.customer_phone,o.buyer_vat_number,o.buyer_address,o.status,o.invoice_id,"
+                + "o.version,o.total_before_discount,"
+                + "o.discount_amount,o.net_amount,o.vat_amount,o.gross_total "
+                + "FROM sales_order o JOIN app_user creator ON creator.id=o.created_by "
+                + "WHERE o.id=? FOR UPDATE OF o",
+                this::header, orderId);
+        if (rows.isEmpty()) throw missing();
+        LockedHeader h = rows.getFirst();
+        // Under READ COMMITTED, a locking SELECT can wait for issuance and then
+        // see its updated order row while an invoice joined in the original
+        // statement snapshot remains invisible. Read that invoice in a fresh
+        // statement after the order lock has been acquired.
+        String invoiceNumber = h.invoiceId() == null ? null : jdbc.queryForObject(
+                "SELECT number FROM invoice WHERE id=?", String.class, h.invoiceId());
+        List<OrderDocumentInput.Line> lines = jdbc.query("SELECT position,catalog_item_id,"
+                + "category_code_snapshot,category_name_snapshot,kind_snapshot,name_snapshot,"
+                + "unit_snapshot,quantity,note,catalog_price_gross_snapshot,"
+                + "applied_unit_price_gross,gross_before_discount,discount_amount,"
+                + "net_amount,vat_amount,gross_after_discount,vat_rate_pct FROM order_line "
+                + "WHERE order_id=? ORDER BY position", this::line, orderId);
+        OrderDocumentInput document = new OrderDocumentInput(h.id(),
+                String.format(Locale.ROOT, "%08d", h.numberValue()), h.creatorName(),
+                h.createdAt(), h.customerName(), h.customerPhone(), h.buyerVatNumber(),
+                h.buyerAddress(), lines, h.totalBeforeDiscount(), h.discountAmount(),
+                h.netAmount(), h.vatAmount(), h.grossTotal());
+        return new LockedOrder(h.id(), h.creatorId(), h.status(), h.invoiceId(),
+                invoiceNumber, h.version(), document);
+    }
+
+    String actorDisplayName(UUID actorId) {
+        return jdbc.queryForObject("SELECT display_name FROM app_user WHERE id=?",
+                String.class, actorId);
+    }
+
+    void insertPayment(UUID paymentId, LockedOrder order, UUID actorId, Instant paidAt) {
+        jdbc.update("INSERT INTO order_payment(id,order_id,confirmed_by,paid_at,"
+                + "net_amount,vat_amount,gross_amount) VALUES (?,?,?,?,?,?,?)",
+                paymentId, order.id(), actorId, java.sql.Timestamp.from(paidAt),
+                order.document().netAmount().value(), order.document().vatAmount().value(),
+                order.document().grossTotal().value());
+    }
+
+    void markPaid(UUID orderId, long expectedVersion) {
+        int changed = jdbc.update("UPDATE sales_order SET status='PAID',version=version+1,"
+                + "updated_at=GREATEST(updated_at,clock_timestamp()) WHERE id=? AND version=? "
+                + "AND status='PENDING_PAYMENT'", orderId, expectedVersion);
+        if (changed != 1) throw BusinessRuleException.conflict("PAYMENT_CONFIRM_CONFLICT",
+                "تغير الطلب قبل تأكيد السداد. حدّث الصفحة وحاول مجدداً.");
+    }
+
+    void enqueueReceiptRender(UUID receiptId) {
+        jdbc.update("INSERT INTO document_job(id,receipt_id) VALUES (?,?)",
+                UUID.randomUUID(), receiptId);
+    }
+
+    private record LockedHeader(UUID id, long numberValue, UUID creatorId,
+            String creatorName, Instant createdAt, String customerName, String customerPhone,
+            String buyerVatNumber, String buyerAddress, String status, UUID invoiceId,
+            long version, MoneyAmount totalBeforeDiscount,
+            MoneyAmount discountAmount, MoneyAmount netAmount, MoneyAmount vatAmount,
+            MoneyAmount grossTotal) {}
+
+    private LockedHeader header(ResultSet rs, int ignored) throws SQLException {
+        return new LockedHeader(rs.getObject("id", UUID.class), rs.getLong("number_value"),
+                rs.getObject("created_by", UUID.class), rs.getString("creator_name"),
+                rs.getTimestamp("created_at").toInstant(), rs.getString("customer_name"),
+                rs.getString("customer_phone"), rs.getString("buyer_vat_number"),
+                rs.getString("buyer_address"), rs.getString("status"),
+                rs.getObject("invoice_id", UUID.class), rs.getLong("version"),
+                money(rs, "total_before_discount"),
+                money(rs, "discount_amount"), money(rs, "net_amount"),
+                money(rs, "vat_amount"), money(rs, "gross_total"));
+    }
+
+    private OrderDocumentInput.Line line(ResultSet rs, int ignored) throws SQLException {
+        return new OrderDocumentInput.Line(rs.getInt("position"),
+                rs.getObject("catalog_item_id", UUID.class),
+                rs.getString("category_code_snapshot"), rs.getString("category_name_snapshot"),
+                rs.getString("kind_snapshot"), rs.getString("name_snapshot"),
+                rs.getString("unit_snapshot"), new QuantityAmount(rs.getBigDecimal("quantity")),
+                rs.getString("note"), money(rs, "catalog_price_gross_snapshot"),
+                money(rs, "applied_unit_price_gross"), money(rs, "gross_before_discount"),
+                money(rs, "discount_amount"), money(rs, "net_amount"),
+                money(rs, "vat_amount"), money(rs, "gross_after_discount"),
+                rs.getInt("vat_rate_pct"));
+    }
+
+    private static MoneyAmount money(ResultSet rs, String column) throws SQLException {
+        return new MoneyAmount(rs.getBigDecimal(column));
+    }
+
+    private static BusinessRuleException missing() {
+        return BusinessRuleException.notFound("NOT_FOUND", "لم يتم العثور على المورد المطلوب.");
+    }
+}

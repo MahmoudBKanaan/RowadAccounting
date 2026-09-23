@@ -1,0 +1,51 @@
+20.02 backup preflight and host exclusivity — disposable verification
+Date: 2026-09-23 (Asia/Riyadh)
+
+Implementation:
+- deployment/scripts/common.ps1 exposes Global\RowadBackupRestore acquire/release
+  helpers. backup.ps1 preflight, barrier probe and one-time repository init use
+  the same named mutex. An overlapping process fails without writing over the
+  active attempt. Future restore/prune scripts must hold this mutex for their
+  complete operation.
+- deployment/scripts/Backup-Preflight.ps1 validates the protected local run
+  config, approved repository record, two generated credential files and ACLs,
+  local NTFS/no-reparse paths, one healthy app and database container, actual
+  PostgreSQL pg_isready, and the app maintenance lease (production).
+- Capacity floor is at least 20 GiB staging + 88,811,160,064 bytes repository
+  growth + 50,000,000,000 bytes untouched reserve on a shared disk. Separate
+  disks are checked independently. These are lower bounds from storage-budget.
+- A successful preflight creates a unique protected staging/run directory.
+  Host run events and status remain under C:\RowadData even if the app is down.
+  The atomic rowad-backup-status.properties records RUNNING/FAILED and retains
+  the prior lastSuccessfulAtUtc. It does not modify backup-last-good.json or
+  claim a snapshot. The preflight-only run record says PREFLIGHT_SUCCEEDED,
+  while the manager backup state remains FAILED because no full backup exists.
+
+Observed tests:
+- pwsh -NoProfile -File tests/release/backup-preflight.Tests.ps1 passed. The
+  disposable root was
+  C:\RowadBuildCache\disposable\20-02-preflight-probe\e831b42abfd94b2eaa9e55d7ae2acb56.
+  A distinct earlier pass also used
+  C:\RowadBuildCache\disposable\20-02-preflight-probe\723fe6d7679548cebecce4c66e80f6b0.
+- 1 TiB repository growth budget failed on free-space preflight; missing
+  repository credential failed; RUNNING restore host record failed. Stopping
+  only the disposable database also caused visible preflight failure. Every
+  failure left the original success timestamp and last-good record unchanged.
+- Disposable PostgreSQL 17.11 passed its container health and pg_isready;
+  an isolated health sentinel supplied the app service for this preflight-only
+  test. The first backup process held the mutex through a ten-second pause;
+  a second process was refused and did not replace RUNNING status. The first
+  finished preflight with protected staging and FAILED manager backup state.
+  Test containers were removed after their project labels were checked.
+- pwsh -NoProfile -File tests/release/backup-repository.Tests.ps1 passed after
+  the shared mutex change, including cloud Desktop refusal, disposable restic
+  init/check, recovery-secret unlock and reinitialization refusal.
+- All changed PowerShell scripts parsed without errors. git diff --check found
+  no whitespace errors (only existing line-ending notices).
+
+Limits:
+- The current user's actual Desktop is OneDrive; no approved non-synced
+  production repository or host account has been configured here. This test
+  did not enter the production app lease or create a database dump/restic
+  snapshot. Normal backup remains explicitly gated until the rest of Section
+  20 is implemented and verified. No previous success was fabricated.

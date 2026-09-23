@@ -1,0 +1,41 @@
+23.05 — synthetic isolated pilot preflight, 2026-09-23
+=====================================================
+
+Status: NOT ACCEPTED. Real staff pilot and separate LAN acceptance installation
+have not occurred. No fake issued records were made in the live business DB.
+
+Scope: deployment/scripts/test.ps1 safeguards its marked, loopback-only
+C:\RowadBuildCache\disposable\02-05-postgres cluster and rowad_test_0205
+database. tests/e2e/fixtures/real-auth-seed.sql installs test-only employee,
+cashier, protected manager and technician accounts there, with independent
+authenticated browser contexts. This is technical preflight, not staff signoff.
+
+Runs:
+- First -FreshDatabase attempt: Maven clean file conflict with another build;
+  stopped before tests. Raw: tests/evidence/20260923-220536-66720a00/.
+- Retried -FreshDatabase: 363 backend tests, 1 failure, 0 errors, 4 skips.
+  ApiContractTests.generatedOpenApiMatchesJavaCatalogAndDtoComponents reports
+  generated OpenAPI out of sync with the checked-in API document. Runner
+  stopped before frontend/browser stages. Raw:
+  tests/evidence/20260923-220715-5f61af9b/.
+- Packaged the current backend with tests skipped, then -BrowserOnly: 46
+  browser tests passed, 2 failed, 4 skipped (24 minutes). The 2 failures
+  were a technician's already-open task queue not showing a newly created
+  task within 15 seconds (live-event-views.spec.ts) and a post-restart report
+  PDF download timing out after the 5-minute test budget
+  (zz-report-restart.spec.ts). These require diagnosis/reproduction, not an
+  assumed explanation. Raw traces and JUnit:
+  tests/evidence/20260923-222126-e472339b/.
+
+Passing synthetic flows included Arabic login/role boundaries, employee order
+create/edit/preview/issue versus print, cashier full payment/receipt,
+protected-manager full refund/operations/reports, technician upload/claim/
+complete/fail, activated task sound, report views and protected PDF exports.
+Production-shape, restored-copy and web-image tests were skipped because this
+runner is not that separately deployed environment.
+
+Next gates: repair and rerun the OpenAPI contract check; triage and rerun both
+failed browser tests; run the Arabic script in docs/staff-pilot-ar.txt with
+real staff and approved representative designs on an isolated acceptance copy.
+Record each person's observations/signoff and rerun affected tests after any
+usability changes before transferring a changed build into production.

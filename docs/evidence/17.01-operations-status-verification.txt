@@ -1,0 +1,56 @@
+17.01 Authenticated system-status view - 2026-09-23
+
+Authority and authorization
+- KB §§5, 18-19 and owner decision 00.03. The owner explicitly chose
+  protected system-manager membership plus operations.read, not grant-only
+  delegation. The backend checks this before invoking the status service.
+- The frontend route and navigation mirror this rule; they are presentation
+  guards only. No diagnostic or host-control route was added.
+
+Status source and disclosure boundary
+- OperationsStatusService combines the existing sanitized HealthService,
+  ClockMonitor and StorageCapacityService probes. It exposes app/database/
+  migration readiness, maintenance block, clock anomaly code/time and disk
+  usage/reserve numbers; it does not return exception messages or connection
+  strings.
+- BackupStatusManifest reads one configured host-owned absolute file named
+  rowad-backup-status.properties. It rejects symlinks, files over 2,048
+  bytes, unsupported/duplicate fields and invalid timestamps/states. The
+  response contains only enumerated status and actual UTC attempt/success/
+  restore-test instants. It never contains the path, restic repository,
+  credentials, raw host output or backup contents.
+- Missing or invalid input is unavailable, not successful. A prior actual
+  success remains visible after a later running/failed attempt; >26 hours
+  sets overdue. A running attempt older than six hours becomes STALE rather
+  than looking perpetually active. The Arabic page has no restore or backup
+  command controls.
+  Host writer contract: docs/operator-operations-status.md.
+
+Verification
+- Frontend typecheck, 42/42 component tests, production build and bundled
+  asset check passed.
+- Manifest/controller/storage/health/OpenAPI focused tests passed in the
+  first run; the broader AuthorizationITTests class had a pre-existing
+  reused-disposable-database count assertion (expected 3, observed 57).
+- Focused rerun of the new authorization method, manifest/controller/storage/
+  health and generated OpenAPI contract passed: 23 tests, 0 failures/errors.
+  The grant-only custom role and protected manager missing the grant were
+  both rejected; a manager with both conditions was accepted.
+- Production Compose config rendered successfully with synthetic IP/image
+  digests/paths. The dedicated host status directory is mounted read-only
+  into the app so host-side atomic file replacement remains visible; no
+  status directory is mounted into the web container.
+- Local HTTPS `operations.spec.ts` passed: a protected manager sees the
+  sanitized, read-only Arabic page and GET response; an employee gets 403
+  from the API and the client guard. The response contains no path/password/
+  repository text and no restore/shell/Docker control is rendered.
+- The wider browser run at tests/evidence/20260923-145900-8e9fba06 finished
+  32/38. The dedicated 17.01 case passed. Failures were in the existing
+  role, order, financial-report, sound and task cases. The role case stopped
+  on a stale 15.07 analytics heading before its operations assertion; that
+  heading expectation was corrected in the workspace after this run and has
+  not been rerun. This is not a full-suite pass.
+- After the six-hour stale-running and unavailable-disk display refinements,
+  focused backend tests passed 16/16, frontend typecheck/build/bundle checks
+  passed, and the backend package build succeeded. These final refinements
+  did not alter the protected route or the already-passing HTTPS scenario.

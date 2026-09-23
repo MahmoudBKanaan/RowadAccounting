@@ -1,0 +1,57 @@
+ROWAD 03.04 independent task and attachment schema verification
+=============================================================
+Date: 2026-09-22 Asia/Riyadh
+Scope: marked disposable native PostgreSQL 17.11 at 127.0.0.1:55435 only.
+No production tasks, actual staff identities, design bytes or live records were used.
+
+Migration numbering:
+  Existing finance migration has Flyway numeric version 4. V004 would
+  collide, so this instruction is V5__tasks_and_attachments.sql. Earlier
+  migration files were left unchanged. Task numbering uses I001's dedicated
+  non-cycling sequence and generated T-######## display value, independent of
+  the eight-digit order number sequence.
+
+Final command:
+  .\deployment\scripts\test.ps1 -FreshDatabase
+  Status: PASSED
+  Full logs and JUnit XML: tests/evidence/20260922-013937-163397fd/
+  Backend: 38 tests, 0 failures/errors/skips, including 7 dedicated
+  TaskAttachmentMigrationTests. Flyway applied V1-V5 to an empty marked
+  disposable PostgreSQL database and Hibernate validated all mappings.
+  Frontend unit tests (2), typecheck, production build, local-bundle check
+  (1) and four-context synthetic browser smoke test (1) passed. The local
+  PostgreSQL server was stopped afterward.
+
+Verified schema behavior:
+  - A task was created without an order. Its creator, Arabic title, Created
+    state and T-######## display number persisted. The production_task table
+    has no order ID column or foreign key to sales_order; shared text or
+    creator identity cannot encode a business relationship.
+  - Seven option definitions were seeded with the exact KB codes and Arabic
+    labels. A task copied all seven. An invalid copied label and a code edit
+    were rejected; changing a live Arabic label left the task snapshot intact.
+  - file_object metadata persisted original filename, positive byte length,
+    MIME classification, lowercase SHA-256, uploader and verified_at. A row
+    without verification time was rejected. Verified metadata was immutable.
+    Attachment foreign keys required the file uploader and task creator to
+    match, retained attached_by/attached_at, and limited positions to 1-10.
+  - A deferred check rejected a task with no design. A Started task rejected
+    specification edits, attachment/option changes and deletion. Invalid
+    direct Created-to-Completed transition, claim-time title rewrite and
+    blank failure reason were rejected.
+  - temporary_upload retained owner, opaque token, staging storage key,
+    state and expiry. VERIFIED could reference only a finalized file object
+    of the same uploader. Runtime role could not update verified file metadata.
+
+The initial fresh run identified a trigger referencing attachment fields on
+a task row. Its branches were corrected, and later fresh runs passed. The
+failed run is retained at tests/evidence/20260922-013401-81e9c90e/ for audit.
+
+Boundaries: this is relational metadata verification, not physical file
+verification. A file_object row's nonnull verified_at is a schema contract;
+the future streamed upload service must prove the host file was flushed,
+atomically finalized, classified and checksummed before inserting it. No
+authenticated task/upload/download API, technician claim transaction,
+thumbnail renderer or real Adobe-format acceptance test was released.
+The archived KB SHA-256 remains
+BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07.

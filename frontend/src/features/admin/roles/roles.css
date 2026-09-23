@@ -1,0 +1,17 @@
+.roles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+.roles-card { background: #fff; border: 1px solid #e2deed; border-radius: 18px; padding: 1.2rem; box-shadow: 0 8px 30px #271b440b; }
+.roles-card__top { display: flex; align-items: start; justify-content: space-between; gap: .6rem; }
+.roles-card h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
+.roles-card code { display: inline-block; color: #635d73; font-size: .8rem; }
+.roles-card p { margin: .8rem 0; color: #5e5970; }
+.roles-card__meta { font-size: .9rem; }
+.roles-protected { background: #eee7fb; color: #453479; border-radius: 999px; padding: .2rem .55rem; font-size: .75rem; white-space: nowrap; }
+.roles-card__actions { display: flex; gap: .65rem; border-top: 1px solid #eeeaf5; padding-top: .8rem; }
+.roles-card__actions button { background: none; border: none; color: #453479; cursor: pointer; font: inherit; }
+.roles-card__actions button:disabled { color: #8c9990; cursor: not-allowed; }
+.roles-dialog { width: min(100%, 760px); max-height: min(90vh, 900px); overflow: auto; }
+.roles-permissions { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: .3rem; }
+.roles-permissions legend { grid-column: 1 / -1; }
+.roles-permissions .users-role-option span { display: flex; flex-direction: column; gap: .1rem; }
+.roles-permissions .users-role-option small { font-size: .72rem; color: #68756b; }
+.roles-dialog textarea { resize: vertical; width: 100%; padding: 9px 12px; border: 1px solid #cdd0df; border-radius: 8px; background: #fff; color: #20243a; font: inherit; font-size: 13px; }

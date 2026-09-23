@@ -1,0 +1,39 @@
+23.06 — first production recovery point / scheduler gate (2026-09-23)
+=====================================================================
+
+Status: BLOCKED; no production snapshot was attempted or claimed.
+
+Read-only inspection on DESKTOP-14K1456 as DESKTOP-14K1456\mbk73:
+- Windows timezone: Arab Standard Time (Riyadh).
+- Desktop Known Folder: C:\Users\mbk73\OneDrive\Desktop. This is cloud-synced
+  and fails the KB requirement for the local Desktop restic repository.
+- No C:\RowadData\config\installation.json, backup-run.json,
+  backup-repository-path.txt, release\manifest.json, or protected backup
+  success manifest. No restore-drill-qualified.json was present.
+- No tasks under Task Scheduler \Rowad\. Hence no 03:00 run or missed-run
+  behavior has been demonstrated in the real account context.
+- C:\RowadApp\releases contains only 18-07-maintenance-build-only, not an
+  approved complete production release or previous known-good bundle.
+- No host TCP 443 listener. Running rowad-recovery-* containers are an
+  isolated recovery rehearsal, not the production instance.
+
+The source scripts contain a guarded -SnapshotOnce backup path and a
+Register-BackupSchedule.ps1 definition for 03:00 local time plus an at-logon
+missed-run attempt. Their existence is not evidence of a successful backup,
+scheduler execution, credential access or full restore. The registration
+script also requires a qualified full restore drill before registering its
+monthly task; that qualification is absent.
+
+No repository was initialized, no scheduled task was registered or invoked,
+no source data was changed, and no status was set to success. The Arabic
+manager operations view must continue to show that no real successful
+production backup exists, not a fabricated first success.
+
+To complete 23.06, the named operator must provide/configure an approved
+non-cloud Desktop under the tested hosting/backup account, the protected
+production install/backup secrets and repository recovery record, a complete
+tested release bundle, the real production instance after secure catalog/
+account setup, and a previously proven full restore path. Then run the
+guarded snapshot, verify its manifest and restic ID, register/trigger the
+task in that account context, and observe a subsequent successful generation
+and the correct Arabic operations status.

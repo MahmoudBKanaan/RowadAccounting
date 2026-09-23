@@ -237,3 +237,16 @@ or production-growth measurement exists and the same disk is insufficient for a
 sustained 10 GB/day scenario beyond seven days. Launch is not approved by this
 budget until real measurements select and prove a safe operating window.
 
+12.09 implementation note (2026-09-23)
+-------------------------------------
+The upload service now starts with the provisional 50 GB free-space floor,
+20 GiB backup-staging forecast and 402 MB for two concurrent multipart-spool
+plus staging pairs. The production multipart directory must be pre-created
+on the same upload mount. It measures
+the configured upload mount's total/usable bytes and reports 80%/90% Arabic
+warning levels. Its separate 10 GiB database budget is based on measured
+database size, not PostgreSQL-volume physical free space. All four settings
+are explicit runtime overrides and are not an approval of this budget. Check
+the actual Docker/WSL/Windows mount reporting and replace provisional values
+after agency file, dump and host-growth measurements; never lower the reserve
+solely to make a failed launch check pass.

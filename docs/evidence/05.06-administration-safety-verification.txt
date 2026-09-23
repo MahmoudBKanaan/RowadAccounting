@@ -1,0 +1,41 @@
+05.06 ADMINISTRATION SAFETY VERIFICATION — 2026-09-22
+
+Result: shared administration guards and concurrency tests pass on disposable
+PostgreSQL; future task-claim coordination and live staff acceptance remain.
+
+Final clean runner: tests/evidence/20260922-062926-25b53d5d/summary.txt
+Command: deployment/scripts/test.ps1 -FreshDatabase
+Result: PASS — 125 backend tests, 4 frontend tests, frontend typecheck and
+production build, bundled-asset check, 3 Playwright tests. PostgreSQL 17.11
+was disposable. No production database or real staff credentials were used.
+
+AdminConcurrencyTests (6 passed) verifies:
+- two simultaneous manager deactivations cannot remove both managers;
+- account deactivation racing a manager-role removal preserves one usable
+  administrator, including post-lock session reauthorization;
+- manager grant editing racing account deactivation retains an active manager
+  and both protected core administration grants;
+- routine deactivation, role removal and technician-role grant removal all
+  reject an InProgress assignee and include the task display number in the
+  Arabic business error;
+- an assigned custom role cannot be deleted until its user assignment is
+  resolved through a guarded command;
+- a later role change leaves a completed task's creator and assigned
+  technician identities intact.
+
+The existing IdentityAdministrationIntegrationTests additionally verify that
+emergency account disablement revokes identity without secretly reassigning
+the InProgress task. The new shared guard locks the protected manager role
+inside the command transaction and rechecks the acting session after waiting
+for that lock. Grant edits also lock affected user rows in stable order.
+
+An initial run exposed a validation error for immutable Java lists; that
+null-check path was corrected before the clean final run above. The failed
+diagnostic run is tests/evidence/20260922-062052-a1f6ff5e/summary.txt and is
+not counted as passing evidence.
+
+Remaining acceptance evidence: the task-claim command, which is not yet
+implemented, must lock the same technician user row before claiming a task to
+close the claim-versus-grant-change race. Actual staff/browser use against the
+real HTTPS backend on the target LAN host also remains unverified. This does
+not authorize real financial use or task takeover.

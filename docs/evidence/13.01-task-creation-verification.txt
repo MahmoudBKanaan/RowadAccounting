@@ -1,0 +1,26 @@
+13.01 task creation and snapshotted options — disposable verification
+Date: 2026-09-23 (Asia/Riyadh)
+
+Scope: existing POST /api/v1/tasks path plus current-option discovery and
+multi-selection UI. Only the guarded rowad_test_0205 PostgreSQL database,
+isolated transient schema and disposable file root were used for integration
+tests. No production records or production storage were touched.
+
+Backend: TaskAttachmentBindingIntegrationTests 16/16 and ApiContractTests
+10/10 passed after regenerating docs/openapi.yaml. In the added integration
+cases, all seven exact seeded option code/Arabic-label pairs were returned;
+an employee created a standalone Created task with a verified DESIGN and
+MOCKUP, two selected labels, independent T-######## number and null execution
+fields. sales_order row count was unchanged. A technician-only actor was
+denied option discovery. Renaming/retiring a definition did not alter the
+existing task's saved label during an eligible edit; a newly unknown option
+was rejected and the edit rolled back. Existing upload-binding, ownership,
+idempotency and claim-race cases remained passing.
+
+Frontend: TypeScript typecheck and Vite production build passed. Node test
+suite 32/32 passed, including local authorized option loading, abort-signal
+propagation and sending selected codes in the draft request.
+
+Limits: No browser E2E of the new checkboxes with actual staff accounts or
+approved agency files was run. The Windows/Docker production mount is not
+verified. This evidence does not close the overall release gate.

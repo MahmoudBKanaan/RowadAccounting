@@ -1,0 +1,41 @@
+ROWAD 12.05 - TASK ATTACHMENT BINDING VERIFICATION
+=================================================
+
+Date: 2026-09-22 (Asia/Riyadh)
+Status: PARTIAL - internal transactional binding verified; no public task UI/API yet
+
+Environment:
+  Disposable backend build copy: C:\RowadBuildCache\disposable\rowad-1205-build
+  Disposable PostgreSQL 17.11 database: rowad_test_0205, isolated test schema
+  Java 21.0.12.1, Spring Boot 4.1.1, offline Maven repository
+  Production database, production volume and C:\RowadData not used.
+
+Command:
+  .\mvnw.cmd -q -o -B -ntp
+    -Dmaven.repo.local=C:\RowadBuildCache\packages\maven-repository
+    -Dtest=TaskAttachmentBindingIntegrationTests test
+
+Result:
+  Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+  Source: tests/evidence/12.05-attachment-binding-20260922/
+
+Cases covered:
+  - Created task binds verified uploader-owned DESIGN/MOCKUP files and consumes
+    uploads atomically; same idempotency key returns the original task.
+  - A STAGED upload is finalized internally during task save, then bound only
+    after it reaches VERIFIED; no public finalization route is introduced.
+  - STAGED, expired, other-owner, already-consumed and invalid duplicate,
+    position/count or no-DESIGN selections cannot create a task.
+  - Eligible edit replaces/removes/repositions files while preserving retained
+    attachment provenance; stale version and foreign creator are denied.
+  - A technician claim that wins after upload but before creator save blocks
+    the edit. The new upload remains VERIFIED and unbound.
+  - A final blob corrupted after verification is rejected on binding by the
+    physical size/type/checksum recheck, without task creation or consumption.
+
+Limitations:
+  - Tests use actual staged/finalized synthetic PDF bytes on disposable local
+    storage. Agency file samples are still pending under 12.03.
+  - No public task create/update/claim route or connected UI was released in
+    this instruction. Full browser upload-to-task flow is not yet evidenced.
+  - Actual Windows/Docker mount behavior remains unverified under 12.04.

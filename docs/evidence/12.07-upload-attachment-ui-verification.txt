@@ -1,0 +1,42 @@
+ROWAD 12.07 - UPLOAD AND ATTACHMENT UI VERIFICATION
+================================================
+
+Date: 2026-09-23 (Asia/Riyadh)
+Status: PARTIAL - implemented and synthetic integration verified; live staff/host pending
+
+Test environment:
+  Disposable PostgreSQL 17.11 database rowad_test_0205 with isolated schemas.
+  Disposable local upload root and temporary loopback HTTPS connector.
+  Java 21.0.12.1 / Spring Boot 4.1.1; pinned Node 24.19.0 / Vite 8.3.0.
+  Production database, C:\RowadData and rowad_pgdata were not used.
+
+Backend verification:
+  FileDownloadIntegrationTests: 8 passed, 0 failed.
+  TaskAttachmentBindingIntegrationTests: 7 passed, 0 failed.
+  ApiContractTests: 9 passed, 0 failed after regenerating OpenAPI and updating
+  the route inventory assertion for the 12.06 thumbnail route.
+  Reports: tests/evidence/12.07-upload-attachment-ui-20260923/
+
+Frontend verification:
+  npm test: 30 passed, 0 failed. Includes multipart XHR/CSRF/progress and
+  staged-versus-retained request-shape tests.
+  npm run typecheck: passed.
+  npm run build: passed.
+  npm run verify:bundle: 1 passed; no remote asset dependency.
+
+Real HTTPS integration sequence:
+  1. Log in as a disposable employee and obtain authenticated CSRF.
+  2. POST a multipart PDF to /api/v1/uploads and observe STAGED, not saved.
+  3. POST /api/v1/tasks with that upload ID and Idempotency-Key. The task
+     commits and the temporary reference becomes CONSUMED. Same-key replay
+     returns the prior result without a second task.
+  4. GET task detail and protected file download returns identical PDF bytes.
+  5. Stage PNG, PUT task with retained PDF/new PNG and If-Match version 0.
+     Version becomes 1; stale version 0 and edit after InProgress both fail.
+
+Limitations:
+  - The integration uses synthetic PDF/PNG files, not the agency's approved
+    large/native samples. A staff browser run has not been performed.
+  - Actual Windows/Docker mount behavior remains unverified under 12.04.
+  - Task queue, option picker and technician action screens remain pending;
+    this UI does not claim the full production-task workflow is operational.

@@ -1,0 +1,55 @@
+23.01 — protected production placement preflight, 2026-09-23
+==========================================================
+
+RESULT: BLOCKED BEFORE PLACEMENT. No release bundle was copied into the
+production release directory and no production config, secret, account,
+database, image or business record was created or changed.
+
+Read-only observations on this host:
+- docs/release-gate.txt remains NOT APPROVED. The available full bundle
+  release/dev-20260923-validated-2/manifest.json says
+  DEVELOPMENT_ONLY_NOT_APPROVED, workingTreeClean=false and lists missing
+  final backup implementation/documentation and approved sound assets.
+  C:\RowadApp\releases contains only 18-07-maintenance-build-only, which is
+  not a complete approved application release. There is no frozen, approved
+  final manifest checksum or prior known-good production app bundle.
+- The implemented setup interface uses
+  C:\RowadData\config\setup.config.json, not the proposed production.json.
+  Neither file exists. deployment/templates/setup.config.example.json contains
+  examples/placeholders and is not a live config. Missing actual manager
+  identity, approved manifest hash and protected non-cloud backup destination
+  prevent filling it truthfully.
+- The current IPv4 address is 192.168.1.3/24 on Wi-Fi 2 with Manual prefix
+  origin. This is an address observation, not proof of conflict-free LAN
+  reservation, second-client access, certificate trust or approved subnet.
+  C:\RowadData\config\network-settings.json is a stale planning record and
+  must be reconciled with this current address before use.
+- Production TLS fullchain/key and the local CA certificate are absent from
+  their intended C:\RowadData paths.
+- The current Windows Known Folder Desktop is
+  C:\Users\mbk73\OneDrive\Desktop. It fails the KB requirement for a
+  verified non-cloud Desktop backup repository. The eventual hosting/backup
+  account's Desktop and rights are not established.
+- C:\RowadData\config\storage-layout.json still reports no approved
+  dedicated hosting account. The production paths/project/volume are planned,
+  but have not been proven distinct in an actual installed release.
+- docs/setup-inputs.txt still lacks real staff roster, approved logo and
+  approved catalog prices. No test identities, fixture prices or placeholder
+  strings were written to live settings.
+
+Required before retry:
+1. Freeze and approve an exact clean final offline bundle after all release
+   gates pass; independently record its manifest SHA-256 and verify every
+   artifact checksum during local transfer. Preserve any old known-good
+   production bundle instead of replacing it.
+2. Have the operator confirm LAN address/subnet, local TLS issuance and
+   second-client trust; identify the approved hosting/backup account and its
+   actual non-cloud Desktop. Supply protected secret-file references.
+3. Use the implemented setup config schema and its protected ACLs; do not
+   create a competing production.json unless setup/start/backup are changed
+   coherently to consume it. Keep production project, volumes, uploads and
+   backup repository apart from the marked disposable and restore targets.
+4. Re-run checksum, ACL, path and separation checks before 23.02 setup.
+
+No 23.01 DONE claim or production acceptance sign-off is justified by this
+preflight.

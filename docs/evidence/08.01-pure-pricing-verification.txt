@@ -1,0 +1,53 @@
+ROWAD 08.01 PURE DECIMAL PRICING VERIFICATION
+===========================================
+
+Date: 2026-09-22 (Asia/Riyadh)
+Status: COMPLETE for instruction 08.01's standalone calculator. This is not
+an order-create API, catalog resolver or persistence test.
+
+Implementation boundary
+-----------------------
+- `orders/pricing` has no HTTP, UI, database, Spring or binary floating-point
+  dependency. Inputs are ordered catalog UUIDs with caller-verified catalog
+  prices, optional manual applied prices, quantities, mode and discount.
+- `OrderPricingService` checks 1–100 lines, permitted modes/discounts,
+  positive price/quantity, max two/three input decimals, unit/quantity caps,
+  zero-rounded lines and the post-discount 100,000,000.00 SAR total cap.
+- Each line gross and the whole-order discount use HALF_UP to cents. Discount
+  shares use exact integer-cent proportional division and largest remainder,
+  with original line position breaking ties. Net is computed per line by
+  dividing final gross by 1.15 with HALF_UP; VAT is the residual. Returned
+  order values are sums of line values and checked for reconciliation.
+- Validation raises pricing-domain codes/messages. A future API adapter must
+  map these to 422; the calculator itself has no HTTP status type.
+
+Verification actually run
+-------------------------
+- Focused Maven `-Dtest=OrderPricingServiceTests test` on final pure source:
+  6/6 passed, 0 failures/errors/skips. It requires no database or server.
+- The tests cover the KB 115.00 x 2 / 10% example (207.00 gross, 180.00 net,
+  27.00 VAT), manual 80.00 example, 0/5/10/20 discount paths, HALF_UP line
+  and order-discount cents, largest-remainder and tie-by-position allocation,
+  per-line VAT summation, 100-line reconciliation, immutable output list,
+  all stated caps, invalid precision and zero-rounded/zero-after-discount
+  rejection.
+- The broad disposable `deployment/scripts/test.ps1 -FreshDatabase` run
+  returned PASSED: 152 backend tests, 23 frontend tests, typecheck/build/
+  bundled-asset check and 8 HTTPS browser tests. The pricing-only tests were
+  rerun after the final domain-error refactor; the packaged backend compiled
+  that final source during the broad run. Browser tests do not claim order
+  pricing integration, which is future work.
+
+Evidence paths
+--------------
+- backend/target/surefire-reports/com.rowad.orders.pricing.OrderPricingServiceTests.txt
+- backend/src/test/java/com/rowad/orders/pricing/OrderPricingServiceTests.java
+- tests/evidence/20260922-110742-029641a7/summary.txt
+- tests/evidence/20260922-110742-029641a7/backend.log
+- tests/evidence/20260922-110742-029641a7/browser-junit.xml
+
+Remaining downstream work
+-------------------------
+- The order command must resolve/lock active catalog versions and prices,
+  call this calculator, then persist all returned snapshots/totals in one
+  transaction. This was not requested or represented as done in 08.01.

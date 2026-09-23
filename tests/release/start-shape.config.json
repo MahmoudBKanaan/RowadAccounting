@@ -1,0 +1,14 @@
+{
+  "disposableRoot": "C:\\RowadBuildCache\\disposable\\18-08-production-shape",
+  "composePath": "C:\\RowadBuildCache\\disposable\\18-08-production-shape\\compose.yaml",
+  "envPath": "C:\\RowadBuildCache\\disposable\\18-08-production-shape\\.env",
+  "expectedProject": "rowad-shape",
+  "expectedVolume": "rowad_shape_pgdata",
+  "expectedSchemaVersion": "21",
+  "waitSeconds": 120,
+  "expectedImages": {
+    "db": "sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652",
+    "app": "sha256:7ed5ff94fd43bed54fd32423b191a3e301624cd0a996740b4820ea78c4267d1e",
+    "web": "sha256:311fdb4f8652776b683a177f7910dfe5fbb046914b4d05cc473e916ecc75a271"
+  }
+}

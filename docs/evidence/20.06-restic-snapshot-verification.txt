@@ -1,0 +1,35 @@
+20.06 restic snapshot and protected success transition — 2026-09-23
+
+Implemented:
+- backup.ps1 -SnapshotOnce uses the existing host mutex, app write lease,
+  heartbeat, database dump and exact recovery-set builder. The restic reader
+  remains inside the held lease and is labeled with the backup run ID.
+- Backup-ResticStage.ps1 checks dump hash, manifest cutoff, unique exact
+  include paths, restic exit and one completed 64-hex snapshot ID. It lists
+  that snapshot and requires its file paths to equal the verified include set.
+- Only after safe reader shutdown, lease release and owned temporary-secret
+  cleanup does backup.ps1 publish SUCCEEDED, the snapshot/generation IDs and
+  actual source cutoff. The host mutex remains held through publication.
+- FAILED attempts retain the previous successful generation, snapshot and
+  cutoff. No retention/forget/prune is invoked by this stage. Snapshot sanity
+  is explicitly not full-restore verification.
+
+Verification:
+- tests/release/backup-status-restic.Tests.ps1 passed against a marked
+  disposable local restic repository and pinned offline maintenance image.
+  It checked an exact file listing, published status, a subsequent failed
+  attempt preserving the previous good identity, and malformed-ID rejection.
+- PowerShell parser accepted the changed backup/status/restic/test scripts.
+- Backend BackupStatusManifestTests covers the new identity/cutoff fields and
+  preserves NOT_PERFORMED for the independent restore drill.
+
+Limitations:
+- No production run: this user's Desktop resolves inside OneDrive; the KB
+  requires an approved local non-cloud Desktop repository and protected host
+  config. A genuine complete release bundle is also required.
+- This is a snapshot/list sanity check, not restic full data verification or
+  an independent restore drill. Those remain Section 21 work.
+- The separate backup-preflight regression's overlapping-process mutex
+  assertion failed in this run; its 10-second hold may expire before the
+  second PowerShell/Docker probe reaches the mutex. Investigate/retest before
+  treating the full preflight suite as passing.

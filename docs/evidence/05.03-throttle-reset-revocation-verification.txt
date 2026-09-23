@@ -1,0 +1,36 @@
+Instruction 05.03 verification — 22 September 2026 (Asia/Riyadh)
+=============================================================
+
+Source boundary: docs/KNOWLEDGE_BASE.md SHA-256
+BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07.
+No KB edit was made. New non-source defaults are recorded as I022.
+
+Disposable full runner: tests/evidence/20260922-052711-5a68fc71/summary.txt
+  PostgreSQL 17.11, isolated rowad_test_0205 database on the marked
+  C:\RowadBuildCache\disposable\02-05-postgres cluster; no production data.
+  Flyway applied and validated 14 migrations from a fresh database.
+  Backend: 116 tests, zero failures/errors/skips.
+  Frontend: 4 unit tests, typecheck, production build and bundle-assets test
+  passed. Browser: one synthetic four-context isolation test passed.
+
+Relevant automated checks:
+  - AuthHttpIntegrationTests: same generic Arabic bad-credential response for
+    an unknown account, five-failure username throttling, 429 on a further
+    attempt, separate IP threshold, manager-only/CSRF reset, no-store one-use
+    temporary credential, forced change, two old cookies denied, future SSE
+    and file path denied after revocation, registered stream callback closed.
+  - IdentityAdministrationIntegrationTests: role/grant/disable changes
+    advance the affected user's auth version; last-manager and core grants
+    cannot be removed; routine deactivation of an InProgress assignee fails;
+    emergency deactivation revokes identity without task reassignment.
+  - Existing session/bootstrap tests still pass; bootstrap credential remains
+    the 24-hour forced-change credential, not the reset-only one-use token.
+
+Boundaries not represented as passing features:
+  - The actual SSE service and protected file/PDF download handlers are not
+    implemented; those routes remain closed. Their code must register and
+    verify long-lived response cancellation before release.
+  - User/role manager UI and non-reset HTTP routes are not yet exposed. The
+    guarded service exists for later integration; no UI workflow is claimed.
+  - Production HTTPS proxy IP mapping, real staff accounts, concurrent
+    manager operations and host deployment remain unverified.

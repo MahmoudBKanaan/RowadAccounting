@@ -1,0 +1,51 @@
+10.08 receipt renderer and historical document verification — 2026-09-22
+
+Implemented:
+- receipt-v2 is an immutable Arabic A4 layout with locally embedded Almarai,
+  retained issue-time logo, 35 mm minimum displayed logo width, receipt/order
+  identifiers, optional buyer data, confirmer/time and the complete recorded
+  net/VAT/gross amounts.
+- It prints the exact standalone statement: تم تسجيل تأكيد السداد في النظام.
+  An invoice is named only when its ID and number existed at snapshot creation.
+- receipt-v1 remains accepted by the safe renderer. Receipt-v2 persists the
+  three payment amount strings and all retained HTML/assets; it has no route
+  that creates a payment. Section 11 remains responsible for live creation.
+- Receipt render-status and PDF-read failures use the receipt-specific Arabic
+  message rather than referring to an invoice.
+- The invoice final totals/footer are kept together and the logo height bound
+  no longer contradicts the required 35 mm minimum width for tall assets.
+
+Automated verification:
+- InvoiceIT + InvoiceTemplateV2Test: 3/3 passed. Fixtures cover one and
+  100 invoice lines, long Arabic notes, repeated identity/table headers,
+  page counters, local logo/font assets, receipt full totals, exact statement,
+  and with/without issue-time invoice reference.
+- Native LocalPdfRenderIntegrationTest passed 1/1 using the packaged local
+  Playwright helper. It rendered invoice one/100-line and receipt-v2 PDFs with
+  networking disabled and rejected an injected external resource.
+- DocumentSnapshotIntegrationTests passed 9/9 against the marked disposable
+  PostgreSQL cluster. After company/logo/catalog/actor changes, a fresh process
+  reproduced the original HTML; simulated failed jobs were retried by an
+  upgraded worker and cached PDFs without changing either stored snapshot.
+- Disposable HTTPS browser follow-up passed 18/18 tests:
+  tests/evidence/20260922-201328-eb9444ef/summary.txt and browser-junit.xml.
+  documents.spec.ts verifies scoped PDF access, repeat-read financial
+  inertness and that invoice reads create no payment/receipt. A prior run had
+  17/18 pass with an unrelated catalog login timeout; the immediate complete
+  rerun passed and the earlier result remains recorded at
+  tests/evidence/20260922-200943-d3ce92b4.
+- Targeted JUnit XML is retained in tests/evidence/10.08-targeted-20260922.
+
+Visual/text verification:
+- Poppler reports A4 594.96 x 841.92 pt. The 100-line invoice is 14 pages;
+  raster review of first, middle, lines 94-100 and final totals/footer pages
+  found repeated headers, joined Arabic glyphs, intact rows and no clipping.
+  The one-page receipt has readable RTL fields, isolated identifiers, totals,
+  exact acknowledgement, footer and page number.
+- pdfplumber and pypdf extracted searchable Arabic glyph text and the exact
+  document/order identifiers from invoice and receipt PDFs.
+
+Open boundary:
+- Live payment/receipt creation is not implemented here and remains Section 11.
+  The intended LAN workstation browser/printer and Linux/WAN-disconnected host
+  checks remain release-gate work.

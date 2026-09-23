@@ -1,0 +1,52 @@
+20.01 protected Desktop restic repository — 2026-09-23
+
+Result: PARTIAL / production initialization blocked by account/Desktop state.
+Windows Desktop Known Folder for the current identity DESKTOP-14K1456\mbk73
+is C:\Users\mbk73\OneDrive\Desktop. No dedicated hosting/backup account
+exists under C:\Users. This location violates the no-cloud requirement, so
+no production نسخ_رواد_الاحتياطية directory or
+C:\RowadData\config\backup-repository-path.txt was created.
+
+Implementation
+- `backup.ps1 -ConfigPath <protected-local-config> -InitializeRepository`
+  invokes `Initialize-BackupRepository.ps1`; ordinary production backup
+  remains disabled. The existing 20.03 disposable barrier probe remains its
+  separate guarded mode.
+- Resolver uses the invoking Windows account's Desktop Known Folder. It
+  requires local fixed NTFS, rejects cloud-named paths and reparse ancestors,
+  requires the approved identity, exact staging/password path and a separate
+  C:\RowadRecovery record path, and validates ACLs before a write.
+- The exact local restic.exe 0.19.1 SHA-256 is pinned:
+  b0dd1fd21eea5d8fe1325f55f7118213c21f36de8a261e04c0624a5ab9fd7830.
+  The preprovisioned host password file is 97 bytes including newline; the
+  script checks for 96 hex characters without printing them. Password bytes
+  are not embedded in image, release manifest or log output.
+- A host mutex and create-new checks prevent concurrent/repeated init. The
+  recovery secret record is copied to a protected location outside the repo,
+  app mounts and C:\RowadData; repo files and record have protected ACLs.
+  Restic init and check must succeed before a nonsecret path-approval record
+  is written. Partial failures are preserved for review, not overwritten.
+- Backup staging remains C:\RowadData\backup-staging, separate from both
+  repository and live uploads. No app endpoint exposes backup contents,
+  password or a host-control action.
+
+Verification
+- `tests/release/backup-repository.Tests.ps1` PASS: production mode refused
+  the current OneDrive Desktop before writes; a marked disposable NTFS Desktop
+  under C:\RowadBuildCache\disposable\20-01-repository-probe initialized
+  using the pinned restic executable and a disposable random 48-byte secret;
+  `restic check` succeeded; the separate recovery file unlocked the repository;
+  retry refused reinitialization without changing the repository config hash.
+- Repository and recovery-file ACLs were access-rule protected and limited to
+  the current test identity, SYSTEM and Administrators. No production path was
+  created. The test repository is not a recovery generation or live backup.
+
+Still required for DONE
+- Owner supplies/approves a dedicated hosting or backup Windows account whose
+  actual Desktop Known Folder is local and not cloud-synced, a restricted
+  C:\RowadRecovery parent and a named separate recovery custodian.
+- Run the same initializer in that account, witness unlocking with the
+  separately controlled secret, inspect ordinary staff access, and record
+  the exact repository/config hash and approval. Production backup/restore
+  stages remain separate tasks; a new empty restic repo is not a successful
+  daily backup.

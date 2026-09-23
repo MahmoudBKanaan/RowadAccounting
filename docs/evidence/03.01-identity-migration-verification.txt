@@ -1,0 +1,54 @@
+ROWAD 03.01 identity/session/company migration verification
+==========================================================
+Date: 2026-09-22 Asia/Riyadh
+Scope: marked, disposable native PostgreSQL 17.11 at 127.0.0.1:55435 only.
+No production database, Docker volume, live company record or user account was touched.
+
+Migration numbering decision:
+  V1__create_session_store.sql already installed the verified Spring Session
+  JDBC tables. Flyway requires unique numeric versions; V001 would collide
+  with V1. The identity/company step is V2__identity_and_settings.sql and V1
+  was not modified.
+
+Fresh database command:
+  .\deployment\scripts\test.ps1 -FreshDatabase
+  Result: PASSED; reports: tests/evidence/20260922-005102-261ebb64/
+  The script verified the disposable marker, resolved PostgreSQL data
+  directory and database owner before replacing only rowad_test_0205. Fresh
+  Flyway log shows empty schema -> V1 -> V2, both applied successfully.
+  Hibernate ddl-auto=validate accepted all seven new entity mappings.
+  Backend: 13 tests, 0 failed/errors/skipped. Frontend unit/typecheck/build,
+  bundle check and isolated four-context browser smoke all passed.
+
+Final regression command after extra negative/unit cases:
+  .\deployment\scripts\test.ps1
+  Result: PASSED; reports: tests/evidence/20260922-005323-0171f6d1/
+  Backend: 16 tests, 0 failed/errors/skipped. IdentityMigrationTests checked:
+    - KB company name, CR, VAT and exact address; contacts/logo null
+    - unique normalized username and unique role/permission assignments
+    - approved brand row resists UPDATE and DELETE; bad SHA-256 is rejected
+    - runtime may access needed tables but not insert permission rows, update
+      brands or Flyway history, nor CREATE in public (actual DDL denied)
+  UsernameNormalizerTests checked Unicode/digit normalization and rejection
+  of internal spaces, bidi override and too-short names.
+
+An initial disposable V2 attempt had a CHAR/VARCHAR mapping mismatch. That
+test failed closed during Hibernate validation. The mapping was corrected,
+then the marked disposable database was recreated before the passing fresh
+migration run. There was no downstream permanent schema to repair.
+
+Primary documentation checked on 2026-09-22:
+  Flyway unique version/checksum behavior:
+    https://documentation.red-gate.com/fd/versioned-migrations-273973333.html
+  Spring Session JDBC PostgreSQL schema:
+    https://docs.spring.io/spring-session/reference/3.1/configuration/jdbc.html
+  PostgreSQL schema CREATE privilege and public-schema hardening:
+    https://www.postgresql.org/docs/17/ddl-schemas.html
+  PostgreSQL trigger behavior:
+    https://www.postgresql.org/docs/17/plpgsql-trigger.html
+  PostgreSQL built-in SHA-256 on bytea:
+    https://www.postgresql.org/docs/17/functions-binarystring.html
+
+Still outside 03.01: no real staff identity/passwords, role/permission seeds,
+login/session policy, manager protection service, approved logo, or report
+authorization is released. The 00.02 owner decision remains required.

@@ -1,0 +1,79 @@
+ROWAD 02.06 repeatable build-only artifact verification
+========================================================
+Date: 2026-09-22 Asia/Riyadh
+Scope: prepared Windows build machine and disposable native PostgreSQL only.
+Not a production deployment, Linux-container host pass, or acceptance result.
+
+Primary documentation checked on 2026-09-22:
+  npm lockfile installation: https://docs.npmjs.com/cli/commands/npm-ci/
+  Spring Boot repackaged JAR libraries:
+    https://docs.spring.io/spring-boot/maven-plugin/packaging.html
+  Future Docker save/load plan:
+    https://docs.docker.com/reference/cli/docker/image/save/
+    https://docs.docker.com/reference/cli/docker/image/load/
+
+Final verified build command:
+  pwsh -NoProfile -File deployment/scripts/build.ps1
+  Exit code: 0; status PASSED_BUILD_ONLY
+  Build log/summary: tests/evidence/build-20260922-004032-78f73ef5/
+  Test reports: tests/evidence/20260922-004033-d9179eee/
+
+Observed clean/offline sequence:
+  - Pinned local Java 21.0.12.1, Maven wrapper 3.9.16, Node 24.19.0 and
+    npm 11.17.0; Maven `-o` uses C:\RowadBuildCache\packages\maven-repository.
+  - `mvn clean test`: 8 tests, 0 failures/errors/skips, including Flyway V1
+    against marked native PostgreSQL 17.11 at 127.0.0.1:55435. The server
+    stopped after tests. No production database/volume was opened.
+  - Frontend and browser `npm ci --offline` used exact package locks/cache;
+    two frontend unit tests, TypeScript check, Vite build (138 modules),
+    bundle-asset check and one four-context Edge test passed.
+  - `mvn package -DskipTests` packaged the freshly clean-tested backend
+    classes into a 60,041,882-byte executable Spring Boot JAR. Tests were
+    already completed before this packaging command; it is not counted as a
+    separate test pass.
+
+Generated stable paths under ignored release/out/:
+  backend/rowad-backend.jar
+  web/index.html and local bundled assets, including two Almarai font files
+  evidence/summary.txt (detailed JUnit XML stays under ignored tests/evidence)
+  manifest.json
+
+Generated manifest inspection:
+  status BUILD_ONLY_NOT_APPROVED; target linux/amd64 (future image target).
+  source HEAD 09c6999eec7d6090ed76e9f8eff1de8e990875ff;
+  workingTreeClean=false, so this does not pretend the uncommitted tree is a
+  reproducible approved Git release.
+  Frozen KB SHA-256 ba60c4c2ec5803172f5eb7486e7a62812986de98a0e2aa81808ad4e16af62f07.
+  Schema latest version 1, migration source SHA-256 recorded and verified
+  present inside the JAR. 91 embedded backend runtime library filenames,
+  77 frontend resolved package entries and 3 browser-test package entries.
+  Three digest-pinned development base-image references are recorded but
+  exported=false; productionImages=[], imageExportStatus=NOT_STARTED.
+  12 generated file entries have size and SHA-256; recomputing all 12 from
+  release/out found zero missing files or hash mismatches.
+  Manifest SHA-256: 5e36e7fc74b325c4ea137c34277af978146fcf309e786b3c3bbd1137a08e2dfe.
+  No JUnit XML was copied into the bundle; a targeted manifest scan found no
+  credential value field. The source still externalizes runtime credentials.
+
+Failure behavior:
+  `pwsh -NoProfile -File deployment/scripts/build.ps1 -InjectTestFailure`
+  exited 1 as expected (tests/evidence/build-20260922-003853-9e8fb706/).
+  The injected frontend test failed, the wrapper reported FAILED, PostgreSQL
+  stopped, and the previously published manifest SHA-256 remained unchanged
+  at 11806df25129f59215c1b0e53a7853f7252d0b7ae3421eb4cdb8a240d0d40a26
+  during that probe. The final successful rebuild above replaced it later.
+  An earlier diagnostic build failed only in Maven-version metadata collection
+  because the wrapper was invoked outside backend/. It published no bundle;
+  the working-directory error was corrected. Its marked, ignored staging
+  directory release/.build-staging-20260922-003206-c3132dad remains for
+  inspection; it is not used by release/out or production.
+
+Explicit incompleteness:
+  - Two font files and embedded Java libraries are packaged, but no approved
+    notification sounds, updated company logos or PDF renderer exists yet.
+  - The Windows JRE/Nginx/PostgreSQL runtime images and application image were
+    not built/exported/imported; Docker/Compose remains unavailable on this
+    unsupported/unverified host. Section 19 will finalize that pipeline.
+  - The real local web/app/db skeleton start and full business/authorization
+    checks are not passed. Section 02 completion remains open under 02.04 and
+    the host and feature release gates.

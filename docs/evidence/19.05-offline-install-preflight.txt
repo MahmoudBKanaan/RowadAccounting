@@ -1,0 +1,17 @@
+19.05 offline cold-install gate — 2026-09-23
+============================================
+
+Status: NOT RUN. The available release/out/manifest.json is a build-only v1
+manifest (SHA-256 0aac83f0e27bcf3255dd3cc16c656d6247a99c295d8a91f586379352147cc05f),
+not the v2 final offline bundle required by setup.ps1. No production install
+marker/Compose exists on this host. The build contains zero playable local
+sound assets. An isolated host, approved non-cloud Desktop, second LAN PC,
+fresh client profile and controlled WAN disconnection were not available.
+The host's active physical interface is Wi-Fi 2 at 192.168.1.3/24, so simply
+disabling that adapter would also disconnect the LAN and invalidate the test.
+
+The local static check did not identify an obvious CDN/remote-font request in
+the web source, but it cannot prove runtime absence of Internet traffic. No
+WAN or production state was changed. The detailed evidence packet and repeat
+protocol are under tests/evidence/offline-install/. This cannot satisfy AT42
+or 19.05; repeat with the complete 22.05 bundle after Sections 20-21.

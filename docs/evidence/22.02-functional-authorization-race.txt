@@ -1,0 +1,94 @@
+22.02 functional, authorization and race acceptance run (2026-09-23)
+====================================================================
+
+RESULT: NOT PASSED / NOT RELEASE-SIGNED-OFF.
+This is actual test execution against marked disposable local PostgreSQL and
+real local HTTPS browser sessions, not a production-host or LAN-client test.
+No production rowad_pgdata volume or business data was changed.
+
+Backend clean-database run:
+  Command: ./deployment/scripts/test.ps1 -BackendOnly -FreshDatabase
+  Evidence: tests/evidence/20260923-231153-206ea6af/summary.txt,
+            backend.log and 83 TEST-*.xml files in that directory.
+  Runner exit: 0. JUnit: 364 tests, 360 passed, 0 failed, 0 errors,
+  4 skipped. The runner verified execution of the real-PostgreSQL migration,
+  financial-integrity, task-integrity, API/security, last-manager race and
+  eight-family report-query suites. Backend-only mode deliberately did not
+  run browser or frontend checks.
+
+Frontend current-source checks (pinned Node 24.19.0/npm):
+  npm test: exit 0, 45 passed, 0 failed, 0 skipped.
+  npm run typecheck: exit 0.
+  npm run build: exit 0, Vite production build, 244 modules.
+  npm run verify:bundle: exit 0, 1 passed, no external bundle assets.
+  These command results are recorded here; they are not substitute browser
+  acceptance evidence.
+
+Real HTTPS/Edge browser run:
+  Evidence: tests/evidence/20260923-222126-e472339b/summary.txt,
+            browser-test.log, browser-junit.xml and browser-artifacts/.
+  Runner status: FAILED. 52 cases: 46 passed, 2 failed, 4 skipped.
+  FAIL: live-event-views.spec.ts, cross-session order/task views. A task POST
+        succeeded (201), but the technician's already-open filtered queue did
+        not show the new task within the 15-second assertion window. Root
+        cause not established; no refresh/event guarantee is signed off.
+  FAIL: zz-report-restart.spec.ts. After a real backend-process restart the
+        persisted export job reached READY with its prior input/attempt count,
+        but protected PDF download did not complete before the 300-second test
+        timeout. Root cause not established; restart/download is not signed off.
+  SKIP: two production-shape cases, restored-copy business smoke case and
+        production web-image case. Their prerequisites were not present in
+        this disposable browser run; a skip is not a pass.
+  Note: browser-test.log contains disposable session-cookie data in a failing
+        Playwright trace. Keep raw evidence protected; do not publish it.
+
+Focused browser follow-up:
+  tests/evidence/20260923-232450-4a311f02/summary.txt records a passing
+  BrowserOnly rerun of live-event-views.spec.ts (1/1, 49 seconds). The full
+  run's 15-second miss is intermittent in these observations; one passing
+  rerun does not establish its cause or satisfy a reliable live-view gate.
+  tests/evidence/20260923-232800-b823b9de/summary.txt records a passing
+  BrowserOnly rerun of zz-report-restart.spec.ts (1/1, 56 seconds), including
+  a completed protected download. The full-run 300-second timeout is also
+  intermittent in these observations. Both focused passes are diagnostic;
+  they do not turn the failed 52-case run into a passing acceptance run.
+
+API and screen contract review:
+  Frozen KB section 15.2 expands to 50 method/path pairs. All 50 occur in
+  generated docs/openapi.yaml; the document contains 60 operations total:
+  52 marked implemented, 7 blocked-owner-decision, 1 planned. The generated
+  OpenAPI catalog/DTO test passed 11/11 after regeneration from current Java
+  source, and the subsequent complete backend pass passed. This is static
+  inventory and contract-test coverage, not proof of every runtime guard.
+  GET /api/v1/reports/{type} is still marked planned in OpenAPI, while report
+  endpoints and UI were exercised in browser tests. The precise protected-
+  manager-versus-delegated report rule from KB 00.02 remains unchosen in
+  docs/implementation-decisions.md; report negative tests/release cannot be
+  signed off by silently choosing a side. The 14-screen KB section 12.1
+  inventory is not fully signed off on the intended LAN clients by this run.
+
+AT01-AT39 / resilience disposition:
+  Automated backend/browser suites exercise order pricing, documents,
+  payments/refunds, direct-write guards, task/upload ownership, role/session
+  revocation, races, reports and guessed identifiers. Their passing component
+  assertions remain valid only within the test scope above. AT01's first
+  order on a complete clean installed system was not executed here. AT33's agreed
+  real Adobe agency samples are still missing (see docs/setup-inputs.txt),
+  so their at/below-100-MB checksum behavior cannot be accepted. Report-access
+  portions of AT30 and AT36-AT39 await the 00.02 owner decision and matching
+  negative tests; browser report restart/download also failed. The open
+  browser failures and skips prevent a passing AT01-AT39 or resilience gate.
+
+Earlier diagnostic attempts, not the clean passing baseline:
+  tests/evidence/20260923-224859-ad0d443e used a reused/contaminated test
+  database and failed seed expectations. A first fresh-backend attempt at
+  tests/evidence/20260923-230148-bf8a37bc had 1 OpenAPI-sync failure among
+  364 tests after Java source changed. The OpenAPI file was regenerated, the
+  targeted 11 tests passed, and the complete fresh-backend run above passed.
+
+Next required evidence: diagnose intermittent browser behavior, run the four
+skipped prerequisites in their guarded environments, obtain actual agency
+samples, resolve KB 00.02 and align report routes/tests/OpenAPI, then repeat
+the full acceptance suite on a frozen candidate and intended clients.
+The working tree was changing during this test window, so the passing runs
+are not a sign-off for a fixed source commit/release bundle.

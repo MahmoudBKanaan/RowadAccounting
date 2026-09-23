@@ -1,0 +1,257 @@
+{
+  "scope": "disposable localhost; en-US Edge and Chrome",
+  "outcomes": [
+    {
+      "browser": "msedge",
+      "path": "/",
+      "title": "مرحباً، مدير اختبار",
+      "controls": 4
+    },
+    {
+      "browser": "msedge",
+      "path": "/account",
+      "title": "إعدادات الحساب",
+      "controls": 7
+    },
+    {
+      "browser": "msedge",
+      "path": "/orders",
+      "title": "الطلبات",
+      "controls": 16
+    },
+    {
+      "browser": "msedge",
+      "path": "/orders/new",
+      "title": "غير مصرح بالوصول",
+      "controls": 5
+    },
+    {
+      "browser": "msedge",
+      "path": "/tasks",
+      "title": "المهام",
+      "controls": 14
+    },
+    {
+      "browser": "msedge",
+      "path": "/tasks/new",
+      "title": "غير مصرح بالوصول",
+      "controls": 5
+    },
+    {
+      "browser": "msedge",
+      "path": "/reports",
+      "title": "التقارير والتحليلات",
+      "controls": 4
+    },
+    {
+      "browser": "msedge",
+      "path": "/catalog",
+      "title": "المنتجات والخدمات",
+      "controls": 6
+    },
+    {
+      "browser": "msedge",
+      "path": "/admin/company",
+      "title": "إعدادات الشركة",
+      "controls": 5
+    },
+    {
+      "browser": "msedge",
+      "path": "/admin/operations",
+      "title": "حالة النظام والنسخ الاحتياطي",
+      "controls": 5
+    },
+    {
+      "browser": "msedge",
+      "path": "/admin/users",
+      "title": "المستخدمون",
+      "controls": 11
+    },
+    {
+      "browser": "msedge",
+      "path": "/admin/roles",
+      "title": "الأدوار والصلاحيات",
+      "controls": 5
+    },
+    {
+      "browser": "msedge",
+      "path": "/this-page-does-not-exist",
+      "title": "لم نعثر على هذه الصفحة",
+      "controls": 4
+    },
+    {
+      "browser": "msedge",
+      "path": "/reports/order-register",
+      "title": "سجل الطلبات",
+      "controls": 18
+    },
+    {
+      "browser": "msedge",
+      "path": "/reports/current-financial-position",
+      "title": "المركز المالي الحالي",
+      "controls": 12
+    },
+    {
+      "browser": "msedge",
+      "path": "/reports/payment-refund-activity",
+      "title": "حركة السداد والاسترداد",
+      "controls": 14
+    },
+    {
+      "browser": "msedge",
+      "path": "/reports/sales-by-employee",
+      "title": "المبيعات حسب الموظف",
+      "controls": 14
+    },
+    {
+      "browser": "msedge",
+      "path": "/reports/products-services",
+      "title": "المنتجات والخدمات",
+      "controls": 15
+    },
+    {
+      "browser": "msedge",
+      "path": "/reports/internal-vat",
+      "title": "ملخص ضريبة القيمة المضافة الداخلي",
+      "controls": 10
+    },
+    {
+      "browser": "msedge",
+      "path": "/reports/task-overview",
+      "title": "نظرة عامة على المهام",
+      "controls": 15
+    },
+    {
+      "browser": "msedge",
+      "path": "/reports/technician-activity",
+      "title": "نشاط الفنيين",
+      "controls": 13
+    },
+    {
+      "browser": "chrome",
+      "path": "/",
+      "title": "مرحباً، مدير اختبار",
+      "controls": 4
+    },
+    {
+      "browser": "chrome",
+      "path": "/account",
+      "title": "إعدادات الحساب",
+      "controls": 7
+    },
+    {
+      "browser": "chrome",
+      "path": "/orders",
+      "title": "الطلبات",
+      "controls": 16
+    },
+    {
+      "browser": "chrome",
+      "path": "/orders/new",
+      "title": "غير مصرح بالوصول",
+      "controls": 5
+    },
+    {
+      "browser": "chrome",
+      "path": "/tasks",
+      "title": "المهام",
+      "controls": 14
+    },
+    {
+      "browser": "chrome",
+      "path": "/tasks/new",
+      "title": "غير مصرح بالوصول",
+      "controls": 5
+    },
+    {
+      "browser": "chrome",
+      "path": "/reports",
+      "title": "التقارير والتحليلات",
+      "controls": 4
+    },
+    {
+      "browser": "chrome",
+      "path": "/catalog",
+      "title": "المنتجات والخدمات",
+      "controls": 7
+    },
+    {
+      "browser": "chrome",
+      "path": "/admin/company",
+      "title": "إعدادات الشركة",
+      "controls": 6
+    },
+    {
+      "browser": "chrome",
+      "path": "/admin/operations",
+      "title": "حالة النظام والنسخ الاحتياطي",
+      "controls": 5
+    },
+    {
+      "browser": "chrome",
+      "path": "/admin/users",
+      "title": "المستخدمون",
+      "controls": 11
+    },
+    {
+      "browser": "chrome",
+      "path": "/admin/roles",
+      "title": "الأدوار والصلاحيات",
+      "controls": 5
+    },
+    {
+      "browser": "chrome",
+      "path": "/this-page-does-not-exist",
+      "title": "لم نعثر على هذه الصفحة",
+      "controls": 4
+    },
+    {
+      "browser": "chrome",
+      "path": "/reports/order-register",
+      "title": "سجل الطلبات",
+      "controls": 18
+    },
+    {
+      "browser": "chrome",
+      "path": "/reports/current-financial-position",
+      "title": "المركز المالي الحالي",
+      "controls": 12
+    },
+    {
+      "browser": "chrome",
+      "path": "/reports/payment-refund-activity",
+      "title": "حركة السداد والاسترداد",
+      "controls": 13
+    },
+    {
+      "browser": "chrome",
+      "path": "/reports/sales-by-employee",
+      "title": "المبيعات حسب الموظف",
+      "controls": 14
+    },
+    {
+      "browser": "chrome",
+      "path": "/reports/products-services",
+      "title": "المنتجات والخدمات",
+      "controls": 15
+    },
+    {
+      "browser": "chrome",
+      "path": "/reports/internal-vat",
+      "title": "ملخص ضريبة القيمة المضافة الداخلي",
+      "controls": 10
+    },
+    {
+      "browser": "chrome",
+      "path": "/reports/task-overview",
+      "title": "نظرة عامة على المهام",
+      "controls": 14
+    },
+    {
+      "browser": "chrome",
+      "path": "/reports/technician-activity",
+      "title": "نشاط الفنيين",
+      "controls": 13
+    }
+  ]
+}

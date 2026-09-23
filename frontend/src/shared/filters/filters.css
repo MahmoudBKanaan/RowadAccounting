@@ -1,0 +1,22 @@
+.list-search { padding: 18px; border: 1px solid var(--ui-border); border-radius: 12px;
+  background: var(--ui-surface); }
+.list-search label { display: block; margin-bottom: 9px; color: #34334b;
+  font-size: 12px; font-weight: 700; }
+.list-search__controls { display: flex; align-items: center; flex-wrap: wrap; gap: 9px;
+  max-width: 680px; }
+.list-search input { min-width: 180px; flex: 1; min-height: 43px; padding: 9px 12px;
+  border: 1px solid #cdd0df; border-radius: 8px; background: #fff; color: var(--ui-text);
+  font: inherit; font-size: 13px; }
+.list-search input:focus-visible, .list-search button:focus-visible {
+  outline: 2px solid var(--ui-indigo); outline-offset: 2px;
+}
+.list-search button { min-height: 43px; border: 1px solid #453479; border-radius: 9px;
+  padding: 9px 16px; background: #453479; color: #fff; font: inherit; font-size: 12px;
+  font-weight: 700; cursor: pointer; }
+.list-search .list-search__clear { border-color: #dcd8e9; background: #fff; color: #453479; }
+.list-filter-select { display: inline-grid; gap: 7px; color: #34334b;
+  font-size: 12px; font-weight: 700; }
+.list-filter-select select { min-height: 43px; padding: 9px 12px; border: 1px solid #cdd0df;
+  border-radius: 8px; background: #fff; color: var(--ui-text); font: inherit; }
+.list-filter-select select:focus-visible { outline: 2px solid var(--ui-indigo);
+  outline-offset: 2px; }

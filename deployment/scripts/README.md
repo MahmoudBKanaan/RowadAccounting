@@ -1,6 +1,252 @@
 # Windows operator scripts location
 
-Future `setup.ps1`, `start.ps1`, `backup.ps1` and `restore.ps1` must be idempotent
-or explicitly guarded, use protected host configuration, fail closed, and preserve
-the only live data. No production script is implemented at 02.01.
+`New-DevCertificate.ps1` creates only a disposable, 30-day localhost certificate
+outside the synced source tree. `dev-app-health.sh` is the private container
+health probe used by the 02.04 development stack.
 
+`New-ProductionTls.ps1` is the local CA/server issuance command for the chosen
+192.168.1.3 endpoint. It requires explicit confirmation of the permanent,
+conflict-free address, protected local directories, and an interactive CA PFX
+recovery password. It refuses existing output. Its public CA and fingerprint
+record go under `C:\RowadData\config\pki-public`; only the leaf chain and key
+go under `C:\RowadData\secrets\tls-server`. The encrypted CA PFX remains in
+`C:\RowadData\secrets\pki-ca` and must be separately backed up and protected.
+The optional `-CaPassword` parameter supports automated disposable validation;
+production operators should let the script prompt and escrow the password
+outside the host. `Set-ProductionFirewall.ps1` requires an elevated shell and
+explicit verification of the real LAN/router. It creates only a Private TCP
+443 rule for local IP 192.168.1.3 and remote subnet 192.168.1.0/24.
+
+`Initialize-ProductionHostFiles.ps1` provisions the protected local upload,
+temp, config, log and status paths plus distinct generated app, database admin,
+backup database and backup repository credentials. Run once from the approved
+provisioning account. It prints no secret values and refuses to overwrite any
+existing output. It asserts that path ACLs contain only SYSTEM, Administrators
+and that provisioner. Grant only the needed rights to named hosting/backup
+accounts after those identities are created and verify them before startup.
+
+`Invoke-MaintenanceTool.ps1` is a host-only, short-lived Docker invocation
+for the separate maintenance image. It accepts only version, dump/list,
+backup, repository check and restore operations. It requires an already loaded
+digest-pinned image, never pulls, mounts only the paths each operation needs,
+uses no Docker socket inside the container, and caps memory at 256 MiB and CPU
+at 0.50 as an initial trial. `-DryRun` reports the mount count and isolation
+flags without starting Docker. It is a tool invocation layer, not the full
+Section 19 quiesce/scheduling/retention/restore orchestration.
+
+`test.ps1` is the offline local test runner. It starts only the marked
+`C:\RowadBuildCache\disposable\02-05-postgres` cluster on loopback port 55435,
+executes backend, frontend and browser suites, writes ignored reports under
+`tests/evidence/`, then stops the cluster if it started it. Its database guard
+checks the actual PostgreSQL data directory before roles/migrations. Pass
+`-InjectFrontendFailure` to verify nonzero failure propagation; that run must
+fail and is not acceptance evidence for the frontend.
+Pass `-FreshDatabase` only when a clean migration proof is needed: after the
+cluster path, marker, server data directory and database owner checks, it
+recreates **only** `rowad_test_0205`. It destroys that disposable database's
+test records; it never targets a production database or `rowad_pgdata`.
+
+`build.ps1` invokes that guarded runner, packages the freshly clean-tested
+backend classes and frontend bundle, and publishes a build-only artifact set
+under ignored `release/out/` with manifest/checksums. An injected test failure
+(`-InjectTestFailure`) propagates a nonzero exit and leaves the prior output
+unchanged. See `release/README.txt`; no Docker image export occurs here.
+
+`backup.ps1 -ConfigPath <protected-local-config> -InitializeRepository` now
+performs only one-time guarded restic repository setup. It resolves the actual
+Windows Desktop Known Folder for the invoking approved host/backup account,
+rejects cloud/reparse/nonlocal storage, checks the pinned local restic binary,
+uses the pre-existing protected 48-byte password file, writes a separate
+protected recovery secret record outside container mounts, runs `restic check`,
+and refuses reinitialization. See `docs/backup-repository-ar.txt` and the
+config template. The current user's Desktop is OneDrive, so no real repository
+was initialized here; a marked disposable local probe passed.
+
+`backup.ps1 -ConfigPath C:\RowadData\config\backup-run.json -PreflightOnly`
+performs the guarded 20.02 host preflight. Copy the separate
+`deployment/templates/backup-run.config.example.json` into that protected
+location and fill the approved Windows identity and local Desktop repository.
+The named `Global\RowadBackupRestore` mutex is shared with repository setup
+and the barrier probe; future restore/prune scripts must use
+`Enter-RowadMaintenanceMutex` from `common.ps1` for their whole operation.
+Preflight checks the protected credentials, repository approval, healthy
+single app/database Compose services, PostgreSQL readiness, idle application
+maintenance lease, and distinct staging/repository growth plus untouched disk
+reserve. A `RUNNING` restore/prune/retention host record also blocks the run
+pending recovery review. Every admitted attempt has a protected run directory
+and unique protected staging directory. The atomic host status manifest records
+the attempt while preserving `lastSuccessfulAtUtc`; its separate last-good
+snapshot record is never changed by preflight. A preflight-only result remains
+`FAILED` in the manager's backup status because no recoverable generation was
+created. The protected run record says `PREFLIGHT_SUCCEEDED`. Normal invocation
+with the run config continues past preflight only to the explicit unfinished
+dump/restic gate and therefore exits failed. Neither mode is a backup or a
+scheduled job yet. Protected run logs and the status manifest remain on the
+Windows host when the app is down. The marked `-DisposablePreflightProbe`
+exists only for `tests/release/backup-preflight.Tests.ps1`.
+
+`backup.ps1` also owns the host mutex, container-local authenticated lease,
+30-second heartbeat, drain and snapshot-ready checks. `-DumpOnly -ConfigPath
+C:\RowadData\config\backup-run.json` now creates a PostgreSQL 17 custom-format
+dump directly in protected staging under that lease. The pinned maintenance
+image checks its exit, `pg_restore --list`, nonempty archive objects, and
+matching client/server major; `Backup-DumpStage.ps1` checks the header,
+schema version and hashes and writes a recovery metadata manifest. Dump-only
+retains the previous successful-backup timestamp but marks the current backup
+attempt failed/incomplete because restic and restore testing have not occurred.
+Normal production backup remains disabled until the later snapshot/recovery
+stages are implemented. The separate file-copy mode is `-DisposableBarrierProbe`, requiring the isolated
+`rowad-barrier-test` app container and exact marked files under
+`C:\RowadBuildCache\disposable\20-03-barrier-probe`. That mode copies one test
+file under the barrier, verifies its checksum, then releases after its reader
+has stopped. It is **not a backup** and must not be scheduled. The companion
+`Invoke-LocalMaintenanceControl.ps1` sends fixed operations over container
+loopback with the secret expanded only inside the app container. The canonical
+release app image (`backend/Dockerfile`) asserts that curl is bundled.
+
+`backup.ps1 -RecoverySetOnly -ConfigPath C:\RowadData\config\backup-run.json`
+extends the held dump stage with the 20.05 recovery inventory. Set
+`releaseBundlePath` in the protected run config to the matching, approved
+local offline release bundle. The maintenance image exports finalized
+task-attachment references and DB facts while writes are blocked. The host
+builder checks every referenced `uploads/final/<storage-key>/blob` byte count
+and SHA-256, reconciles attachment counts, verifies the installed release and
+all offline bundle artifacts/images, and stages the exact required protected
+config/TLS/credential set. Invoice/receipt PDF bytes and approved brand assets
+remain in the database dump. It writes a recovery manifest, source cutoff,
+hashes, migration/image identity, and a LF-only restic include list. The
+maintenance `Backup` command reads that exact list; it no longer snapshots
+whole uploads/config directories, so temporary uploads, report artifacts,
+logs and caches are excluded. The included restore SQL clears stale transient
+rows and resets interrupted document jobs on a separately restored database.
+This capture-only mode removes its owned staging secret copies after the
+reader stops and marks the host backup attempt incomplete. It produces no
+restic snapshot and must be rerun for a completed backup.
+
+`backup.ps1 -SnapshotOnce -ConfigPath C:\RowadData\config\backup-run.json`
+performs a fresh dump/recovery-set capture and then snapshots the manifest's
+exact file list while the write lease is held. It checks the restic exit and
+completed snapshot ID, lists that snapshot, and compares every file path to
+the verified include list. After safe reader shutdown, lease release and
+temporary-secret cleanup, it atomically publishes the snapshot ID, source
+cutoff and `SNAPSHOT_SANITY_CHECKED` level in the protected status file. A
+failed attempt retains the prior successful generation and runs no retention.
+This is not a full restore drill; the production path still needs a run on an
+approved non-cloud Desktop repository and later independent restore evidence.
+
+An interrupted lease is recorded in protected `C:\RowadData\status\backup-active-lease.json`
+and the exact run directory. Every maintenance container started by a backup has
+the run ID as a Docker label. Normal release confirms the matching app lease
+owner and no running labeled reader. The app's durable five-minute heartbeat
+expiry never clears its write block. After a crash, inspect with
+`Recover-InterruptedBackup.ps1`; once the original host process has ended, no
+labeled reader is running, Docker/app status is available, and the matching
+lease has expired, run `Recover-InterruptedBackup.ps1 -Recover` locally. It uses
+the authenticated container-local recovery route, marks the interrupted run
+failed, and keeps its staging evidence and previous successful snapshot record.
+If any check is uncertain, writes remain blocked. This procedure does not
+enable the unfinished production backup pipeline.
+
+`restore.ps1` currently implements only the 21.04 number reconciliation gate,
+not database/file restoration. It accepts a separate `rowad-restore-*` DB
+container with no running app writer and enters blocked `RECOVERY` mode. Its
+`-VerifySequences` action records the restored and optional stopped surviving
+database high-water marks. `-ApplySequenceDecision` additionally requires a
+protected exact-snapshot allocation record at
+`C:\RowadData\recovery-decisions\<snapshot-id>.json` (template in
+`deployment/templates/recovery-allocation.example.json`). It advances all
+four fixed `NO CYCLE` sequences to at least every known allocation and the
+operator's reserved ceiling, verifies the result, and never opens creation.
+`Restore-Host.ps1 -Prepare` is the manual missing-volume continuation: it uses
+the guarded stage, rebuilds a separate labeled DB from the dump, compares
+counts, PDF/file hashes and migration level, applies the protected exact-snapshot
+number reservation, and leaves RECOVERY write blocked. `-Activate` requires a
+matching independent full-drill qualification, exact manager cutoff
+acknowledgment and an absent `rowad_pgdata`; it restores the original dump into
+a new production volume, copies only missing referenced files, rechecks data
+and calls the approved startup gate. An existing production volume is never
+overwritten. Both phases report steps and write protected host run status.
+This path has not been exercised with a real production snapshot or operator.
+
+`restore-drill.ps1 -ConfigPath C:\RowadData\config\restore-drill.json` is the
+21.05 acceptance runner. It requires a published completed snapshot, the
+approved local Desktop repository, matching offline release manifest, a
+verified independent restore record and healthy app/DB in the same isolated
+`rowad-restore-*` project. Only then does it add collision-checked disposable
+role accounts and run `tests/e2e/restore-drill.spec.ts`. It saves protected
+workflow/PDF/ZIP/screenshot evidence, times Docker availability through
+completion, and updates restore-test status without changing the previous good
+backup identity. It fails closed when the real snapshot or restore is missing.
+
+`setup.ps1 -ConfigPath <protected-local-config>` is the guarded first-run
+installer. Copy `deployment/templates/setup.config.example.json` to a protected
+local, non-cloud path and replace every placeholder with approved host values.
+Record the final bundle's manifest SHA-256 independently in
+`approvedManifestSha256`; the installer rejects a substituted manifest even
+when its internal file checksums are self-consistent.
+The script verifies a final-format offline manifest and every artifact checksum
+before it loads images or creates the external production volume. Use
+`-PreflightOnly` for the same validation without installation changes. It
+requires the separately provisioned `C:\RowadData` credentials and local CA
+certificate, the actual reserved `192.168.1.3/24` private interface, and a
+local non-cloud Windows Desktop backup directory. It never provisions a CA or
+trusts a certificate on clients. The default 245 GiB free-space gate follows
+the KB seven-day envelope in `docs/storage-budget.txt`; it can be raised but
+not lowered by local config.
+
+On a genuinely empty installation, setup copies the verified production Compose
+file, imports pinned Linux/amd64 archives, creates `rowad_pgdata`, starts the
+database, creates the migration/runtime roles and database, starts the app to
+apply its packaged Flyway migrations/seeds, and creates the first manager through
+the protected one-time bootstrap command. The initial credential is written
+only to `C:\RowadData\secrets\manager-initial.txt`. Protect and hand it to the
+approved manager, then remove it after password change. A matching repeated
+invocation verifies and exits without changing data or secrets. An existing
+volume without the successful installation record, or a different release,
+stops for manual recovery or the explicit upgrade path.
+
+`start.ps1 -ConfigPath <protected-local-config>` starts only the installed,
+manifest-matched local images without pulling or building. It checks Docker
+Linux/amd64 first, validates the protected Compose/certificate/database volume,
+waits for DB health and app migration/business readiness, and preserves an
+active maintenance lease. It reports Arabic actionable failures with nonzero
+exit. The marked `-DisposableShapeProbe` is test-only. Production login,
+Docker-engine startup and LAN/reboot recovery still require an operator drill;
+this wrapper does not enable pre-login recovery. Full `backup.ps1` and
+`restore.ps1` remain required before final release packaging.
+
+The guarded 21.02 continuation is `restore.ps1 -RestoreRuntime -ConfigPath
+C:\RowadData\config\backup-run.json -SnapshotId <exact-64-hex> -Destination
+<same-21.01-staged-child> -ConfirmSnapshotId <same-id>
+-ConfirmDestination <same-child>`. It accepts only the write-blocked staged
+restore marker, matching offline images and a new labeled database volume.
+It does not start app/web, migrate, reopen writes or perform a cutover. Its
+isolated results still need independent restore verification and number-
+sequence reconciliation. Do not invoke it on an unstaged/live path.
+
+`common.ps1` is dot-sourced by setup and backup for protected, app-independent
+run records. Each invocation receives an exact `C:\RowadData\runs\<operation>-<id>`
+directory with JSON-lines step events and a final/active `status.json`; an
+atomic `C:\RowadData\status\<operation>-last-run.json` points to its latest
+state. These records contain only operation, run ID, state, safe step code,
+exit code and UTC times—never command arguments, stdout/stderr or credentials.
+The files are not the operations page's backup-success manifest: a failed or
+probe-only backup cannot publish a successful recovery point. Host setup
+provisions `runs` alongside `status` with restricted local ACLs.
+Run approved operator commands with PowerShell 7 as `pwsh -NoProfile -File ...`
+under the authorized host account and its configured script policy; the
+scripts validate the Windows/x64 runtime and do not invoke a blanket
+execution-policy bypass or Windows auto-logon.
+
+Operator scripts must call `Assert-RowadLastExit` after any direct native
+invocation, or use `Invoke-RowadExternal` for a process whose stdout/stderr
+should be drained without logging. For binary stdout, name a direct output
+file under an explicitly approved protected staging root; otherwise use the
+tool's own output-file option (as `pg_dump --file` does). Do not use a text
+pipeline/transcript for dump or archive bytes. Cleanup, when needed, uses
+`Remove-RowadOwnedRunDirectory` only with its exact run object. The binary
+helper requires a `.partial` filename; the caller validates and promotes the
+file only after a successful tool exit. Scripts do not
+change Windows execution policy or arrange auto-logon. The disposable
+`test-fixtures/script-logging-19.04/verify.ps1` verifies nonzero exit,
+no false success, output redaction and byte-exact binary handling.

@@ -1,0 +1,71 @@
+19.02 guarded offline setup implementation
+============================================
+Date: 2026-09-23
+
+Source: deployment/scripts/setup.ps1 and
+deployment/templates/setup.config.example.json.
+
+Implemented:
+- Final-format manifest inventory, SHA-256/size, image archive and platform
+  validation plus an independently recorded approved manifest SHA-256 before
+  installation mutations.
+- Windows x64/PowerShell 7/Docker Linux amd64, free-space, reserved private IP,
+  local Desktop, protected config/file/directory ACL and local CA/server
+  certificate checks.
+- Minimum 245 GiB free on the shared data/release/Desktop disk follows the
+  recorded seven-day KB budget (244.47 GiB); a different disk layout requires
+  a separately reviewed budget before setup.
+- First-run only external volume/Compose/image import, migration/runtime role
+  creation, packaged Flyway migration/seed readiness and one-time manager
+  bootstrap with protected output.
+- Matching repeated setup exits without mutating data or secrets; unknown
+  volume, partial install, release mismatch, stopped database, failed migration
+  or live schema mismatch stop for explicit review.
+
+Verified now:
+- PowerShell parser accepts setup.ps1.
+- tests/release/setup.Tests.ps1 rejects unknown config fields, a substituted
+  manifest digest, a development-only bundle, a cloud-redirected Desktop after
+  an otherwise valid fixture bundle, and a tampered image archive before Docker
+  volume creation; no
+  production volume was created. The fixture includes the shared script helper
+  required by setup and checksums both files.
+- A disposable Linux/amd64 PostgreSQL container with UID 10001, read-only root,
+  no network and all capabilities dropped read and deleted a test credential
+  from its narrowly mounted Windows directory. This proves the bootstrap
+  command's expected one-time file-consumption mount behavior on this engine.
+- The Windows directory ACL helper was exercised on a new disposable path;
+  only SYSTEM, Administrators and the current hosting account remained in its
+  access list. Existing host directories are checked before installation and
+  are never reset by setup.
+- tests/release/setup-db-smoke.ps1 created a uniquely named, labeled disposable
+  PostgreSQL 17.11 volume, ran the installer's role/database/grant SQL, saved
+  a test row, recreated only the disposable container and found that row again.
+  The exact labeled test container/volume were removed after verification;
+  rowad_pgdata was never used.
+- The fresh guarded build passed 361 backend tests (0 failures, 4 skips),
+  frontend checks, and 46 browser tests (0 failures, 3 environment-specific
+  skips). Evidence: tests/evidence/build-20260923-204157-62b7444c and
+  tests/evidence/20260923-204159-e4a7fcbc. This proves the current runtime
+  build, not a live first-run installation.
+- The browser fixture used the production 10-connection pool. A closed SSE
+  emitter can no longer abort the dispatch loop, transient 503 reconnects
+  preserve the replay cursor, and the destructive backend-restart browser case
+  runs last. The report lease test now expires after its claim time to satisfy
+  the database shape constraint.
+- The live-event probe recorded some financial notices above the KB NFR05
+  two-second target (up to about eight seconds) under this disposable host
+  workload. Delivery functions, but the latency target needs host profiling
+  and tuning before operational approval.
+
+Pending live gate:
+No production volume was created and setup was not invoked against C:\RowadData.
+An approved final bundle, local non-cloud Desktop, actual manager identity,
+client CA trust and complete Sections 20-21 backup/restore are still needed.
+The current Windows Desktop resolves to C:\Users\mbk73\OneDrive\Desktop, so
+setup's live non-cloud Desktop guard would stop on this workstation.
+At the 2026-09-23 test snapshot, C: had 215,126,736,896 bytes (200.35 GiB)
+free, 44.65 GiB below the configured 245 GiB initial envelope. Capacity must
+be recovered or the KB storage plan explicitly revised before live setup.
+First-run, repeat-run record preservation, LAN HTTPS and recovery behavior must
+be tested on an approved isolated installation before operational approval.

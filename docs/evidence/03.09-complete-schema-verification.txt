@@ -1,0 +1,49 @@
+Instruction 03.09 — complete schema, indexes and initial seeds
+Date: 2026-09-22 (Asia/Riyadh)
+
+Source: frozen docs/KNOWLEDGE_BASE.md SHA-256
+BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07
+(Get-FileHash rechecked after implementation).
+
+Implementation:
+- V10 adds four complementary KB 14.4 query indexes; required original
+  order/date/status/mobile, line, payment/refund, task, event and worker
+  indexes remain in V3–V6. No released migration was edited.
+- V11 inserts exactly 26 permission keys/Arabic labels, four KB matrix roles
+  and 36 direct grants. It inserts P001–P030 names/units as inactive with
+  NULL gross_price. I013 records provisional technical codes, descriptions
+  and category/kind assignments. No account, password or selling price is
+  seeded. V2 company identity and V5 task options remain unchanged.
+- application-test.yml limits disposable-test Hikari pools to three idle-zero
+  connections. An initial run of the new test class passed, but the combined
+  suite exhausted local PostgreSQL connections in a later context; the
+  test-only cap resolved that failure. This does not alter production pools.
+
+Final verified run: tests/evidence/20260922-022833-692016ca/
+  summary.txt: PASSED; marked disposable PostgreSQL 17.11, database reset.
+  backend.log: 11 Flyway migrations validated; 63 tests, 0 failures/errors/
+    skips. CompleteSchemaTests: 4 passed, including fresh exact seeds,
+    indexed query-plan eligibility, runtime privilege restrictions and an
+    isolated V9-to-V11 upgrade fixture preserving modified company/option
+    rows. The final source also checks the entire role matrix and all seven
+    option labels exactly. Prior constraint, sequence and financial/task
+    integrity suites pass.
+  frontend-test.log, frontend-typecheck.log, frontend-build.log and
+    frontend-bundle.log: passed; production bundle built.
+  browser-test.log and browser-junit.xml: one synthetic four-role isolated
+    browser-context smoke test passed. Actual authenticated role/browser
+    workflows remain later work.
+  postgres.log: test cluster stopped by runner after execution.
+
+Planner tests force sequential-scan avoidance only to show index eligibility
+on this tiny fixture; they do not establish production data-volume performance.
+Hibernate schema validation and migration-gated startup were already present
+and passed on the fresh database. A failed migration prevents app readiness.
+
+`git diff --check` reported no whitespace errors (only normal Windows
+line-ending notices). The archived KB hash matches the baseline.
+
+Open boundary: the project owner has not selected the report delegation rule
+under 00.02, or the catalog/settings/operations delegation mapping. Seeding
+manager report grants is common to either reading; report APIs/exports stay
+blocked, and no custom-role delegation rule has been implemented.

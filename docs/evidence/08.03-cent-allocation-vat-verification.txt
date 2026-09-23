@@ -1,0 +1,35 @@
+ROWAD 08.03 EXACT-CENT DISCOUNT AND INCLUSIVE VAT VERIFICATION
+Date: 2026-09-22 (Asia/Riyadh)
+Status: COMPLETE for the pure pricing components and their integration in
+OrderPricingService. No production order or price was written.
+
+Implementation:
+- Each line gross is HALF_UP(unit gross x quantity, 2).
+- Whole-order discount is HALF_UP(sum of line grosses x percent / 100, 2).
+- Exact integer-cent proportional shares are floored; leftover cents go to
+  descending fractional remainders, with original line position breaking ties.
+- Per-line net is HALF_UP(final inclusive gross / 1.15, 2); VAT is final gross
+  minus net. Order amounts are sums of line amounts, not a separate VAT path.
+- Zero-rounded and zero-after-discount lines, zero orders and over-limit totals
+  remain rejected by the composed pricing service.
+
+Verification:
+- Focused Maven pricing run: 9/9 tests passed (3 component tests and 6
+  OrderPricingService tests). Cases include HALF_UP half-cent line rounding,
+  equal and unequal remainder allocation, 100 fractional lines at every
+  allowed discount, per-line VAT, zero-rounded lines and cent reconciliation.
+- Full deployment/scripts/test.ps1 -FreshDatabase: PASSED. The runner verified
+  the marked disposable PostgreSQL cluster before recreating only its test
+  database. Backend 157 tests passed, 0 failed/skipped; frontend 23 tests,
+  typecheck, production build and bundle check passed; local HTTPS browser
+  suite passed 8/8.
+- Evidence: tests/evidence/20260922-113102-e5d4b65c/summary.txt;
+  tests/evidence/20260922-113102-e5d4b65c/backend.log;
+  tests/evidence/20260922-113102-e5d4b65c/
+  TEST-com.rowad.orders.pricing.DiscountAllocatorAndTaxCalculatorTests.xml;
+  tests/evidence/20260922-113102-e5d4b65c/
+  TEST-com.rowad.orders.pricing.OrderPricingServiceTests.xml.
+
+Boundary: Order persistence, invoice/receipt rendering and reports must later
+consume these priced line snapshots; their end-to-end implementations are not
+claimed complete by this arithmetic instruction.

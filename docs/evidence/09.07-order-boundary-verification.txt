@@ -1,0 +1,67 @@
+Instruction 09.07 — order numbering, lifecycle and concurrency boundaries
+Date: 2026-09-22 (Asia/Riyadh)
+Environment: marked disposable PostgreSQL 17.11 rowad_test_0205 and local
+HTTPS browser service. No production database, live order or host volume used.
+
+Full fresh run: tests/evidence/20260922-151659-cd916356
+  Backend 183 passed, 0 failed/errors/skipped (including five new tests).
+  Frontend 24 passed; typecheck, production build and local-bundle checks pass.
+  Browser 15 passed, 1 failed because the NEW TEST's cashier edit fixture
+  omitted required refreshCatalog=false. This request was rejected as 400
+  before ownership was evaluated; no unauthorized edit occurred.
+Browser-only correction: tests/evidence/20260922-152640-691e7c5c/summary.txt
+  Corrected valid cashier edit fixture; 16 real-HTTPS browser tests passed,
+  including orders.spec.ts. Application source and backend/frontend tests did
+  not change between these two runs.
+
+Key files:
+  backend/src/test/java/com/rowad/BusinessNumberSequenceTests.java
+  backend/src/test/java/com/rowad/orders/OrderLifecycleITTests.java
+  backend/src/test/java/com/rowad/orders/OrderConcurrencyITTests.java
+  backend/src/test/java/com/rowad/orders/OrderCreationIntegrationTests.java
+  backend/src/test/java/com/rowad/orders/OrderUpdateIntegrationTests.java
+  backend/src/test/java/com/rowad/orders/OrderDeleteIntegrationTests.java
+  backend/src/test/java/com/rowad/orders/pricing/OrderPricingServiceTests.java
+  tests/e2e/orders.spec.ts
+  tests/evidence/20260922-151659-cd916356/backend.log
+  tests/evidence/20260922-152640-691e7c5c/browser-junit.xml
+
+AT01 PARTIAL — An isolated real-PostgreSQL order sequence begins at 0 and
+serializes as the JSON string "00000000". Full order create tests prove
+PENDING_PAYMENT, but a first committed order in a clean application install
+has not been observed as one combined acceptance flow.
+AT02 VERIFIED — Eight simultaneous committed service creates use unique
+numbers/UUIDs. A rolled-back allocation and a deleted eligible draft leave
+unreused gaps. Existing order-create/replay tests remain passing.
+AT03 PARTIAL — Isolated real-PostgreSQL maximum allows 99999999 once, then
+returns Arabic ORDER_NUMBER_EXHAUSTED/409 without cycling. Existing-read
+continuity through the application after an exhausted create still needs a
+dedicated isolated full-flow test.
+AT04 VERIFIED — Blank optional name/mobile save as null. Arabic-Indic and
+Persian mobile digits normalize to ten ASCII digits; malformed mobile is
+rejected with Arabic 422 validation over HTTPS.
+AT05 VERIFIED for current order scope — Two catalog lines with decimal
+quantities reconcile between preview, saved API snapshots and SQL line sums.
+AT06 PARTIAL — The 115.00 x 2 / 10% pricing case yields 207.00 gross,
+180.00 net and 27.00 VAT in backend create/pricing tests; connected frontend
+preview/saved values are separately verified. PDF/report parity cannot be
+tested because those services are not implemented.
+AT07 VERIFIED for current order scope — Pure pricing, mode resolver and API
+tests accept 0/5/10/20, reject 7%/negative and manual-plus-preset discount.
+AT08 VERIFIED — Deterministic allocation tests cover largest-remainder cents,
+tie order and line/order net/VAT/gross reconciliation.
+AT09 VERIFIED for current order scope — Owner eligible edit/delete succeeds;
+other employee/cashier/manager edit/delete is denied, including direct API
+calls. Competing versioned edits and edit/delete race tests pass.
+
+Additional current boundaries: JSON requests containing creator, status,
+trusted totals or a task ID are rejected on create and update; order screens
+have no task/payment prerequisite or linkage. Test-only committed invoice and
+payment SQL transitions under the order lock reject a stale competing edit
+without emitting ORDER_UPDATED. These are guard tests, NOT evidence that real
+invoice/payment commands have been implemented. Re-run races against those
+services when they exist.
+
+Overall status: PARTIAL. AT01, AT03 and AT06 remain acceptance gates; 09.07
+must not be marked fully done or described as release-ready. Report access,
+approved assets and target-host deployment remain separate gates.

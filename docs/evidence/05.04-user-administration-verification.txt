@@ -1,0 +1,32 @@
+05.04 USER ADMINISTRATION VERIFICATION — 2026-09-22
+
+Result: implementation verified on the disposable build/test environment; not yet
+accepted as a live, locally operational staff workflow.
+
+Final clean runner: tests/evidence/20260922-055304-a974f271/summary.txt
+Command: deployment/scripts/test.ps1 -FreshDatabase
+Result: PASS — 117 backend tests, 4 frontend tests, frontend typecheck and
+production build, bundled-asset check, 2 Playwright tests. PostgreSQL 17.11
+was disposable; no production database or staff credentials were used.
+
+The HTTPS API integration test in
+backend/src/test/java/com/rowad/identity/AuthHttpIntegrationTests.java covers:
+- protected manager user/role routes and direct non-manager GET/POST denial;
+- a Unicode-edge-trimmed username, unique normalized username conflict, Arabic
+  display name, two roles, and absence of a password hash in the response;
+- temporary credential login, CSRF-protected commands, list/search, required
+  If-Match and stale-version outcomes;
+- role edit and revocation of the employee's previous session;
+- true deletion of an unreferenced account, deactivation instead of deletion
+  for an account referenced by a retained event, and its cookie revocation;
+- last-manager deletion denial and fresh temporary credential on reactivation.
+
+The production frontend bundle's Playwright test at tests/e2e/users.spec.mjs
+covers the Arabic manager list, create form, two-role selection, edit and
+delete/deactivate confirmation views. This browser test simulates the same-origin
+API; it does not prove a real browser-to-HTTPS-backend staff workflow.
+
+Remaining acceptance evidence: exercise the UI against the real HTTPS backend
+with approved staff identities and role assignments on the target LAN host.
+The current result does not authorize real financial use or imply completion of
+the other release gates.

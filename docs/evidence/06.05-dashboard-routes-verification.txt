@@ -1,0 +1,56 @@
+Instruction 06.05 — role-specific home pages and guarded screen routes
+Date: 2026-09-22 (Asia/Riyadh)
+
+Result: the KB screen route inventory is registered and the home/placeholder
+views expose no fabricated operational totals or records. Live summary and
+queue data must wait for scoped business APIs; the route shell is not a
+claim that orders, tasks, reports, catalog or operations are operational.
+
+Implemented:
+  - Router paths: /, /orders, /orders/new, /orders/:id,
+    /orders/:id/edit, /tasks, /tasks/new, /tasks/:id,
+    /tasks/:id/edit, /reports, /catalog, /admin/users,
+    /admin/roles, /admin/company and /admin/operations.
+    Login, forced password change and account paths remain in place.
+  - Route presentation gates require own/all read grants for lists/details,
+    create grants for new forms and own-update grants for edit paths.
+    User/role administration retains protected manager membership plus its
+    specific grant. Direct guessed URLs do not bypass these checks.
+  - Home content varies by effective grants. The seeded technician account
+    gets a task-focused home and no order/report navigation, financial
+    widget, business amount or financial API request. Manager, employee and
+    cashier homes show only permitted links. No dashboard totals or queue
+    counts are invented; unavailable business pages say no records were
+    fetched rather than claiming an empty real list.
+  - Reports and catalog/company/operations policy-conflict routes are only
+    Arabic blocked placeholders behind their explicit read/manage grant;
+    their navigation is disabled. No report, catalog-management, company or
+    operations API is opened by this step. This does not decide KB 00.02.
+  - Business lists, editors and details have no API call or enabled command
+    yet. Once implemented, the backend must still enforce record ownership,
+    lifecycle, technician assignment and permission scope independently.
+
+Tests actually run:
+  - Frontend 19 unit tests, typecheck, production build and local-bundle
+    verification passed.
+  - Two browser-only follow-ups against the real HTTPS backend and marked
+    disposable PostgreSQL each passed 5 tests. The final one checked all
+    placeholder/editor/detail paths for representative employee, manager and
+    technician grants; technician financial-route denial and zero financial
+    API requests; disputed-route blocked views; existing admin API denials.
+  - Manager and technician home screenshots from the final browser run were
+    visually reviewed. Both show development status and no fabricated data.
+
+Evidence paths:
+  frontend/tests/route-policy.test.mjs
+  tests/e2e/auth-and-roles.spec.ts
+  tests/evidence/20260922-084905-6153c767/summary.txt
+  tests/evidence/20260922-084905-6153c767/browser-junit.xml
+  tests/evidence/20260922-084905-6153c767/browser-artifacts/06.05-manager-home.png
+  tests/evidence/20260922-084905-6153c767/browser-artifacts/06.05-technician-home.png
+
+Pending downstream work:
+  - Replace permitted placeholders with server-scoped screens when their
+    endpoints are implemented; bind home summaries/queues only to real
+    authorized responses. The report and disputed administrative routes
+    remain blocked until the project owner records the 00.02 rule.

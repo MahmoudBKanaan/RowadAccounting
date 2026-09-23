@@ -1,0 +1,54 @@
+Instruction 04.04 — Durable event/outbox abstraction
+Date: 2026-09-22 (Asia/Riyadh)
+Status: PARTIAL — durable writer, queue, worker and scope policy verified;
+no real business command integration or authenticated notification transport.
+
+Source: frozen docs/KNOWLEDGE_BASE.md SHA-256
+BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07
+(rechecked after implementation; unchanged).
+
+Implementation:
+- V12 adds event_dispatch with pending/claimed/retry/delivered states,
+  claim tokens, attempts, lease expiry, due time and constrained state shape.
+  An AFTER INSERT trigger creates a dispatch row in the same transaction as
+  any domain_event insert; already committed events are backfilled. The
+  runtime role has no schema administration or dispatch-row deletion.
+- DomainEventWriter requires an existing transaction, accepts fixed task/order
+  types and writes only opaque entity/version and recipient scope. No business
+  text, PDF, amount or customer information is added to event payloads.
+- EventDispatcher claims up to 25 committed rows using SKIP LOCKED, commits
+  the short claim, calls a transport outside the transaction, and token-guards
+  acknowledgement or bounded retry. An expired claim is reclaimable. A crash
+  after transport hand-off can produce a duplicate notification, so event ID
+  is the deduplication key. No order/task/payment mutation is retried by the
+  dispatcher.
+- EventRecipientPolicy checks candidate scope against current active user,
+  live role membership, own/all read grant and actual order/task ownership;
+  unknown event types fail closed. Any future gateway must additionally
+  validate the live authenticated session on send and replay.
+- EventDispatchWorker has no EventDeliveryGateway bean today. Its scheduled
+  poll does not claim an event or report delivery without real transport.
+  No Redis, broker, public route or report-access grant was added.
+
+Verification:
+- Ran deployment/scripts/test.ps1 -FreshDatabase against the marked
+  disposable PostgreSQL 17.11 cluster. Final result PASSED: 94 backend
+  tests, 0 failures/errors/skips; frontend tests, typecheck, build,
+  offline-bundle check and synthetic browser-context smoke passed.
+  Raw logs and JUnit XML: tests/evidence/20260922-035736-846acb30/.
+- EventOutboxIntegrationTests proved rollback atomicity, uncommitted-row
+  invisibility to a separate worker, absence-of-gateway pending state,
+  failure/retry/ack, simulated process death after claim and expired-lease
+  recovery, and denial after role removal or user deactivation. Unknown
+  TASK-prefixed event types were also denied before role removal.
+- CompleteSchemaTests upgraded a representative V9 fixture to V12 and
+  verified operator changes survived. RowadApplicationTests validated V12
+  migration/readiness and limited runtime-role connectivity. Existing
+  command/protocol tests also passed with trigger-based queueing enabled.
+
+Release gate:
+- Actual order/task/payment service transactions have not been implemented,
+  so none calls DomainEventWriter yet. Section 16 must implement authenticated
+  SSE and polling fallback, live session reauthorization, Last-Event-ID,
+  seven-day retention and negative data-leak tests. This is not a completed
+  end-user notification feature and 04.04 remains [~].

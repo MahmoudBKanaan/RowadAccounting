@@ -1,0 +1,47 @@
+Instruction 05.08 — role boundaries before financial features
+Date: 2026-09-22 (Asia/Riyadh)
+
+Result: implemented and verified on disposable local services.
+
+Full fresh-database run:
+  tests/evidence/20260922-071447-4dc35521/summary.txt — PASSED
+  tests/evidence/20260922-071447-4dc35521/backend.log — 129 passed, 0 failed/skipped
+  tests/evidence/20260922-071447-4dc35521/frontend-test.log — 5 passed
+  tests/evidence/20260922-071447-4dc35521/frontend-typecheck.log — passed
+  tests/evidence/20260922-071447-4dc35521/frontend-build.log — passed
+  tests/evidence/20260922-071447-4dc35521/frontend-bundle.log — passed
+  tests/evidence/20260922-071447-4dc35521/browser-test.log — 5 passed
+  tests/evidence/20260922-071447-4dc35521/browser-junit.xml — browser result
+  tests/evidence/20260922-071447-4dc35521/TEST-com.rowad.identity.AuthorizationITTests.xml
+  tests/evidence/20260922-071447-4dc35521/TEST-com.rowad.identity.AuthHttpIntegrationTests.xml
+  tests/evidence/20260922-071447-4dc35521/TEST-com.rowad.identity.AdminConcurrencyTests.xml
+
+AuthorizationITTests runs against real disposable PostgreSQL with six
+identities: employee, cashier, protected manager, technician,
+manager+employee, manager+cashier. It compares the exact 26-key permission
+catalog and each role's complete effective grant set with KB §5.1/5.2.
+It checks protected manager/refund guards even if a non-protected role copies
+their grant keys; own/all order, task, file reads and guessed IDs; and
+creator, invoice, paid-state, version and assigned-technician restrictions.
+Manager-only read/admin access does not create order/task edit-all rights;
+the two combined roles gain only their explicit union, still subject to
+record and lifecycle invariants.
+
+auth-and-roles.spec.ts logs all six fixture accounts into separate Edge
+contexts through local HTTPS to the actual Spring API, verifies /auth/me
+grant sets and navigation, direct protected admin API responses, CSRF
+rejection, a guessed user ID returning 404, and closed order/report routes.
+The earlier real-auth browser spec also exercises login, password-change,
+logout and unexpected session loss. AuthHttpIntegrationTests covers CSRF,
+human/absolute expiry, throttling, password reset, one-use temporary
+credentials, role/session revocation and protected downloads/streams.
+AdminConcurrencyTests covers competing last-manager actions and an
+InProgress technician's execution continuity on PostgreSQL. The local
+test runner now refuses to pass if any of these three suites are skipped.
+
+The order/payment/task financial commands are not released by this step;
+their eventual action-specific authorization and concurrency tests remain
+required in later instructions. Report routes remain blocked pending owner
+decision 00.02. All identities/passwords are test-only in a marked
+disposable database; actual staff and target-LAN acceptance remain later
+release gates, not inferred from this pass.

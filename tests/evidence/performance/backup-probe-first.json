@@ -1,0 +1,20 @@
+{
+  "kind": "disposable-coherent-copy-probe",
+  "database": "rowad_load_2204",
+  "startedAt": "2026-09-23T20:04:48.0300978+00:00",
+  "runDirectory": "C:\\RowadBuildCache\\disposable\\22-04-backup-probe\\20260923T200448Z",
+  "officialSnapshot": false,
+  "resticRepository": false,
+  "blockedAt": "2026-09-23T20:04:49.0916557+00:00",
+  "fileCount": 18252,
+  "fileBytes": 200700644,
+  "archiveBlobCount": 18252,
+  "dumpBytes": 8711581,
+  "archiveBytes": 228036096,
+  "dumpSha256": "3e0c81deb8eff1adc767729d7ce07f0cb189dbf4ad822f2d2985ba5e366ff19d",
+  "archiveSha256": "77c2dc94a632b1087c9246355ada9811f83af643b9900b6c9f2db9d8a5c51e8b",
+  "verified": true,
+  "releasedAt": "2026-09-23T20:05:18.4516175+00:00",
+  "writePauseMs": 29360,
+  "finishedAt": "2026-09-23T20:05:18.4662367+00:00"
+}

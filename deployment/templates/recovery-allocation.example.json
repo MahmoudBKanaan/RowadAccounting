@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "snapshotId": "REPLACE_WITH_64_LOWERCASE_HEX_SNAPSHOT_ID",
+  "cutoffUtc": "2026-01-01T00:00:00.0000000+00:00",
+  "mode": "MANUAL_RESERVATION",
+  "approvedBy": "REPLACE_WITH_AUTHORIZED_OPERATOR",
+  "rationale": "Record why surviving allocation evidence is incomplete and how the reserved ceilings were chosen.",
+  "unrecoverableWindowEndUtc": "2026-01-01T00:00:00.0000000+00:00",
+  "knownExternalHighWater": {
+    "order": null,
+    "invoice": null,
+    "receipt": null,
+    "task": null
+  },
+  "evidenceReferences": {
+    "order": "",
+    "invoice": "",
+    "receipt": "",
+    "task": ""
+  },
+  "reservedHighWater": {
+    "order": 99999999,
+    "invoice": 99999999,
+    "receipt": 99999999,
+    "task": 99999999
+  }
+}

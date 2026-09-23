@@ -1,0 +1,43 @@
+Instruction: 12.08 safe orphan and temporary-file cleanup
+Date: 2026-09-23 (Asia/Riyadh)
+Status: implementation verified on disposable PostgreSQL and local test files;
+actual Windows/Docker host-mount and backup-under-load verification pending.
+
+Implementation:
+- V19 creates a durable, bounded file_cleanup_job queue with UUID storage keys.
+- FileCleanupWorker scans persisted temporary-upload expiry, queues staging and
+  unreferenced final keys, and processes due jobs with maintenance admission.
+- TaskDraftService queues final keys before eligible Created-task deletion;
+  TaskAttachmentService queues removed keys in the versioned replacement
+  transaction. The physical delete is later and cannot undo the business
+  transaction or delete a still-referenced attachment.
+- The worker uses row locks and fresh temporary-upload/task-attachment checks,
+  skips active streams/finalizers, retries storage failures, and never takes a
+  user-supplied path. FileStore refuses symlinks/unexpected final contents.
+- The task DELETE route requires authenticated actor ownership, own-delete
+  grant, Created state, If-Match and a current version. No recycle-bin route
+  or historical-design retention exception was introduced.
+
+Verification on the fixed disposable PostgreSQL 17.11 cluster:
+- TaskAttachmentBindingIntegrationTests: 14 tests, 0 failures/errors. Includes
+  expired staging and final orphan, retained/downloadable attachment with a
+  stale cleanup job, eligible task deletion, one-file replacement, competing
+  temporary-row lock, maintenance lease with retained-file download, and
+  immutable file metadata despite the narrow row-lock privilege.
+- FileDownloadIntegrationTests: 8 tests, 0 failures/errors.
+- ApiContractTests: 9 tests, 0 failures/errors.
+- CompleteSchemaTests: 4 tests, 0 failures/errors, with all migrations through
+  V19 and representative upgrade exercised in a fresh isolated schema. That
+  exact disposable schema was dropped after the successful run; no live data
+  was involved.
+- git diff --check: no whitespace errors (only existing CRLF conversion
+  warnings).
+
+Raw Surefire XML and command logs:
+tests/evidence/12.08-file-cleanup-20260923/
+
+Not yet verified:
+- Actual production-bound Windows/Docker bind mount, large agency files, and
+  a backup-under-load race on that host. The maintenance test uses the real
+  database lease but local disposable file storage. The broader live-system
+  release gate remains blocked.

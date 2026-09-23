@@ -1,0 +1,51 @@
+11.03 — Independent invoice/payment chronology verification
+Date: 2026-09-22 (Asia/Riyadh)
+
+Implemented behavior
+- ReceiptCreationService creates the receipt inside the payment transaction and
+  copies an invoice ID/number only from the order row locked at payment time.
+  Payment does not require an invoice.
+- A receipt created before invoice issuance keeps null invoice references. A
+  later invoice issuance does not patch that receipt; PostgreSQL's immutable
+  receipt guard also rejects a direct link update.
+- InvoiceService accepts an unissued PAID order and preserves its PAID state.
+  It rejects a REFUNDED order, so an unissued refunded order cannot acquire a
+  new invoice. Existing invoice/receipt identities remain readable after a
+  later refund.
+- OrderQueryService returns the retained invoice, payment, receipt and refund
+  chronology together with confirmer display names. The Arabic order detail
+  shows مسترد, the refunding manager, server time, amount and optional note.
+
+PostgreSQL integration evidence
+- PaymentIntegrationTests: 6/6 passed. Coverage includes issue-then-pay and
+  pay-then-issue, a receipt with no payment-time invoice reference, an
+  unchanged retained snapshot after later issuance, and rejection of a direct
+  receipt-link patch.
+- RefundIntegrationTests: 6/6 passed. Coverage verifies REFUNDED order detail
+  retains the original invoice/payment/receipt/refund identities and exact
+  attribution, and authenticated invoice/receipt PDF reads return the original
+  cached bytes after refund.
+- Full backend result: 214 tests, 0 failures, 0 errors, 1 skipped (the existing
+  environment-dependent native renderer case); Maven BUILD SUCCESS.
+
+Frontend/browser evidence
+- Frontend: 24/24 unit tests passed; TypeScript typecheck, production Vite build
+  and bundled-asset verification passed.
+- Real local HTTPS Playwright: 22/22 passed with separate browser contexts.
+  payment-chronology.spec.ts proves both payment-before-invoice and
+  invoice-before-payment. refunds.spec.ts proves the creator sees the Arabic
+  refunded state and manager attribution while original financial identities
+  remain available.
+
+Evidence paths
+- tests/evidence/20260922-214618-5278a8e1/backend.log
+- tests/evidence/20260922-214618-5278a8e1/TEST-com.rowad.payments.PaymentIntegrationTests.xml
+- tests/evidence/20260922-214618-5278a8e1/TEST-com.rowad.payments.RefundIntegrationTests.xml
+- tests/evidence/20260922-214618-5278a8e1/frontend-test.log
+- tests/evidence/20260922-214618-5278a8e1/frontend-typecheck.log
+- tests/evidence/20260922-214618-5278a8e1/frontend-build.log
+- tests/evidence/20260922-214618-5278a8e1/frontend-bundle.log
+- tests/evidence/20260922-220239-3b10cee9/summary.txt
+- tests/evidence/20260922-220239-3b10cee9/browser-test.log
+- tests/evidence/20260922-220239-3b10cee9/browser-junit.xml
+

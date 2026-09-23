@@ -1,0 +1,29 @@
+13.03 eligible task update/delete — disposable verification
+Date: 2026-09-23 (Asia/Riyadh)
+
+The existing PUT/DELETE task command implementation was audited without
+creating a second generic task service. Tests used only rowad_test_0205,
+isolated transient PostgreSQL schemas, disposable file roots and HTTPS test
+sessions. No live records or production storage were touched.
+
+TaskAttachmentBindingIntegrationTests 20/20: owner-only Created edit and
+delete; retained-file provenance; verified new uploads; stale version
+rejection; rollback of title, description, conditions, options, version and
+both original attachments after a late foreign-file rejection; manager-only
+and manager+employee attempts on another creator's task denied; a multi-role
+account can edit/delete only its own draft. A technician holding the row lock
+and committing a claim prevents both a concurrent upload-backed update and
+a concurrent delete. Failed deletion queues no cleanup. Successful deletion
+removes task/attachment rows, queues safe final-blob cleanup, and the next
+task number is greater rather than reused.
+
+FileDownloadIntegrationTests 8/8: real HTTPS PUT rejects stale, missing-design,
+manager-only, multi-role foreign-creator and post-start mutations; DELETE
+rejects foreign manager/multi-role and post-start requests, while an eligible
+creator's DELETE returns 204, removes the task/child references and queues
+the blob for later cleanup. ApiContractTests 11/11 remained passing.
+
+Limits: no real staff/agency-file test or production Windows/Docker mount
+cleanup drill was run. Physical deletion is intentionally asynchronous and
+rechecks references; permanent deletion means the task business record and
+its child links are gone immediately, not that bytes vanish at response time.

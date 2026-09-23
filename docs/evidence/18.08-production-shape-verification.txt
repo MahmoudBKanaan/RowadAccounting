@@ -1,0 +1,9 @@
+18.08 Production-shape test — 2026-09-23
+
+Result: PASSED for the isolated rowad-shape Compose project. The full record is in tests/evidence/production-shape/summary.txt, with redacted inspection.json, Playwright JUnit XML and before/after record and file hashes.
+
+The production-style app, web and DB containers served authenticated HTTPS at localhost:18443. A real order was paid, an invoice rendered to PDF, a 64 MiB upload was attached to a task, and a technician completed it. The same order, task, attachment and PDF remained available after forced recreation of db/app/web; database lines and host upload SHA-256 hashes matched before and after. No production volume was used or deleted. Only web had a host port. All three services were healthy and retained nonroot, read-only, dropped-capability, memory-limit and 10 MB x 3 log settings.
+
+The test found and fixed four incompatibilities: a fresh root-owned PostgreSQL volume needed a bounded one-shot CHOWN initializer; the web image lacked a Dockerfile; release/out contained a stale backend JAR that denied cashier payment; and web had no healthcheck. The final shape image was built from the current backend/target JARs using the updated production Dockerfile. Its local image ID is sha256:7ed5ff94fd43bed54fd32423b191a3e301624cd0a996740b4820ea78c4267d1e.
+
+This is not an installable offline release. The approved release build must regenerate release/out from current source and produce approved digest-pinned image archives. The loopback certificate test does not substitute for the pending reserved-LAN certificate, client trust and firewall validation.

@@ -1,0 +1,44 @@
+23.03 — initial manager and real company/catalog setup (2026-09-23)
+=================================================================
+
+Status: BLOCKED / NOT PERFORMED IN PRODUCTION. No manager was bootstrapped,
+no production password was read or changed, no catalog item was activated,
+and no real or throwaway financial document was issued for this check.
+
+Read-only findings:
+- The protected one-time bootstrap and mandatory password-change flow are
+  implemented and disposable-tested (docs/bootstrap-manager.txt), but the
+  production installation file/release manifest is absent. The approved
+  initial manager identity and secure operator handoff are not recorded.
+- The KB company seed supplies exact name, CR 1009047542, VAT
+  312329387200003 and address with صاحية اللبن. Optional contacts remain
+  blank; they must not be imported from an older portfolio. The invoice-v2
+  template includes the internal-only disclaimer. This is source/test
+  evidence, not approval of production invoice/receipt appearance.
+- The updated LogoSpecs.pdf export and approved exact logo bytes/digest are
+  not supplied. No synthetic logo should be promoted to production.
+- The KB supplies P001-P030 starter items without selling prices; live
+  VAT-inclusive prices, units and active-item choices are missing. Unapproved
+  entries must remain inactive. Test-only prices are not business inputs.
+- CatalogManageAccess and CompanySettingsAccess intentionally return 403
+  in the production path until the owner resolves the manager-membership
+  versus delegated-grant authorization conflict. Their Arabic form mechanics
+  have only been tested under a disposable override.
+- 23.07 has not authorized a production launch; no live business workflow
+  may be used as a layout test. Use an isolated prelaunch copy for artificial
+  invoice/receipt records and visual inspection.
+
+Required before completion:
+  [ ] Approved host/release and protected initial manager username/display
+      name; run one-time bootstrap locally, change the temporary password,
+      verify its expiry/consumption and protected manager access.
+  [ ] Owner decision and tested authorization rule for catalog and company
+      management, including negative custom-role/direct-API cases.
+  [ ] Project-owner-approved company identity, exact updated logo export
+      and visual A4 invoice/receipt check in isolated acceptance.
+  [ ] Manager-approved VAT-inclusive prices, units/categories and active
+      choices; verify through the real Arabic UI, leaving other seeds off.
+  [ ] Audit that production has no artificial invoice/payment history.
+
+No credential values, staff names, prices or approval signatures are
+invented in this record. See docs/setup-inputs.txt for the input register.

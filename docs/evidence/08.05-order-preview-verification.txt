@@ -1,0 +1,43 @@
+ROWAD 08.05 NO-SIDE-EFFECT ORDER PREVIEW VERIFICATION
+Date: 2026-09-22 (Asia/Riyadh)
+Status: COMPLETE for the preview endpoint and preview-only React summary.
+
+Implementation:
+- POST /api/v1/orders/preview requires an authenticated orders.create actor
+  and CSRF. The strict selection-only DTO requires catalog UUID/version and
+  decimal-string quantity. Manual price is accepted only in MANUAL mode.
+- Unknown submitted totals, creator IDs or order numbers receive Arabic 400;
+  invalid pricing receives Arabic 422; stale catalog versions receive 409.
+- The response contains authoritative decimal-string line/order amounts and
+  the verified catalog version. It is no-store and has no order number or ID.
+- The backend service depends on catalog snapshot/pricing services, not an
+  order-number allocator or order/document/payment repositories. Repeated
+  previews leave business row counts and order/invoice/receipt sequence state
+  unchanged in the PostgreSQL integration test. Test-only migration-role
+  sequence inspection did not widen application-role privileges.
+- /orders/new currently offers a one-line preview-only form. PriceSummary
+  debounces/aborts stale requests, keys confirmed totals to the exact current
+  draft, and marks all results unsaved. No save/issue/pay controls are present.
+
+Verification:
+- Final deployment/scripts/test.ps1 -FreshDatabase: PASSED against the marked
+  disposable PostgreSQL 17.11 cluster. Backend 162 tests passed with zero
+  failures/skips; frontend 24 tests, typecheck, production build and local-
+  asset bundle check passed; local HTTPS browser suite passed 9/9.
+- The browser preview test confirmed 207.00 gross, 180.00 net, 27.00 VAT and
+  23.00 discount from the server for a test-only 115.00 item; manual 80.00
+  preview, stale-display clearing, malformed totals 400, missing CSRF 403,
+  stale catalog 409 and technician 403 also passed.
+- Earlier verification attempts found and repaired a sequence-inspection
+  permission issue in the test and two obsolete/asynchronous browser test
+  expectations. They were not counted as passing runs; the final fresh run
+  passed all suites together.
+- Evidence: tests/evidence/20260922-120941-4e00e8d8/summary.txt;
+  tests/evidence/20260922-120941-4e00e8d8/backend.log;
+  tests/evidence/20260922-120941-4e00e8d8/
+  TEST-com.rowad.orders.OrderPreviewIntegrationTests.xml;
+  tests/evidence/20260922-120941-4e00e8d8/browser-junit.xml.
+
+Boundary: This is not an order-create command or full multi-line editor.
+No live catalog price was configured; the browser item is seeded only into
+the disposable test database after backend tests complete.

@@ -1,0 +1,45 @@
+21.07 controlled offline update — preparation evidence (2026-09-23)
+=================================================================
+
+Scope: disposable, non-production checks. No upgrade, rollback, production
+snapshot, live data move, Docker image import, or service restart was run.
+
+Command:
+  ./tests/release/update-preflight.Tests.ps1
+
+Observed result: exit 0.
+  PASS verified old/new bundle pair and append-only migration
+  PASS rejected released migration change
+  PASS rejected out-of-order migration
+  PASS rejected PostgreSQL image change
+  PASS rejected frozen KB change
+  PASS rejected tampered image archive
+  PASS rejected production activation request
+  PASS 21.07 disposable preflight safety tests; no Docker or production state touched
+
+The fixtures were created under one uniquely named direct child of
+C:\RowadBuildCache\disposable\21-07-update-tests and removed after their
+marker and exact path were checked. The test did not exercise the production
+PreflightOnly or StageImages branch, because this host has no installed
+C:\RowadData\config\installation.json, update-run.json or backup-run.json.
+Read-only Docker info reported linux/x86_64.
+
+The package script's required inventory now lists update.ps1,
+Update-Preflight.ps1, Backup-Preflight.ps1, update-run.example.json and
+docs/update-ar.txt, along with direct backup/restore helper dependencies.
+No final candidate bundle was built in this test. update.ps1 is deliberately
+fail-closed for Action=Apply.
+Its safe preflight verifies complete bundle artifact hashes, independent
+manifest approvals, exact installed release identity, append-only migration
+history, unchanged PostgreSQL image, published fresh snapshot status, restore
+drill status, running production image IDs and live Flyway state. StageImages
+only imports and inspects approved app/web/maintenance images; no cutover.
+
+OPEN: existing restore tooling stages a recovery set and new empty DB volume,
+but does not yet restore/cut over a full data+image pairing. The backup
+script releases its write barrier at the end of a snapshot, so no proven
+write-free pre-update rollback point persists through activation. There has
+been no disposable end-to-end upgrade/auth/core-read/rollback rehearsal,
+and there is no production installation to test. Therefore 21.07 does not
+meet its DONE WHEN gate; do not open business writes on a new release via
+this helper or call the system upgrade-ready.

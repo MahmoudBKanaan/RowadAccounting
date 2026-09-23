@@ -1,0 +1,69 @@
+11.02 manager-only full refund verification — 2026-09-22
+
+Implemented boundary
+--------------------
+- POST /api/v1/orders/{id}/refund is an authenticated, CSRF-protected,
+  idempotent command. Every first attempt and replay requires both protected
+  SYSTEM_MANAGER membership and the effective refunds.confirm grant.
+- A copied refunds.confirm grant on a non-protected custom role is insufficient.
+  This is enforced in CommandOperation and again at the refund service boundary.
+- The request accepts only an optional note. Unknown fields are rejected by the
+  strict JSON mapper, so callers cannot submit an amount, partial amount,
+  payment ID, method, reversal or status. The note is trimmed, blank becomes
+  null, and the 1,000-code-point/safe-text limit is enforced at HTTP and service
+  boundaries.
+- This command records an internal full-refund fact only. It does not transfer
+  money or invoke an external payment system.
+
+Atomic financial behavior
+-------------------------
+- IdempotencyService scopes the key to actor + refunds.confirm + order target +
+  normalized note and claims it in the same transaction as the business effect.
+- RefundRepository locks the authoritative sales_order row, and RefundService
+  accepts only PAID. It loads the unique original order_payment while holding
+  that lock and copies its exact stored net/VAT/gross values.
+- One transaction inserts one immutable order_refund referencing that payment,
+  advances only PAID -> REFUNDED and order version +1, inserts one minimal
+  ORDER_REFUNDED event and completes the idempotency result.
+- The order, original payment, invoice and receipt are never deleted or changed.
+  Existing unique keys, immutable financial-event triggers, allowed-transition
+  trigger and deferred consistency checks remain the database backstop.
+- Same-key/same-note replay returns the stored result. Same key with another
+  note returns 409; a different key after REFUNDED returns 409 and cannot create
+  a second effect. No paid-to-pending, refund reversal, payment-unconfirm or
+  delete path was added.
+
+Verification
+------------
+- RefundIntegrationTests ran in a fresh isolated schema on the marked disposable
+  PostgreSQL 17.11 cluster: 6/6 passed. They cover exact amount copying and
+  retained invoice/payment/receipt records, manager and copied-grant boundaries,
+  pending/second-effect rejection, changed-payload conflict, simultaneous
+  same-key requests, unsafe-note validation and forced late event failure with
+  complete rollback to PAID.
+- RefundControllerTests passed 2/2 and ApiContractTests passed 9/9. The generated
+  docs/openapi.yaml describes the implemented optional-note request and exact
+  ConfirmedRefund response.
+- The clean backend suite passed 213 tests with zero failures/errors; one
+  unrelated native-renderer integration remained skipped by its environment
+  condition. Frontend unit tests passed 24/24, followed by typecheck, production
+  build and local-bundle verification.
+- The final real Edge/HTTPS suite passed 20/20. Its refund flow creates and
+  invoices an employee order, confirms the full payment, denies a non-manager,
+  rejects a caller-supplied partial amount and missing CSRF, records one manager
+  refund, proves exact replay and both conflict modes, rejects a pending order,
+  and reads the retained invoice/payment/receipt plus the single refund.
+- The disposable PostgreSQL server was stopped after each runner.
+
+Evidence paths
+--------------
+- tests/evidence/20260922-210807-bf90e802/backend.log
+- tests/evidence/20260922-210807-bf90e802/TEST-com.rowad.payments.RefundIntegrationTests.xml
+- tests/evidence/20260922-210807-bf90e802/TEST-com.rowad.payments.RefundControllerTests.xml
+- tests/evidence/20260922-210807-bf90e802/TEST-com.rowad.shared.api.ApiContractTests.xml
+- tests/evidence/20260922-210807-bf90e802/frontend-test.log
+- tests/evidence/20260922-210807-bf90e802/frontend-typecheck.log
+- tests/evidence/20260922-210807-bf90e802/frontend-build.log
+- tests/evidence/20260922-211721-0034e7d0/summary.txt
+- tests/evidence/20260922-211721-0034e7d0/browser-junit.xml
+

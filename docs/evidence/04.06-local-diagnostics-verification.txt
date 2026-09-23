@@ -1,0 +1,59 @@
+Instruction 04.06 — Structured local logging, clocks and internal readiness
+Date: 2026-09-22 (Asia/Riyadh)
+Status: PARTIAL — implemented and tested local diagnostic primitives;
+production host/log-volume and manager operations route remain open.
+
+Source: frozen docs/KNOWLEDGE_BASE.md SHA-256
+BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07
+(rechecked after implementation; unchanged).
+
+Implementation:
+- RequestIdFilter issues a server-owned UUID even if a caller supplies an
+  X-Request-Id and places it in MDC only for request dispatch. API failure
+  logging uses request ID, stable error/status, method, matched route
+  template, exception class and safe SQLSTATE. It never logs an exception
+  object/message, request body, raw URL, token, customer text or design data.
+- ClockMonitor uses Clock.systemUTC and monotonic elapsed time to detect
+  backwards host time and jumps over two minutes; it checks app/DB skew over
+  two minutes when health probes query PostgreSQL. The UTC high-water mark
+  and last anomaly are in memory, visible in the local summary and do not
+  rewrite business timestamps. Runtime PostgreSQL session TimeZone and
+  Hibernate JDBC time zone are UTC. No WAN time/telemetry dependency exists.
+- HealthService returns DOWN on database, migration or maintenance failure;
+  liveness remains independent. The readiness group includes DB, Flyway and
+  business readiness. Management binds to container loopback and suppresses
+  health details. The secret-authenticated local maintenance summary exposes
+  sanitized status; backup/restore states are NOT_CONFIGURED/NOT_TESTED.
+  The manager-facing /admin/operations route stays blocked until the owner
+  resolves 00.02 delegation.
+- Production logback configuration writes app logs to a protected local path
+  selected by ROWAD_LOG_DIR, rotating at 10 MB with three retained archives.
+  Production root logs are WARN while com.rowad is INFO; SQL/bind logging is
+  disabled. Dev/test use local console output. Web/database container log
+  rotation requires a future production Compose configuration.
+
+Verification:
+- deployment/scripts/test.ps1 -FreshDatabase PASSED against the marked
+  disposable PostgreSQL 17.11 cluster: 103 backend tests, 0 failures/errors/
+  skips; frontend tests/typecheck/build/offline-bundle and browser-context
+  smoke passed. Raw logs and JUnit XML:
+  tests/evidence/20260922-042709-0a313b84/.
+- SafeFailureLoggerTests captured an error with a secret-bearing exception
+  and customer-bearing URL; the log contained only the safe route template,
+  class and opaque request ID. MDC was removed after dispatch.
+- ClockMonitorTests simulated backwards host time and 300-second app/DB skew,
+  verifying anomaly codes and preserved UTC high-water observation.
+- HealthServiceTests simulated a disconnected DB and failed migration; both
+  resulted in DOWN business readiness. RowadApplicationTests confirmed the
+  real disposable runtime PostgreSQL connection uses UTC. The maintenance
+  HTTP integration test confirmed sanitized readiness/liveness only on the
+  separate management port and authenticated local summary values.
+
+Release gate:
+- The synthetic disconnected-DB test did not physically stop PostgreSQL.
+  Production logback rotation/volume permissions were not exercised on the
+  Windows/Docker host, and web/db rotation is not configured. Clock anomaly
+  memory is process-local, so a restart loses that warning unless host logs
+  are preserved; persistent clock status needs a later decision. Real backup
+  metadata/free-space values and the manager operations route await host
+  deployment and 00.02. This does not complete Section 04.

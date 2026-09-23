@@ -1,0 +1,44 @@
+ROWAD 10.01 DOCUMENT SNAPSHOT VERIFICATION — 22 September 2026
+
+Implementation: DocumentSnapshot, OrderDocumentInput, CompanySnapshotInput,
+LogoSnapshotInput, InvoiceSnapshotFactory, ReceiptSnapshotFactory,
+DocumentTemplateV1, DocumentSnapshotContent, DocumentSnapshotStore and retained
+backend resources under documents/templates/v1. The format decision is I049.
+
+Command: .\deployment\scripts\test.ps1 -FreshDatabase
+Database guard: C:\RowadBuildCache\disposable\02-05-postgres on loopback port
+55435, database rowad_test_0205; the document test also uses its own marked
+disposable fixture schema inside that database.
+
+Result: the six document tests passed on the fresh disposable backend run
+recorded under tests/evidence/20260922-172446-774ea992. They check immutable
+issue-time invoice/receipt payload and HTML,
+escaping, embedded versioned local font/logo assets, later source mutations,
+separate render-cache updates, and receipt references fixed at payment time.
+The uninterrupted full suite passed 189 backend tests, 24 frontend tests,
+typecheck/build/bundle checks and 16 real-HTTPS browser tests.
+The stored exact HTML is reloaded from PostgreSQL without current source rows.
+After the mutable source-row changes, HistoricalSnapshotRendererProbe ran in
+a new JVM whose classpath contained only test classes and PostgreSQL JDBC, not
+the application or retained template/font files. It exported both historical
+documents byte-for-byte. Separate fresh headless Edge processes printed these
+stored HTML files to PDFs; Poppler confirmed one A4 page each, and rendered PNG
+inspection showed readable Arabic, visible issue-time test logos, no clipping,
+and literal escaped test markup rather than executed HTML. This is a
+test-only snapshot-sufficiency check, not the production PDF worker or route.
+
+Test-only PDF files (synthetic fixture data; not approved live documents):
+C:\RowadBuildCache\disposable\manual-snapshot-restart-20260922\invoice.pdf
+  SHA-256 8C373B80BA60B74EF93C5899CCE2F6CA34A949B3E8D758937260EAABF8EDC666
+C:\RowadBuildCache\disposable\manual-snapshot-restart-20260922\receipt.pdf
+  SHA-256 503EC202A2723D34BFF3EEA84BF8B7924AC4DF6FB916610874C6269E7C500484
+
+Later separate work: production PDF worker, authenticated print route and
+post-deployment release-upgrade compatibility testing. Those do not change
+whether the 10.01 snapshot contains all historical render inputs.
+
+Evidence:
+tests/evidence/20260922-172446-774ea992/backend.log
+tests/evidence/20260922-172446-774ea992/TEST-com.rowad.documents.DocumentSnapshotIntegrationTests.xml
+tests/evidence/20260922-172446-774ea992/summary.txt
+tests/evidence/20260922-172446-774ea992/browser-junit.xml

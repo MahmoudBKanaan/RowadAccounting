@@ -1,0 +1,62 @@
+20.05 coherent recovery-set capture — 2026-09-23 (Asia/Riyadh)
+
+Implementation:
+- backup.ps1 -RecoverySetOnly holds the same host mutex, authenticated
+  application write barrier and heartbeat through dump, reference export and
+  manifest construction. It does not claim a completed backup or snapshot.
+- The maintenance reference command queries task_attachment JOIN file_object
+  from the quiesced database and exports one row per unique finalized file,
+  with its attachment count, storage key, byte count and SHA-256. It also
+  exports company/brand/document counts, stored invoice/receipt PDF counts,
+  migration version and UTC source cutoff. The dump-stage version and hash
+  are rechecked before manifest publication.
+- Build-RecoveryManifest.ps1 streams the reference rows, rejects duplicates,
+  missing or changed finalized blobs, and reconciles distinct-file and total
+  attachment counts. Invoice/receipt PDF bytes and approved brand image bytes
+  are stored in PostgreSQL and covered by the custom dump; no separate PDF
+  directory is asserted. All offline release artifacts, four image archives,
+  installed Compose/manifest and migration identity are checked. Protected
+  runtime config, TLS files and required secrets are copied only into the
+  owned restricted staging generation. It emits their hashes, not values.
+- The generated LF-only include-files.txt selects the dump/list/metadata,
+  source reference/fact records, recovery manifest, restore sanitation SQL,
+  protected config copies and exact referenced /uploads/final UUID blobs.
+  The maintenance restic command now uses only --files-from this list and
+  rejects unexpected/missing paths; it no longer snapshots all /uploads or
+  /config. Upload staging/multipart files, report temp, caches and ordinary
+  logs are absent. Restore sanitation SQL removes transient upload/report/
+  session/cleanup rows and resets interrupted document render jobs before
+  LAN is reopened on a separate restored database.
+- The capture-only path removes only allowlisted, marker-owned staging secret
+  copies after its reader stops. It leaves original host credentials intact.
+
+Observed verification:
+- `pwsh -NoProfile -File tests/release/recovery-references.Tests.ps1` passed
+  against an isolated PostgreSQL 17.11 container and backup read role. One
+  attachment/file, one stored invoice PDF, one stored receipt PDF, one brand
+  asset and migration 21 reconciled. The included restore SQL cleared the
+  disposable upload/report/cleanup/session rows and reset a RUNNING document
+  job to RETRY. Test Docker container/network removed. Fixture:
+  C:\RowadBuildCache\disposable\20-05-references-probe\0b87182dee.
+- `pwsh -NoProfile -File tests/release/recovery-manifest.Tests.ps1` passed.
+  Two finalized UUID blobs were matched by exact IDs, sizes and hashes. A
+  changed blob caused failure without a completed manifest. The fixture's
+  transient upload files were excluded. The disposable restic snapshot made
+  through the new --files-from path contained both expected blob IDs once
+  and none of the transient paths. Owned staging secret copies were removed
+  while the staged public config remained. Fixture:
+  C:\RowadBuildCache\disposable\20-05-recovery-probe\dump-20260923T200000Z-b88c2101.
+- PowerShell scripts parsed cleanly, the updated maintenance shell passed
+  `sh -n` in the pinned local maintenance image, and git diff --check found
+  no whitespace errors. The 20.02 preflight regression passed after adding
+  the optional offline release bundle location.
+
+Open before DONE:
+- No approved production non-OneDrive backup repository or complete release
+  bundle exists on this host; a production -RecoverySetOnly run was not made.
+- Section 20.06 must snapshot a fresh full generation under the same lease
+  before its temporary staging secret copies are removed. The capture-only
+  generation is deliberately not a reusable completed snapshot.
+- A separate restore and verification must apply the included sanitation SQL
+  and prove all retained business references against restored files and the
+  matching local release. No live or statutory recovery claim is made.

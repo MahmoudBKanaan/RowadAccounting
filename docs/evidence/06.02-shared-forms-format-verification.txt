@@ -1,0 +1,73 @@
+Instruction 06.02 — shared forms and number/date presentation
+Date: 2026-09-22 (Asia/Riyadh)
+
+Result: shared presentation/validation layer implemented and verified;
+order-entry storage round trip is a named later integration check.
+
+Implemented:
+  - Arabic text/textarea/select/decimal/mobile fields, optional markers,
+    accessible Arabic validation messages and reusable confirmation dialog.
+    Staff and role editors use shared text/textarea/confirmation controls.
+  - Arabic-Indic and Persian digits map to ASCII at numeric input boundaries;
+    decimal entry also accepts the Arabic decimal separator.
+    Ordinary names and file extensions are not translated or rewritten.
+  - Blank mobile -> null; supplied mobile -> ten ASCII digits matching the KB
+    ^05[0-9]{8}$ pattern; display as 05x xxx xxxx. No fake customer identity
+    or phone uniqueness is implied.
+  - Exact server money strings are grouped for display with ر.س; no Number,
+    parseFloat or browser total calculation. Decimal input precision is
+    checked as text; positive value and backend business limits remain
+    authoritative on the server.
+  - Date/time presentation explicitly fixes Asia/Riyadh, Gregorian calendar
+    and Latin digits. LTR-isolated components handle order numbers (including
+    leading zeros), phones, file paths, SAR amounts and mixed-direction text.
+
+Tests actually run:
+  - deployment/scripts/test.ps1 -FreshDatabase against the marked disposable
+    PostgreSQL cluster: PASSED. Backend 129 tests, frontend 12 tests,
+    typecheck/build/local-asset check, browser 5 tests.
+  - After wrapping displayed staff dates in isolated LTR spans and rebuilding
+    date strings from Gregorian/Riyadh format parts (without hidden bidi
+    marks), frontend npm test/typecheck/build/verify:bundle: PASSED;
+    browser-only follow-up: 5 tests PASSED. The manager/users screenshot was
+    visually reviewed: dates read in the intended year/month/day/time order.
+    Browser staff test covers Arabic validation,
+    mixed Arabic/Latin name preservation, isolated username/date and
+    confirmation flow. Pure tests cover blank/partial/Persian/Arabic mobiles,
+    eight-digit leading zeros, huge exact monetary strings, decimal precision
+    and a Riyadh midnight boundary.
+
+Evidence paths:
+  tests/evidence/20260922-074545-d12c6c17/summary.txt
+  tests/evidence/20260922-074545-d12c6c17/backend.log
+  tests/evidence/20260922-074545-d12c6c17/frontend-test.log
+  tests/evidence/20260922-074545-d12c6c17/frontend-typecheck.log
+  tests/evidence/20260922-074545-d12c6c17/frontend-build.log
+  tests/evidence/20260922-074545-d12c6c17/frontend-bundle.log
+  tests/evidence/20260922-074545-d12c6c17/browser-test.log
+  tests/evidence/20260922-075724-05628b1c/browser-junit.xml
+  tests/evidence/20260922-075724-05628b1c/browser-artifacts/06.01-manager-layout.png
+  frontend/tests/format-and-forms.test.mjs
+
+Test-runner caveat:
+  A full run without -FreshDatabase failed three backend tests because the
+  earlier browser fixture remained in the disposable database. Evidence:
+  tests/evidence/20260922-074237-ed0719c7/summary.txt. The fresh-database
+  run passed all 129 backend tests. No production database was touched.
+
+Verification refinement:
+  A first post-change browser run used an ambiguous selector after the date
+  gained its own LTR span; narrowing it to the username made that assertion
+  pass. Visual review then revealed hidden RTL locale marks inside the date,
+  which the initial structural test missed. The date formatter now assembles
+  only numeric format parts; the exact string and absence of bidi marks are
+    unit-tested, and the final browser run/screenshot pass.
+  - Final decimal-entry normalization refinement (Arabic separator): npm
+    test, typecheck, build and verify:bundle passed after the change. This
+    control is not yet mounted by an order screen, so a browser order-entry
+    assertion remains a later integration check.
+
+Remaining integration:
+  Order creation/edit screens and their persisted optional-phone round trip
+  are not implemented yet. Those later features must use these helpers and
+  obtain their own real API/browser evidence before financial use.

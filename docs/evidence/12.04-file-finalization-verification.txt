@@ -1,0 +1,58 @@
+12.04 file finalization and reference consistency - 2026-09-22
+
+Implementation
+--------------
+- V18 reserves a random final_storage_key in each newly created temporary
+  upload, distinct from its staging storage_key. V17 already stores the safe
+  original name, MIME classification, actual byte size and SHA-256 after
+  streamed validation. No old STAGED row missing those fields is promoted.
+- FileStore re-reads the staged file with a bounded buffer, verifies size and
+  SHA-256 against V17, forces the staged FileChannel, and requires an atomic
+  move on the same filesystem to final/<random UUID>/blob. It rehashes the
+  final bytes before returning metadata. The destination directory must be
+  new or an empty reservation left by a crash; an existing blob is never
+  replaced. There is no non-atomic copy fallback.
+- TemporaryUploadService.finalize is internal, because KB Appendix C has no
+  finalize route. It locks an uploader-owned, unexpired STAGED row, finalizes
+  bytes, then inserts file_object and updates temporary_upload to VERIFIED in
+  one database transaction. A post-move database failure leaves no committed
+  reference. Because the final key was saved before the move, retry can
+  validate the orphaned final bytes and commit the same reference safely.
+  The service does not create a production task attachment or expose a file
+  download route; those are subsequent instructions.
+
+Verification
+------------
+- Tests ran from a disposable copy of backend source to avoid a concurrent
+  Maven run deleting the shared backend/target directory. The copy used the
+  same pinned offline Maven/JDK dependencies and the marked disposable
+  PostgreSQL 17.11 instance, with new isolated schemas and local test folders
+  under C:\RowadBuildCache\disposable.
+- Focused suite BUILD SUCCESS: 13 tests, 0 failures, 0 errors, 0 skipped.
+  FileFinalizationIntegrationTests 5/5, TemporaryUploadIntegrationTests 3/3,
+  UploadPolicyTests 5/5. Reports are retained at
+  tests/evidence/12.04-local-finalization-20260922/.
+- Tests verified exact final bytes and SHA-256, repeat finalization returning
+  one identity, denied cross-user and unfinished rows, rejection of changed
+  staged bytes and pre-existing final blobs, and a forced PostgreSQL insert
+  failure after atomic move. That failure left an orphan, STAGED row and no
+  file_object; retry completed the original upload without a second blob.
+- A local Windows filesystem accepted the atomic move. This is not a test of
+  the intended Windows/Docker production mount, directory durability, disk
+  controller write-cache behavior or a hardware power-loss event. On the
+  check date, Docker Desktop's Linux amd64 engine was available and the local
+  C:\RowadData\uploads directory existed and was empty, but `docker image ls`
+  returned no cached image. No image was fetched and no test touched that
+  directory.
+
+Open verification
+-----------------
+- Verify force/atomic-move semantics and recovery on the actual configured
+  Windows/Docker upload mount before release. If the mount rejects atomic
+  moves, finalization must fail safely; do not silently copy instead.
+- A future authenticated download test must read through the authorized task
+  route and compare the downloaded checksum. The current test compares the
+  final stored blob directly because task attachment/download is not built.
+- A future backup/recovery drill must reconcile orphan final directories and
+  verified database references on a new volume. No hardware-level immunity is
+  claimed from the local test.

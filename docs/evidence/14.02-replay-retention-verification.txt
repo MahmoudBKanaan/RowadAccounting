@@ -1,0 +1,52 @@
+14.02 reconnect replay and seven-day retention — disposable verification
+Date: 2026-09-23 (Asia/Riyadh)
+
+Implementation checked:
+- A new V20 singleton watermark tracks the highest event ID deleted by the
+  seven-day delivery cleanup. Deletion and watermark update share one
+  transaction; an empty queue cannot falsely claim a full old replay.
+- The event stream accepts Last-Event-ID or the browser manager's after query
+  cursor, prefers the header if both are present, and sends replay-gap with a
+  resume position when history has expired. It retains the current live
+  session, account, grant and entity-scope checks and ~20-second heartbeats.
+- The cleanup uses the runtime role's existing SELECT/DELETE rights, bounded
+  500-row batches and the maintenance admission/drain barrier. It never
+  deletes newer events or runs during a consistent backup.
+- One EventSource per authenticated tab stores only the event ID in
+  per-account sessionStorage. A reconnect uses bounded 1–15-second backoff,
+  background /auth/me (not human activity), and authorized query refetch.
+  Logout/revocation/login cleanup removes old tab cursors. Event payloads
+  are hints, not browser-owned business state.
+
+Verification:
+- deployment/scripts/test.ps1 -FreshDatabase: PASSED against only the marked
+  disposable PostgreSQL cluster; 20 Flyway migrations applied.
+- Backend: 300 tests, zero failures/errors, one existing optional renderer
+  check skipped. EventReplayRetentionIntegrationTests passed old-versus-new
+  deletion, maintenance pause, empty-queue watermark and invalid cursor.
+- Frontend: 33 tests passed; TypeScript typecheck, production build and
+  local-bundle asset verification passed.
+- Real HTTPS browser: 26/26 scenarios passed. The SSE spec observed a saved
+  cursor advance after an employee-tab network interruption and new event,
+  valid native-header and URL-query replay, technician exclusion from
+  financial notices, and a logged-out stream closing with 401.
+- git diff --check on touched tracked files reported no whitespace errors.
+
+Evidence:
+- tests/evidence/20260923-043253-f05da7bc/summary.txt
+- tests/evidence/20260923-043253-f05da7bc/TEST-com.rowad.EventReplayRetentionIntegrationTests.xml
+- tests/evidence/20260923-043253-f05da7bc/frontend-test.log
+- tests/evidence/20260923-043253-f05da7bc/frontend-typecheck.log
+- tests/evidence/20260923-043253-f05da7bc/frontend-build.log
+- tests/evidence/20260923-043253-f05da7bc/frontend-bundle.log
+- tests/evidence/20260923-043253-f05da7bc/browser-test.log
+
+An earlier superseded run found that SELECT FOR UPDATE would exceed the
+runtime role's event privileges and that two schema assertions still expected
+V19. The worker now uses DELETE ... RETURNING without broadening grants,
+both assertions expect V20, and the subsequent fresh full run passed.
+The earlier failed run is not completion evidence.
+
+Limits: This proves disposable loopback/HTTPS behavior, not the eventual
+Windows LAN, production Nginx, long-running load or recovery installation.
+The report authorization decision under 00.02 remains blocked and unchanged.

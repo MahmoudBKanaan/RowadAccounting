@@ -1,0 +1,53 @@
+Instruction 06.03 — shared list, filter and detail components
+Date: 2026-09-22 (Asia/Riyadh)
+
+Result: the shared list/filter layer is implemented and used by the real
+manager staff screen. Reusable detail, attachment and action-availability
+components are implemented but cannot be end-to-end verified against order
+and task detail APIs that have not yet been built.
+
+Implemented:
+  - URL-backed page, size and search with default 25, options 25/50/100,
+    max 100, 350 ms debounced search and stale-request cancellation through
+    the fetch AbortSignal. Query keys include actor and filter values.
+  - Runtime page-shape validation and pagination from server totalElements;
+    the browser does not infer totals from the visible row count.
+  - Arabic loading, empty, error and 409 conflict feedback; explicit retry
+    or refresh. The staff editor disables its stale save on a 409 and offers
+    a reload path.
+  - Text-and-icon status badges, keyboard-focusable table results, narrow
+    screen horizontal table scrolling, and URL restoration on navigation.
+  - Summary/detail, read-only notice and attachment-list primitives. The
+    action primitive defaults to disabled unless the scoped API explicitly
+    reports permitted=true. Attachment download is a callback through an
+    authenticated client, not a public file URL. Server authorization remains
+    authoritative; frontend availability only presents it.
+  - Existing staff delete/deactivate confirmation remains in use for the
+    irreversible command.
+
+Tests actually run:
+  - Frontend npm test: 14 passed; typecheck, production build and bundled-
+    local-asset test passed after the final component changes.
+  - deployment/scripts/test.ps1 -BrowserOnly: 5 browser tests passed against
+    real local HTTPS auth/backend and marked disposable PostgreSQL.
+  - Staff browser fixture checked server totals (31 items, 25 then 6 rows),
+    size 50, URL search/navigation restoration, delayed-response cancellation,
+    empty/error/conflict states, focus after keyboard paging, 1024px layout,
+    and the 409 editor refresh path.
+  - Real-auth browser test checked that a non-manager receives no staff table
+    and direct protected API access is denied. This is a scoped backend result,
+    not a browser-side row filter. The 1024px screenshot was visually reviewed.
+
+Evidence paths:
+  frontend/tests/list-primitives.test.mjs
+  tests/e2e/users.spec.mjs
+  tests/e2e/real-auth.spec.mjs
+  tests/evidence/20260922-081503-ccbc209a/summary.txt
+  tests/evidence/20260922-081503-ccbc209a/browser-junit.xml
+  tests/evidence/20260922-081503-ccbc209a/browser-artifacts/06.03-users-list-laptop.png
+
+Pending downstream verification:
+  - Wire the shared detail/attachment/action components to scoped order/task
+    APIs when those detail routes exist. Verify protected download, locked
+    notices and action reasons in those real screens; typecheck alone does
+    not prove these business flows.

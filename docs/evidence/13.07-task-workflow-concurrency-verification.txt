@@ -1,0 +1,75 @@
+13.07 task ownership and concurrency — disposable verification
+Date: 2026-09-23 (Asia/Riyadh)
+
+The full guarded runner used only the marked rowad_test_0205 PostgreSQL
+database, separately named disposable task schemas/file roots, and loopback
+HTTPS browser service. No live company records or production storage were
+used. Command: deployment/scripts/test.ps1 -FreshDatabase.
+Evidence directory: tests/evidence/20260923-030812-d3337d20.
+
+Outcome: backend 299 tests (298 passed, 1 optional PDF-render integration
+test skipped because rowad.renderer.jar was absent), 0 failures/errors;
+frontend 33/33 unit tests plus typecheck, build and bundle check; browser
+25/25. The new TaskWorkflowITTests passed 2/2, TaskClaimConcurrencyITTests
+passed 4/4, and both task browser specs passed. Existing identity, file
+download, upload/finalization/cleanup and task-binding suites also ran.
+
+Acceptance mapping:
+- AT20: tasks save without an order or payment prerequisite; order count and
+  task response contain no implicit financial linkage.
+- AT21: all seven active Appendix A options are selected and their exact
+  Arabic labels remain snapshotted with saved conditions.
+- AT22: a MOCKUP-only task is rejected; DESIGN plus optional MOCKUP persists
+  with protected metadata/download access.
+- AT23: owner edit/delete succeeds only while Created; another employee and
+  manager+employee account cannot change the owner's task; cashier reads all.
+- AT24: two technician identities race the real start service. One assignment,
+  one start event, and an Arabic conflict for the loser are asserted.
+- AT25: edit/start and attachment/start races serialize. Once started, direct
+  creator update/delete and UI attachment controls fail; existing files and
+  content remain unchanged after the claim.
+- AT26: only the exact assigned technician closes the task; a different
+  technician and manager alone fail, while manager+technician membership does
+  not bypass assignment.
+- AT27: blank failure reason is rejected; a trimmed meaningful reason is
+  retained with terminal Failed state.
+- AT28: Created-to-terminal, reverse/reopen/reassign and post-terminal
+  mutation paths remain absent or fail under service/database guards.
+- AT29 related: manager+technician role union can compete for a claim but does
+  not gain a technician takeover or edit-all exception.
+- AT30 task-related: technician navigation and direct order/report requests
+  are denied in the real browser, with no financial fields in task responses.
+  Financial SSE payload testing remains open because no SSE delivery route is
+  released yet; event persistence/recipient policy is not a substitute for a
+  transport test.
+- AT32 task-related: emergency password reset cancels an active response and
+  invalidates the old technician session while retaining the InProgress
+  assignee; routine deactivation/grant removal is blocked, and completed-task
+  creator/assignee identity remains after role change and account disablement.
+
+The edit/start race exposed a production timing bug: CURRENT_TIMESTAMP used
+the claim transaction's start time even after waiting for an edit's row lock.
+If the edit committed a newer updated_at first, the monotonic metadata guard
+rejected an otherwise valid claim. AtomicTaskClaimer now uses clock_timestamp()
+for start/update time in the guarded update. The database guard was not
+weakened and no task state was rewritten to hide the race. Focused tests
+passed 6/6 after the fix, then the fresh full run passed.
+
+Section 12 task-binding/upload/form/file regressions and Section 05 execution
+continuity ran against synthetic files and disposable PostgreSQL. The real
+agency Adobe samples, target Windows/Docker mount, disk-full/backup races and
+actual staff/LAN operation are still unverified. They prevent marking those
+host-dependent sections or the whole system locally operational.
+
+Primary evidence:
+- tests/evidence/20260923-030812-d3337d20/summary.txt
+- tests/evidence/20260923-030812-d3337d20/browser-test.log
+- tests/evidence/20260923-030812-d3337d20/frontend-test.log
+- tests/evidence/20260923-030812-d3337d20/frontend-typecheck.log
+- tests/evidence/20260923-030812-d3337d20/frontend-build.log
+- tests/evidence/20260923-030812-d3337d20/TEST-com.rowad.tasks.TaskWorkflowITTests.xml
+- tests/evidence/20260923-030812-d3337d20/TEST-com.rowad.tasks.TaskClaimConcurrencyITTests.xml
+- tests/evidence/20260923-030812-d3337d20/TEST-com.rowad.tasks.TaskAttachmentBindingIntegrationTests.xml
+- tests/evidence/20260923-030812-d3337d20/TEST-com.rowad.tasks.files.FileDownloadIntegrationTests.xml
+- tests/evidence/20260923-030812-d3337d20/TEST-com.rowad.identity.AdminConcurrencyTests.xml
+- tests/evidence/20260923-030812-d3337d20/TEST-com.rowad.identity.AuthHttpIntegrationTests.xml

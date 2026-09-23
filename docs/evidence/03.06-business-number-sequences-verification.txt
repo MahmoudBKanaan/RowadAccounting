@@ -1,0 +1,54 @@
+03.06 BUSINESS-NUMBER SEQUENCE VERIFICATION
+Date: 2026-09-22 (Asia/Riyadh)
+Scope: disposable PostgreSQL numbering layer; no production data touched.
+
+Source baseline
+  Archived docs/KNOWLEDGE_BASE.md SHA-256:
+  BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07
+  KB §6.4/Appendix B fixes order_number_seq START 0, MIN 0, MAX 99999999,
+  INCREMENT 1, NO CYCLE, CACHE 1; JSON representation is an 8-digit string.
+
+Migration handling
+  V3 already creates the exact order sequence; V4 creates independent invoice
+  and receipt sequences; V5 creates the independent I001 task sequence. V6 is
+  already applied, so a new V006 would collide. V7 verifies definitions through
+  pg_sequences and deliberately does not reset or consume any counter.
+
+Command and outcome
+  deployment/scripts/test.ps1 -FreshDatabase
+  PASS. Marked disposable PostgreSQL 17.11 database rowad_test_0205 migrated
+  from empty through V1-V7. The test runner stopped the disposable server.
+  Evidence: tests/evidence/20260922-015755-59750084/
+  Backend: 49 tests, 0 failures, 0 errors, 0 skipped.
+  Frontend: 2 tests, TypeScript typecheck, production build and bundle-assets
+  test passed. Synthetic four-context browser smoke test passed (1 test).
+
+Dedicated numbering checks
+  backend/src/test/java/com/rowad/BusinessNumberSequenceTests.java: 5 tests
+  passed on disposable PostgreSQL. A session-local exact-copy order sequence
+  produced 0, displayed/serialized as JSON "00000000". The last permitted
+  value serialized as "99999999"; out-of-range formatting was rejected.
+  Twenty-four concurrent backend allocations from the disposable database's
+  real order sequence were distinct. A rolled-back allocation was not reused.
+  Isolated max-value allocation stopped on the next call, mapped SQLSTATE
+  2200H to a stable 409 Arabic error, and an existing-record read still worked.
+  Session-local invoice, receipt and task sequences each started at 1 without
+  sharing the order counter. Temporary sequences vanished with their sessions.
+  Test XML: tests/evidence/20260922-015755-59750084/
+    TEST-com.rowad.BusinessNumberSequenceTests.xml
+
+Additional checks
+  Flyway validation succeeded at version 7; Hibernate schema validation and
+  database readiness passed. git diff --check reported no whitespace errors.
+  KB SHA-256 rechecked unchanged.
+
+Remaining integration boundary
+  There is no order-create API/application command yet. Thus this step proves
+  first-value allocation and JSON representation, not that a real committed
+  first order is returned through HTTP. The future order-create service must
+  allocate in its create transaction, commit the row, then return the stored
+  formatted number; the full API concurrency/negative tests remain pending.
+  Invoice/receipt/task creation commands are likewise pending. Recovery must
+  reconcile each sequence against previously allocated/printed high-water
+  marks before enabling creation after an older-backup restore; no restore
+  drill or production reconciliation has been performed here.

@@ -1,0 +1,28 @@
+15.07 Unified Arabic analytics interface
+Date: 2026-09-23 (Asia/Riyadh)
+
+Implementation
+- All eight report families use the same Arabic selector, URL-backed filters,
+  explicit date basis display, summary cards, backend-labelled table columns
+  and simple labelled charts from the authorized report response.
+- VAT requires a user-selected issue/event basis before its API is fetched.
+- Report type switching preserves only compatible date inputs and rechecks the
+  current session grant before issuing the new report read. The query function
+  passes TanStack Query's AbortSignal through the same-origin API client.
+- Every report shows the PDF action as disabled while Section 16's report-job
+  creation/download implementation is absent. The UI distinguishes lack of
+  reports.export permission from the unimplemented job flow.
+- Current financial position now exposes an aggregate orderCount for accurate
+  record counts even if the status table is paginated.
+
+Verification
+- Frontend `npm run typecheck`: PASS.
+- Frontend `npm run build`: PASS.
+- Frontend `npm test`: 42 passed, 0 failed.
+- Playwright `report-analytics.spec.ts`: 4 passed, 0 failed. The browser
+  opened all eight families, saw summary cards/charts/table rows, made zero
+  restricted report reads without reports.read, and cancelled an in-flight
+  order-register request after switching families. Removing reports.read
+  during a session denied the next family before its report API was fetched.
+- Focused backend OrderPositionIntegrationTests: PASS (3/3) against the marked
+  disposable PostgreSQL 17.11 cluster, including the aggregate orderCount.

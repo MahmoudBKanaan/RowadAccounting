@@ -1,0 +1,32 @@
+{
+  "origin": "https://127.0.0.1:55445",
+  "beganAt": "2026-09-23T19:52:02.541Z",
+  "finishedAt": "2026-09-23T19:52:09.098Z",
+  "pair": [
+    {
+      "label": "exact-a",
+      "fileBytes": 100000000,
+      "requestBytes": 100000216,
+      "status": 201,
+      "elapsedMs": 4699,
+      "body": "{\"uploadId\":\"48490ded-6488-412f-b744-0e47ce764128\",\"status\":\"STAGED\",\"byteSize\":100000000,\"expiresAt\":\"2026-09-24T19:52:06.429472Z\"}"
+    },
+    {
+      "label": "exact-b",
+      "fileBytes": 100000000,
+      "requestBytes": 100000216,
+      "status": 201,
+      "elapsedMs": 5100,
+      "body": "{\"uploadId\":\"158228d4-fbf3-4155-99bb-008f922fdb53\",\"status\":\"STAGED\",\"byteSize\":100000000,\"expiresAt\":\"2026-09-24T19:52:06.958177Z\"}"
+    }
+  ],
+  "extra": {
+    "label": "extra-byte",
+    "fileBytes": 100000001,
+    "requestBytes": 100000220,
+    "status": 413,
+    "elapsedMs": 1455,
+    "body": "{\"code\":\"FILE_TOO_LARGE\",\"message\":\"حجم الملف يتجاوز الحد المسموح.\",\"fieldErrors\":{},\"requestId\":\"20f00c35-feaf-4c4b-ac95-7da21b16b3e0\"}"
+  },
+  "pass": true
+}

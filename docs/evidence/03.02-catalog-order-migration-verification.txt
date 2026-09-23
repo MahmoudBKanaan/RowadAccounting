@@ -1,0 +1,54 @@
+ROWAD 03.02 catalog/order schema verification
+=============================================
+Date: 2026-09-22 Asia/Riyadh
+Scope: marked disposable native PostgreSQL 17.11 at 127.0.0.1:55435 only.
+No production records, Docker volumes, real catalog prices or staff data were used.
+
+Migration numbering:
+  Existing V1 and V2 are unchanged. Flyway normalizes V002 to numeric version 2,
+  so the catalog/order migration is V3__catalog_and_orders.sql. Invoice linkage
+  is intentionally postponed until the invoice table exists.
+
+Final command:
+  .\deployment\scripts\test.ps1 -FreshDatabase
+  Status: PASSED
+  Full logs and JUnit XML: tests/evidence/20260922-010406-0e2cf849/
+  Backend: 24 tests; 0 failures, errors or skips. The disposable database was
+  recreated after marker, physical data_directory and owner checks. Flyway
+  applied V1, V2 and V3 to an empty schema. Hibernate validated the catalog
+  and order entity mappings against the real schema.
+  Frontend unit/typecheck/build/bundle and synthetic four-context browser
+  smoke checks also passed. These are not authenticated business acceptance.
+
+CatalogOrderMigrationTests covered:
+  - Exact seven I004 category code/Arabic-label seeds, with no invented
+    catalog item prices or activated items.
+  - Inactive/unpriced catalog items are allowed; activating one without a
+    configured inclusive price is rejected.
+  - Arabic order-line name, unit, note, category code/name and product kind,
+    catalog/applied prices, quantity, gross and VAT rate round-trip through
+    PostgreSQL and stay unchanged after live item/category edits.
+  - Deferred reconciliation rejects order totals that differ from line sums.
+    Duplicate line positions and manual pricing plus preset discount fail.
+  - Paid-order line/commercial edits and paid deletion fail; an eligible
+    pending order can be deleted with its lines.
+  - Monetary snapshots use NUMERIC(16,2), quantity NUMERIC(12,3), and the
+    sequence has minimum 0, maximum 99999999, increment 1, NO CYCLE/CACHE 1.
+    No task ID, payment method, stock balance or fulfilment column was added.
+
+The schema also uses timestamptz creation/update columns, bigint optimistic
+versions and an explicit VARCHAR financial-state vocabulary. The order number
+is stored as a bigint sequence value; an eight-character JSON/UI formatter
+belongs to the later order API work. There are no order creation/payment/
+invoice endpoints in this step. The future invoice migration must add its
+linkage/issued-order guard before those routes are released.
+
+Primary technical references checked on 2026-09-22:
+  https://www.postgresql.org/docs/17/datatype-numeric.html
+  https://www.postgresql.org/docs/17/sql-createtrigger.html
+  https://www.postgresql.org/docs/17/ddl-constraints.html
+  https://documentation.red-gate.com/fd/versioned-migrations-273973333.html
+
+The frozen KB remains unchanged. Its 30 proposed item names/units are in the
+setup register, but the required prices and category/kind assignments have not
+been approved. They were not silently classified or imported as sellable items.

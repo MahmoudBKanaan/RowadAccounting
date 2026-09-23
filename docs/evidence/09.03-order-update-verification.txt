@@ -1,0 +1,35 @@
+Instruction 09.03 — eligible order updates
+Date: 2026-09-22 (Asia/Riyadh)
+Environment: marked disposable PostgreSQL 17.11 rowad_test_0205 and local
+HTTPS browser service. No live agency records or production volumes used.
+
+Final fresh run: tests/evidence/20260922-132435-3889de5a/summary.txt — PASSED
+Command: .\deployment\scripts\test.ps1 -FreshDatabase
+Backend: 173 tests, 0 failures/errors/skips, including five committed
+OrderUpdateIntegrationTests and the generated OpenAPI contract check.
+Frontend: 24 tests, 0 failures; typecheck, production build and local asset
+bundle verification passed.
+Browser: 12 real-HTTPS tests passed, including order-update.spec.ts.
+After the final run, regenerated docs/openapi.yaml with
+.\deployment\scripts\generate-openapi.ps1 and reran
+.\mvnw.cmd -o -q '-Dtest=ApiContractTests' test — passed.
+
+Focused evidence:
+  backend/src/test/java/com/rowad/orders/OrderUpdateIntegrationTests.java
+  tests/e2e/order-update.spec.ts
+  tests/evidence/20260922-132435-3889de5a/TEST-com.rowad.orders.OrderUpdateIntegrationTests.xml
+  tests/evidence/20260922-132435-3889de5a/browser-junit.xml
+  tests/evidence/20260922-132435-3889de5a/backend.log
+  docs/openapi.yaml
+
+Observed: creator's current draft update committed buyer text, quantity,
+note, exact recalculated totals and one event. A retained line kept its UUID,
+old Arabic name, catalog version and 115.00 price after the live catalog
+changed; explicit refresh adopted the new catalog version and 230.00 price.
+New, reordered and removed lines committed with one reconciled aggregate.
+Stale catalog versions and stale If-Match values returned 409 without edits.
+Two simultaneous updates at the same order version yielded one save and one
+conflict. Other employee and manager-only actors were denied; an issued
+pending order was locked. HTTPS tests covered missing version, missing CSRF,
+invented status/totals, and manager denial through the real route. Existing
+OrderPolicy state guards also reject paid/refunded edits.

@@ -1,0 +1,94 @@
+17.02 coordinated maintenance writer inventory (2026-09-23)
+
+Recovery set: PostgreSQL business rows, document snapshots/PDF caches, finalized
+task-file objects and the upload root's staged/final files, and host configuration
+captured by the future backup. Operational session/throttle/maintenance telemetry
+may continue; it is not authoritative business history. Do not restore active
+sessions as authorization evidence. The backup script is deliberately not added
+in this item.
+
+Admission/drain contract
+- BusinessMutationInterceptor.admit holds a PostgreSQL FOR SHARE lock on the
+  singleton maintenance row until transaction commit. prepare's UPDATE must
+  acquire the conflicting lock; PREPARING cannot commit until all admitted DB
+  transactions have finished. Every new business transaction gets 503.
+- LocalWorkRegistry.tryEnter increments the process-local active count before
+  checking the durable phase. A ticket spans operations crossing DB commits or
+  touching disk/external delivery. quiesce waits for every ticket to close,
+  then records QUIESCED. A ticket racing prepare is counted even if its phase
+  read was early; a ticket observing PREPARING cannot start work.
+- The supported deployment has one application writer process. Do not run a
+  second writer container against the same DB/upload root: its local tickets
+  would not be visible to this process. All backup phases remain fail-closed
+  across app restart because the DB phase is durable. Stale leases never clear
+  themselves; recovery requires confirming the old backup reader stopped.
+
+Writer                                    Admission / drain
+Orders create/update/delete, line snapshots,
+price resolution, business numbers/events       IdempotencyService or
+                                                OrderService/line resolver -> admit
+Invoice issue, payment, refund, receipt
+snapshot, PDF-job enqueue, business events      IdempotencyService -> admit;
+                                                one DB commit
+Task create/update/delete, claim/start/close,
+attachments, cleanup enqueue                    IdempotencyService or
+                                                TaskDraftService/AtomicTaskClaimer
+                                                -> admit; one DB commit
+Temporary upload stage/finalize/cancel and
+physical staging/final file changes             LocalWorkRegistry ticket around
+                                                entire operation; DB admissions
+                                                on business subtransactions
+File expiry/cleanup physical deletes, job
+retry/defer, file_object/temporary_upload        FileCleanupWorker ticket; DB admit
+Document job claim/render/cache/fail/retry      DocumentJobWorker ticket across
+                                                claim/render/complete; explicit
+                                                retry via DocumentRenderService
+                                                -> admit
+Notification outbox claim/delivery status       EventDispatcher ticket across
+                                                claim/deliver/ack or reschedule
+Event retention watermark and deletions        EventRetentionWorker ticket + admit
+Report export materialization/job enqueue      ReportExportService ->
+                                                IdempotencyService.admit;
+                                                one repeatable-read DB commit
+Report dataset expiry cleanup                   ReportDatasetExpiry -> admit;
+                                                one DB commit
+Catalog, company settings, logos,
+user/role/grant/password/admin changes          Service transaction -> admit
+Initial credential change, local bootstrap      Explicit maintenance FOR SHARE
+                                                lock before identity writes
+One-use credential consumption at login         AuthenticationService -> admit
+                                                before user row lock and update;
+                                                ordinary login remains read-only
+
+Read/operational paths during QUIESCED
+- All report family reads and document reads are read-only; report family
+  queries use repeatable-read snapshots. Report export materialization and
+  dataset expiry are DB-only admitted writes. Any later multi-transaction
+  report renderer or output-file worker must hold a LocalWorkRegistry ticket
+  through output creation and all claim/completion/failure commits.
+- Order/task/catalog reads, health/readiness, clock monitor, event stream
+  polling, maintenance status/heartbeat, and necessary login/session/logout
+  and login-throttle state remain usable. Spring Session JDBC cleanup and
+  throttling affect operational records, not the coordinated business/file
+  recovery set. None may be used as an alternate business mutation route.
+- FileStore creates the required empty storage directories on application
+  startup. It does not create a business file; all subsequent upload/finalized
+  file writes require an admitted ticket.
+
+Tests
+- MaintenanceBarrierIntegrationTests: DB transaction vs prepare, local ticket
+  vs quiesce, blocked command/dispatcher, durable stale phase after fresh
+  service/registry/barrier instances and a second booted application context,
+  safe report/login reads vs one-use write, and local control authorization.
+- TemporaryUploadIntegrationTests: a real blocked upload stream must finish or
+  fail and close its ticket before QUIESCED; no staged file is left at readiness.
+- DocumentSnapshotIntegrationTests: a real document job, held inside rendering,
+  completes its immutable PDF cache before QUIESCED; no new job starts then.
+- PaymentRefundConcurrencyITTests: an admitted real payment commits before
+  prepare returns; a later refund is rejected while QUIESCED.
+- EventReplayRetentionIntegrationTests and TaskAttachmentBindingIntegrationTests
+  exercise paused retention/file cleanup.
+
+Operational prerequisite: stop/disable external tools with write credentials
+before prepare. The application barrier is not a database privilege firewall
+against a separately credentialed migration/admin process or direct host edits.

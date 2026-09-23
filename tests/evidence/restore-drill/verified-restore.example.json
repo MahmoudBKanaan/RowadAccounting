@@ -1,0 +1,34 @@
+{
+  "state": "VERIFIED",
+  "project": "rowad-restore-REPLACE",
+  "dbContainerId": "REPLACE_WITH_ISOLATED_RESTORE_DB_CONTAINER_ID",
+  "appContainerId": "REPLACE_WITH_ISOLATED_RESTORE_APP_CONTAINER_ID",
+  "snapshotId": "REPLACE_WITH_PUBLISHED_64_HEX_SNAPSHOT_ID",
+  "sourceCutoffUtc": "2026-01-01T00:00:00.0000000+00:00",
+  "releaseId": "REPLACE_WITH_MATCHING_OFFLINE_RELEASE_ID",
+  "releaseManifestSha256": "REPLACE_WITH_64_HEX_SHA256",
+  "releaseBundlePath": "C:\\RowadApp\\releases\\MATCHING_RELEASE",
+  "maintenanceImageReference": "rowad/maintenance@sha256:REPLACE_WITH_64_HEX_DIGEST",
+  "migrationVersion": "21",
+  "operator": "REPLACE_WITH_AUTHORIZED_OPERATOR",
+  "nextDrillOwner": "REPLACE_WITH_NAMED_MONTHLY_OPERATOR",
+  "nextDrillAtUtc": "2026-02-01T00:00:00.0000000+00:00",
+  "dockerAvailableAtUtc": "2026-01-01T00:00:00.0000000+00:00",
+  "sequenceReconciled": true,
+  "referencedFileHashCount": 1,
+  "documentHashCount": 2,
+  "existing": {
+    "invoice": {
+      "id": "REPLACE_WITH_RESTORED_INVOICE_UUID",
+      "sha256": "REPLACE_WITH_RESTORED_PDF_SHA256"
+    },
+    "receipt": {
+      "id": "REPLACE_WITH_RESTORED_RECEIPT_UUID",
+      "sha256": "REPLACE_WITH_RESTORED_PDF_SHA256"
+    },
+    "file": {
+      "id": "REPLACE_WITH_RESTORED_FILE_UUID",
+      "sha256": "REPLACE_WITH_RESTORED_BLOB_SHA256"
+    }
+  }
+}

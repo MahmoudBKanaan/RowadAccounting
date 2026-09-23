@@ -67,6 +67,16 @@ catalogKind
   Required enum: PRODUCT or SERVICE.
   Arabic labels: منتج or خدمة.
 
+catalogGrossPrice
+  VAT-inclusive fixed price; null only while inactive. If present, greater
+  than zero, at most 1,000,000.00 SAR, and no more than two decimal places.
+  Activation requires a configured valid price; a stale If-Match is 409.
+
+catalogActive
+  New entries default to inactive when omitted. Full PUT replacement requires
+  an explicit active flag. Linked and P001-P030 seed entries are retired, not
+  hard-deleted, by a successful DELETE.
+
 categoryName
   Required Arabic display name; 1-100 code points after trimming.
 
@@ -77,6 +87,12 @@ categoryIdentity
 
 Historical order lines snapshot category identity/code/name and catalog kind.
 Historical product reports use those snapshots, not the live catalog values.
+For a new order line, the server locks the active item and category, compares
+the client's observed catalog version and inclusive price, and stores the
+verified version together with the sale-time name/unit/category/kind/price.
+Legacy lines may have a null catalog-version snapshot; their past version
+must not be guessed from the current item. A catalog price/version change is
+a 409 requiring refresh before a new line is added.
 
 TASK TEXT FIELDS
 ----------------
@@ -137,6 +153,11 @@ DUPLICATE COMMANDS
 - Invoice issue repeated under another key: 200 with existing invoice.
 - Payment/refund/start/complete/fail repeated under another key: 409
   COMMAND_ALREADY_APPLIED with current resource reference; no side effect.
+- Versioned draft-order DELETE has no Idempotency-Key: a successful commit is
+  204, stale If-Match while present is 409, and repeat after removal is 404.
+  A lost response requires a fresh authorized read before any new action.
+  Replaying the original create key returns its recorded response but does not
+  recreate the deleted draft.
 - Create order/task with a new key: a new create command, subject to normal rules.
 
 LAST USABLE MANAGER
@@ -153,3 +174,99 @@ UNRESOLVED SOURCE CONFLICTS
 - Report authorization remains blocked under instruction 00.02.
 - Catalog/settings/operations delegation remains unresolved.
 - Refunds and user/role administration remain manager-protected.
+
+04.01 TRANSPORT IMPLEMENTATION DEFAULTS (I014)
+-------------------------------------------
+- Server-issued requestId also appears as X-Request-Id. Caller-supplied IDs
+  are ignored. Error bodies always contain code, Arabic message, fieldErrors
+  (possibly empty) and requestId, including security-filter denials.
+- Money and quantity response values are exact decimal strings, not JSON
+  numbers. The order number is an eight-character string; timestamps use
+  UTC ISO 8601 with Z. Unknown input fields, duplicate JSON keys, scalar
+  coercion and trailing JSON tokens fail as malformed input.
+- Idempotency-Key and If-Match syntax, and order-list filter/sort names, are
+  implementation defaults detailed in I014. Scope enforcement belongs to
+  authenticated services and is not supplied by query parameters.
+- docs/openapi.yaml lists planned and blocked routes without activating them.
+  No current business controller implements those paths. Regenerate via
+  deployment/scripts/generate-openapi.ps1 when DTO/route contracts change.
+
+04.02 POLICY IMPLEMENTATION DEFAULTS (I015)
+----------------------------------------
+- Actor ID is obtained from a server-created authenticated session principal,
+  never from a creator ID in a request. An inactive account or changed
+  auth_version invalidates that session; effective grants are read live.
+- A missing grant, different creator, or different assigned technician is
+  forbidden (403). A stale version or otherwise ineligible lifecycle state
+  conflicts (409). Missing and own-scope-inaccessible UUIDs both produce 404.
+- Order/task action hints include stable action names and Arabic unavailable
+  reasons. The hints do not authorize commands: a transactional command guard
+  locks the current row and rechecks the same decision.
+- Own/all predicates are part of order/task/file/document SQL reads. All
+  report reads and exports stay blocked pending owner instruction 00.02.
+
+04.03 COMMAND IMPLEMENTATION DEFAULTS (I016)
+-----------------------------------------
+- A fixed backend command operation, actor session, required key, target UUID
+  for non-create operations and canonical normalized payload identify a retry.
+  Same key/payload replays the stored successful status/body/location/resource;
+  changed payload or target returns Arabic 409 IDEMPOTENCY_KEY_REUSED.
+- Every attempt rechecks active session, operation minimum grant and an
+  action-specific authorization callback before consulting the key. Refunds
+  additionally require protected system-manager membership.
+- The claim, business database changes, durable events and completed response
+  share one transaction. Exceptions roll all of them back. A committed
+  IN_PROGRESS anomaly returns 409 COMMAND_IN_PROGRESS for reconciliation.
+- Current implementation offers transaction-mandatory order locking and an
+  atomic Created-task claim helper. Real command services/routes remain to be
+  built and tested before 04.03's full acceptance condition can be checked.
+
+04.04 EVENT/OUTBOX IMPLEMENTATION DEFAULTS (I017)
+----------------------------------------------
+- Business services must call DomainEventWriter within their existing command
+  transaction. The V12 trigger writes the dispatch row atomically; a worker
+  sees only committed rows. Rollback leaves no committed event or queue row.
+- Dispatch uses PostgreSQL SKIP LOCKED, a 30-second claim lease and bounded
+  retry delay. It is at-least-once: clients must deduplicate by event ID.
+- A recipient scope is never itself an authorization grant. Before a send or
+  replay, recheck active session, live role membership, own/all read grant and
+  current entity ownership; unknown event types are denied. No authenticated
+  SSE gateway exists yet, so production polling leaves events pending.
+- Event-body detail, SSE replay/heartbeat/polling fallback, cleanup and seven-
+  day retention await Section 16. Report notification access remains blocked.
+
+04.05 MAINTENANCE IMPLEMENTATION DEFAULTS (I018)
+---------------------------------------------
+- At the start of every business mutation transaction, take a shared lock on
+  the maintenance singleton; reject non-IDLE state as Arabic 503. Maintenance
+  preparation takes the conflicting update lock, waits for admitted DB work,
+  sets PREPARING, then waits for longer local-work tickets before QUIESCED.
+- Upload/file/output/expiry code must enroll in the local-work registry across
+  any filesystem activity and before the first side effect. Current event
+  dispatch does so; other workers are not implemented yet.
+- Heartbeat expiry never unlocks writes. Stale leases require explicit local
+  controlled recovery after confirming the backup reader stopped; normal
+  release needs a current token and the same confirmation.
+- Control is authenticated by a separate 32+ character protected secret and
+  accepts only container-loopback connections. Public API/proxy routes do not
+  offer maintenance controls. Reads and necessary session/control writes can
+  continue while business/file writes are blocked.
+
+04.06 LOCAL DIAGNOSTICS IMPLEMENTATION DEFAULTS (I019)
+---------------------------------------------------
+- Generate and return a server-owned UUID request ID for application HTTP requests;
+  ignore incoming IDs and clear MDC after dispatch. Failure logging uses code,
+  status, method, safe route template, exception class and SQLSTATE only.
+  Never log raw URL/body, exception message or a credential/token/design.
+- Persist business timestamps as UTC instants/timestamptz. Observe the host
+  wall clock against monotonic elapsed time and database clock, retaining an
+  in-memory high-water/anomaly warning without rewriting history or needing
+  an external time service.
+- Business readiness is DOWN if database, migration or maintenance checks
+  fail; liveness is separate. Sanitized health is on the loopback management
+  port. Secret-authenticated local operations summary reports unknown backup
+  state honestly; manager-facing operations access remains blocked under
+  unresolved authorization instruction 00.02.
+- Production app file logs rotate at 10 MB with three archives. The protected
+  production log volume and web/database container rotation are later host
+  deployment checks, not proven by a source file alone.

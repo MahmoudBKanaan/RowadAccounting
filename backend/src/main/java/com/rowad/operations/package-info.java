@@ -1,3 +1,2 @@
-/** Local health, backup status and host-facing operational controls. */
+/** Local health, bounded backup status and internal maintenance boundaries. */
 package com.rowad.operations;
-

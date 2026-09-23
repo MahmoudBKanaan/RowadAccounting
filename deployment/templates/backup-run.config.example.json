@@ -1,0 +1,11 @@
+{
+  "expectedWindowsIdentity": "REPLACE_WITH_APPROVED_HOST_OR_BACKUP_ACCOUNT",
+  "repositoryPath": "C:\\Users\\REPLACE_WITH_HOST_ACCOUNT\\Desktop\\نسخ_رواد_الاحتياطية",
+  "backupStagingPath": "C:\\RowadData\\backup-staging",
+  "releaseBundlePath": "C:\\RowadApp\\releases\\REPLACE_WITH_APPROVED_RELEASE_ID",
+  "backupDbPasswordFile": "C:\\RowadData\\secrets\\backup-db-password.txt",
+  "resticPasswordFile": "C:\\RowadData\\secrets\\backup-repository-password.txt",
+  "stagingRequiredBytes": 21474836480,
+  "repositoryRequiredBytes": 88811160064,
+  "untouchedReserveBytes": 50000000000
+}

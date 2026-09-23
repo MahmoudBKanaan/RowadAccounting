@@ -1,0 +1,11 @@
+{
+  "origin": "https://127.0.0.1:55445",
+  "invoice": {
+    "orderId": "5f6af56f-9d85-4f63-a77d-d00ef65aaaee",
+    "invoiceId": "c08c4bcd-9265-4c4d-b5e1-8385d7efb830",
+    "pdfStatus": 200,
+    "pdfBytes": 30732,
+    "elapsedMs": 8834,
+    "underTenSeconds": true
+  }
+}

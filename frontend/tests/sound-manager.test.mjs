@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { SoundManager } from "../src/shared/notifications/SoundManager.ts";
+
+const me = (id, permissions) => ({ id, username: id, displayName: id,
+  mustChangePassword: false, protectedManager: false, permissions,
+  maintenanceActive: false });
+const notice = (eventId, type, entityId) => ({ eventId, type, entityId,
+  entityVersion: 1 });
+
+function fixture(block = false) {
+  const calls = [];
+  const manager = new SoundManager((source) => ({ preload: "", currentTime: 0,
+    pause() {}, async play() {
+      calls.push(source);
+      if (block) throw new Error("autoplay blocked");
+    } }));
+  return { manager, calls };
+}
+
+test("activation is explicit, technician new-task sound is once across duplicate and replay notices", async () => {
+  const { manager, calls } = fixture();
+  manager.setIdentity(me("tech", ["tasks.read.all", "tasks.start"]));
+  await manager.handleNotice(notice(1, "TASK_CREATED", "before-activation"), false,
+    async () => null, null);
+  assert.equal(calls.length, 0);
+  assert.equal(await manager.activate(), true);
+  await manager.handleNotice(notice(11, "TASK_CREATED", "before-activation"), false,
+    async () => null, null);
+  await manager.handleNotice(notice(2, "TASK_CREATED", "task"), false,
+    async () => null, null);
+  await manager.handleNotice(notice(3, "TASK_CREATED", "task"), false,
+    async () => null, null);
+  await manager.handleNotice(notice(4, "TASK_CREATED", "old-task"), true,
+    async () => null, null);
+  assert.equal(calls.length, 2); // one gesture test plus one live alert
+  assert.ok(calls.every((path) => path.startsWith("/assets/sounds/")));
+});
+
+test("terminal task sound requires confirmed creator even with read-all grant", async () => {
+  const { manager, calls } = fixture();
+  manager.setIdentity(me("cashier", ["tasks.read.all"]));
+  await manager.activate();
+  await manager.handleNotice(notice(5, "TASK_COMPLETED", "mine"), false,
+    async () => "cashier", null);
+  await manager.handleNotice(notice(6, "TASK_FAILED", "other"), false,
+    async () => "employee", null);
+  await manager.handleNotice(notice(7, "TASK_FAILED", "mine-again"), false,
+    async () => "cashier", null);
+  assert.equal(calls.length, 3);
+  assert.ok(calls[1].endsWith("task-completed.wav"));
+  assert.ok(calls[2].endsWith("task-failed.wav"));
+});
+
+test("financial sounds are opt-in and restricted to the open order", async () => {
+  const { manager, calls } = fixture();
+  manager.setIdentity(me("cashier", ["orders.read.all", "payments.confirm"]));
+  await manager.activate();
+  await manager.handleNotice(notice(7, "ORDER_PAID", "order-a"), false,
+    async () => null, "order-a");
+  manager.setFinancialEnabled(true);
+  await manager.handleNotice(notice(8, "ORDER_PAID", "order-b"), false,
+    async () => null, "order-a");
+  await manager.handleNotice(notice(9, "ORDER_REFUNDED", "order-a"), false,
+    async () => null, "order-a");
+  assert.equal(calls.length, 2);
+  assert.ok(calls[1].endsWith("task-failed.wav"));
+});
+
+test("blocked playback is shown in Arabic and logout clears activation and identities", async () => {
+  const { manager, calls } = fixture(true);
+  manager.setIdentity(me("tech", ["tasks.read.all", "tasks.start"]));
+  assert.equal(await manager.activate(), false);
+  assert.match(manager.snapshot().message, /تعذر تشغيل الصوت/);
+  assert.equal(manager.snapshot().active, false);
+  manager.summarizeBacklog();
+  assert.match(manager.snapshot().message, /دون تكرار الأصوات/);
+  manager.reset();
+  assert.deepEqual(manager.snapshot(), { active: false, financialEnabled: false, message: "" });
+  await manager.handleNotice(notice(10, "TASK_CREATED", "task"), false,
+    async () => null, null);
+  assert.equal(calls.length, 1);
+});

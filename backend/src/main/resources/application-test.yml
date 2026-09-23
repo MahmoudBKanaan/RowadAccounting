@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 3
+      minimum-idle: 0
+server:
+  address: 127.0.0.1
+  port: 0
+management:
+  server:
+    port: 0
+rowad:
+  upload:
+    root: ${ROWAD_UPLOAD_ROOT:${java.io.tmpdir}/rowad-test-uploads}

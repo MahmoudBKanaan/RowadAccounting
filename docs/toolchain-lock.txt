@@ -207,6 +207,114 @@ Open blockers before 01.02 can be marked complete
 3. Prove Linux amd64 image load/run and PostgreSQL 17.11 startup.
 4. Select exact app and Nginx base images, pin their Linux amd64 digests, build
    production images, and save all OCI images into the protected offline bundle.
-5. Re-run the Java and TypeScript builds in the real repository once its build
-   manifests exist; these smoke projects prove the toolchain, not the application.
+5. Real-repository Java and TypeScript builds have now passed in 02.01/02.02;
+   business-feature and container-release tests remain separate gates.
 
+02.02 backend source/dependency lock update
+--------------------------------------------
+The real backend POM is pinned by Spring Boot parent/BOM 4.1.1 and Java 21.
+POM SHA-256: 9b14337ef299f5f6177858f01dde050f7dc8ed63f3fa68ac25269ebabf04f075
+Direct Boot starters (all resolved 4.1.1): webmvc, security, validation,
+data-jpa, flyway, session-jdbc, actuator; starter-test is test-only.
+Other resolved runtime versions: Flyway core/PostgreSQL module 12.4.0,
+Spring Session JDBC 4.1.1, PostgreSQL JDBC 42.7.13.
+Exact resolution was checked with an offline Maven dependency tree, not
+inferred from artifact existence.
+
+Backend Maven Wrapper: Apache Maven 3.9.16; wrapper plugin/script/JAR 3.3.4.
+Maven distribution SHA-256:
+  5af3b743dd8b876b5c45da33b676251e5f1687712644abb4ee519ca56e1d89ce
+Committed wrapper JAR SHA-256:
+  4e2fbf6554bc8a4702cdfdd3bef464f423393d784ddbb037216320ce55d5e4e1
+Both checksums are pinned in backend/.mvn/wrapper/maven-wrapper.properties.
+The connected build machine cached this wrapper distribution; production
+startup never runs Maven. A different offline build machine must pre-stage the
+verified wrapper distribution and Maven repository before WAN disconnection.
+
+Disposable PostgreSQL verification only: EDB PostgreSQL 17.11 Windows x64
+binary ZIP at C:\RowadBuildCache\installers\postgresql-17.11-1-windows-x64-binaries.zip.
+ZIP SHA-256: 6eabdf00d2893713b75db4336a23c3fdf505f056e217ec6e2e95d901750cfea3
+This is not the Linux amd64 Docker image, does not satisfy 01.03, and is not
+part of the production runtime manifest. See 02.02 evidence for the actual
+database-backed build and failure-path results.
+
+02.03 frontend source/dependency lock update
+---------------------------------------------
+The frontend now follows the explicit 02.03 request for package-lock.json.
+The 02.01 pnpm lock and prepared pnpm tool are historical build evidence,
+not the current frontend package manager. Node 24.19.0 bundles npm 11.17.0.
+Current package.json SHA-256:
+  438afe5985fc907c8c40b7fffb867230fb4ff6261c6363928d3e5fc46f6c3244
+Current npm lockfile v3 SHA-256:
+  01acc39cd5a6801047cd3906cfad669f1962095a07837238debad85ae4c2634f
+The clean lock has 78 package entries, no pnpm paths and no extraneous entries.
+Exact direct versions:
+  React/React DOM 19.3.0; React Router 8.4.0;
+  @tanstack/react-query 5.103.2; React Hook Form 7.88.0;
+  Zod 4.6.5; @hookform/resolvers 5.9.1;
+  TypeScript 7.0.2; Vite 8.3.0; @vitejs/plugin-react 6.1.1;
+  @types/react 19.3.0; @types/react-dom 19.3.0.
+The chosen required React/Node/Vite peer ranges were checked in the npm
+registry before locking. Connected `npm ci` populated the protected npm cache;
+`npm ci --offline` then installed 33 packages with no network fetch.
+
+02.04 disposable development image references (metadata only, 2026-09-22)
+-------------------------------------------------------------------------
+Docker Hub official registry manifests were read over HTTPS. These are exact
+OCI index digests in deployment/compose.dev.yaml, with platform linux/amd64:
+  postgres:17.11-bookworm
+    index sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652
+    amd64 sha256:91eb910c44c7ed13f7f1a4ccadaa9ca72ef14cddc04cacb6e070e48eb44731a3
+  eclipse-temurin:21.0.12_8-jre-noble
+    index sha256:7739f0ffce786528961eea6bf46d9610ee968ac6127c9b2e93494757bdecce9f
+    amd64 sha256:0e0805b2c61299a70784a861800b732e37357ec434dfcd61514c3bd4227b874b
+  nginx:1.28.0-alpine
+    index sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284
+    amd64 sha256:09ab424a8c788f8d0fe3a64429f6d19dfa526885c8609b748d0943a75dcb9f8c
+Sources: https://hub.docker.com/_/postgres ,
+  https://hub.docker.com/_/eclipse-temurin , https://hub.docker.com/_/nginx .
+The manifests have not been pulled or executed on this unsupported host; this
+is not a production image approval or an offline release bundle.
+
+Local licensed UI font source:
+  Google Fonts official repository:
+    https://github.com/google/fonts/tree/main/ofl/almarai
+  Almarai-Regular.ttf SHA-256:
+    5b5cad33c8e5922083728d271cdcda91f96ba291f1307eccc4f4ef732dc19622
+  Almarai-Bold.ttf SHA-256:
+    06401391b5b39fbcf2bc0c6a6e03faf992435e7b011183a1861737e913af8613
+  Bundled SIL OFL.txt SHA-256:
+    142e053c374dd465a92bd7378116b517e344dbc662361308130fc2566db30c2a
+No CDN font, runtime asset download or approved company logo was introduced.
+
+02.05 browser test dependency lock
+---------------------------------
+The test-only `tests/e2e/package.json` pins @playwright/test 1.63.0 and
+Node 24.19.0; `package-lock.json` also pins its playwright/playwright-core
+transitive packages. package.json SHA-256:
+  e60ec5a24260b2221965ffb95ad3f0f71a2226a702b885a0f56c429e166b085e
+package-lock.json SHA-256:
+  d9ab2c533641b12309b7646025f1e908ee550bb81c35e2e0f5d53e9679a600f4
+Connected `npm ci` populated the local cache; subsequent `npm ci --offline`
+installed the three packages. The test launched the already installed Edge
+channel without a browser download. This is a build/test tool only, never a
+production runtime dependency.
+
+10.04 local PDF renderer update (2026-09-22)
+--------------------------------------------
+  Playwright for Java: 1.63.0, exact Maven dependency in backend/pom.xml.
+  Maven Shade plugin: 3.6.0, exact renderer-helper package execution.
+  Windows native smoke cache: C:\RowadBuildCache\packages\playwright-browsers-1.63.0
+  Matching headless Chromium: v1243 / Chrome Headless Shell 153.0.8010.12.
+  The Windows browser cache is build/test-only, not a LAN-host runtime input.
+  Linux image recipe: backend/Dockerfile uses the already pinned
+  Temurin JRE 21 Noble digest and runs Playwright CLI install-driver and
+  install --with-deps --only-shell chromium during connected IMAGE BUILD.
+  A local linux/amd64 app image build and offline, non-root Chromium render
+  were verified on 2026-09-23; see evidence/18.02-app-image-verification.txt.
+  Release digest/export/import and deployment on the selected LAN host remain
+  separate approval gates. The BUILD_ONLY bundle still carries the Java
+  helper and recipe, not an approved production image archive.
+  Official compatibility/install reference checked 2026-09-22:
+    https://playwright.dev/java/docs/browsers
+    https://playwright.dev/java/docs/docker

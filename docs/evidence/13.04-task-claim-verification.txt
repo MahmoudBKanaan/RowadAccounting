@@ -1,0 +1,35 @@
+13.04 atomic technician claiming — disposable verification
+Date: 2026-09-23 (Asia/Riyadh)
+
+Implementation: POST /api/v1/tasks/{id}/start requires an authenticated
+session, CSRF and Idempotency-Key. A nonempty request body, including an
+assignee ID, is rejected. The task-start grant is checked against current
+server-side roles; the conditional PostgreSQL UPDATE assigns only the
+authenticated actor to an unassigned CREATED task and increments its version.
+The TASK_STARTED owner-scoped event and saved idempotency response commit in
+the same transaction. No technician task-count limit is applied.
+
+Focused run: TaskAttachmentBindingIntegrationTests 22/22,
+FileDownloadIntegrationTests 9/9, ApiContractTests 11/11; 42/42 total,
+zero failures/errors/skips. The suites used only guarded rowad_test_0205,
+per-suite transient PostgreSQL schemas, disposable file roots and loopback
+HTTPS test sessions. The generated OpenAPI contract matched the source.
+
+The concurrency test released two technician threads against one Created
+task: exactly one start result, one assignee, version 1, one TASK_STARTED
+event and one completed start idempotency record remained. The loser received
+409 TASK_ALREADY_STARTED with the required Arabic conflict sentence and
+refresh guidance. The winner's same-key retry returned identical saved
+output without another claim/event. A new key after start conflicted. A
+technician could start two independent tasks. Employee start was denied.
+The HTTPS test also rejected missing CSRF and browser-supplied assignee data,
+checked cross-technician conflict and verified the surviving assignee through
+the real task-detail API.
+
+Evidence:
+- backend/target/surefire-reports/TEST-com.rowad.tasks.TaskAttachmentBindingIntegrationTests.xml
+- backend/target/surefire-reports/TEST-com.rowad.tasks.files.FileDownloadIntegrationTests.xml
+- backend/target/surefire-reports/TEST-com.rowad.shared.api.ApiContractTests.xml
+
+Limit: the technician start control is not wired into the browser task screen
+yet, and real staff/host operation remains part of the later release gate.

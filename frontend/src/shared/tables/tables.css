@@ -1,0 +1,34 @@
+.paginated-table { min-width: 0; margin-top: 18px; }
+.paginated-table:focus-visible { outline: 3px solid var(--ui-turquoise); outline-offset: 2px; }
+.paginated-table__scroll { overflow-x: auto; border: 1px solid var(--ui-border);
+  border-radius: 12px; background: var(--ui-surface); }
+.paginated-table__scroll:focus-visible { outline: 3px solid var(--ui-turquoise); outline-offset: 2px; }
+.paginated-table table { width: 100%; border-collapse: collapse; text-align: right; font-size: 12px; }
+.paginated-table th { padding: 15px; background: #f7f6fb; color: #565a70;
+  white-space: nowrap; }
+.paginated-table td { padding: 15px; border-top: 1px solid #ececf2; vertical-align: middle; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.list-feedback { display: grid; gap: 8px; margin-top: 16px; padding: 24px;
+  border: 1px solid var(--ui-border); border-radius: 12px; background: var(--ui-surface);
+  color: #60647b; font-size: 13px; }
+.list-feedback--error { border-color: #edc5ca; background: #fff3f4; color: #8d2636; }
+.list-feedback--conflict { border-color: #eadfb0; background: #fffbeb; color: #735e1f; }
+.list-feedback button { justify-self: start; min-height: 38px; padding: 7px 12px;
+  border: 1px solid currentColor; border-radius: 8px; background: transparent;
+  color: inherit; font: inherit; cursor: pointer; }
+.table-pagination { display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 16px; margin-top: 16px; color: #60647b; font-size: 12px; }
+.table-pagination__controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.table-pagination select, .table-pagination button { min-height: 38px; padding: 7px 10px;
+  border: 1px solid #dcd8e9; border-radius: 8px; background: #fff;
+  color: #453479; font: inherit; }
+.table-pagination button { cursor: pointer; }
+.table-pagination button:disabled { opacity: .55; cursor: not-allowed; }
+.table-pagination select:focus-visible, .table-pagination button:focus-visible {
+  outline: 2px solid var(--ui-indigo); outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .paginated-table table { min-width: 680px; }
+  .table-pagination { align-items: stretch; flex-direction: column; }
+}

@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-checks:
+    name: Source and recovery scripts
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check source inventory and PowerShell syntax
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tracked = @(git ls-files)
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot list committed files.' }
+          $forbidden = @($tracked | Where-Object {
+            $_ -match '^(output/|META-INF/|\.codex/|release/(dev-|\.package-staging-|out/))' -or
+            $_ -match '(?i)(^|/)(secrets|pgdata|node_modules|target|dist)/' -or
+            $_ -match '(?i)\.(p12|pfx|pem|key|dump|bak|sqlite3?)$'
+          })
+          if ($forbidden.Count) { throw "Runtime or secret files are committed: $($forbidden -join ', ')" }
+          $scripts = @(Get-ChildItem deployment/scripts,tests/release -Filter '*.ps1' -Recurse -File)
+          $scripts += Get-Item tests/validate-acceptance-matrix.ps1
+          $scripts += Get-Item Start-Rowad.ps1
+          foreach ($script in $scripts) {
+            $tokens = $null; $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              $script.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count) { throw "PowerShell syntax failed: $($script.FullName): $($errors[0].Message)" }
+          }
+          & ./tests/validate-acceptance-matrix.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Acceptance matrix validation failed.' }
+      - name: Run portable release guard tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($test in @(
+            'release-gate-audit.Tests.ps1',
+            'package-release.Tests.ps1',
+            'restore-runtime-guards.Tests.ps1',
+            'update-preflight.Tests.ps1'
+          )) {
+            & pwsh -NoProfile -File "tests/release/$test"
+            if ($LASTEXITCODE -ne 0) { throw "$test failed." }
+          }
+
+  full-suite:
+    name: PostgreSQL, backend, frontend and browser
+    runs-on: windows-2025
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.19.0'
+          package-manager-cache: false
+      - name: Run the guarded local suite on a disposable PostgreSQL cluster
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not $env:PGBIN -or
+              (& "$env:PGBIN\pg_config.exe" --version) -ne 'PostgreSQL 17.11') {
+            throw 'This runner must provide the locked PostgreSQL 17.11 binaries.'
+          }
+          New-Item -ItemType Directory -Force -Path 'C:\RowadBuildCache\disposable' | Out-Null
+          $env:ROWAD_CI_PG_BIN = $env:PGBIN
+          $env:ROWAD_CI_JDK = $env:JAVA_HOME
+          $env:ROWAD_CI_NODE = Split-Path -Parent (Get-Command node.exe).Source
+          $env:ROWAD_CI_NPM = (Get-Command npm.cmd).Source
+          $env:ROWAD_CI_MAVEN_REPO = Join-Path $env:USERPROFILE '.m2\repository'
+          $env:ROWAD_CI_NPM_CACHE = Join-Path $env:USERPROFILE '.npm'
+          & ./deployment/scripts/test.ps1 -FreshDatabase -ConnectedDependencies
+          if ($LASTEXITCODE -ne 0) { throw 'Guarded local CI suite failed.' }
+      - name: Upload test summary
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-summary
+          path: tests/evidence/*/summary.txt
+          if-no-files-found: warn
+          retention-days: 14

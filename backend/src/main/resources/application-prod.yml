@@ -1,0 +1,14 @@
+server:
+  address: 0.0.0.0
+  port: 8080
+  servlet:
+    session:
+      cookie:
+        secure: true
+spring:
+  servlet:
+    multipart:
+      location: ${ROWAD_MULTIPART_TEMP_ROOT:/var/lib/rowad/uploads/multipart-temp}
+rowad:
+  upload:
+    multipart-temp-root: ${ROWAD_MULTIPART_TEMP_ROOT:/var/lib/rowad/uploads/multipart-temp}

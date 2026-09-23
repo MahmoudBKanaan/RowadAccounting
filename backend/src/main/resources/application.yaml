@@ -1,4 +1,78 @@
+server:
+  servlet:
+    session:
+      timeout: 60m
+      cookie:
+        secure: true
+        http-only: true
+        same-site: lax
+rowad:
+  host:
+    status-manifest: ${ROWAD_HOST_STATUS_MANIFEST:}
+  backup:
+    status-manifest: ${ROWAD_BACKUP_STATUS_MANIFEST:}
+  brand:
+    approval-manifest: ${ROWAD_LOGO_APPROVAL_MANIFEST:}
+  upload:
+    policy-file: ${ROWAD_UPLOAD_POLICY_FILE:}
+    root: ${ROWAD_UPLOAD_ROOT:}
+  storage:
+    host-reserve-bytes: ${ROWAD_STORAGE_HOST_RESERVE_BYTES:50000000000}
+    backup-forecast-bytes: ${ROWAD_STORAGE_BACKUP_FORECAST_BYTES:21474836480}
+    database-budget-bytes: ${ROWAD_STORAGE_DATABASE_BUDGET_BYTES:10737418240}
+    database-forecast-bytes: ${ROWAD_STORAGE_DATABASE_FORECAST_BYTES:1048576}
+  security:
+    trusted-proxy-addresses: ${ROWAD_TRUSTED_PROXY_ADDRESSES:}
 spring:
   application:
     name: rowad
-
+  servlet:
+    multipart:
+      enabled: true
+      file-size-threshold: 0B
+      max-file-size: 100000000B
+      max-request-size: 101000000B
+  profiles:
+    default: dev
+  datasource:
+    url: ${ROWAD_DB_URL}
+    username: ${ROWAD_DB_RUNTIME_USER}
+    password: ${ROWAD_DB_RUNTIME_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 3000
+      connection-init-sql: SET TIME ZONE 'UTC'
+  flyway:
+    enabled: true
+    url: ${ROWAD_DB_URL}
+    user: ${ROWAD_DB_MIGRATION_USER}
+    password: ${ROWAD_DB_MIGRATION_PASSWORD}
+    validate-on-migrate: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  session:
+    jdbc:
+      initialize-schema: never
+  sql:
+    init:
+      mode: never
+management:
+  server:
+    address: 127.0.0.1
+    port: ${ROWAD_MANAGEMENT_PORT:9090}
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db,migration,businessReadiness

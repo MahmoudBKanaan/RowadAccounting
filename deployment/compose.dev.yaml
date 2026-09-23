@@ -1,0 +1,86 @@
+name: rowad-dev
+
+services:
+  db:
+    image: postgres:17.11-bookworm@sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652
+    platform: linux/amd64
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${ROWAD_DEV_ADMIN_PASSWORD:?Set a disposable dev admin password}
+      POSTGRES_DB: postgres
+      ROWAD_DEV_MIGRATION_PASSWORD: ${ROWAD_DEV_MIGRATION_PASSWORD:?Set a disposable dev migrator password}
+      ROWAD_DEV_RUNTIME_PASSWORD: ${ROWAD_DEV_RUNTIME_PASSWORD:?Set a disposable dev runtime password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/dev-init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - private
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U rowad_migrator -d rowad_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+    restart: "no"
+
+  app:
+    image: eclipse-temurin:21.0.12_8-jre-noble@sha256:7739f0ffce786528961eea6bf46d9610ee968ac6127c9b2e93494757bdecce9f
+    platform: linux/amd64
+    command: ["java", "-jar", "/opt/rowad/rowad-backend.jar"]
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: 8080
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: "true"
+      SERVER_SERVLET_SESSION_COOKIE_SAME_SITE: Lax
+      ROWAD_DB_URL: jdbc:postgresql://db:5432/rowad_dev
+      ROWAD_DB_MIGRATION_USER: rowad_migrator
+      ROWAD_DB_MIGRATION_PASSWORD: ${ROWAD_DEV_MIGRATION_PASSWORD:?Set a disposable dev migrator password}
+      ROWAD_DB_RUNTIME_USER: rowad_runtime
+      ROWAD_DB_RUNTIME_PASSWORD: ${ROWAD_DEV_RUNTIME_PASSWORD:?Set a disposable dev runtime password}
+      ROWAD_MAINTENANCE_CONTROL_TOKEN: ${ROWAD_DEV_MAINTENANCE_CONTROL_TOKEN:-}
+      ROWAD_UPLOAD_ROOT: /var/lib/rowad/uploads
+    volumes:
+      - ../backend/target/rowad-backend-0.0.1-SNAPSHOT.jar:/opt/rowad/rowad-backend.jar:ro
+      - ./scripts/dev-app-health.sh:/opt/rowad/dev-app-health.sh:ro
+      - uploads:/var/lib/rowad/uploads
+    networks:
+      - private
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "/opt/rowad/dev-app-health.sh"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 60s
+    restart: "no"
+
+  web:
+    image: nginx:1.28.0-alpine@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284
+    platform: linux/amd64
+    ports:
+      - "127.0.0.1:8443:8443"
+    volumes:
+      - ../frontend/dist:/usr/share/nginx/html:ro
+      - ./nginx/dev.conf:/etc/nginx/conf.d/default.conf:ro
+      - type: bind
+        source: ${ROWAD_DEV_CERT_DIR:?Set a local non-synced certificate directory}
+        target: /etc/nginx/dev-certs
+        read_only: true
+    networks:
+      - private
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: "no"
+
+networks:
+  private:
+    driver: bridge
+
+volumes:
+  pgdata:
+  uploads:

@@ -1,0 +1,31 @@
+Instruction 09.02 — server-scoped order list and detail
+Date: 2026-09-22 (Asia/Riyadh)
+Environment: marked disposable PostgreSQL 17.11 rowad_test_0205 and real
+local HTTPS browser service. No live agency records were used.
+
+Final fresh run: tests/evidence/20260922-125333-2264b695/summary.txt — PASSED
+Backend: 168 tests, 0 failures/errors/skips.
+Frontend: 24 tests, 0 failures; typecheck, production build and local asset
+bundle checks passed.
+Browser: 11 real-HTTPS tests passed.
+
+Focused evidence:
+  backend/src/test/java/com/rowad/orders/OrderQueryIntegrationTests.java
+  tests/e2e/order-reads.spec.ts
+  tests/evidence/20260922-125333-2264b695/TEST-com.rowad.orders.OrderQueryIntegrationTests.xml
+  tests/evidence/20260922-125333-2264b695/browser-junit.xml
+  backend/src/main/java/com/rowad/orders/OrderQueryService.java
+  backend/src/main/java/com/rowad/shared/validation/OrderListQuery.java
+  docs/openapi.yaml
+
+Observed: employee list totals include only the employee's orders. A guessed
+UUID and another employee's existing UUID produce the same Arabic 404
+code/message. Cashier and manager can read all; technician-only users get
+403 on list/detail. Creator or search query parameters cannot widen employee
+scope. Number, name and Arabic-Indic mobile searches, date/status/creator,
+item and issue-state filters, pagination and fixed sorting passed. Two
+matching lines count as one matching order. Invoice issuance is separate
+metadata, not a fourth financial state. Detail retains the saved Arabic
+line name and 115.00 catalog price after the live catalog changes to a new
+name and 999.00 price, and includes invoice/payment actor and time values.
+Report routes remain blocked pending owner decision 00.02.

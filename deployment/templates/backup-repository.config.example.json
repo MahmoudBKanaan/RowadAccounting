@@ -1,0 +1,7 @@
+{
+  "expectedWindowsIdentity": "REPLACE_WITH_APPROVED_HOST_OR_BACKUP_ACCOUNT",
+  "resticExecutable": "C:\\RowadApp\\releases\\REPLACE_WITH_RELEASE_ID\\runtime\\maintenance\\restic.exe",
+  "passwordFile": "C:\\RowadData\\secrets\\backup-repository-password.txt",
+  "recoveryRecordPath": "C:\\RowadRecovery\\restic-recovery-secret.txt",
+  "backupStagingPath": "C:\\RowadData\\backup-staging"
+}

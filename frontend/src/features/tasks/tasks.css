@@ -1,0 +1,13 @@
+.task-queue__heading, .task-detail__heading {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+}
+.task-queue__tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0; }
+.task-queue__tabs button[aria-current="page"] { font-weight: 700; border-color: currentColor; }
+.task-queue__filters { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-bottom: 1rem; }
+.task-queue__personal { display: inline-flex; align-items: center; gap: .5rem; padding: .75rem; }
+.task-detail__facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(11rem,1fr)); gap: .75rem; }
+.task-detail__facts div { padding: .75rem; background: var(--surface, #fff); border-radius: .5rem; }
+.task-detail__facts dt { font-size: .875rem; opacity: .75; }
+.task-detail__facts dd { margin: .25rem 0 0; font-weight: 600; }
+.task-detail__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
+.task-detail .confirmation-dialog textarea { display: block; width: 100%; min-height: 8rem; margin-top: .5rem; }

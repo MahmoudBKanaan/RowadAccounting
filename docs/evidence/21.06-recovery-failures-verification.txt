@@ -1,0 +1,66 @@
+21.06 — separate container, volume and controlled-crash recovery checks
+Checked: 2026-09-23, Asia/Riyadh
+Scope: disposable project rowad-recovery-b8da76dd only
+Runner: tests/release/recovery-failures-21.06.ps1
+Browser/API probe: tests/e2e/recovery-21.06.mjs
+Tested app image: rowad/app:dev-20260923-validated-2
+App image ID: sha256:a9c73a86dd60e75c969c0b68dc162365316605b427b70cee29cf2c17a83beea0
+Raw test-only evidence: C:\RowadBuildCache\disposable\21-06-recovery\b8da76ddd1e4463188620f5d254e2d8a\evidence.json
+Distinct raw logs: verify-container.log, crash.log, verify-restored.log, number.log
+
+AT44 — PASS, container loss with intact external volumes.
+- Recreated the test db, app and web containers without removing their original
+  rowad-recovery-b8da76dd_pgdata and rowad-recovery-b8da76dd_uploads volumes.
+- Three committed orders and the saved completed task remained available.
+- Authenticated downloads retained the exact design SHA-256
+  f831d7a92596a1e46ae0ff0e70eb1917fdae17b2537f12d0e9a1be7988056ade
+  and invoice PDF SHA-256
+  bfdb6a2c95318480c78208379ba1d313fbb9881bf41b38d1155b34a4dc19eb95.
+- No backup was restored for this class. The first implementation rehearsal in
+  18.08 is independent supporting evidence; this run has its own IDs and hashes.
+
+AT50 — PASS in the disposable process-crash environment.
+- A temporary PostgreSQL trigger held each command inside its transaction.
+  The probe observed the rowad_runtime backend in PgSleep as postgres before
+  killing the exact labeled container; it dropped the trigger after restart.
+- App SIGKILL during payment: order remained PENDING_PAYMENT, with zero payment
+  and zero receipt rows.
+- DB SIGKILL during refund: order remained PAID, with zero refund rows.
+- App SIGKILL during task claim: task remained CREATED with null assignee.
+- App SIGKILL during an incomplete multipart upload: the client received 502;
+  file_object, temporary_upload and task_attachment counts stayed 2|2|2, so
+  no new valid reference to a partial blob appeared. This does not assert that
+  every unreferenced temporary byte was synchronously removed.
+- These are process/container crashes on disposable data, not a physical power
+  cut or storage-failure test.
+
+AT45 — PASS for a newly created local disposable restic repository; real
+scheduled Desktop backup integration remains OPEN.
+- Stopped the test app/web, created a PostgreSQL custom-format dump and tarred
+  the finalized upload volume. Restic snapshot
+  781cf72fdbc7ba72657d711e5eff4d6b99d79bad66c0362a10b0b6f6af89e7fa
+  was created under the test-only local Desktop-backup-test-only directory.
+- Restored the snapshot to a separate staging directory and compared dump and
+  upload archive SHA-256 before changing volumes.
+- Verified exact Compose project/volume labels, removed only the two named
+  disposable original volumes, and restored into new differently named DB and
+  upload volumes. No production volume or surviving source copy was deleted.
+- Before/after counts matched 3 orders, 1 invoice, 2 receipts, 2 tasks, 2 file
+  objects and 2 task attachments. Sequence high-water values matched
+  2|1|2|2. Authenticated PDF and design downloads matched the AT44 hashes.
+- Post-restore business creation allocated order 3, invoice 2, receipt 3 and
+  task 3, all above their corresponding restored high-water
+  values. This proves numbering continued without reuse in the disposable copy.
+
+Limits and release status:
+- The actual Windows Desktop Known Folder resolves into OneDrive. The user
+  authorized a new test repository; this run used a local isolated repository
+  under C:\RowadBuildCache\disposable, not the real scheduled Desktop backup.
+- There is no verified production snapshot, approved non-cloud Desktop backup
+  path or completed production restore. AT45 is not a production release pass.
+- Same-PC backup cannot protect against host disk loss, theft or destruction;
+  no zero-data-loss or same-disk-loss immunity is claimed.
+- Current disposable restored volumes were retained for inspection; the original
+  lost test volumes are gone. The project has no relation to rowad_pgdata.
+- The app image was packaged before later local source changes. This evidence
+  is bound to the exact image ID above; a future package needs its own run.

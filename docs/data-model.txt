@@ -1,0 +1,90 @@
+ROWAD DATA MODEL — instruction 03.09 (2026-09-22)
+
+Source of truth: frozen docs/KNOWLEDGE_BASE.md, SHA-256
+BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07.
+This is an implementation map, not a replacement business specification.
+
+Flyway chain: V1 session; V2 identity/company/brand; V3 catalog/orders; V4
+documents/payments/refunds; V5 independent tasks/files/options; V6 events,
+jobs, idempotency and maintenance; V7 sequence contract; V8 money guards;
+V9 task/history guards; V10 supplementary indexes; V11 initial permission,
+role and unpriced catalog seeds; V12 event dispatch, V13 manager bootstrap,
+V14 identity throttle/reset and V15 catalog-version line provenance.
+V001/V009/V010 are not used because Flyway
+normalizes leading zeroes and their numeric versions already exist.
+
+Identity: app_user -> user_role -> app_role -> role_permission -> permission.
+Permission keys are migration-managed. Four seed roles have exact KB 5.1
+grants; cashier grants are direct, not inherited. The protected manager role
+and the three manager-protected scopes are distinct. No app_user/password is
+seeded. Company identity was seeded in V2; brand_asset versions are immutable.
+
+Catalog and finance: catalog_category -> catalog_item -> order_line ->
+sales_order. Each order line stores category, kind, name, unit, catalog price,
+applied price, quantity, rate and amounts as sale-time snapshots. V15 also
+records the verified catalog version on newly captured lines; old rows keep
+NULL rather than claiming a present-day version was their sale-time version.
+An order has
+at most one invoice and payment; a payment at most one receipt and a paid order
+at most one full refund. Document snapshots/PDF caches are database-stored;
+large design files are not. Financial status is Pending/Paid/Refunded only.
+
+Tasks: production_task is independent of sales_order. Its selected
+application_option codes have Arabic label snapshots, and attachments point
+to verified file_object records. Temporary uploads are separate staging rows.
+No order-task foreign key or inferred title/creator linkage exists.
+
+Operations: domain_event, document_job, report_job, idempotency_record and
+maintenance_state are durable coordination tables, not a generic audit log.
+Report API/export remain blocked pending the owner decision under 00.02.
+
+KB 14.4 index-to-query map (existing V3–V6 unless marked V10):
+  Orders date/ID: sales_order_created_at_idx; creator/date:
+    sales_order_creator_created_idx; state/date:
+    sales_order_status_created_idx; phone: sales_order_mobile_idx;
+    business number: unique sales_order_number_value_key.
+  Catalog-line lookup: order_line_catalog_item_idx and V10
+    order_line_catalog_order_idx; parent line positions: unique
+    order_line_position_once.
+  Payments date/actor: order_payment_paid_at_actor_idx; V10 actor/date:
+    order_payment_actor_paid_idx. Refunds date/actor:
+    order_refund_refunded_at_actor_idx; V10 actor/date:
+    order_refund_actor_refunded_idx.
+  Tasks queue: production_task_state_created_idx; creator/date:
+    production_task_creator_created_idx; assignee/state:
+    production_task_assignee_state_idx; end time:
+    production_task_ended_at_idx; V10 terminal state/end:
+    production_task_state_ended_idx.
+  Events: primary event_id plus owner/user/role replay and created_at indexes.
+  Workers: document_job_due_idx/document_job_lease_idx and
+    report_job_due_idx/report_job_lease_idx/report_job_expiry_idx.
+
+V11 seed provenance:
+  - 26 permission keys/Arabic names: KB 5.2. The description repeats the name
+    as I013 provisional display copy; it is not a separately provided string.
+  - Four role labels/grants: KB 5.1, with I013 stable technical role codes.
+  - Company identity: KB Appendix A, already in V2; no contacts/logo invented.
+  - Seven task options: KB Appendix A, already in V5; upgrade does not rewrite.
+  - P001–P030 names and units: KB 23. All are inactive, gross_price NULL.
+    P001–P016 are portfolio-derived, P017–P030 proposed general additions.
+    Deterministic 8400 UUID final ordinal corresponds to P-number; no separate
+    seed code column is added to catalog_item.
+
+Provisional I013 category/kind mappings, not owner-approved source facts:
+  PRINTING / PRODUCT: P001 P004 P008 P017 P018 P019 P020 P021 P022 P023
+  SIGNAGE / PRODUCT: P002 P003 P009 P024
+  PROMOTIONAL / PRODUCT: P007 P010 P013 P014 P016
+  FABRICATION / PRODUCT: P006 P011 P012
+  DESIGN / SERVICE: P015 P027
+  FABRICATION / SERVICE: P025 P026
+  PRINTING / SERVICE: P028
+  INSTALLATION / SERVICE: P005 P029 P030
+No initial item has a real price; manager review is required before activation.
+Later edits change current catalog metadata only, never historical line
+snapshots. Report grouping uses historical category snapshots per I004.
+
+Verification: CompleteSchemaTests on marked disposable PostgreSQL checks all
+fresh seeds, grants, index definitions/planner eligibility, runtime restrictions
+and a V9-to-V11 upgrade fixture that retains modified company/option rows.
+EXPLAIN with sequential scan disabled shows an index is eligible on a small
+fixture; it is not a claim that production-sized plans or latency are proven.

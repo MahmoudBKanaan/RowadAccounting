@@ -1,0 +1,42 @@
+10.03 Arabic A4 invoice template verification — 2026-09-22
+
+Implemented:
+- New invoice-v2 template and print CSS at
+  backend/src/main/resources/documents/invoice/v2/.
+- Arabic issue-time company/CR/VAT/address, buyer fields, invoice/order IDs,
+  issue time and issuer, item descriptions/quantities/prices/discounts,
+  taxable base, VAT and gross totals.
+- Exact legal-boundary footer; no QR, clearance, stamp, compliance assertion,
+  script or remote asset URL. Invoice-v1/receipt-v1 snapshot bytes remain
+  retained; new invoices persist the exact complete invoice-v2 HTML.
+- A4 portrait paged CSS, repeated identifying table header and column labels,
+  page/total counters, protected row breaks and wrapping Arabic descriptions.
+- Local Almarai regular/bold fonts and the selected immutable PNG embedded in
+  each snapshot. The test fixture uses a synthetic navy rectangle ONLY, not
+  an approved Rowad logo.
+
+Automated and PDF QA:
+- InvoiceTemplateV2Test passed for one and 80 saved lines. It checks required
+  content, escaping, embedded assets, page/header CSS and prohibited claims.
+- Full disposable-PostgreSQL regression run passed: 190 backend tests,
+  24 frontend tests, typecheck/build/bundle checks and 16 real-HTTPS browser
+  tests. Evidence: tests/evidence/20260922-174047-afd236d8/summary.txt,
+  backend.log, TEST-com.rowad.documents.InvoiceTemplateV2Test.xml and
+  browser-junit.xml.
+- Headless Microsoft Edge rendered the test-only HTML to PDFs without a
+  network asset. Poppler pdfinfo reported A4 594.96 x 841.92 pt for both:
+    tests/evidence/invoice-v2-test-only/invoice-single-test-only.pdf — 1 page
+    SHA-256 7889F294D0A5F0FEC0F91BB46935DAFFFF6CC88AB9D59EFA3D787D9E3DD7B226
+    tests/evidence/invoice-v2-test-only/invoice-multipage-test-only.pdf — 11 pages
+    SHA-256 F00FA5E03C6891E20EFAB157B1B43E907FC0A649BA18B10A663F19D5C72EBA81
+- Poppler raster inspection of the single page and multipage first/middle/
+  final pages found readable Arabic, repeated identifiers/columns, visible
+  page numbers, intact rows, totals and exact footer. The PDF samples are
+  marked test-only and are not suitable for customer/production use.
+
+Open owner input / release boundary:
+- LogoSpecs.pdf and approved updated color/monochrome logo exports remain
+  missing. The low-ink stylesheet is prepared but deliberately inactive;
+  grayscale conversion is not an approved monochrome logo. The branding and
+  low-ink parts of this instruction cannot be signed off until those exact
+  assets and owner approval are supplied and a final print review is repeated.

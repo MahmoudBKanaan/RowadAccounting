@@ -1,0 +1,36 @@
+19.01 offline development release packaging
+===========================================
+Date: 2026-09-23
+
+Fresh guarded build:
+- deployment/scripts/build.ps1 completed successfully.
+- 361 backend tests ran with 0 failures, 0 errors and 4 skips.
+- Frontend tests, typecheck and production build passed.
+- HTTPS browser suite: 46 passed, 3 environment-specific skips, 0 failed.
+- Build evidence: tests/evidence/build-20260923-204157-62b7444c
+- Browser evidence: tests/evidence/20260923-204159-e4a7fcbc
+
+Packaged development bundle:
+- release/dev-20260923-validated-2
+- Status: DEVELOPMENT_ONLY_NOT_APPROVED; it is not an installer.
+- Four Linux/amd64 image archives: app, web, PostgreSQL and maintenance.
+- 177 manifest artifacts totaling 2,828,487,478 bytes, including separate
+  source/lockfile, compiler and offline dependency-cache handover ZIPs.
+- Manifest SHA-256:
+  7fb3d17f63ff926623b367a25f61c44e1b28b87e6b795471d35cfed9e525359a
+- package-release.ps1 -VerifyOnly independently passed over all files.
+- Image archive checks confirmed the importable tags and pinned OCI index
+  digests. This supersedes validated-1, whose platform-only Docker saves omitted
+  the pinned index digests.
+- tests/release/package-release.Tests.ps1 passed valid manifest, tampered
+  checksum, missing-file and sensitive-file rejection fixtures.
+- The bundle contains no mounted business data or production secrets.
+
+Final-mode gate:
+- Final preflight refused packaging because restore.ps1, the operator recovery
+  guide, completed production backup implementation and approved sound assets
+  are still missing. Rebuild the entire bundle after Sections 20-21, then
+  verify offline installation, backup and restore dependencies before 22.01.
+- Some event notices exceeded KB NFR05's 2-second target on this disposable
+  host (about 7-8 seconds). Profile the Windows/WSL/Docker workload before
+  operational approval; a passing functional suite is not latency approval.

@@ -1,0 +1,40 @@
+Instruction 07.02 — catalog retirement and historical preservation
+Date: 2026-09-22 (Asia/Riyadh)
+
+Clean full command:
+  deployment/scripts/test.ps1 -FreshDatabase
+Result: PASSED. Runner verified the exact marked disposable PostgreSQL
+cluster/database before recreating rowad_test_0205. No live business records
+or production volume were touched.
+
+Evidence:
+  tests/evidence/20260922-094119-7a8a7001/summary.txt
+  tests/evidence/20260922-094119-7a8a7001/backend.log
+  tests/evidence/20260922-094119-7a8a7001/browser-junit.xml
+  backend/target/surefire-reports/com.rowad.catalog.CatalogHistoryITTests.txt
+  backend/target/surefire-reports/com.rowad.catalog.CatalogServiceIntegrationTests.txt
+
+Results:
+  - Fresh Flyway migration and Hibernate schema validation reached V15.
+  - 136 backend tests passed, 0 failures/errors/skips; frontend unit,
+    typecheck, build and local-bundle checks passed; 6 browser tests passed.
+  - Two CatalogHistoryITTests passed with real PostgreSQL. A line captured
+    the active catalog's version, Arabic name, unit, category code/name,
+    product/service kind and inclusive price. Stale observed price/version
+    returned 409. An eligible creator could obtain a fresh candidate without
+    silently mutating the saved line; an issued order rejected that action.
+  - After a linked item's name, unit, kind, category and price changed, the
+    saved line retained its original snapshots. Changing the live category
+    label did not rewrite the line's historical category. Deletion retired
+    the referenced item, keeping its ID, while unused custom items were
+    removed. The issued invoice JSON/HTML stayed unchanged.
+  - V15 leaves pre-migration order lines' catalog_version_snapshot NULL;
+    assigning today's item version to an old line would be false provenance.
+
+Boundary: the tests construct an order and issue-time document fixture.
+Production order create/PUT services and PDF rendering are not yet built.
+OrderLineSnapshotService supplies values and eligibility checks to those
+future command transactions, but does not persist an order line or refresh
+totals on its own. Historical report execution remains unimplemented and
+its authorization is still blocked by unresolved 00.02. Therefore the full
+07.02 done condition is not claimed.

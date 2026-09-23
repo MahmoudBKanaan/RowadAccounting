@@ -1,0 +1,60 @@
+Instruction 04.05 — Durable maintenance write barrier
+Date: 2026-09-22 (Asia/Riyadh)
+Status: PARTIAL — current transactional mutations and event dispatch are
+gated; future file/output workers, production control isolation and host
+backup orchestration do not yet exist.
+
+Source: frozen docs/KNOWLEDGE_BASE.md SHA-256
+BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07
+(rechecked after implementation; unchanged).
+
+Implementation:
+- BusinessMutationInterceptor requires an existing transaction, locks the
+  maintenance singleton FOR SHARE and rejects non-IDLE state as Arabic 503.
+  IdempotencyService admits before authorization/key/effect; AtomicTaskClaimer
+  and DomainEventWriter also gate their write primitives. MaintenanceService
+  prepares with the conflicting row update lock, so it waits for previously
+  admitted transactions before committing PREPARING.
+- LocalWorkRegistry tracks activity across DB commits. EventDispatcher uses
+  it for its full dispatch batch. Quiesce waits for active tickets before
+  moving PREPARING to QUIESCED; timeout/interruption leaves writes blocked.
+  Reads and the necessary session/control writes do not use this gate.
+- MaintenanceService owns the random token, owner, five-minute heartbeat
+  lease, allowed phase transitions and explicit release. Expiry never clears
+  the persisted block; stale heartbeat and stale-token release fail. Local
+  controlled recovery requires confirmation that no backup reader remains
+  and a safe logged reason code. Service startup has no automatic unlock.
+- LocalMaintenanceControl is outside business API routes, requires loopback
+  at both connection ends and a separate 32+ character protected secret.
+  Empty configuration denies access. Dev Nginx returns 404 for /internal/;
+  no backend/management port is exposed by dev Compose. The app receives no
+  Docker socket. The future host script must use a container-local client.
+
+Verification:
+- Ran deployment/scripts/test.ps1 -FreshDatabase against the fixed marked
+  disposable PostgreSQL 17.11 cluster. PASSED: 96 backend tests,
+  0 failures/errors/skips; frontend tests/typecheck/build/bundle and
+  synthetic browser-context smoke passed. Raw logs and JUnit XML:
+  tests/evidence/20260922-041313-25938293/.
+- MaintenanceBarrierIntegrationTests held one admitted transaction while
+  prepare waited, then held a long-work ticket while quiesce waited. After
+  QUIESCED, business mutation returned 503 and event dispatch did not begin;
+  a safe database read remained possible. A reconstructed service saw a
+  deliberately stale VERIFYING lease still blocked; stale heartbeat,
+  normal release and new prepare failed. Explicit reader-stopped recovery
+  restored IDLE.
+- HTTP tests denied missing and wrong secrets, denied a simulated LAN
+  caller even with the correct secret, and completed loopback prepare,
+  quiesce and release with the correct secret. This validates the app guard,
+  not a real production LAN/proxy deployment.
+- `docker compose ... config --quiet` could not run in this shell: the Docker
+  executable was not found on PATH. The dev proxy/Compose change was
+  inspected as source but has not been container-host verified.
+
+Release gate:
+- Upload/finalization, file cleanup, document/report generation and expiry
+  workers have not been implemented; they must hold admission/tickets before
+  writing. Current tests reconstruct a service over the persisted row, not
+  a full app-container restart. Production Nginx configuration, protected
+  host secret, backup script and interruption/restore drill remain open.
+  Therefore 04.05 remains [~] and no consistent real-data backup is claimed.

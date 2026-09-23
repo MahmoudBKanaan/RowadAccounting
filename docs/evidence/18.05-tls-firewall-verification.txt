@@ -1,0 +1,43 @@
+18.05 local TLS and firewall — 2026-09-23 (Asia/Riyadh)
+
+Owner-selected endpoint: 192.168.1.3. Live Wi-Fi 2 reports manual
+192.168.1.3/24 and Private category. The protected network-settings.json now
+records this as the latest observation while retaining its dated 192.168.1.12
+lease history. Reservation/conflict-free allocation and intended clients have
+not been confirmed. The chosen IP is not treated as verified permanence.
+
+Prepared:
+- deployment/nginx/production.conf: TLS port 8443 in web, server certificate
+  mount only, private app proxy, no public maintenance/actuator route.
+- deployment/scripts/New-ProductionTls.ps1: guarded IP-only issuance with
+  RSA-4096 CA, RSA-3072 server key, SHA-256, CA signing constraints,
+  serverAuth, SAN IP:192.168.1.3, encrypted CA PFX stored separately, public
+  CA/fingerprint/expiry record, and no overwrite.
+- deployment/scripts/Set-ProductionFirewall.ps1: requires elevated shell and
+  explicit LAN/router verification; Private inbound TCP 443 only on local
+  192.168.1.3 from 192.168.1.0/24.
+- docs/client-trust-ar.txt: Arabic approved-client trust and negative-port
+  verification record. Production env remains blank for fail-closed binding.
+
+Verification:
+- PowerShell parser reported zero errors for both scripts.
+- A disposable invocation of the issuance script created test certificates.
+  The first test found and led to fixing a missing PEM separator. The second
+  test parsed the leaf and key, validated its chain with only the custom local
+  root, confirmed serverAuth, SAN IP:192.168.1.3, and CA=true. ChainValid=True.
+- The firewall script refused this non-elevated session before creating a rule.
+- Docker Linux engine could not be reached, so web image/Nginx syntax,
+  production Compose startup and served TLS were not tested.
+- No production CA, server key/certificate, client trust, or firewall rule was
+  installed. Router WAN/UPnP state and LAN client reachability were not tested.
+
+The two disposable test folders are under
+C:\RowadBuildCache\disposable\18-05-tls-script-validation* . Automatic command
+approval rejected both recursive and individually guarded cleanup commands.
+They contain test-only private keys and should be removed through the normal
+host operator process. They are not production trust material.
+
+Release blockers: confirmation of permanent/conflict-free 192.168.1.3;
+approved client inventory; elevated Windows firewall change; available
+production web image/Linux engine; per-client trust and live negative-port
+checks; router forwarding inspection.

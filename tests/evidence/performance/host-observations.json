@@ -1,0 +1,34 @@
+{
+  "observedAt": "2026-09-23T20:17:53.2195554+00:00",
+  "host": {
+    "model": "iMac17,1",
+    "logicalProcessors": 4,
+    "physicalMemoryBytes": 25661399040,
+    "freePhysicalMemoryBytes": 9892179968,
+    "driveCFreeBytes": 199326449664
+  },
+  "samples": {
+    "ordinary": 540,
+    "peak": 1350,
+    "tuned": 8883,
+    "final": 3339,
+    "backup": 5589
+  },
+  "hostCpuTenSeconds": {
+    "sampleCount": 10,
+    "meanPercent": 29.7,
+    "peakPercent": 71.4
+  },
+  "peakWorkingSetBytes": {
+    "appJvm": 442531840,
+    "rendererHelperJvm": 65605632,
+    "postgresProcessesSummed": 1119342592,
+    "chromiumProcessesSummed": 4464939008,
+    "wslVmmem": 2753421312,
+    "dockerBackend": 246652928,
+    "dockerDesktop": 230912000,
+    "backupPgDump": 10895360,
+    "backupTar": 13754368
+  },
+  "interpretation": "Postgres shares pages across processes; browser, WSL and Docker samples include unrelated local activity. Summed working sets are not additive physical memory."
+}

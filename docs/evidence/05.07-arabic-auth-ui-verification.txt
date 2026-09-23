@@ -1,0 +1,34 @@
+Instruction 05.07 — Arabic login/account UI
+Date: 2026-09-22 (Asia/Riyadh)
+
+Result: implemented and verified against disposable local services.
+
+Full fresh-database run:
+  tests/evidence/20260922-070217-ca8a0cef/summary.txt — PASSED
+  tests/evidence/20260922-070217-ca8a0cef/backend.log — 125 passed, 0 failed
+  tests/evidence/20260922-070217-ca8a0cef/frontend-test.log — 5 passed
+  tests/evidence/20260922-070217-ca8a0cef/frontend-typecheck.log — passed
+  tests/evidence/20260922-070217-ca8a0cef/frontend-build.log — passed
+  tests/evidence/20260922-070217-ca8a0cef/frontend-bundle.log — passed
+  tests/evidence/20260922-070217-ca8a0cef/browser-test.log — 4 passed
+  tests/evidence/20260922-070217-ca8a0cef/browser-junit.xml — machine-readable browser result
+
+The real-auth browser spec opens four independent Microsoft Edge contexts for
+manager, employee, cashier and technician. Their login, /auth/me, direct
+protected-API negative checks, logout, externally lost session, and forced
+and voluntary password changes hit the packaged Spring backend over local
+HTTPS and disposable PostgreSQL. A wrong-password attempt shows generic
+Arabic feedback. All four contexts see grant-appropriate navigation;
+non-managers receive both an Arabic access-denied page and HTTP 403 for
+direct user-admin reads. The manager reaches the real user-admin service.
+
+The separate user/role editor browser specs use simulated API responses for
+focused form/version interactions; real admin endpoint behavior is covered by
+backend integration tests. Test-only predictable credentials exist only in
+tests/e2e/fixtures/real-auth-seed.sql and the marked disposable database.
+No live staff identities, production records, or LAN-host deployment were
+used. Actual staff acceptance remains a later release gate and does not turn
+this development verification into production readiness.
+
+The /auth/me OpenAPI component now includes protectedManager. Report
+navigation/routes remain blocked pending project-owner instruction 00.02.

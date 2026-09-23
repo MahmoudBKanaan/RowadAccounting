@@ -1,0 +1,55 @@
+Instruction 07.01 — catalog API, validated commands and authorization gate
+Date: 2026-09-22 (Asia/Riyadh)
+
+Clean full verification command (before final read-scope tightening):
+  deployment/scripts/test.ps1 -FreshDatabase
+Result: PASSED against the explicitly marked disposable PostgreSQL 17.11
+cluster and local HTTPS application. The runner verified its exact cluster
+path/name/marker before recreating only rowad_test_0205.
+
+Evidence:
+  tests/evidence/20260922-092120-eb6a7276/summary.txt
+  tests/evidence/20260922-092120-eb6a7276/backend.log
+  tests/evidence/20260922-092120-eb6a7276/browser-junit.xml
+  backend/target/surefire-reports/com.rowad.catalog.CatalogServiceIntegrationTests.txt
+  backend/target/surefire-reports/com.rowad.identity.AuthHttpIntegrationTests.txt
+  backend/target/surefire-reports/com.rowad.shared.api.ApiContractTests.txt
+
+Observed outcomes:
+  - Backend: 133 tests, 0 failures, 0 errors, 0 skipped.
+  - Catalog service: 3 real-PostgreSQL tests passed. They verify exact
+    P001-P030 seeds remain inactive/unpriced; positive active selection;
+    create/update/activation/retirement mechanics; null/zero/negative/
+    overprecision/overlimit price rejection; and stale-version 409.
+  - HTTPS auth/API suite: 8 tests passed, including the new catalog route
+    test. Anonymous GET is 401; an authenticated employee sees only the
+    active, priced item, not an inactive item; inactive administration view
+    is 403. An authenticated manager is also denied the inactive view and
+    POST admin route while owner decision 00.02 remains open.
+  - OpenAPI contract: generated artifact matched Java route/schema catalog.
+  - Frontend unit/type/build/local-bundle checks and 6 browser tests passed.
+  - git diff --check: exit 0; only existing LF/CRLF notices.
+
+Final read-scope refinement and verification:
+  `GET /catalog/items` now additionally requires orders.create or protected
+  manager membership, so technician-only accounts cannot receive catalog
+  prices. A fourth real-PostgreSQL catalog test checks this denial. The
+  OpenAPI artifact was regenerated. Offline targeted Maven tests for
+  CatalogServiceIntegrationTests and ApiContractTests passed: 11 tests,
+  0 failures/errors/skips at 2026-09-22 09:30 Asia/Riyadh. These targeted
+  tests ran after the final code change; the frontend/browser code was not
+  changed after the clean full-suite run.
+
+Important boundary:
+  Catalog management is NOT released. The test-only CatalogManageAccess
+  override exercises command mechanics but is never installed in production.
+  Production CatalogManageAccess denies all management operations until the
+  project owner decides whether catalog.manage alone suffices or protected
+  manager membership plus that grant is required. Negative tests for the
+  selected rule, and live admin API CRUD tests, are pending that decision.
+
+Earlier non-fresh runs failed unrelated last-manager/fresh-seed assertions
+because previous browser fixtures remained in the shared disposable DB.
+The marked fresh-database run passed before the final read-scope refinement,
+and the targeted catalog/contract tests passed after it. No production or live
+business database was touched.

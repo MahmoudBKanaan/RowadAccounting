@@ -1,0 +1,29 @@
+.company-page { margin-top: 26px; }
+.company-page h1 { margin: 0 0 18px; color: #21194d; font-size: 30px; }
+.company-details, .company-logo, .company-blocked { max-width: 760px; padding: 22px; border: 1px solid #e3e5ef; border-radius: 12px; background: #fff; }
+.company-details h2, .company-logo h2 { margin: 0 0 16px; color: #21194d; font-size: 19px; }
+.company-details dl { margin: 0; }
+.company-details dl > div { display: grid; grid-template-columns: 140px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid #ececf2; }
+.company-details dt { color: #666b7f; }
+.company-details dd { margin: 0; overflow-wrap: anywhere; }
+.company-details p, .company-logo p { color: #666b7f; font-size: 13px; line-height: 1.8; }
+.company-logo { margin-top: 18px; }
+.company-details + .company-details { margin-top: 18px; }
+.company-form { display: grid; gap: 14px; max-width: 540px; margin-top: 18px; }
+.company-address-confirm { display: flex; align-items: start; gap: 9px; color: #735b1d; font-size: 13px; line-height: 1.8; }
+.company-address-confirm input { margin-top: 5px; }
+.company-logo__frame { display: inline-flex; align-items: center; justify-content: center; min-width: 168px; min-height: 92px; max-width: 100%; border: 1px solid #e3e5ef; border-radius: 9px; background: #fff; }
+.company-logo__frame img { display: block; width: auto; min-width: 120px; max-width: min(100%, 400px); height: auto; padding: 24px; object-fit: contain; }
+.company-logo__form { display: grid; gap: 13px; max-width: 540px; margin-top: 22px; }
+.company-logo__form label { display: grid; gap: 7px; color: #34334b; font-size: 12px; font-weight: 700; }
+.company-logo__form select, .company-logo__form input[type="file"] { width: 100%; min-height: 43px; padding: 9px 12px; border: 1px solid #cdd0df; border-radius: 8px; background: #fff; color: #20243a; font: inherit; }
+.company-hint { margin: 0; color: #735e1f !important; }
+.company-button { justify-self: start; border: 1px solid #453479; border-radius: 9px; padding: 10px 16px; background: #453479; color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.company-button:disabled { opacity: .5; cursor: not-allowed; }
+.company-error, .company-notice, .company-blocked { padding: 13px 15px; border-radius: 9px; font-size: 13px; line-height: 1.8; }
+.company-error { border: 1px solid #edc5ca; color: #8d2636 !important; background: #fff3f4; }
+.company-notice { border: 1px solid #b7ded3; color: #146350 !important; background: #effbf7; }
+.company-blocked { border-color: #d8c8a1; color: #735b1d; background: #fff9e9; }
+.company-blocked p { margin: 4px 0 8px; }
+.company-blocked button { padding: 0; border: 0; background: none; color: #563e9a; font: inherit; text-decoration: underline; cursor: pointer; }
+@media (max-width: 600px) { .company-details dl > div { grid-template-columns: 1fr; gap: 4px; } }

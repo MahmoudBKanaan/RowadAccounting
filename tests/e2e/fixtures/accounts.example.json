@@ -1,0 +1,7 @@
+{
+  "purpose": "Disposable test accounts only. Copy outside source or to ignored accounts.local.json after authentication exists.",
+  "employee": { "username": "REPLACE_TEST_EMPLOYEE", "password": "REPLACE_TEST_ONLY_PASSWORD" },
+  "cashier": { "username": "REPLACE_TEST_CASHIER", "password": "REPLACE_TEST_ONLY_PASSWORD" },
+  "manager": { "username": "REPLACE_TEST_MANAGER", "password": "REPLACE_TEST_ONLY_PASSWORD" },
+  "technician": { "username": "REPLACE_TEST_TECHNICIAN", "password": "REPLACE_TEST_ONLY_PASSWORD" }
+}

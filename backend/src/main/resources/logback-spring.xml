@@ -1,0 +1,37 @@
+<configuration>
+    <!-- Production logs stay on the host/container's local protected volume.
+         The active file is capped at 10 MB with two retained archives:
+         three local files total. -->
+    <springProfile name="prod">
+        <property name="ROWAD_LOG_PATH" value="${ROWAD_LOG_DIR:-/var/log/rowad}"/>
+        <appender name="LOCAL_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>${ROWAD_LOG_PATH}/app.log</file>
+            <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+                <fileNamePattern>${ROWAD_LOG_PATH}/app.%i.log</fileNamePattern>
+                <minIndex>1</minIndex>
+                <maxIndex>2</maxIndex>
+            </rollingPolicy>
+            <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+                <maxFileSize>10MB</maxFileSize>
+            </triggeringPolicy>
+            <encoder>
+                <pattern>%d{yyyy-MM-dd'T'HH:mm:ss.SSS'Z',UTC} level=%level service=app requestId=%X{requestId:-none} logger=%logger{36} message=%msg%n</pattern>
+            </encoder>
+        </appender>
+        <!-- Production records only audited application events. Framework
+             exception messages may contain SQL values or request data. -->
+        <logger name="com.rowad" level="INFO" additivity="false">
+            <appender-ref ref="LOCAL_FILE"/>
+        </logger>
+        <root level="OFF"/>
+    </springProfile>
+
+    <springProfile name="!prod">
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>%d{yyyy-MM-dd'T'HH:mm:ss.SSS'Z',UTC} level=%level service=app requestId=%X{requestId:-none} logger=%logger{36} message=%msg%n</pattern>
+            </encoder>
+        </appender>
+        <root level="INFO"><appender-ref ref="CONSOLE"/></root>
+    </springProfile>
+</configuration>

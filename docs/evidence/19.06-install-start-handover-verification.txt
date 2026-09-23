@@ -1,0 +1,43 @@
+19.06 local installation/start sequence — 2026-09-23
+
+Result: PARTIAL. The Arabic runbooks and manifest handover fields are published,
+but no second operator has completed a disposable first install or a full
+Windows reboot drill. They must not be described as production-accepted.
+
+Implemented / checked
+- docs/install-ar.txt and docs/startup-ar.txt use the actual protected
+  C:\RowadData\config\release\{compose.yaml,production.env} convention,
+  C:\RowadApp\releases\<release-id> offline bundle convention, the selected
+  https://192.168.1.3/ endpoint, local CA trust procedure and existing script
+  names/parameters. They separate first-run setup from ordinary Compose start,
+  stop, health/log inspection and backup/restore escalation.
+- package-release.ps1 now inventories both guides and includes
+  handover/source-commit.bundle as well as source-and-lockfiles.zip. A Final
+  package requires a clean tested source commit. Its generated manifest has
+  explicit null/false slots for the previous known-good release, named host
+  operator, second-operator install and observed reboot downtime; these are
+  not silently inferred from container restart policy.
+- setup.ps1 preflight recognizes approvedManifestSha256 and compares it with
+  the independently approved manifest hash before installation mutations.
+  tests/release/setup.Tests.ps1 passed invalid-field, substituted-manifest
+  and tampered-archive rejection; production volume state was unchanged.
+- package-release.ps1 parsed; tests/release/package-release.Tests.ps1 passed
+  valid/checksum/missing-file validation. A disposable Git source-commit
+  bundle was created and `git bundle verify` reported complete history.
+- The independent 18.08 isolated Compose rehearsal passed HTTPS/login,
+  order/payment/PDF/task/file persistence after container recreation; see
+  docs/evidence/18.08-production-shape-verification.txt. It was not a second-
+  operator install, host reboot, or test of approved 192.168.1.3 TLS.
+
+Open gates
+- start.ps1 and restore.ps1 are absent. backup.ps1 implements only the guarded
+  disposable barrier probe, not daily production backup. Final package mode
+  is therefore blocked; there is no approved offline production image bundle.
+- Windows hosting account/operator and approvers are unnamed. Permanent IP,
+  client trust, no-cloud Desktop backup path and target-host startup remain
+  unapproved. No measured reboot downtime exists. A second operator must
+  follow the guides on a separate disposable copy, record every step and
+  compare working login/PDF/data persistence before this item can be [x].
+- Preserve the previous known-good bundle, its source-commit bundle and a
+  matching coherent data snapshot before any update. No previous known-good
+  production release currently exists, so manifest handover fields stay null.

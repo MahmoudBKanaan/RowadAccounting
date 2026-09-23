@@ -1,0 +1,54 @@
+16.05 Report export completeness, Arabic and access — 2026-09-23
+
+Scope and evidence
+- ReportExportIT exercises all eight registered families with immutable 0, 3,
+  125 and 2,001-row spools. It checks every row identifier, count, Arabic
+  columns, PDF part boundary and ZIP manifest additive totals. The standard
+  focused run reported 25 tests: 22 passed and three environment-dependent
+  real renderer methods skipped; both new renderer methods were run
+  separately with the pinned local Chromium JAR and passed.
+- Eight 80-row real Chromium PDFs are in output/pdf/16.05. The
+  report-pdf-audit.py result at output/pdf/16.05/audit.json confirms four
+  pages and 80 distinct searchable identifiers per family, repeated table
+  headers, extractable joined Arabic glyphs, LTR decimal amounts where
+  applicable, and zero glyphs outside page bounds. The first-page contact
+  sheet was visually inspected at output/pdf/16.05/qa/contact-sheet.png.
+- A real 2,001-row order export produced a 648,892-byte ZIP with 2,000 and
+  one row in its numbered PDFs. All 2,001 IDs were extracted exactly once
+  across 76 pages; the manifest gross is 230,115.00 and its page-bound audit
+  found zero clipped glyphs. Render time was 65.5 seconds. Eight 80-row
+  sample render times were approximately 9.8–20.1 seconds. During one
+  browser render, the renderer Java/Node/Chromium process tree used about
+  260 MiB working set in an observed snapshot; this is not a peak-memory
+  measurement. The Java test also logged post-render heap usage.
+- The cross-feature live fixture created a discounted order at gross 207.00,
+  net 180.00 and VAT 27.00. The order screen, filtered report API, saved
+  report PDF and issued invoice PDF all agreed. The audit extracted all
+  three amounts from both PDF text layers.
+
+Consistency and access
+- ReportQueriesIT passed its 14-report matrix, including multi-line and
+  multi-option distinct totals, concurrent pay/refund/draft reads, and a
+  queued export rendered after draft editing and refund from the original
+  captured dataset. ReportJobLifecycleTests passed expiry, requester/grant
+  rechecks and bounded artifact cleanup.
+- tests/evidence/20260923-184700-668a891f/summary.txt records three passed
+  real HTTPS cases: all eight empty-period exports downloaded protected
+  PDFs, guessed job IDs returned 404, re-role revoked status and download,
+  and one order reconciled across screen/invoice/report PDFs.
+- tests/evidence/20260923-190304-9a7c2dfe/summary.txt records two more
+  passed real HTTPS cases. An open authorized report refreshed after an
+  order event from another browser context. An actual backend process kill
+  during a RUNNING export was followed by a restart; the new worker reclaimed
+  the same saved dataset on attempt 2 and downloaded its PDF.
+- The browser blocked off-origin requests during the eight-export test. The
+  local Chromium report renderer sets its context offline and aborts external
+  requests. This exercised WAN-denied software paths on this PC; no physical
+  WAN cable was unplugged.
+- The standard frontend suite passed 45/45, plus TypeScript typecheck and
+  production build. Reports are refetched only for a current account with
+  reports.read when order/task events arrive or SSE resumes.
+
+AT37–AT40 result: all selected rows and IDs reached numbered artifacts;
+snapshot, join, authorization and Arabic/PDF checks above passed. Invoice and
+receipt retention remained independent of report artifact expiry.

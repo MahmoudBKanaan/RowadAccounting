@@ -1,0 +1,34 @@
+ROWAD 08.02 CATALOG / MANUAL MODE RESOLUTION VERIFICATION
+Date: 2026-09-22 (Asia/Riyadh)
+Scope: backend price-selection and draft-preview service; no live orders or prices.
+
+Implementation:
+- PricingModeResolver requires an existing command transaction and a current
+  authenticated actor. New orders require orders.create. Edits lock the order
+  and require its creator, own-update grant, pending/unissued state and version.
+- New-line catalog prices come only from a locked selectable catalog row;
+  expected catalog version is checked, but no browser catalog price is trusted.
+- CATALOG rejects a unit-price field and discounts outside 0/5/10/20.
+  MANUAL requires a positive inclusive per-line unit price and zero discount.
+- Saved lines use stored catalog-price/name/category/version snapshots. An
+  explicit refresh produces a candidate current snapshot only and does not
+  persist it. A mode switch clears incompatible fields and recalculates.
+
+Verification:
+- First reused-disposable-database full test run: 08.02 integration tests 2/2
+  passed, but three existing schema/administration tests failed. The later
+  fresh-database pass is consistent with reused test-state contamination; the
+  first run is not counted as a passing full suite.
+- Then deployment/scripts/test.ps1 -FreshDatabase: PASSED. The script checked
+  the exact marked disposable PostgreSQL cluster/database before dropping and
+  recreating only rowad_test_0205. Backend 154 tests passed, 0 failed or
+  skipped; PricingModeResolverITTests passed 2/2 against PostgreSQL 17.11.
+  Frontend 23 tests, typecheck, production build and bundle check passed.
+  Local HTTPS browser suite passed 8/8.
+- Evidence: tests/evidence/20260922-112226-cbee88ea/summary.txt;
+  tests/evidence/20260922-112226-cbee88ea/backend.log;
+  tests/evidence/20260922-112226-cbee88ea/TEST-com.rowad.orders.pricing.PricingModeResolverITTests.xml.
+
+Limit: No authenticated order preview API, order create/update persistence
+command or UI mode switch exists yet. 08.02 remains partial until that order
+slice uses this resolver and is tested end-to-end.

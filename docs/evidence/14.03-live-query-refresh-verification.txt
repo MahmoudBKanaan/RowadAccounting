@@ -1,0 +1,55 @@
+14.03 permission-scoped live query refresh — disposable verification
+Date: 2026-09-23 (Asia/Riyadh)
+
+Implementation checked:
+- The authenticated event provider maps minimal SSE hints to only known,
+  currently grant-permitted React Query keys. Order create/update/delete,
+  invoice issue, payment and refund refresh order lists/details; task
+  create/update/delete/start/complete/fail refresh task queues/details.
+- Document-render status requires a document-print grant. Own-only detail
+  caches require the current account as saved creator. Unknown and report
+  query keys are not invalidated. Events never supply financial totals or
+  decide API authorization; scoped endpoints supply the refreshed data.
+- Current read-all grantees may receive minimal owner-tagged order/task
+  notices even when they are not the creator. Deleted aggregate notices
+  retain own-reader creator scope and read-all scope, without deleted content.
+- Login/logout/revocation and a changed identity found through /auth/me clear
+  old query cache, command intents and per-account event position. The SSE
+  transport is still one connection per authenticated tab.
+- The disposable HTTPS browser proxy now destroys an upstream SSE socket
+  when the client response closes. A preceding diagnostic run leaked proxy
+  streams until the server's 64-stream limit; that failed run is not passing
+  evidence and did not require broadening backend access.
+
+Verification:
+- deployment/scripts/test.ps1 -FreshDatabase: PASSED against only the marked
+  disposable PostgreSQL cluster, with no production data or storage used.
+- Backend: 300 tests, zero failures/errors, one pre-existing optional PDF
+  renderer check skipped. Event recipient and deleted-order access tests pass.
+- Frontend: 36 tests passed; TypeScript typecheck, production build and local
+  bundle verification passed. Query-policy tests include denied financial,
+  other-account, report and unknown-key cases.
+- Real HTTPS browser: 27/27 scenarios passed. The new four-context test saw
+  a cashier list update after an employee's order create, manager/employee
+  details and cashier list update after invoice/payment/refund, and a
+  technician queue plus employee detail update after task creation and
+  technician start/complete. It performed no page reload for those updates,
+  recorded no technician financial API request, and checked logout/account
+  switch cursor clearance and denied order access.
+- git diff --check reported no whitespace errors (only existing Windows
+  LF-to-CRLF advisories on tracked files).
+
+Evidence:
+- tests/evidence/20260923-051424-c954d9c7/summary.txt
+- tests/evidence/20260923-051424-c954d9c7/backend.log
+- tests/evidence/20260923-051424-c954d9c7/TEST-com.rowad.EventOutboxIntegrationTests.xml
+- tests/evidence/20260923-051424-c954d9c7/frontend-test.log
+- tests/evidence/20260923-051424-c954d9c7/frontend-typecheck.log
+- tests/evidence/20260923-051424-c954d9c7/frontend-build.log
+- tests/evidence/20260923-051424-c954d9c7/frontend-bundle.log
+- tests/evidence/20260923-051424-c954d9c7/browser-test.log
+- tests/evidence/20260923-051424-c954d9c7/browser-junit.xml
+
+Limits: This proves the disposable local HTTPS path, not the actual LAN,
+production Nginx, long-running resource load or recovery installation.
+Financial reports remain fail-closed pending the project-owner 00.02 rule.

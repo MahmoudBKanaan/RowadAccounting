@@ -1,0 +1,58 @@
+11.06 competing financial commands and immutable content - 2026-09-22
+
+Coverage
+--------
+- PaymentRefundConcurrencyITTests uses an isolated PostgreSQL schema and
+  independently authenticated actors to race two payment keys, two refund
+  keys, invoice issuance versus payment, draft edit/delete versus payment,
+  and payment versus refund. Repeated interleavings verify the locking path.
+- Lost-response retries use the same key from another authenticated session.
+  Replays return the original identity and do not add business events;
+  changed payloads with the same key are rejected.
+- Direct employee, technician and custom-role refund attempts cannot acquire
+  protected manager membership. A multi-role manager can refund only a paid
+  order and does not bypass creator or state rules for unrelated edits.
+- SQL mutation attempts against issued, paid and refunded snapshots and
+  financial rows are rejected. Byte comparisons of invoice and receipt PDFs
+  survive later payment/refund, catalog, company and actor changes. The
+  refunded order cannot be edited, deleted, repaid or issued a late invoice.
+- The real HTTPS Playwright case uses separate browser sessions to repeat
+  competing payment/refund commands, replay and payload mismatch checks,
+  protected-role denials, identity checks and refunded-state boundaries.
+
+Acceptance mapping
+------------------
+- AT11: payment-before-issue and issue-before-payment leave the receipt's
+  original reference and historical PDF unchanged.
+- AT14: competing cashier payment commands leave one payment and receipt.
+- AT15: employee, technician and custom grant holders cannot call refund.
+- AT16: protected manager records only one exact full refund; order/payment
+  and documents remain available while the current paid position is zero.
+- AT17: period query integration verifies separate payment/refund events and
+  Riyadh-boundary signed net, including +115.00 and -115.00 periods.
+- AT18: historical invoice/receipt bytes and snapshots survive later edits to
+  catalog, company, actor and financial state.
+- AT19: refunded content cannot be changed or double-recorded. The database
+  invariants reject direct historical rewrites as well as command attempts.
+
+Verification
+------------
+- Ran deployment/scripts/test.ps1 -FreshDatabase against the marked disposable
+  PostgreSQL cluster and real local HTTPS browser environment.
+- Result: PASSED; 252 backend tests, 0 failures/errors, 1 native-renderer
+  skip; 24 frontend tests, typecheck and production build passed; 23 browser
+  cases passed. The focused financial suite also passed 27/27 tests.
+- Full-run evidence: tests/evidence/20260922-231131-082e71a4/summary.txt,
+  backend.log, frontend-test.log, frontend-typecheck.log, frontend-build.log,
+  browser-test.log, browser-junit.xml and TEST-*.xml reports.
+- Focused evidence: tests/evidence/11.06-targeted-20260922/.
+
+Operational boundary
+--------------------
+- docs/financial-mistakes.txt describes reconciliation of uncertain outcomes
+  with the original key and escalation of irreversible mistakes. No
+  cancellation, unconfirm, arbitrary edit, partial amount or source-excluded
+  reversal endpoint was introduced.
+- The 09.07 payment/issue/edit/delete race gap and 10.08 service-level
+  payment-before-issue receipt gap are closed by these tests. Physical LAN
+  printer checks and other separately listed 09.07 gates remain open.

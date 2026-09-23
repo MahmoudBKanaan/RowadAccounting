@@ -2,17 +2,17 @@
 
 This repository is the local source foundation for the Arabic, LAN-only ROWAD
 application described in [docs/KNOWLEDGE_BASE.md](docs/KNOWLEDGE_BASE.md). It is
-**not a production application yet**. The current frontend is a static Arabic
-foundation screen; the backend is a Spring Boot context smoke test. No business
-routes, database migrations, authentication, invoice issuance or backups have
-been implemented by this scaffold.
+**not a production application yet**. The frontend is an Arabic RTL application
+shell with local assets, but no business forms or live queries. The backend has a database-backed Spring Boot bootstrap and
+11 Flyway migrations, but no business routes, staff authentication,
+invoice issuance or backups. All non-health API paths are denied for now.
 
 ## Repository layout
 
 - `docs/`: frozen KB, decisions, progress, evidence and source-to-code map.
-- `frontend/`: React 19.3 + TypeScript 7 + Vite 8 source and exact pnpm lock.
+- `frontend/`: React 19.3 + TypeScript 7 + Vite 8 source and exact npm lock.
 - `backend/`: Java 21 + Spring Boot 4.1.1 Maven source and module packages.
-- `deployment/`: safe configuration templates; no production Compose file yet.
+- `deployment/`: isolated development Compose/HTTPS templates; no production Compose file yet.
 - `tests/e2e/`: location for future independent-session browser tests.
 - `release/`: offline release manifest template and packaging policy.
 - `test-fixtures/`: disposable host-test scripts and sample intake status only.
@@ -20,29 +20,56 @@ been implemented by this scaffold.
 The source-to-code mapping and implementation status are in
 [docs/source-to-code-map.md](docs/source-to-code-map.md). The instruction-by-
 instruction record is [docs/progress.txt](docs/progress.txt).
+The generated [docs/openapi.yaml](docs/openapi.yaml) lists the KB endpoint
+inventory as planned or blocked, not implemented. After editing the Java route
+catalog or shared DTOs, run `pwsh -NoProfile -File
+deployment/scripts/generate-openapi.ps1` and then the tests; the contract
+suite fails if the committed artifact is stale.
+Disposable development startup and shutdown commands are in
+[deployment/README.md](deployment/README.md); they remain unverified on this
+host until the Linux-container platform gate is cleared.
 
 ## Build locally on the prepared Windows build machine
 
+For the repeatable build-only bundle, run
+`pwsh -NoProfile -File deployment/scripts/build.ps1` from the repository root.
+It runs the local suites, packages the freshly tested backend and built frontend,
+then writes checksummed artifacts to ignored `release/out/`. The generated
+manifest explicitly says `BUILD_ONLY_NOT_APPROVED`; it is not a production
+installer or a claim that the Docker/host gate passed. See `release/README.txt`.
+
+Run the current local test harness from the repository root with
+`pwsh -NoProfile -File deployment/scripts/test.ps1`. It uses the pinned cached
+tools, prepares only the marked disposable PostgreSQL cluster under
+`C:\RowadBuildCache\disposable`, executes backend/frontend/browser tests and
+writes reports beneath ignored `tests/evidence/`. Run
+`pwsh -NoProfile -File deployment/scripts/test.ps1 -InjectFrontendFailure` only
+to confirm a failing child test causes a nonzero runner exit. This harness
+does not claim real account authorization tests have passed; its four browser
+actor labels are synthetic until the login flow exists.
+
 The verified portable tools and protected dependency stores are documented in
-[docs/toolchain-lock.txt](docs/toolchain-lock.txt). In PowerShell:
+[docs/toolchain-lock.txt](docs/toolchain-lock.txt). The guarded local and GitHub
+CI suites are documented in [docs/ci.md](docs/ci.md). In PowerShell:
 
 ```powershell
 $rowadJdk = 'C:\RowadBuildTools\temurin-21.0.12.1\jdk-21.0.12.1+1'
-$rowadMaven = 'C:\RowadBuildTools\maven-3.9.16\apache-maven-3.9.16\bin\mvn.cmd'
 $rowadNode = 'C:\RowadBuildTools\node-v24.19.0\node-v24.19.0-win-x64'
-$rowadPnpm = 'C:\RowadBuildTools\pnpm-11.19.0\pnpm.cmd'
+$rowadNpm = "$rowadNode\npm.cmd"
 $env:JAVA_HOME = $rowadJdk
-$env:Path = "$rowadJdk\bin;$rowadNode;C:\RowadBuildTools\pnpm-11.19.0;" + $env:Path
+$env:Path = "$rowadJdk\bin;$rowadNode;" + $env:Path
 
 Push-Location backend
-& $rowadMaven -o '-Dmaven.repo.local=C:\RowadBuildCache\packages\maven-repository' test
-& $rowadMaven -o '-Dmaven.repo.local=C:\RowadBuildCache\packages\maven-repository' package
+& .\mvnw.cmd -o '-Dmaven.repo.local=C:\RowadBuildCache\packages\maven-repository' test
+& .\mvnw.cmd -o '-Dmaven.repo.local=C:\RowadBuildCache\packages\maven-repository' package
 Pop-Location
 
 Push-Location frontend
-& $rowadPnpm install --offline --frozen-lockfile --store-dir 'C:\RowadBuildCache\packages\pnpm-store'
-& $rowadPnpm typecheck
-& $rowadPnpm build
+& $rowadNpm ci --offline --cache 'C:\RowadBuildCache\packages\npm-cache' --no-audit --no-fund
+& $rowadNpm test
+& $rowadNpm run typecheck
+& $rowadNpm run build
+& $rowadNpm run verify:bundle
 Pop-Location
 ```
 
@@ -50,17 +77,35 @@ These commands use dependencies previously downloaded on the connected build
 machine; they do not install anything during production startup. To update a
 dependency, deliberately update its exact version, regenerate the lockfile on a
 connected build machine, run the tests, and record the decision and artifact
-digests. No cloud repository or hosted CI is required.
+digests. The Maven wrapper pins Maven 3.9.16 and verifies its distribution hash;
+its distribution must be locally cached or staged on a connected build machine
+before a WAN-disconnected build. No cloud repository or hosted CI is required.
 
-The `package` command produces a local backend jar; `pnpm build` produces local
-static assets. Neither is an approved offline deployment bundle. After the real
-application, migrations and images exist, use the manifest/checksum process in
-`release/` to package digest-pinned images and these built outputs for local
-transfer. This section intentionally does not claim a production package exists.
+The integration test runs only when `ROWAD_DB_URL` is set. It requires a disposable
+PostgreSQL 17.11 database with a `rowad_migrator` database owner and a separate
+`rowad_runtime` login. Supply `ROWAD_DB_URL`, `ROWAD_DB_MIGRATION_USER`,
+`ROWAD_DB_MIGRATION_PASSWORD`, `ROWAD_DB_RUNTIME_USER` and
+`ROWAD_DB_RUNTIME_PASSWORD` from protected local configuration; never commit
+their values. `test` applies the Spring Session migration and checks runtime
+DML privileges without DDL. A skipped integration test is **not** passing DB
+evidence. The `dev` profile is the safe default and binds both app and management
+ports to loopback; a future container release must activate `prod` explicitly.
+
+The manual `package` command produces a local backend jar; `npm run build`
+produces local static assets. The wrapper above now collects and hashes them
+as a build-only artifact. It is not an approved offline deployment bundle:
+production images, renderer, approved sounds/logo and release acceptance remain
+open. This section intentionally does not claim a production package exists.
 
 `frontend/dist/` and `backend/target/` are generated locally and ignored. The
 React development server is for local development only, never the production
-LAN endpoint. Do not run this scaffold against real financial records.
+LAN endpoint. Vite proxies `/api` to loopback port 8080 only during development;
+the later production bundle will be served by the single authenticated Nginx
+HTTPS entry point. Do not run this scaffold against real financial records.
+
+The approved updated logo variants have not been supplied. The shell uses text
+only in place of a logo and never imports the older portfolio mark. Almarai
+Regular/Bold and their SIL OFL license are bundled under `frontend/public/assets/fonts/`.
 
 ## Source and safety rules
 
@@ -69,6 +114,9 @@ LAN endpoint. Do not run this scaffold against real financial records.
 - Never commit real `.env` credentials, certificates/private keys, uploads,
   customer artwork, database/backup files, dependency caches or build output.
 - Keep actual host secrets in protected `C:\RowadData\secrets`, not this repo.
+- Future module controllers must delegate commands to application services;
+  authoritative `BigDecimal` money calculations and transaction boundaries
+  belong there, never in controllers or generic repository-save routes.
 - Keep the archived KB byte-for-byte unchanged; `.gitattributes` excludes it from
   Git text conversion.
 - Production deployment remains blocked by the unresolved host/platform and other

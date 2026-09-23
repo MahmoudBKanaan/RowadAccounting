@@ -1,0 +1,36 @@
+.field { display: grid; gap: 7px; min-width: 0; }
+.field__label { display: flex; align-items: baseline; gap: 9px; }
+.field__optional { color: #656982; font-size: 11px; font-weight: 400; }
+.field input, .field select, .field textarea {
+  width: 100%; min-height: 43px; padding: 9px 12px;
+  border: 1px solid #cdd0df; border-radius: 8px;
+  background: #fff; color: var(--ui-text); font: inherit;
+}
+.field input[dir="ltr"] { text-align: right; unicode-bidi: isolate; }
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible {
+  outline: 2px solid var(--ui-indigo); outline-offset: 1px;
+}
+.field [aria-invalid="true"] { border-color: #a52c41; }
+.field textarea { resize: vertical; }
+.field__error { color: #8d2636; font-size: 12px; line-height: 1.7; }
+.confirmation-overlay {
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: center;
+  padding: 18px; background: #17132db3;
+}
+.confirmation-dialog {
+  width: min(100%, 560px); max-height: 90vh; overflow: auto;
+  padding: 26px; border-radius: 14px; background: #fff;
+  box-shadow: 0 20px 70px #100b2c66;
+}
+.confirmation-dialog h2 { margin: 0 0 14px; color: var(--ui-indigo); font-size: 20px; }
+.confirmation-dialog__body { color: #666b7f; font-size: 13px; line-height: 1.8; }
+.confirmation-dialog__actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+.confirmation-dialog__actions button {
+  border: 1px solid #453479; border-radius: 9px; padding: 10px 16px;
+  background: #453479; color: #fff; font: inherit; font-size: 12px;
+  font-weight: 700; cursor: pointer;
+}
+.confirmation-dialog__actions button:first-child { border-color: #dcd8e9; background: #fff; color: #453479; }
+.confirmation-dialog__actions .confirmation-dialog__danger { border-color: #a52c41; background: #a52c41; }
+.confirmation-dialog__actions button:disabled { opacity: .5; cursor: not-allowed; }

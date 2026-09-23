@@ -1,0 +1,51 @@
+14.04 browser-activated local sounds — implementation verification, release pending
+Date: 2026-09-23 (Asia/Riyadh)
+
+Implemented behavior:
+- The authenticated Arabic shell offers تفعيل التنبيهات الصوتية and تجربة الصوت.
+  No sound is attempted for an event until explicit activation succeeds. A
+  failed browser play promise shows Arabic feedback and turns activation off.
+- Technicians with the execution/read grants hear one new-task sound per
+  task, even if owner and technician-role hints both arrive. Completion or
+  failure plays to a confirmed creator after a scoped task read. Financial
+  sounds are optional for authorized cashier/manager viewers and restricted
+  to the currently open order. Other event-driven query refreshes are silent.
+- Event IDs and type/entity keys deduplicate the current tab. The server's
+  ready.highWater separates already-committed replay from new events;
+  replayed notices refresh data but never trigger individual sounds. A
+  backlog or retention gap produces one Arabic summary per connection.
+- Logout, revocation and account change stop audio and clear activation,
+  preferences and deduplication state. The UI explains that closed,
+  suspended or muted browsers cannot be guaranteed to sound.
+
+Verification:
+- deployment/scripts/test.ps1 -FreshDatabase: PASSED, using only the marked
+  disposable PostgreSQL cluster and local HTTPS browser fixture.
+- Backend: 300 tests, zero failures/errors; one existing optional renderer
+  test skipped. OpenAPI contract includes ready.highWater.
+- Frontend: 40 unit tests passed, including blocked audio, creator checks,
+  financial opt-in and duplicate/replay cases. Typecheck, production build
+  and local-bundle verification passed.
+- Browser: 28/28 scenarios passed. The sound scenario used a test-only Audio
+  spy in a technician context and task creation from another authenticated
+  context. It observed one activated alert, no second alert for duplicate
+  hints, a visible summary and no sound for forced reconnect backlog, then
+  one sound for the next live task. Real playback bytes were not tested.
+- git diff --check found no whitespace errors in the touched tracked files
+  (only Windows LF-to-CRLF advisories).
+
+Evidence:
+- tests/evidence/20260923-062449-6c450cfb/summary.txt
+- tests/evidence/20260923-062449-6c450cfb/backend.log
+- tests/evidence/20260923-062449-6c450cfb/frontend-test.log
+- tests/evidence/20260923-062449-6c450cfb/frontend-typecheck.log
+- tests/evidence/20260923-062449-6c450cfb/frontend-build.log
+- tests/evidence/20260923-062449-6c450cfb/frontend-bundle.log
+- tests/evidence/20260923-062449-6c450cfb/browser-test.log
+- tests/evidence/20260923-062449-6c450cfb/browser-junit.xml
+
+Release blocker: frontend/public/assets/sounds has no approved audio file.
+The project owner must supply or explicitly approve the three local WAV
+variants named there. Once bundled, an intended PC/browser must audibly pass
+AT41 and the actual LAN NFR05 timing target. Test-only playback spies are not
+substitutes. No outside service, source logo or unrelated file was imported.

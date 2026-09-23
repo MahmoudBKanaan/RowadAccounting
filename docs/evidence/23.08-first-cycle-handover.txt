@@ -1,0 +1,46 @@
+23.08 — first live cycle and operator handover (2026-09-23)
+==========================================================
+
+Status: NOT RUN / NOT HANDED OVER FOR PRODUCTION.
+23.07 is NOT LAUNCHED. No real staff business write, invoice, payment,
+refund or task was initiated for this check. No first scheduled production
+backup or live-cycle resource/notification observation exists.
+
+Source-side handover inventory (presence does not equal approved release):
+- Source and lockfiles: repository checkout, frontend/package-lock.json,
+  tests/e2e/package-lock.json and backend/pom.xml; checkout is not frozen as
+  an approved source commit.
+- Migrations/seeds: backend/src/main/resources/db/migration/.
+- API contract: docs/openapi.yaml (the 23.05 contract test currently fails).
+- Arabic document templates/assets: backend/src/main/resources/documents/;
+  final approved logo/sound/visual acceptance is still missing.
+- Local scripts: deployment/scripts/setup.ps1, start.ps1, backup.ps1,
+  restore.ps1, scheduled-backup.ps1 and Register-BackupSchedule.ps1;
+  production execution and full restore signoff are still missing.
+- Operator guides: docs/install-ar.txt, startup-ar.txt, operations-ar.txt,
+  recovery-ar.txt and staff-pilot-ar.txt.
+- Tests/evidence: backend/src/test/, frontend/tests/, tests/e2e/,
+  tests/release/ and docs/evidence/. Disposable test results are not live
+  first-cycle evidence.
+- release/out and release/dev-20260923-validated-* are development outputs.
+  C:\RowadApp\releases contains only 18-07-maintenance-build-only; there is
+  no approved exact production app/web/maintenance image set and manifest.
+
+Missing live-cycle observation:
+  [ ] Staff-created real order and final invoice print from LAN client
+  [ ] Externally received full payment, one receipt and read-only print
+  [ ] Shared task claim, completion/failure by assigned technician
+  [ ] Manager report reconciliation to those actual records
+  [ ] Actual host/WSL/Docker/app/DB/renderer/storage measurements
+  [ ] Notifications and activated sound on intended LAN devices
+  [ ] First 03:00 scheduled backup with verified coherent snapshot ID/cutoff
+  [ ] Named operator acknowledgement and recurring-task ownership
+
+The protected production configuration, backup success manifest and Rowad
+scheduled tasks were absent at inspection. docs/operator-ownership.txt still
+has no named operator. No handover signature, launch time or successful
+backup status is fabricated here. Once 23.07 is approved and production is
+opened, observe the cycle without altering locked history or using an
+unimplemented reversal. Record incidents with the supported app commands,
+request IDs and protected logs, and transfer the exact approved release and
+recovery access under the named operator's control.

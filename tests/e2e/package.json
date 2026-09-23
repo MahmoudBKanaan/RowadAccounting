@@ -1,0 +1,16 @@
+{
+  "name": "rowad-e2e-tests",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "packageManager": "npm@11.17.0",
+  "engines": {
+    "node": "24.19.0"
+  },
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

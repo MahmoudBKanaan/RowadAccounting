@@ -1,0 +1,67 @@
+21.08 operator recovery preparation — 2026-09-23
+=================================================
+
+Implemented:
+- docs/recovery-ar.txt now gives manual engine/login, missing-volume,
+  certificate, disk, stale-lease, account and task-ownership procedures.
+- deployment/scripts/Restore-Host.ps1 provides a guarded two-command manual
+  recovery for an absent production DB volume. Prepare stages the published
+  snapshot using the controlled independent repository secret record (restoring
+  a missing host password file under protected ACLs), loads only verified local
+  image archives, rebuilds an isolated DB, compares counts, hashes and migrations,
+  reconciles four number sequences, and keeps writes blocked. Activate requires
+  a matching independent drill result and exact manager cutoff acknowledgment,
+  rebuilds a fresh production DB directly from the original dump, checks files
+  and numbers, then invokes the approved startup gate. An existing production
+  volume is not overwritten. A retry can remove only an idle, labeled, partial
+  target of the same snapshot. Commands emit step messages and protected run
+  states; no secrets are printed.
+  The dump is read through a pinned PostgreSQL 17 maintenance container from
+  the staged host file; it is not copied into the database container's 64 MiB
+  temporary filesystem.
+- Protected backup status and the manager view now support measured last drill
+  duration, cutoff, operator, and next named monthly owner/date. The full-drill
+  runner publishes these only after its existing verified workflow passes and
+  writes a matching protected qualification record.
+- The release packager now includes the manual restore script, Arabic guide,
+  restore-drill test/fixture, pinned local Playwright dependencies and Node
+  executable so the operator does not need the developer's source checkout or
+  an online package install. No final bundle has yet been built from this change.
+
+Checks performed:
+- PowerShell parser passed for Restore-Host.ps1, Backup-Preflight.ps1,
+  Restore-Stage.ps1, restore-drill.ps1 and package-release.ps1.
+- BackupStatusManifestTests passed with Java 21; the new test rejects missing
+  drill details and a next date outside 35 days.
+- Frontend production build passed with the local Node 24 toolchain.
+- A marked disposable protected host-status round trip passed: a measured
+  PASSED drill record was read back, then a later FAILED backup attempt kept
+  the prior drill details and last successful backup. Test-only root:
+  C:\RowadBuildCache\disposable\21-08-status-2c5d2066dde64a22afbc20c3a946ec65.
+- The packaged development maintenance image read the 21.06 disposable custom
+  dump through a read-only host bind mount and `pg_restore --list` reported
+  372 archive entries. This checks the input mount/client path only, not a
+  complete production database hydration.
+- Static review aligned the new role initialization and dump restore with the
+  existing staged restore path: reject unsafe role-secret formats, grant runtime
+  schema usage and ignore ACL entries embedded in the archive. PowerShell
+  parsing and `git diff --check` passed after this correction. A second review
+  added a protected INCOMPLETE/OPENING/OPENED target marker: retry is now
+  permitted only before the production app can open, preventing deletion of a
+  possibly used recovered volume after an interrupted startup.
+
+Not performed / acceptance still open:
+- No host operator or independent witness has been named or trained.
+- This Windows Desktop remains OneDrive redirected. No approved production
+  local Desktop repository or completed production snapshot exists; the manual
+  script cannot pass its real preflight here.
+- No final approved offline release bundle, independent full restore drill,
+  manager cutoff acknowledgment, real activation or measured recovery time
+  exists. Protected host restore-test status was not marked PASSED.
+- The current first-issuance TLS script refuses overwrite; certificate renewal
+  requires a separate approved implementation before production operation.
+- Last-manager recovery after initial bootstrap is not implemented. The guide
+  directs the operator to stop and escalate, not invent an account.
+- This code has syntax/unit/build evidence only; it has not been end-to-end
+  exercised against a final bundle and a real snapshot. Do not approve a live
+  recovery from this preparation record alone.

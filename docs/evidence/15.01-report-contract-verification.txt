@@ -1,0 +1,45 @@
+15.01 REPORT REGISTRY / FILTER CONTRACT - 2026-09-23
+
+Authority
+  KNOWLEDGE_BASE.md §13.1-13.3 and ROWAD.docx Appendix E.
+  Project owner answered 00.02: allow delegated report grants.
+
+Implemented and checked
+  - ReportRegistry contains exactly eight fixed keys, with Arabic labels,
+    fixed columns/summaries, per-family filters and date bases.
+  - ReportFilter rejects unknown or cross-family fields and invalid values.
+  - ReportAuthorization uses current backend grants: reports.read for GET and
+    reports.export for future export routes, without manager-role membership.
+  - GET /api/v1/reports/{type} applies authorization before validating type
+    and parameters. Valid requests currently return Arabic 503
+    REPORT_READ_NOT_READY rather than invented rows or totals.
+  - Frontend lists eight registered families and says data is pending.
+  - OpenAPI route and ReportResult contract were regenerated.
+
+Commands and observed results
+  backend: mvnw.cmd -o -Dmaven.repo.local=C:\RowadBuildCache\packages\maven-repository
+           -Dtest=ReportRegistryTests,ReportControllerTests test
+    BUILD SUCCESS; 5 tests, 0 failures, 0 errors, 0 skipped.
+  frontend: npm run typecheck
+    passed.
+  frontend: npm run build
+    passed; Vite built 231 modules.
+  frontend: npm test
+    40 passed, 0 failed.
+  deployment/scripts/generate-openapi.ps1
+    BUILD SUCCESS; docs/openapi.yaml regenerated.
+  backend: mvnw.cmd -o -Dmaven.repo.local=C:\RowadBuildCache\packages\maven-repository
+           -Dtest=ApiContractTests,ReportRegistryTests,ReportControllerTests test
+    BUILD SUCCESS; 16 tests, 0 failures, 0 errors, 0 skipped.
+  git diff --check
+    exit 0; only existing Git LF/CRLF conversion warnings.
+
+Open for the 15.01 DONE condition
+  - The eight actual query/read models are not yet connected to the public GET;
+    the response shape is defined but not populated. 15.02 and later report
+    instructions cover consistent snapshots, row calculations and exports.
+  - Export create/status/download HTTP routes do not yet exist, so their
+    delegated grant rule cannot be demonstrated end-to-end.
+  - No live PostgreSQL or HTTPS role-session report test was run for this step.
+
+Production release remains unapproved under docs/release-gate.txt.

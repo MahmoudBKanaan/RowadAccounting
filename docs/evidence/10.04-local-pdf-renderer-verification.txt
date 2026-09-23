@@ -1,0 +1,57 @@
+10.04 local PDF renderer verification — 2026-09-22
+
+Implemented:
+- Playwright Java 1.63.0 pinned in backend/pom.xml. A separate shaded
+  renderer-helper JAR contains the Java driver and starts no HTTP service.
+- LocalPdfRenderer owns one application executor thread and one waiting slot;
+  a third simultaneous request fails as busy. Each render uses a one-shot
+  local JVM/Chromium process, a 128 MiB CHILD Java heap, a bounded deadline,
+  and process-descendant cleanup on timeout. The parent app heap and native
+  Chromium/Node memory are separate resource costs.
+- TrustedSnapshotHtmlPolicy accepts retained invoice-v1/v2 and receipt-v1
+  snapshots only, checks escaped local-only references and rejects scripts,
+  active markup, inline styles, CSS imports and external resources. The
+  Chromium context disables JavaScript, emulates offline networking and
+  aborts any resource request. PDFs come only from stored HTML; the renderer
+  does not calculate money or mutate business state.
+- A Linux/amd64 Dockerfile based on the already pinned Temurin JRE digest
+  installs Playwright's matching Chromium headless shell and native libraries
+  at CONNECTED IMAGE BUILD time. The build wrapper includes the Java helper
+  and recipe in BUILD_ONLY output; it does not install on production startup.
+
+Verified on connected Windows build machine:
+- LocalPdfRendererTest: active markup/external-reference denials, harmless
+  escaped text acceptance, one active worker plus one waiting slot, third
+  request rejection, SHA-256 and defensive PDF byte copy.
+- LocalPdfRenderIntegrationTest: packaged helper + matching Chromium rendered
+  one-line and 80-line Arabic invoice snapshots with the browser context
+  offline; injected external image reference was rejected before rendering.
+- Actual PDFs:
+    tests/evidence/renderer-10.04-final-test-only/invoice-test-only.pdf
+    tests/evidence/renderer-10.04-final-test-only/invoice-multipage-test-only.pdf
+  Poppler reported A4 594.96 x 841.92 pt and 1/11 pages. Raster review of
+  the single, middle and final pages found Arabic text, repeated headers,
+  intact rows, page numbers and the exact internal-document footer.
+  These samples use a SYNTHETIC TEST-ONLY rectangle, not an approved logo.
+- Final BUILD_ONLY release verification: the guarded fresh-database build
+  passed 193 backend tests, 24 frontend tests and 16 browser tests:
+    tests/evidence/20260922-182744-08e37d27/summary.txt
+    tests/evidence/build-20260922-182742-12ce5e52/summary.txt
+  The packaged renderer-helper JAR was 208,665,785 bytes, SHA-256
+  4E39355A0B680E9017BC28DB610C9A2401FDE7B6AFB6ADDB92DD50EFB27CC47D.
+  It contains no Spring Boot BOOT-INF entries. Three tests using that exact
+  released helper passed, including native PDF integration. Its fresh PDFs:
+    tests/evidence/renderer-10.04-release-test-only/invoice-test-only.pdf
+    tests/evidence/renderer-10.04-release-test-only/invoice-multipage-test-only.pdf
+  Poppler confirmed A4 and 1/11 pages respectively; raster inspection of
+  the release samples' first and final pages found readable Arabic, intact
+  table rows, totals, footer and page numbering. These remain TEST-ONLY PDFs.
+
+Open verification / release boundary:
+- The iMac Windows host has no Docker/WSL engine. The Linux app image has not
+  been built, run, digest-pinned as a produced image, exported or tested with
+  WAN disconnected. Native/Chromium memory has not been measured against the
+  proposed 1,792 MiB container ceiling. Do not claim the host/runtime or
+  instruction fully verified until those checks pass on a supported host.
+- No PDF job claim/retry/cache or authenticated PDF download route is claimed
+  in 10.04; those belong to later instructions.

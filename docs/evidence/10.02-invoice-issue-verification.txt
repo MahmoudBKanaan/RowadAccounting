@@ -1,0 +1,33 @@
+ROWAD 10.02 INVOICE ISSUE VERIFICATION — 22 September 2026
+
+Implementation: POST /api/v1/orders/{id}/invoice accepts a required
+Idempotency-Key. InvoiceService uses the current authenticated actor, the
+own/all issue-grant policy and a transactional order-row lock. It rejects a
+refunded order. First issuance stores the immutable snapshot, separate invoice
+number, order link/version, durable render job, issue event and completed
+idempotency result in one PostgreSQL commit. It never changes payment state.
+
+Command: .\deployment\scripts\test.ps1 -FreshDatabase
+Database guard: marked disposable loopback PostgreSQL only; no production
+database, volumes, uploads or secrets are used.
+
+Result: 189 backend tests passed, zero failed/skipped. The six document tests
+passed, including concurrent different-key attempts producing one invoice,
+exact key replay and new-key existing-invoice return, pending payment remaining
+pending with no payment row, paid-before-invoice issuance, refunded rejection,
+employee/cashier/manager grant boundaries, one job/event, and a render-cache
+failure that does not release the issued order's content lock. OpenAPI contract
+tests passed with 201 first issue and 200 existing-invoice outcomes.
+The same uninterrupted full run passed 24 frontend tests, typecheck/build/
+bundle checks and 16 real-HTTPS browser tests. These browser tests cover the
+existing order/auth shell, not an invoice confirmation button.
+
+Scope boundary: the renderer, authenticated PDF read/print endpoint and
+frontend confirmation dialog are future instructions, not completed here.
+
+Evidence:
+tests/evidence/20260922-171511-384440ad/backend.log
+tests/evidence/20260922-171511-384440ad/TEST-com.rowad.documents.DocumentSnapshotIntegrationTests.xml
+tests/evidence/20260922-171511-384440ad/TEST-com.rowad.shared.api.ApiContractTests.xml
+tests/evidence/20260922-171511-384440ad/summary.txt
+tests/evidence/20260922-171511-384440ad/browser-junit.xml

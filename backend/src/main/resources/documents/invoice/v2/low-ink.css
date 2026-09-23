@@ -1,0 +1,8 @@
+/* Reserved for explicit low-ink rendering with an owner-approved monochrome PNG. */
+@page { size: A4 portrait; margin: 14mm 12mm 20mm; }
+html, body, h1, h2, th, .totals .grand, footer { color: #111 !important; background: #fff !important; }
+th, td, .masthead, .meta, .repeat-identity th, .totals > div, .totals .grand, footer {
+  border-color: #777 !important;
+}
+th { background: #fff !important; }
+/* The logo must be supplied as an independently approved monochrome asset. */

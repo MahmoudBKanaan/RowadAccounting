@@ -33,7 +33,7 @@ MANDATORY GATES
 G01 - Requirements and governance
   [PASS] Archived KB hash is frozen and verified.
   [PASS] D01-D20 remain recorded as KB defaults, not user-confirmed amendments.
-  [BLOCKED] Report authorization decision 00.02 is not approved.
+  [PASS] Report authorization decision 00.02 approves delegated explicit grants.
   [BLOCKED] Catalog/settings/operations delegation mapping is not approved.
   [BLOCKED] Developer, host operator and production/business approvers are not named.
   [BLOCKED] Approved logo, staff roster, prices and real samples are missing.
@@ -47,7 +47,8 @@ G02 - Working implementation and data integrity
   [NOT RUN] Production source, migrations, locked dependencies and pinned images exist.
   [NOT RUN] Database constraints/guards enforce the documented invariants.
   [NOT RUN] Idempotency, optimistic concurrency and row-lock behavior is proven.
-  [NOT RUN] Restarting containers with intact storage preserves committed data/files.
+  [PASS DISPOSABLE] Container recreation with intact test volumes preserved
+                    committed records, PDF and design-file hashes (21.06).
   [NOT RUN] OpenAPI and implementation agree with the approved API contract.
 
 G03 - Required CRUD and lifecycle workflows
@@ -64,7 +65,8 @@ G03 - Required CRUD and lifecycle workflows
   [NOT RUN] SSE refresh, replay/deduplication and activated local sounds work.
 
 G04 - Authorization and security
-  [BLOCKED] Report/delegation authorization policy awaits 00.02.
+  [BLOCKED] Catalog/settings/operations delegation mapping remains unresolved;
+            release-wide report and route authorization evidence is incomplete.
   [NOT RUN] Every read/write/file/document/report route is backend-authorized.
   [NOT RUN] Ownership/state guards cannot be bypassed by combined roles or direct API.
   [NOT RUN] Last-usable-manager, session revocation and protected roles are proven.
@@ -106,22 +108,34 @@ G08 - Backup, restore and failure recovery
   [NOT RUN] Daily 03:00 backup succeeds under the real Windows scheduled account.
   [NOT RUN] Backup contains coherent DB dump, finalized files, config and manifest.
   [NOT RUN] Failure leaves the previous verified snapshot usable and reports failure.
-  [NOT RUN] Restore is performed into a separate new database volume and staging path.
-  [NOT RUN] Restored counts, invariants, hashes, documents, roles and sequences pass.
-  [NOT RUN] Low-space, process crash and container restart tests pass on disposable data.
-  [NOT RUN] Monthly restore-drill ownership and evidence location are assigned.
+  [PARTIAL] A newly created local test-only restic snapshot was restored into
+            separate staging and new disposable DB/upload volumes (21.06).
+            The actual scheduled Desktop backup has not been restored.
+  [PARTIAL] Disposable counts, document/file hashes and all four sequences
+            passed, including post-restore number allocation. Full live
+            backup, roles and release-wide invariants remain unverified.
+  [PARTIAL] Disposable app/DB crash and container recreation passed (21.06);
+            release-wide low-space and real host recovery gates remain open.
+  [PARTIAL] Manual recovery script and protected drill fields are prepared
+            (21.08). No named operator/witness, measured independent drill,
+            approved production snapshot or next monthly owner/date exists.
 
 G09 - Target host, performance and startup
-  [BLOCKED] Actual inventory is recorded in docs/host-check.txt. Hardware/numeric
-            Windows requirements pass, but WSL/Docker are not operational and
+  [BLOCKED] Actual inventory is recorded in docs/host-check.txt. Docker/WSL
+            operated for disposable tests, but this is not an installed release;
             post-EOL Windows/Docker support eligibility is unverified.
   [BLOCKED] KB WSL cap is only staged, not applied to a hosting account; AC sleep
             remains set to 30 minutes and Windows Time reports unsynchronized.
             See docs/startup-observations.txt.
   [NOT RUN] Cold reboot/start procedure is measured on the real target host.
-  [NOT RUN] Ten-user and historical-volume load test meets or dispositionally resolves
-            the p95, event, upload and PDF targets without weakening safety/durability.
-  [NOT RUN] Resource use includes Windows/WSL/Docker/renderer/backup overhead.
+  [PARTIAL] Disposable 36,500-order/18,250-task ten-user loopback tests passed
+            ordinary p95, SSE and exact upload checks. A clean invoice passed
+            at 8.83 seconds, but export/host-contention peaks exceeded ten
+            seconds. Final Docker/LAN capacity is still unmeasured. See
+            tests/evidence/performance/README.md.
+  [PARTIAL] Windows, JVM, PostgreSQL, Chromium, WSL, Docker and a coherent
+            disposable backup probe were sampled. The official restic run and
+            representative production-host resource envelope remain open.
   [BLOCKED] Disk capacity/envelopes are measured in docs/storage-budget.txt, but
             representative agency files, real growth and retained-backup volume
             are unavailable; storage is not approved for launch.
@@ -162,8 +176,14 @@ RECOVERY AND RESOURCE LIMITS TO ACKNOWLEDGE
 RELEASE DECISION
 ----------------
 Overall status: NOT APPROVED
-Reason: foundational governance/inputs are blocked and implementation/testing has
-not begun. No real financial or production-task use is authorized.
+Reason: foundational governance/inputs and final production approval remain
+open. A development bundle verifies against its own manifest, but it predates
+later source changes and is not a release candidate. The 22.06 audit records
+88 open Section 00-21 items and 65 acceptance rows without release-bound PASS.
+The 22.06 audit rejects release approval; a final-format candidate would
+need exact-package acceptance before use. No real financial or production-task
+use is authorized. See
+tests/evidence/RELEASE-UNASSIGNED/22.06-gate-audit.json.
 
 Required final sign-off:
   Developer:                         [MISSING]

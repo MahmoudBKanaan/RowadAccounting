@@ -1,0 +1,38 @@
+@page {
+  size: A4 portrait;
+  margin: 15mm 14mm 20mm;
+  @bottom-center {
+    content: "صفحة " counter(page) " من " counter(pages);
+    font-family: Almarai, sans-serif;
+    font-size: 8pt;
+    color: #4c5363;
+  }
+}
+* { box-sizing: border-box; }
+html { color: #202638; background: #fff; font-family: Almarai, sans-serif; }
+body { margin: 0; direction: rtl; font-size: 10pt; line-height: 1.65; }
+main { width: 100%; }
+h1, h2, p, dl, dt, dd { margin: 0; }
+h1 { color: #29225b; font-size: 20pt; line-height: 1.4; }
+h2 { color: #29225b; font-size: 11pt; margin-bottom: 3mm; }
+.ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; white-space: nowrap; }
+.masthead { display: flex; justify-content: space-between; align-items: flex-start; gap: 7mm; padding-bottom: 6mm; border-bottom: 1px solid #b9bbce; }
+.company { min-width: 0; flex: 1; }
+.company p { margin-top: 1mm; overflow-wrap: anywhere; }
+.company-name { font-size: 11pt; font-weight: 700; }
+.separator { color: #8f93a5; padding-inline: 1mm; }
+.brand { width: 44mm; flex: none; text-align: left; }
+.brand img { display: inline-block; width: 44mm; min-width: 35mm; max-height: 44mm; object-fit: contain; object-position: top left; }
+section { padding-top: 6mm; break-inside: avoid; }
+dl { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm 8mm; }
+dl > div { min-width: 0; }
+dt { color: #4c5363; font-size: 8.5pt; font-weight: 700; }
+dd { overflow-wrap: anywhere; }
+.payment { margin-top: 7mm; border-top: 1px solid #d8dbe6; }
+.payment dl { width: 90mm; max-width: 100%; margin-inline-start: auto; }
+.grand { grid-column: 1 / -1; border-top: 1px solid #29225b; border-bottom: 2px solid #29225b; padding: 3mm 0; }
+.grand dt { color: #29225b; font-size: 10pt; }
+.grand dd { color: #29225b; font-size: 17pt; font-weight: 700; }
+.acknowledgement { margin-top: 12mm; padding: 6mm; border: 1px solid #b9bbce; background: #f7f8fb; font-weight: 700; break-inside: avoid; }
+footer { margin-top: 10mm; padding-top: 4mm; border-top: 1px solid #b9bbce; color: #30384a; font-size: 8pt; break-inside: avoid; }
+@media print { body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }

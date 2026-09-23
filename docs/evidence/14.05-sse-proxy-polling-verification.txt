@@ -1,0 +1,50 @@
+14.05 SSE proxy and polling fallback — disposable verification
+Date: 2026-09-23 (Asia/Riyadh)
+
+Implementation checked:
+- The exact development Nginx /api/v1/events route disables proxy buffering,
+  caching and compression, advertises X-Accel-Buffering: no and uses 90-second
+  read/send timeouts for the backend's approximately 20-second heartbeat.
+- A single authenticated EventSource per tab reconnects with bounded backoff.
+  After two consecutive stream errors, only active, currently permitted views
+  refresh immediately and then every 15 seconds. Hidden tabs skip polls and
+  make one catch-up read when visible. An SSE ready event clears the timer.
+- A persistently rejected stream clears a suspect cursor and reconciles views
+  once, not on every later reconnect. Polling does not call SoundManager.
+- All queries eligible for fallback use background request activity, so their
+  reads do not renew the server's human-idle deadline. Existing 30-second
+  background /auth/me checks still detect expiry/revocation. The Arabic status
+  distinguishes live/reconnecting/polling from API outage or an uncertain
+  mutation; SSE failure alone does not mark a submitted command successful or
+  the ordinary API offline.
+
+Verification:
+- Frontend: 40 unit tests, TypeScript typecheck, production Vite build and
+  bundled-local-asset test passed with pinned local Node/npm.
+- Guarded deployment/scripts/test.ps1 -BrowserOnly passed 29/29 real HTTPS
+  browser scenarios against the marked disposable PostgreSQL cluster. The new
+  event-fallback scenario forced only the SSE route to 503, observed the
+  Arabic fallback state and permitted task-list refresh within one 15-second
+  interval, checked background request headers and no poll/replay sound, then
+  recovered SSE and observed no further 15-second task polling.
+- The first browser-only run failed one unrelated auth/roles empty-state test
+  because the disposable database held tasks from earlier runs. That test now
+  uses a unique search; the complete rerun passed. The first run is not
+  treated as passing evidence.
+- No production data, production Docker volume or C:\RowadData path was used.
+
+Evidence:
+- tests/e2e/event-fallback.spec.ts
+- tests/evidence/20260923-065146-c376b2ef/summary.txt
+- tests/evidence/20260923-065146-c376b2ef/browser-test.log
+- tests/evidence/20260923-065146-c376b2ef/browser-junit.xml
+- tests/evidence/20260923-064410-1545070c/browser-test.log (diagnosed earlier failure)
+
+Remaining before DONE:
+- The production LAN Nginx/certificate/Windows-host entry point does not yet
+  exist. Carry the same exact-event-route settings into it and validate the
+  actual proxy with nginx -t and client tests on intended PCs.
+- Measure normal SSE delivery against the two-second target and sustained
+  fallback request/resource load on the actual LAN/host. Exercise human-idle
+  and absolute expiry there with polling active. The disposable browser
+  scenario proves behavior, not those host-specific performance targets.

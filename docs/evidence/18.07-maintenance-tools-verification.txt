@@ -1,0 +1,79 @@
+18.07 offline maintenance tooling — 2026-09-23 (Asia/Riyadh)
+
+Selected versions and package boundary:
+- PostgreSQL client major 17, version 17.11, matching production db image.
+- restic 0.19.1 official Linux amd64 and Windows amd64 release executables.
+  Linux archive SHA-256 f415415624dcc452f2a02b8c33641791a8c6d6d3b65bbb3543fcf9a25151585c
+  matched the official SHA256SUMS and release asset digest. Expanded Linux
+  executable SHA-256 20d4142678d0d95ec11a4759def1b73fd9190abc9ca19e4b62d067c0b387e639.
+  Windows archive SHA-256 da948ad707ed690426473aaba2046cd61f8f90f6f0e7dab6be0d5796531de67d
+  matched the official release asset digest. Expanded Windows executable
+  SHA-256 b0dd1fd21eea5d8fe1325f55f7118213c21f36de8a261e04c0624a5ab9fd7830.
+- release/out/maintenance contains both restic executables and the Windows
+  PostgreSQL 17.11 bin directory, independent of the app container. Its
+  build-only manifest records the staged files and hashes. build.ps1 stages
+  the same tools on future runs.
+- deployment/maintenance.Dockerfile uses the same digest-pinned PostgreSQL
+  17.11 base as db, adds the verified restic Linux executable and a restricted
+  command wrapper, with no package installation during image build/start.
+
+Host-only invocation:
+- Invoke-MaintenanceTool.ps1 calls Docker from Windows, never the app.
+- Dry-run verification returned read-only root, no image pull, no Docker
+  socket, 256 MiB memory, 0.50 CPU and these bind counts:
+  Versions 0; DumpList 2; List 1; Backup 5; Check 2; Restore 3.
+- DumpList uses only the private rowad_database network. Other operations use
+  network=none. Staging, finalized uploads, config, encrypted repository and
+  individual password-file mounts are scoped per operation. No LAN port is
+  published; no CA signing key or postgres admin secret is mounted.
+  Live repository operations additionally require the exact approved local
+  Desktop path in protected backup-repository-path.txt; dry runs can inspect
+  disposable paths without activating a backup. A real Check invocation with
+  a disposable unapproved path was rejected before Docker launch.
+
+Offline local disposable test:
+- Verified port 55435 points to the marked disposable PostgreSQL cluster at
+  C:\RowadBuildCache\disposable\02-05-postgres.
+- Ran packaged release/out/maintenance/windows-pg17-bin/pg_dump.exe 17.11
+  against rowad_test_0205, producing a 21,328,940-byte custom-format dump in
+  C:\RowadBuildCache\disposable\18-07-maintenance-test.
+- Packaged pg_restore.exe --list succeeded with 6,636 TOC entries.
+- Packaged restic.exe 0.19.1 initialized a disposable local repository,
+  backed up the dump and passed restic check with no online installation.
+  The repository uses a disposable random password and is not a production
+  recovery copy.
+- POSIX maintenance wrapper passed sh -n; PowerShell invocation/staging
+  scripts parsed with zero errors.
+
+Linux maintenance image and local offline release:
+- Docker Desktop Linux engine was started for this test. The exact pinned
+  PostgreSQL 17.11 base digest was loaded in the preparation environment.
+- Built linux/amd64 rowad/maintenance:18-07-local using --pull=false and
+  --network none for build commands. The image ran PostgreSQL 17.11 pg_dump
+  and pg_restore and restic 0.19.1 with UID 10002, read-only root, dropped
+  capabilities, no-new-privileges, 256 MiB memory and 0.50 CPU.
+- The container listed the 6,636-entry disposable host dump through a
+  read-only mount. Using separate disposable staging/uploads/config/repository
+  mounts, it backed up four files, passed restic check, restored the snapshot
+  from a read-only repository, and reproduced the original dump SHA-256.
+- A short-lived isolated PostgreSQL 17.11 container with no host port and a
+  disposable backup role was dumped by the maintenance container through an
+  internal test network. The wrapper wrote verification.dump (1,761 bytes)
+  and verification.list; the TOC included the seeded verification table. The
+  test DB container and network were then removed.
+- Saved the image archive at
+  C:\RowadApp\releases\18-07-maintenance-build-only\rowad-maintenance-linux-amd64.tar
+  (167,451,136 bytes; SHA-256
+  320d2902835174f935fa62f748d567398d21ba2fe55ea3218de577ee4f686ed1).
+  Loaded the archive back without a pull and reran the version command.
+  The post-load reference is
+  rowad/maintenance@sha256:5630a7f02e1a5edda11997bef795e79bd451101245aa81db685f0f9cd644e09c.
+  The restricted local release folder also has Windows/Linux tools, build
+  context, the host runner and manifest.json; all 75 manifest artifact hashes
+  matched after the runner was included.
+
+Production backup DB role, approved local Desktop repository,
+lease/scheduler/retention and restore drill belong to later host/Section 19
+work. The current Windows Desktop Known Folder is under OneDrive and cannot be
+treated as the no-cloud backup repository. The image is tested build-only
+material, not an approved production deployment.

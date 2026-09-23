@@ -1,0 +1,39 @@
+21.01 guarded restore selection and staging — 2026-09-23
+
+Implemented:
+- restore.ps1 now offers -ConfigPath, full -SnapshotId, -Destination,
+  -ConfirmSnapshotId and -ConfirmDestination while retaining the existing
+  sequence-reconciliation parameter set.
+- Restore-Stage.ps1 permits only a fresh direct child of
+  C:\RowadData\restore-staging. It requires the protected production config,
+  local non-cloud Desktop repository, matching offline release and published
+  successful snapshot identity. It owns the backup/restore mutex and refuses
+  an unfinished backup lease or active restore.
+- It lists the snapshot before stopping the app writer, records surviving
+  DB/attachment state, writes a protected restore-active marker, then stops
+  the unique app writer. start.ps1 uses the same mutex and refuses that marker.
+- The maintenance container restores to an isolated mount only. The script
+  compares the recovered exact include list, dump and protected-config hashes,
+  finalized referenced file hashes, source cutoff, release image identities
+  and schema version. It creates a distinct empty database volume for later
+  restoration. No live database/file replacement or LAN reopening occurs.
+- Any failure after the active marker keeps the writer stopped and the marker
+  for operator review; no automatic rollback or unsafe release is attempted.
+
+Verification:
+- tests/release/restore-stage.Tests.ps1 passed against a marked disposable
+  restic repository: exact snapshot staged into a new folder, original source
+  unchanged, second restore into populated target refused, and live/root
+  destination inputs refused before host configuration access.
+- PowerShell parser and maintenance shell syntax checks passed.
+
+Open before DONE:
+- No production run or full recovery-manifest verification on this host. Its
+  Desktop is OneDrive-synced and the protected production repo/config are
+  absent. The disposable test covers the restic mount and target guard, not
+  a complete PostgreSQL dump/upload/release generation.
+- New database volume is empty by design. Role initialization, pg_restore,
+  independent business verification, number reconciliation and controlled
+  cutover belong to later Section 21 steps.
+- Host operators must not delete restore-active.json to restart the live app;
+  a documented protected abort/cutover decision is still needed.

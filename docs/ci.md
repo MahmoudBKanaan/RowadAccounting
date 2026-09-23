@@ -7,6 +7,7 @@ caches. It uses only the marked disposable PostgreSQL cluster under
 data directory, and fails if required integration tests were skipped. The full
 run covers backend tests, frontend tests/typecheck/build/bundle validation, and
 real HTTPS browser tests against disposable data.
+The runner rejects a second invocation while that disposable cluster is in use.
 
 Run the complete local suite with:
 

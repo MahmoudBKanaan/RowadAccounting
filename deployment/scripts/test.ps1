@@ -40,6 +40,8 @@ $testCertificate = $null
 $reportTemp = $null
 $failed = $false
 $failureReason = ''
+$hasTestMutex = $false
+$testMutex = [Threading.Mutex]::new($false, 'Global\RowadDisposableTestCluster0205')
 
 function Assert-DisposableCluster {
     $allowed = [IO.Path]::GetFullPath($cacheRoot).TrimEnd('\') + '\'
@@ -78,6 +80,11 @@ function Invoke-Psql([string] $database, [string] $sql) {
 
 New-Item -ItemType Directory -Path $evidence -Force | Out-Null
 try {
+    try { $hasTestMutex = $testMutex.WaitOne(0) }
+    catch [Threading.AbandonedMutexException] { $hasTestMutex = $true }
+    if (-not $hasTestMutex) {
+        throw 'Another Rowad test runner is using the shared disposable PostgreSQL cluster.'
+    }
     if ($BrowserOnly -and $FreshDatabase) { throw 'BrowserOnly cannot recreate the test database.' }
     if ($BrowserOnly -and $BackendOnly) { throw 'BrowserOnly and BackendOnly are mutually exclusive.' }
     if ($BackendOnly -and ($BrowserSpec -or $BrowserGrep -or $BackendJar -or $RendererJar -or $BrowserTestDirectory)) {
@@ -391,6 +398,8 @@ try {
         $(if ($BackendOnly) { 'Browser tests: NOT RUN in this invocation.' } else {
             'Browser test scope: six isolated real HTTPS role sessions, protected API denials and account flows.' })
     )
+    if ($hasTestMutex) { $testMutex.ReleaseMutex() }
+    $testMutex.Dispose()
     Write-Output "$status — reports: $evidence"
 }
 if ($failed) { exit 1 }

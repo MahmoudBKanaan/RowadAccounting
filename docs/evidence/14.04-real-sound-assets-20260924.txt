@@ -1,0 +1,36 @@
+14.04 local notification sound follow-up — 2026-09-24 (Asia/Riyadh)
+
+Cause of the reported failure:
+- SoundManager requested /assets/sounds/task-new.wav on the test-sound click,
+  but the three required WAV files were absent. Nginx returned the SPA HTML
+  fallback for the missing URL; the browser could not decode it as audio.
+- The prior browser scenario used an Audio playback spy and did not exercise
+  real media bytes. The real error message was therefore expected before this fix.
+
+Change:
+- Added three original, short PCM WAV tones: task-new.wav,
+  task-completed.wav and task-failed.wav. The checked-in generator under
+  frontend/scripts/ makes their bytes reproducible without external assets.
+- The production-bundle test now fails if any named file is absent, silent,
+  malformed or is not 16-bit mono PCM WAV.
+
+Verification on the local HTTPS development stack:
+- Frontend unit tests: 50 passed. Typecheck, build and bundle check passed.
+- https://localhost:8443/assets/sounds/task-new.wav returned 200 and 56,492
+  bytes after the build, rather than the previous SPA fallback HTML.
+- Headless Microsoft Edge, with only the identity API stubbed to retain a
+  disposable test session, clicked the real تجربة الصوت and تفعيل التنبيهات
+  الصوتية buttons. Both native HTMLAudioElement playbacks reached the ended
+  event. The UI reported success; no browser media error occurred.
+- Edge loaded and decoded all three local WAVs. Durations: new 0.640 s,
+  completed 0.765 s, failed 0.680 s; readyState 4, media error null.
+- Existing sound-routing unit tests cover technician new-task alerts, owner
+  completed/failed alerts, optional scoped financial alerts, replay silence,
+  deduplication, deactivation and revocation. No production task or financial
+  transaction was created for this check.
+
+Limit: Headless playback and file decoding cannot prove audible output from
+the user's physical speaker or a second LAN PC. The owner should listen to
+and approve the tones on intended operating PCs before AT41/NFR05 release
+sign-off. Browser or system mute and closed/suspended tabs remain outside the
+sound guarantee described in the KB.

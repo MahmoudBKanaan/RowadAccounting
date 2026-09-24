@@ -35,3 +35,22 @@ test("production HTML and CSS reference only bundled assets", () => {
   assert.ok(existsSync(join(dist, "assets", "fonts", "Almarai-Bold.ttf")));
   assert.ok(existsSync(join(dist, "assets", "fonts", "OFL.txt")));
 });
+
+test("all notification sounds are playable local PCM WAV assets", () => {
+  for (const name of ["task-new.wav", "task-completed.wav", "task-failed.wav"]) {
+    const path = join(dist, "assets", "sounds", name);
+    assert.ok(existsSync(path), `Missing ${name}`);
+    const wave = readFileSync(path);
+    assert.equal(wave.toString("ascii", 0, 4), "RIFF", name);
+    assert.equal(wave.readUInt32LE(4), wave.length - 8, name);
+    assert.equal(wave.toString("ascii", 8, 12), "WAVE", name);
+    assert.equal(wave.toString("ascii", 12, 16), "fmt ", name);
+    assert.equal(wave.readUInt16LE(20), 1, name); // uncompressed PCM
+    assert.equal(wave.readUInt16LE(22), 1, name); // mono
+    assert.equal(wave.readUInt16LE(34), 16, name);
+    assert.equal(wave.toString("ascii", 36, 40), "data", name);
+    assert.equal(wave.readUInt32LE(40), wave.length - 44, name);
+    assert.ok(wave.length > 10_000, name);
+    assert.ok(wave.subarray(44).some((sample) => sample !== 0), `Silent ${name}`);
+  }
+});

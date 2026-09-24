@@ -79,7 +79,7 @@ test("activated task sound plays once; reconnect backlog is summarized without a
     await expect.poll(() => technician.evaluate(() => (window as any).rowadSoundCalls.length))
       .toBe(3);
     expect(await technician.evaluate(() => (window as any).rowadSoundCalls.every(
-      (source: string) => source.endsWith("task-new.wav")))).toBe(true);
+      (source: string) => source.includes("task-new.wav?v=")))).toBe(true);
   } finally {
     await Promise.all([employeeContext.close(), technicianContext.close()]);
     await service.close();

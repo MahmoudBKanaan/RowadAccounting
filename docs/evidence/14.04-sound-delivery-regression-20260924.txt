@@ -1,0 +1,41 @@
+14.04 sound delivery regression — 2026-09-24 (Asia/Riyadh)
+
+Reported symptom: the authenticated page repeatedly showed a generic Arabic
+playback failure after the three local WAVs were added and the containers were
+restarted.
+
+Root-cause findings:
+- Before the WAVs were added, the dev Nginx SPA fallback returned index.html
+  with HTTP 200 for /assets/sounds/task-new.wav. A browser could cache that
+  invalid media response under the sound URL; restarting containers does not
+  clear the browser cache. The dev server also supplied no Cache-Control for
+  index.html or sound files.
+- After the WAVs were added, the same dev URL returned the correct bytes but
+  Content-Type: application/octet-stream because the installed Nginx mime.types
+  has no WAV entry. That is ambiguous for browser media decoding.
+- SoundManager caught every play() rejection with one message about browser
+  permission and volume. Volume does not reject play(), so this hid the useful
+  distinction between NotAllowedError and NotSupportedError.
+- On this host, Windows audio services are running, the speakers endpoint is
+  present, Chrome Profile 1 (the last-used profile) allows sound for
+  https://localhost:8443, and a fresh Chrome browser test completed playback.
+  These checks do not establish which old cached response the user's already
+  open tab used, but they exclude a general absence of sound hardware/files.
+
+Fix and verification:
+- Dev and production Nginx now serve /assets/sounds/*.wav as audio/wav, return
+  404 for a missing asset, and send Cache-Control: no-store for those files.
+  Dev index.html is also no-store.
+- Frontend sound URLs include the first eight hex digits of each checked-in
+  SHA-256, forcing a fresh request after the earlier invalid response.
+- Playback errors now identify browser blocking and unreadable/missing media
+  separately. The existing closed/suspended/muted-tab limitation remains.
+- Live dev Nginx syntax check and reload passed. HTTP checks: existing sound
+  200 audio/wav, 56,492 bytes, no-store; nonexistent sound 404; entry HTML
+  200 with no-store. A versioned WAV URL also returned 200 audio/wav.
+- Frontend: 51 unit tests passed; typecheck, build and bundle checks passed.
+  Headless Google Chrome clicked the real test/activate controls; both native
+  audio playbacks ended without a media error. All three WAVs decoded.
+
+The user must refresh an already open browser tab to load the new JavaScript.
+No production record or financial transaction was created during this test.

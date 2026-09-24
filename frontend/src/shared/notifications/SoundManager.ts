@@ -3,9 +3,11 @@ import type { EventNotice } from "../events/eventQueryPolicy";
 
 type SoundKind = "newTask" | "completed" | "failed";
 const sources: Record<SoundKind, string> = {
-  newTask: "/assets/sounds/task-new.wav",
-  completed: "/assets/sounds/task-completed.wav",
-  failed: "/assets/sounds/task-failed.wav",
+  // Version the URLs so browsers discard the earlier cached HTML fallback
+  // that was served when the WAV files did not exist yet.
+  newTask: "/assets/sounds/task-new.wav?v=3e4cbb81",
+  completed: "/assets/sounds/task-completed.wav?v=f699e156",
+  failed: "/assets/sounds/task-failed.wav?v=0803ef7c",
 };
 
 export type SoundState = { active: boolean; financialEnabled: boolean; message: string };
@@ -131,9 +133,15 @@ export class SoundManager {
       audio.currentTime = 0;
       await audio.play();
       return true;
-    } catch {
+    } catch (error) {
+      const reason = error instanceof DOMException ? error.name : "";
+      const message = reason === "NotAllowedError"
+        ? "حظر المتصفح تشغيل الصوت لهذا الموقع. اسمح بالصوت في إعدادات الموقع ثم حاول التفعيل مرة أخرى."
+        : reason === "NotSupportedError" || this.playing?.error?.code === 4
+          ? "ملف صوت التنبيه غير متاح أو لا يستطيع المتصفح قراءته. حدّث الصفحة ثم حاول مرة أخرى."
+          : "تعذر تشغيل الصوت. حدّث الصفحة ثم حاول مرة أخرى؛ إذا استمر الخلل، راجع إعدادات الصوت في المتصفح.";
       this.update({ ...this.state, active: false,
-        message: "تعذر تشغيل الصوت. اسمح بالصوت لهذا الموقع وتحقق من مستوى الصوت، ثم حاول التفعيل مرة أخرى." });
+        message });
       return false;
     }
   }

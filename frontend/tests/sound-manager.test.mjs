@@ -48,8 +48,8 @@ test("terminal task sound requires confirmed creator even with read-all grant", 
   await manager.handleNotice(notice(7, "TASK_FAILED", "mine-again"), false,
     async () => "cashier", null);
   assert.equal(calls.length, 3);
-  assert.ok(calls[1].endsWith("task-completed.wav"));
-  assert.ok(calls[2].endsWith("task-failed.wav"));
+  assert.ok(calls[1].includes("task-completed.wav?v="));
+  assert.ok(calls[2].includes("task-failed.wav?v="));
 });
 
 test("financial sounds are opt-in and restricted to the open order", async () => {
@@ -64,7 +64,7 @@ test("financial sounds are opt-in and restricted to the open order", async () =>
   await manager.handleNotice(notice(9, "ORDER_REFUNDED", "order-a"), false,
     async () => null, "order-a");
   assert.equal(calls.length, 2);
-  assert.ok(calls[1].endsWith("task-failed.wav"));
+  assert.ok(calls[1].includes("task-failed.wav?v="));
 });
 
 test("blocked playback is shown in Arabic and logout clears activation and identities", async () => {
@@ -80,4 +80,17 @@ test("blocked playback is shown in Arabic and logout clears activation and ident
   await manager.handleNotice(notice(10, "TASK_CREATED", "task"), false,
     async () => null, null);
   assert.equal(calls.length, 1);
+});
+
+test("playback errors distinguish browser blocking from an unreadable sound file", async () => {
+  for (const [reason, expected] of [
+    ["NotAllowedError", /حظر المتصفح تشغيل الصوت/],
+    ["NotSupportedError", /ملف صوت التنبيه غير متاح/],
+  ]) {
+    const manager = new SoundManager(() => ({ preload: "", currentTime: 0,
+      pause() {}, async play() { throw new DOMException("Playback failed", reason); } }));
+    manager.setIdentity(me("tech", ["tasks.read.all", "tasks.start"]));
+    assert.equal(await manager.activate(), false);
+    assert.match(manager.snapshot().message, expected);
+  }
 });

@@ -55,8 +55,6 @@ export function Layout() {
       <SystemStatusBanner />
       <EventConnectionStatus />
       <SoundActivation me={me} />
-      <div className="notice" role="status"><img src="/assets/icons/info.svg" alt="" aria-hidden="true" />
-        <span>هذه نسخة اختبار محلية؛ استخدم بيانات تجريبية فقط.</span></div>
       {logoutError && <p className="auth-error" role="alert">{logoutError}</p>}
       <Outlet />
     </main></div>

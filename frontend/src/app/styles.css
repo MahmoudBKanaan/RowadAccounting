@@ -98,19 +98,6 @@ a { color: inherit; }
   white-space: nowrap;
 }
 .content { max-width: 1450px; margin: 0 auto; padding: 34px clamp(22px, 4vw, 56px) 72px; }
-.notice {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 13px 16px;
-  border: 1px solid #eadfb0;
-  border-radius: 10px;
-  color: #735e1f;
-  background: #fffbeb;
-  font-size: 12px;
-  line-height: 1.8;
-}
-.notice img { width: 18px; height: 18px; flex: 0 0 18px; }
 .intro {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(250px, 0.65fr);

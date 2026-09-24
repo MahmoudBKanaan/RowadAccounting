@@ -7,6 +7,7 @@ import { navigationFor } from "./session";
 import { ConnectionBanner, EventConnectionStatus } from "../shared/components/ConnectionBanner";
 import { SystemStatusBanner } from "../shared/components/SystemStatusBanner";
 import { SoundActivation } from "../shared/notifications/SoundActivation";
+import { BackendConnectionStatus } from "../shared/components/BackendConnectionStatus";
 
 /** Authenticated RTL shell. The header keeps the supplied mark visible on every route. */
 export function Layout() {
@@ -49,6 +50,7 @@ export function Layout() {
         <span className="topbar__kicker">مساحة العمل</span><strong>{me.displayName}</strong>
       </div></div>
       <div className="topbar__actions"><span className="topbar__environment">نسخة تطوير محلية</span>
+        <BackendConnectionStatus />
         <button type="button" className="topbar__logout" onClick={signOut}>تسجيل الخروج</button></div>
     </header><main className="content">
       <ConnectionBanner />

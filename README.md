@@ -1,5 +1,19 @@
 # ROWAD — local accounting and production system
 
+## Start the local app
+
+Double-click [Start-Rowad.cmd](Start-Rowad.cmd), or paste this exact command
+into PowerShell:
+
+```powershell
+& 'C:\Users\mbk73\OneDrive\Desktop\Accounting App\rowad\Start-Rowad.ps1'
+```
+
+The quoted path and `&` are required because `Accounting App` contains a
+space. The launcher starts Docker Desktop's Linux engine when needed, then the
+local database, backend, and frontend, and checks `https://localhost:8443/`.
+See [deployment/README.md](deployment/README.md) for development stack details.
+
 This repository is the local source foundation for the Arabic, LAN-only ROWAD
 application described in [docs/KNOWLEDGE_BASE.md](docs/KNOWLEDGE_BASE.md). It is
 **not a production application yet**. The frontend is an Arabic RTL application

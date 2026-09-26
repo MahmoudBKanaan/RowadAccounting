@@ -118,12 +118,24 @@ For this workspace, double-click `Start-Rowad.cmd`, or run
 Desktop's Linux engine, creates disposable dev credentials and a localhost
 certificate only on a genuinely fresh dev setup, builds missing local
 artifacts from the pinned offline caches, starts stopped `rowad-dev`
-containers without pulling images, verifies HTTPS and the proxied backend,
+containers using pinned images, downloads missing images when needed, verifies
+HTTPS and the proxied backend,
 and opens `https://localhost:8443/`. `-NoBrowser` performs the same checks
 without opening a tab. It never starts production or exposes this dev stack
 to the LAN. An existing stable development JAR is reused, not silently
 replaced with untested source edits. Browser trust of the self-signed dev
 certificate is a separate, explicit user action.
+
+When starting it from a PowerShell prompt with the full path, use the call
+operator and quote the path because `Accounting App` contains a space:
+
+```powershell
+& 'C:\Users\mbk73\OneDrive\Desktop\Accounting App\rowad\Start-Rowad.ps1'
+```
+
+Typing the unquoted path stops at `Accounting` before the script can run. The
+`Start-Rowad.cmd` file in the repository root can also be double-clicked; it
+passes its own quoted path to PowerShell and keeps the result visible.
 
 The following manual commands remain available for preparing or inspecting
 the same disposable stack. Use PowerShell 7 and a verified Linux/amd64 Docker

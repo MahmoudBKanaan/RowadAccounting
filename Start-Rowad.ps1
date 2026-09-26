@@ -3,6 +3,27 @@ param(
     [switch] $NoBrowser
 )
 
+# Windows associates .ps1 files with Windows PowerShell 5 on some machines.
+# Hand off to PowerShell 7 before using its newer language/runtime features.
+if ($PSVersionTable.PSVersion.Major -lt 7) {
+    $candidates = @(
+        (Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe'),
+        (Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\native\powershell\pwsh.exe')
+    )
+    $onPath = Get-Command pwsh.exe -ErrorAction SilentlyContinue
+    if ($onPath) { $candidates += $onPath.Source }
+    $modernPowerShell = $candidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
+        Select-Object -First 1
+    if (-not $modernPowerShell) {
+        [Console]::Error.WriteLine('Rowad startup failed: PowerShell 7 is required. Run Start-Rowad.cmd after installing it.')
+        exit 1
+    }
+    $forward = @('-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath)
+    if ($NoBrowser) { $forward += '-NoBrowser' }
+    & $modernPowerShell @forward
+    exit $LASTEXITCODE
+}
+
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
@@ -88,6 +109,14 @@ function Test-StackHealthy([string[]] $composeArgs) {
         $states.ContainsKey('web') -and $states.web.State -eq 'running')
 }
 
+function Test-DevProfile([string[]] $composeArgs) {
+    $profile = & docker compose @composeArgs exec -T app printenv SPRING_PROFILES_ACTIVE 2>$null
+    if ($LASTEXITCODE -ne 0 -or ($profile | Out-String).Trim() -ne 'dev') { return $false }
+    $database = & docker compose @composeArgs exec -T app printenv ROWAD_DB_URL 2>$null
+    return ($LASTEXITCODE -eq 0 -and
+        ($database | Out-String).Trim() -eq 'jdbc:postgresql://db:5432/rowad_dev')
+}
+
 function Test-Https([string] $certificate, [string] $address) {
     $status = & curl.exe --noproxy '*' --cacert $certificate --connect-timeout 3 --max-time 10 `
         --silent --show-error --output NUL --write-out '%{http_code}' $address 2>$null
@@ -95,7 +124,8 @@ function Test-Https([string] $certificate, [string] $address) {
 }
 
 try {
-    if (-not $IsWindows -or $PSVersionTable.PSVersion.Major -lt 7 -or
+    Write-Host 'Checking the Rowad development launcher and local prerequisites...'
+    if ($PSVersionTable.PSVersion.Major -lt 7 -or -not $IsWindows -or
         -not [Environment]::Is64BitOperatingSystem) {
         Fail 'Run this launcher with PowerShell 7 on Windows x64.'
     }
@@ -104,11 +134,18 @@ try {
         Fail 'The rowad source tree is missing beside this script.'
     }
     foreach ($name in @('docker', 'curl.exe')) {
+        if ($name -eq 'docker' -and -not (Get-Command docker -ErrorAction SilentlyContinue)) {
+            $dockerBin = 'C:\Program Files\Docker\Docker\resources\bin'
+            if (Test-Path -LiteralPath (Join-Path $dockerBin 'docker.exe') -PathType Leaf) {
+                $env:Path = "$dockerBin;$env:Path"
+            }
+        }
         if (-not (Get-Command $name -ErrorAction SilentlyContinue)) { Fail "$name is not installed or on PATH." }
     }
     & docker compose version *> $null
     if ($LASTEXITCODE -ne 0) { Fail 'Docker Compose is unavailable.' }
 
+    Write-Host 'Checking the Docker Linux engine...'
     if (-not (Test-Engine)) {
         $desktop = 'C:\Program Files\Docker\Docker\Docker Desktop.exe'
         if (-not (Test-Path -LiteralPath $desktop -PathType Leaf)) {
@@ -118,11 +155,13 @@ try {
         Start-Process -FilePath $desktop -WindowStyle Hidden | Out-Null
         $deadline = [DateTime]::UtcNow.AddMinutes(3)
         while (-not (Test-Engine) -and [DateTime]::UtcNow -lt $deadline) {
+            Write-Host 'Waiting for Docker Desktop to become ready...'
             Start-Sleep -Seconds 3
         }
         if (-not (Test-Engine)) { Fail 'Docker Linux/amd64 engine did not become ready within three minutes.' }
     }
 
+    Write-Host 'Checking disposable credentials, certificate, and local artifacts...'
     if (-not (Test-Path -LiteralPath $envFile -PathType Leaf)) {
         # Never generate new credentials over a pre-existing dev database.
         $existing = & docker volume ls --filter 'name=^rowad-dev_(pgdata|uploads)$' --format '{{.Name}}'
@@ -240,6 +279,7 @@ try {
         $composeArgs += @('-f', $override)
     }
     $composeArgs += @('-p', 'rowad-dev')
+    Write-Host 'Validating the isolated localhost Compose configuration...'
     $renderedJson = & docker compose @composeArgs config --format json
     if ($LASTEXITCODE -ne 0) { Fail 'Disposable Compose configuration is invalid.' }
     $renderedText = ($renderedJson | Out-String)
@@ -256,6 +296,17 @@ try {
             $_.type -eq 'volume' -and $_.source -eq 'pgdata' }).Count -ne 1) {
         Fail 'Compose no longer matches the isolated localhost-only rowad-dev layout.'
     }
+    foreach ($service in @('db', 'app', 'web')) {
+        $image = [string] $rendered.services[$service].image
+        if ($image -notmatch '@sha256:[0-9a-f]{64}$') {
+            Fail "The $service development image is not pinned by digest."
+        }
+        & docker image inspect $image --format '{{.Id}}' *> $null
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "Downloading the missing pinned $service image..."
+            Invoke-Checked 'docker' @('pull', $image) "$service image download"
+        }
+    }
     if (-not (Test-StackHealthy $composeArgs)) {
         Write-Host 'Starting stopped/missing rowad-dev containers from locally cached images...'
         Invoke-Checked 'docker' (@('compose') + $composeArgs + @('up', '-d', '--no-build',
@@ -264,6 +315,11 @@ try {
         Write-Host 'The rowad-dev database and backend are already healthy; keeping them running.'
     }
     if (-not (Test-StackHealthy $composeArgs)) { Fail 'One or more rowad-dev containers is not healthy.' }
+    Write-Host 'Verifying the running backend uses the dev profile and dev database...'
+    if (-not (Test-DevProfile $composeArgs)) {
+        Fail 'The running backend is not configured with the dev profile and rowad_dev database.'
+    }
+    Write-Host 'Checking the HTTPS page and backend login endpoint...'
     $deadline = [DateTime]::UtcNow.AddSeconds(45)
     while ([DateTime]::UtcNow -lt $deadline) {
         if ((Test-Https $certificate $url) -and
@@ -280,10 +336,14 @@ try {
         Write-Host 'The backend uses the existing stable development JAR; this launcher does not redeploy source edits.'
     }
     if (-not $NoBrowser) {
-        Start-Process -FilePath $url | Out-Null
-        Write-Host 'Opened the default browser. It may require manual trust of the disposable localhost certificate.'
+        try {
+            Start-Process -FilePath $url -ErrorAction Stop | Out-Null
+            Write-Host 'Opened the default browser. It may require manual trust of the disposable localhost certificate.'
+        } catch {
+            Write-Warning "The service is ready, but the browser could not be opened automatically. Open $url manually."
+        }
     }
 } catch {
-    Write-Error $_.Exception.Message
+    [Console]::Error.WriteLine("Rowad startup failed: $($_.Exception.Message)")
     exit 1
 }

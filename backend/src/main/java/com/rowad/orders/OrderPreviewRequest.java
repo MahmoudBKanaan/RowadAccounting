@@ -30,5 +30,12 @@ public record OrderPreviewRequest(
             @NotNull(message = "الكمية مطلوبة.") QuantityAmount quantity,
             MoneyAmount unitPriceGross,
             UUID savedLineId,
-            Boolean refreshCatalog) {}
+            Boolean refreshCatalog,
+            OrderLineConfiguration configuration) {
+        public Item(UUID catalogItemId, Long catalogVersion, QuantityAmount quantity,
+                MoneyAmount unitPriceGross, UUID savedLineId, Boolean refreshCatalog) {
+            this(catalogItemId, catalogVersion, quantity, unitPriceGross,
+                    savedLineId, refreshCatalog, null);
+        }
+    }
 }

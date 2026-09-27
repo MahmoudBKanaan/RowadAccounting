@@ -14,13 +14,13 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 /** Strict task-list controls; values are bound and never become SQL identifiers. */
 public record TaskListQuery(PageQuery page, String status, UUID creatorId,
         UUID technicianId, Instant createdFrom, Instant createdTo,
-        List<String> optionCodes, boolean myInProgress) {
+        List<String> optionCodes, boolean myInProgress, boolean deadlinePriority) {
     private static final Set<String> ALLOWED = Set.of("page", "size", "sort", "search",
             "status", "creatorId", "technicianId", "createdFrom", "createdTo",
-            "optionCodes", "myInProgress");
+            "optionCodes", "myInProgress", "deadlinePriority");
     private static final Set<String> PAGE_KEYS = Set.of("page", "size", "sort", "search");
     private static final Set<String> STATUSES = Set.of(
-            "CREATED", "IN_PROGRESS", "COMPLETED", "FAILED");
+            "CREATED", "IN_PROGRESS", "COMPLETED", "FAILED", "NOT_COMPLETED");
 
     public TaskListQuery {
         optionCodes = List.copyOf(optionCodes);
@@ -50,9 +50,14 @@ public record TaskListQuery(PageQuery page, String status, UUID creatorId,
         if (personal != null && !personal.equals("true") && !personal.equals("false")) {
             throw ApiInputException.invalid("INVALID_PERSONAL_FILTER", "مرشح مهامي قيد التنفيذ غير صالح.");
         }
+        String priority = raw.get("deadlinePriority");
+        if (priority != null && !priority.equals("true") && !priority.equals("false")) {
+            throw ApiInputException.invalid("INVALID_DEADLINE_PRIORITY",
+                    "ترتيب مهلة التسليم غير صالح.");
+        }
         return new TaskListQuery(page, status, uuid(raw.get("creatorId")),
                 uuid(raw.get("technicianId")), from, to, codes(raw.get("optionCodes")),
-                "true".equals(personal));
+                "true".equals(personal), "true".equals(priority));
     }
 
     private static UUID uuid(String raw) {

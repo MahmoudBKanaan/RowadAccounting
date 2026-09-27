@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { startRealServiceOrigin } from "./fixtures/real-service.mjs";
+import { createOrderWithTaskLines } from "./fixtures/task-order.mjs";
 
 async function login(context: BrowserContext, origin: string, username: string): Promise<Page> {
   const page = await context.newPage();
@@ -12,7 +13,8 @@ async function login(context: BrowserContext, origin: string, username: string):
 }
 
 async function createTask(page: Page, title: string): Promise<string> {
-  const result = await page.evaluate(async (name) => {
+  const order = await createOrderWithTaskLines(page, 1);
+  const result = await page.evaluate(async ({ name, orderId, lineId }) => {
     const { token } = await (await fetch("/api/v1/auth/csrf")).json();
     const form = new FormData();
     form.append("file", new Blob(["%PDF-1.7\nDisposable sound test design\n%%EOF\n"],
@@ -25,12 +27,25 @@ async function createTask(page: Page, title: string): Promise<string> {
       headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token,
         "Idempotency-Key": crypto.randomUUID() },
       body: JSON.stringify({ title: name, description: null, conditions: null,
-        applicationOptions: [], attachments: [{ uploadId: staged.uploadId,
+        applicationOptions: [], orderId, orderLineIds: [lineId], deliveryHours: 24,
+        attachments: [{ uploadId: staged.uploadId,
           kind: "DESIGN", position: 1 }] }) });
     return { status: response.status, body: await response.json() };
-  }, title);
+  }, { name: title, orderId: order.id, lineId: order.lines[0].id });
   expect(result.status, JSON.stringify(result.body)).toBe(201);
   return result.body.id;
+}
+
+async function executeTask(page: Page, taskId: string, action: "start" | "complete" | "fail") {
+  const result = await page.evaluate(async ({ id, step }) => {
+    const { token } = await (await fetch("/api/v1/auth/csrf")).json();
+    const response = await fetch(`/api/v1/tasks/${id}/${step}`, { method: "POST",
+      headers: { "X-CSRF-TOKEN": token, "Idempotency-Key": crypto.randomUUID(),
+        ...(step === "fail" ? { "Content-Type": "application/json" } : {}) },
+      ...(step === "fail" ? { body: JSON.stringify({ failureReason: "اختبار تنبيه الفشل" }) } : {}) });
+    return { status: response.status, body: await response.json() };
+  }, { id: taskId, step: action });
+  expect(result.status, JSON.stringify(result.body)).toBe(200);
 }
 
 test("activated task sound plays once; reconnect backlog is summarized without a burst", async ({ browser }) => {
@@ -41,7 +56,7 @@ test("activated task sound plays once; reconnect backlog is summarized without a
   const employeeContext = await browser.newContext({ ignoreHTTPSErrors: true });
   const technicianContext = await browser.newContext({ ignoreHTTPSErrors: true });
   try {
-    await technicianContext.addInitScript(() => {
+    const spyAudio = () => {
       const state = window as typeof window & { rowadSoundCalls?: string[] };
       state.rowadSoundCalls = [];
       // Test-only playback spy; no unapproved sound file is packaged here.
@@ -51,19 +66,42 @@ test("activated task sound plays once; reconnect backlog is summarized without a
         pause() {}
         async play() { state.rowadSoundCalls!.push(this.src); }
       };
-    });
+    };
+    await employeeContext.addInitScript(spyAudio);
+    await technicianContext.addInitScript(spyAudio);
     const employee = await login(employeeContext, service.origin, "e2e_employee");
     const technician = await login(technicianContext, service.origin, "e2e_technician");
+    await expect(employee.getByRole("button", { name: "تفعيل التنبيهات الصوتية" }))
+      .toHaveCount(0);
+    await employee.getByRole("link", { name: "حسابي" }).click();
+    await technician.getByRole("link", { name: "حسابي" }).click();
+    await employee.getByRole("button", { name: "تفعيل التنبيهات الصوتية" }).click();
     await technician.getByRole("button", { name: "تفعيل التنبيهات الصوتية" }).click();
-    await expect(technician.getByRole("button", { name: "التنبيهات الصوتية مفعّلة" }))
+    await expect(technician.getByRole("button", { name: "إيقاف التنبيهات الصوتية" }))
       .toHaveAttribute("aria-pressed", "true");
     expect(await technician.evaluate(() => (window as any).rowadSoundCalls.length)).toBe(1);
 
-    await createTask(employee, `تنبيه صوتي مباشر ${Date.now()}`);
+    const completedTask = await createTask(employee, `تنبيه صوتي مباشر ${Date.now()}`);
     await expect.poll(() => technician.evaluate(() => (window as any).rowadSoundCalls.length))
       .toBe(2);
     await technician.waitForTimeout(1_000); // the duplicate technician-role hint must stay silent
     expect(await technician.evaluate(() => (window as any).rowadSoundCalls.length)).toBe(2);
+
+    await executeTask(technician, completedTask, "start");
+    await executeTask(technician, completedTask, "complete");
+    await expect.poll(() => employee.evaluate(() => (window as any).rowadSoundCalls.length))
+      .toBe(2);
+    expect(await employee.evaluate(() => (window as any).rowadSoundCalls[1]
+      .includes("task-completed.wav?v="))).toBe(true);
+    const failedTask = await createTask(employee, `تنبيه فشل مباشر ${Date.now()}`);
+    await expect.poll(() => technician.evaluate(() => (window as any).rowadSoundCalls.length))
+      .toBe(3);
+    await executeTask(technician, failedTask, "start");
+    await executeTask(technician, failedTask, "fail");
+    await expect.poll(() => employee.evaluate(() => (window as any).rowadSoundCalls.length))
+      .toBe(3);
+    expect(await employee.evaluate(() => (window as any).rowadSoundCalls[2]
+      .includes("task-failed.wav?v="))).toBe(true);
 
     service.pauseEventStreams();
     await expect(technician.getByText(/انقطع بث التحديثات المباشرة|التحديث المباشر غير متاح/))
@@ -73,11 +111,11 @@ test("activated task sound plays once; reconnect backlog is summarized without a
     service.resumeEventStreams();
     await expect(technician.getByText("وصلت تنبيهات أثناء انقطاع الاتصال", { exact: false }))
       .toBeVisible({ timeout: 15_000 });
-    expect(await technician.evaluate(() => (window as any).rowadSoundCalls.length)).toBe(2);
+    expect(await technician.evaluate(() => (window as any).rowadSoundCalls.length)).toBe(3);
 
     await createTask(employee, `تنبيه بعد العودة ${Date.now()}`);
     await expect.poll(() => technician.evaluate(() => (window as any).rowadSoundCalls.length))
-      .toBe(3);
+      .toBe(4);
     expect(await technician.evaluate(() => (window as any).rowadSoundCalls.every(
       (source: string) => source.includes("task-new.wav?v=")))).toBe(true);
   } finally {

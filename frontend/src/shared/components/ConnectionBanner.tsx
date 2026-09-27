@@ -23,14 +23,12 @@ export function ConnectionBanner() {
 export function EventConnectionStatus() {
   const transport = useEventTransport();
   const connection = useConnectionState();
-  if (transport === "inactive" || connection === "offline") return null;
-  const message = transport === "live"
-    ? "التحديثات المباشرة متصلة."
-    : transport === "polling"
-      ? "التحديث المباشر غير متاح؛ تُحدّث البيانات المسموح بها كل ١٥ ثانية أثناء فتح الصفحة. قد تتأخر التنبيهات الصوتية."
-      : transport === "reconnecting"
-        ? "انقطع بث التحديثات المباشرة؛ جارٍ إعادة الاتصال."
-        : "جارٍ ربط التحديثات المباشرة.";
+  if (transport === "inactive" || transport === "live" || connection === "offline") return null;
+  const message = transport === "polling"
+    ? "التحديث المباشر غير متاح؛ تُحدّث البيانات المسموح بها كل ١٥ ثانية أثناء فتح الصفحة. قد تتأخر التنبيهات الصوتية."
+    : transport === "reconnecting"
+      ? "انقطع بث التحديثات المباشرة؛ جارٍ إعادة الاتصال."
+      : "جارٍ ربط التحديثات المباشرة.";
   return <div className={`event-connection event-connection--${transport}`}
     role="status" aria-live="polite">{message}</div>;
 }

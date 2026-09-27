@@ -56,9 +56,18 @@ $attempt = [DateTimeOffset]::UtcNow.AddSeconds(-10).ToString('o')
 Write-RowadBackupAttempt -Root $root -Previous $prior -State RUNNING -AttemptAtUtc $attempt
 $generation = 'dump-20260923T200000Z-abcdef01'
 $cutoff = [DateTimeOffset]::UtcNow.AddSeconds(-5).ToString('o')
+$healthDir = Join-Path $root ('runs\backup-' + [guid]::NewGuid().ToString('N'))
+New-RowadProtectedDirectory (Split-Path -Parent $healthDir)
+New-RowadProtectedDirectory $healthDir
+$health = Join-Path $healthDir 'snapshot-health.json'
+Write-RowadAtomicJson -Path $health -Value @{
+    schemaVersion = 1; state = 'VERIFIED'; snapshotId = $snapshotId
+    generationId = $generation; sourceCutoffUtc = $cutoff; checkedFileCount = 1
+    verification = 'RESTIC_CHECK_FULL_RESTORE_HASHES_AND_DB_HEALTH'
+}
 Write-RowadBackupSuccess -Root $root -Previous $prior -AttemptAtUtc $attempt `
     -CompletedAtUtc ([DateTimeOffset]::UtcNow.ToString('o')) -CutoffAtUtc $cutoff `
-    -GenerationId $generation -SnapshotId $snapshotId
+    -GenerationId $generation -SnapshotId $snapshotId -HealthEvidencePath $health
 $good = Read-RowadBackupStatus -Root $root
 if ($good.backupState -ne 'SUCCEEDED' -or
     $good.lastSuccessfulSnapshotId -ne $snapshotId -or
@@ -72,7 +81,15 @@ Write-RowadBackupAttempt -Root $root -Previous $good -State RUNNING -AttemptAtUt
 try {
     Write-RowadBackupSuccess -Root $root -Previous $good -AttemptAtUtc $nextAttempt `
         -CompletedAtUtc ([DateTimeOffset]::UtcNow.ToString('o')) -CutoffAtUtc $cutoff `
-        -GenerationId $generation -SnapshotId 'bad'
+        -GenerationId $generation -SnapshotId $snapshotId -HealthEvidencePath (Join-Path $root 'missing.json')
+    throw 'Missing restore-health evidence was accepted.'
+} catch {
+    if ($_.Exception.Message -eq 'Missing restore-health evidence was accepted.') { throw }
+}
+try {
+    Write-RowadBackupSuccess -Root $root -Previous $good -AttemptAtUtc $nextAttempt `
+        -CompletedAtUtc ([DateTimeOffset]::UtcNow.ToString('o')) -CutoffAtUtc $cutoff `
+        -GenerationId $generation -SnapshotId 'bad' -HealthEvidencePath $health
     throw 'Invalid snapshot ID was accepted.'
 } catch {
     if ($_.Exception.Message -eq 'Invalid snapshot ID was accepted.') { throw }

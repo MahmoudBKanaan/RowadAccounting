@@ -76,7 +76,8 @@ test("employee and cashier create one pending order per intended command over re
         { credentials: "same-origin" })).json();
       return (await fetch("/api/v1/orders", { method: "POST", credentials: "same-origin",
         headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID(),
-          "X-CSRF-TOKEN": token }, body: JSON.stringify({ pricingMode: "CATALOG",
+          "X-CSRF-TOKEN": token }, body: JSON.stringify({ customerName: "عميل ممنوع",
+          customerPhone: "0512345678", pricingMode: "CATALOG",
           discountPercent: 0, items: [{ catalogItemId: "00000000-0000-4000-8700-000000000001",
             catalogVersion: 0, quantity: "1.000" }] }) })).status;
     });

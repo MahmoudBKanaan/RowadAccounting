@@ -31,7 +31,7 @@ async function command(page: Page, path: string, method: string, key?: string,
 
 async function create(page: Page) {
   return command(page, "/api/v1/orders", "POST", crypto.randomUUID(), {
-    customerName: "عميل اختبار تنافس مالي", pricingMode: "CATALOG", discountPercent: 0,
+    customerName: "عميل اختبار تنافس مالي", customerPhone: "0512345678", pricingMode: "CATALOG", discountPercent: 0,
     items: [{ catalogItemId: "00000000-0000-4000-8700-000000000001",
       catalogVersion: 0, quantity: "1.000" }] });
 }
@@ -112,7 +112,7 @@ test("separate HTTPS sessions reconcile competing payment and refund commands", 
     const other = await create(employee);
     const otherId = (other.body as { id: string }).id;
     expect((await command(managerEmployee, `/api/v1/orders/${otherId}`, "PUT",
-      undefined, { customerName: "تجاوز مرفوض", pricingMode: "CATALOG",
+      undefined, { customerName: "تجاوز مرفوض", customerPhone: "0512345678", pricingMode: "CATALOG",
         discountPercent: 0, items: [{ catalogItemId:
           "00000000-0000-4000-8700-000000000001", catalogVersion: 0,
           quantity: "1.000", refreshCatalog: false }] }, 0)).status).toBe(403);

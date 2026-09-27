@@ -152,6 +152,11 @@ class TaskWorkflowITTests {
         UUID cashier = scope.user(jdbc, "CASHIER", "كاشير قارئ");
         TaskAcceptanceScope.actor(cashier, 0);
         assertEquals(4, queries.list(TaskListQuery.parse(Map.of())).totalElements());
+        var unfinished = queries.list(TaskListQuery.parse(Map.of("status", "NOT_COMPLETED")));
+        assertEquals(3, unfinished.totalElements());
+        assertEquals(3, unfinished.items().size());
+        assertEquals(false, unfinished.items().stream()
+                .anyMatch(task -> task.status().equals("COMPLETED")));
         for (String status : List.of("CREATED", "IN_PROGRESS", "COMPLETED", "FAILED")) {
             assertEquals(1, queries.list(TaskListQuery.parse(Map.of("status", status)))
                     .totalElements(), status);

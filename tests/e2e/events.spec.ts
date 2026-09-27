@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { startRealServiceOrigin } from "./fixtures/real-service.mjs";
+import { createOrderWithTaskLines } from "./fixtures/task-order.mjs";
 
 async function login(context: BrowserContext, origin: string, username: string): Promise<Page> {
   const page = await context.newPage();
@@ -45,7 +46,8 @@ test("SSE scopes committed task and financial notices to live role sessions", as
       const response = await fetch("/api/v1/orders", { method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": csrf.token,
           "Idempotency-Key": crypto.randomUUID() },
-        body: JSON.stringify({ pricingMode: "CATALOG", discountPercent: 0,
+        body: JSON.stringify({ customerName: "عميل أحداث", customerPhone: "0512345678",
+          pricingMode: "CATALOG", discountPercent: 0,
           items: [{ catalogItemId: "00000000-0000-4000-8700-000000000001",
             catalogVersion: 0, quantity: "1.000" }] }) });
       return { status: response.status, body: await response.json() };
@@ -77,7 +79,8 @@ test("SSE scopes committed task and financial notices to live role sessions", as
       key.startsWith("rowad.events.lastSeen.") && Number(sessionStorage.getItem(key)) > id),
     orderEventId);
 
-    const task = await employee.evaluate(async () => {
+    const taskOrder = await createOrderWithTaskLines(employee, 1);
+    const task = await employee.evaluate(async ({ orderId, lineId }) => {
       const csrf = await (await fetch("/api/v1/auth/csrf")).json();
       const form = new FormData();
       form.append("file", new Blob(["%PDF-1.7\nDisposable SSE test design\n%%EOF\n"],
@@ -90,10 +93,11 @@ test("SSE scopes committed task and financial notices to live role sessions", as
         headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": csrf.token,
           "Idempotency-Key": crypto.randomUUID() },
         body: JSON.stringify({ title: `إشعار للفني ${Date.now()}`, description: null,
-          conditions: null, applicationOptions: [],
+          conditions: null, applicationOptions: [], orderId, orderLineIds: [lineId],
+          deliveryHours: 24,
           attachments: [{ uploadId: staged.uploadId, kind: "DESIGN", position: 1 }] }) });
       return { status: response.status, body: await response.json() };
-    });
+    }, { orderId: taskOrder.id, lineId: taskOrder.lines[0].id });
     expect(task.status, JSON.stringify(task.body)).toBe(201);
     const taskId = task.body.id;
     await technician.waitForFunction((id) => (window as any).rowadSse.notices.some(

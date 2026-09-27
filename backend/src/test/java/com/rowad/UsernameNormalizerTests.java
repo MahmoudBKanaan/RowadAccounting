@@ -10,6 +10,7 @@ class UsernameNormalizerTests {
     @Test
     void normalizesCaseCompatibilityDigitsAndOuterWhitespace() {
         assertEquals("user12", UsernameNormalizer.normalize("\u00a0ＵＳＥＲ١۲\u00a0"));
+        assertEquals("admin@test.com", UsernameNormalizer.normalize(" ADMIN@Test.Com "));
     }
 
     @Test
@@ -17,5 +18,7 @@ class UsernameNormalizerTests {
         assertThrows(IllegalArgumentException.class, () -> UsernameNormalizer.normalize("a b"));
         assertThrows(IllegalArgumentException.class, () -> UsernameNormalizer.normalize("ab\u202ec"));
         assertThrows(IllegalArgumentException.class, () -> UsernameNormalizer.normalize("ab"));
+        assertThrows(IllegalArgumentException.class, () -> UsernameNormalizer.normalize("admin@@test.com"));
+        assertThrows(IllegalArgumentException.class, () -> UsernameNormalizer.normalize("admin@test"));
     }
 }

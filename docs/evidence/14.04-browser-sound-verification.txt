@@ -1,5 +1,6 @@
 14.04 browser-activated local sounds — implementation verification, release pending
 Date: 2026-09-23 (Asia/Riyadh)
+Follow-up verification: 2026-09-24 (Asia/Riyadh)
 
 Implemented behavior:
 - The authenticated Arabic shell offers تفعيل التنبيهات الصوتية and تجربة الصوت.
@@ -17,6 +18,12 @@ Implemented behavior:
 - Logout, revocation and account change stop audio and clear activation,
   preferences and deduplication state. The UI explains that closed,
   suspended or muted browsers cannot be guaranteed to sound.
+- A user can now deactivate sound in the tab. Grant changes for the same
+  account cancel pending playback/creator checks and remove financial opt-in
+  when eligibility is lost. Late play() resolution after logout cannot
+  reactivate sound; an interrupted older play() cannot disable a newer one.
+- Final release packaging requires all three named WAV files with basic
+  RIFF/WAVE structure, not merely any one audio file in the sound directory.
 
 Verification:
 - deployment/scripts/test.ps1 -FreshDatabase: PASSED, using only the marked
@@ -43,6 +50,14 @@ Evidence:
 - tests/evidence/20260923-062449-6c450cfb/frontend-bundle.log
 - tests/evidence/20260923-062449-6c450cfb/browser-test.log
 - tests/evidence/20260923-062449-6c450cfb/browser-junit.xml
+- 2026-09-24 guarded disposable follow-up: backend 365 tests, zero failures
+  or errors, four skips; frontend 50/50, typecheck/build/bundle passed;
+  selected HTTPS sound browser scenario passed (1/1). The scenario now
+  verifies creator completion/failure alerts in addition to technician new
+  task delivery, duplicate-hint silence and reconnect-backlog silence.
+- tests/evidence/20260924-000534-be5eaf17/summary.txt
+- tests/evidence/20260924-000534-be5eaf17/frontend-test.log
+- tests/evidence/20260924-000534-be5eaf17/browser-test.log
 
 Release blocker: frontend/public/assets/sounds has no approved audio file.
 The project owner must supply or explicitly approve the three local WAV

@@ -74,7 +74,7 @@ const item = { catalogItemId: '00000000-0000-4000-8700-000000000001',
   catalogVersion: 0, quantity: '1.000' };
 async function order(page, name) {
   return requireStatus(await api(page, 'POST', '/api/v1/orders', {
-    customerName: name, pricingMode: 'CATALOG', discountPercent: 0, items: [item],
+    customerName: name, customerPhone: '0512345678', pricingMode: 'CATALOG', discountPercent: 0, items: [item],
   }), 201, `create ${name}`);
 }
 async function upload(page, name) {
@@ -90,9 +90,13 @@ async function upload(page, name) {
   return requireStatus(result, 201, `upload ${name}`);
 }
 async function task(page, name) {
+  const source = await order(page, `عميل ${name}`);
+  const detail = requireStatus(await api(page, 'GET', `/api/v1/orders/${source.id}`), 200,
+    `task order ${name}`);
   const staged = await upload(page, `${name}.pdf`);
   return requireStatus(await api(page, 'POST', '/api/v1/tasks', {
     title: name, description: 'اختبار تعافٍ معزول', conditions: '', applicationOptions: [],
+    orderId: source.id, orderLineIds: [detail.lines[0].id], deliveryHours: 24,
     attachments: [{ uploadId: staged.uploadId, kind: 'DESIGN', position: 1 }],
   }), 201, `create task ${name}`);
 }

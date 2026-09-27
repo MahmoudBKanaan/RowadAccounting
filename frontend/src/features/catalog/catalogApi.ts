@@ -16,6 +16,16 @@ export type CatalogItem = {
   grossPrice: string | null;
   active: boolean;
   version: number;
+  usageCount: number;
+  categoryUsageCount: number;
+  sourceCode: string | null;
+  descriptionAr: string | null;
+  materialAr: string | null;
+  deliveryHours: number | null;
+  warrantyAr: string | null;
+  options: { id: string; labelAr: string;
+    priceRule: "UNIT_ADD" | "ITEM_ADD" | "UNIT_REPLACE" | "PERCENT";
+    priceValue: string; groupKey: string | null }[];
 };
 
 export type CatalogCategory = { id: string; code: string; nameAr: string };
@@ -34,7 +44,10 @@ export async function listCatalogItems(page: number, size: number, search: strin
   if (search.trim()) query.set("search", search.trim());
   const response = await apiRequest<PageResult<CatalogItem>>(
     `/api/v1/catalog/items?${query.toString()}`, { signal, activity: "background" });
-  return requirePageResult(response, page, size);
+  const result = requirePageResult(response, page, size);
+  return { ...result, items: result.items.map((item) => ({
+    ...item, options: Array.isArray(item.options) ? item.options : [],
+  })) };
 }
 
 export function listCatalogCategories(signal?: AbortSignal): Promise<CatalogCategory[]> {

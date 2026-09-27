@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { startRealServiceOrigin } from "./fixtures/real-service.mjs";
+import { createOrderWithTaskLines } from "./fixtures/task-order.mjs";
 
 // The functional view test tolerates the disposable host's PDF and DB load;
 // the separate live-events case records actual delivery latency for NFR05.
@@ -42,7 +43,7 @@ test("cross-session order and task views refetch only permitted API data", async
       const response = await fetch("/api/v1/orders", { method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token,
           "Idempotency-Key": crypto.randomUUID() },
-        body: JSON.stringify({ customerName: name, pricingMode: "CATALOG",
+        body: JSON.stringify({ customerName: name, customerPhone: "0512345678", pricingMode: "CATALOG",
           discountPercent: 0, items: [{
             catalogItemId: "00000000-0000-4000-8700-000000000001",
             catalogVersion: 0, quantity: "1.000" }] }) });
@@ -54,16 +55,8 @@ test("cross-session order and task views refetch only permitted API data", async
     await live(row).toBeVisible(); // no navigation/reload after create
     await employee.goto(`${service.origin}/orders/${orderId}`);
     await manager.goto(`${service.origin}/orders/${orderId}`);
-    await expect(manager.locator(".order-detail__facts")).toContainText("لم تصدر الفاتورة");
-
-    const issue = await employee.evaluate(async (id) => {
-      const { token } = await (await fetch("/api/v1/auth/csrf")).json();
-      return (await fetch(`/api/v1/orders/${id}/invoice`, { method: "POST",
-        headers: { "X-CSRF-TOKEN": token, "Idempotency-Key": crypto.randomUUID() } })).status;
-    }, orderId);
-    expect(issue).toBe(201);
-    await live(manager.locator(".order-detail__facts")).toContainText("صدرت الفاتورة");
-    await live(row).toContainText("صدرت الفاتورة");
+    await expect(manager.locator(".order-detail__facts")).toContainText("عرض سعر");
+    await expect(row).toContainText("عرض سعر");
 
     const payment = await cashier.evaluate(async (id) => {
       const { token } = await (await fetch("/api/v1/auth/csrf")).json();
@@ -73,6 +66,8 @@ test("cross-session order and task views refetch only permitted API data", async
     expect(payment).toBe(200);
     await live(employee.locator(".order-detail__facts .status-badge")).toContainText("مدفوع");
     await live(row.locator(".status-badge")).toContainText("مدفوع");
+    await live(manager.locator(".order-detail__facts")).toContainText("فاتورة ضريبية");
+    await live(row).toContainText("فاتورة ضريبية");
 
     const refund = await manager.evaluate(async (id) => {
       const { token } = await (await fetch("/api/v1/auth/csrf")).json();
@@ -87,7 +82,8 @@ test("cross-session order and task views refetch only permitted API data", async
     const title = `مهمة بث مباشر ${Date.now()}`;
     await technician.goto(`${service.origin}/tasks?search=${encodeURIComponent(title)}`);
     await expect(technician.getByText("لا توجد مهام مطابقة", { exact: false })).toBeVisible();
-    const task = await employee.evaluate(async (name) => {
+    const taskOrder = await createOrderWithTaskLines(employee, 1);
+    const task = await employee.evaluate(async ({ name, orderId, lineId }) => {
       const { token } = await (await fetch("/api/v1/auth/csrf")).json();
       const form = new FormData();
       form.append("file", new Blob(["%PDF-1.7\nDisposable live-view design\n%%EOF\n"],
@@ -100,10 +96,11 @@ test("cross-session order and task views refetch only permitted API data", async
         headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token,
           "Idempotency-Key": crypto.randomUUID() },
         body: JSON.stringify({ title: name, description: null, conditions: null,
-          applicationOptions: [], attachments: [{ uploadId: staged.uploadId,
+          applicationOptions: [], orderId, orderLineIds: [lineId], deliveryHours: 24,
+          attachments: [{ uploadId: staged.uploadId,
             kind: "DESIGN", position: 1 }] }) });
       return { status: response.status, body: await response.json() };
-    }, title);
+    }, { name: title, orderId: taskOrder.id, lineId: taskOrder.lines[0].id });
     expect(task.status, JSON.stringify(task.body)).toBe(201);
     const taskId = task.body.id as string;
     const taskRow = technician.getByRole("row", { name: new RegExp(title) });

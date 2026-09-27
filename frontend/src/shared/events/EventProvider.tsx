@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { EventConnection } from "../../app/EventConnection";
 import type { Me } from "../api/client";
-import { mayRefetchQuery, shouldRefetchForEvent, type EventNotice } from "./eventQueryPolicy";
+import { mayRefetchQuery, shouldRefetchForEvent, shouldRefetchOnReady,
+  type EventNotice } from "./eventQueryPolicy";
 import { soundManager } from "../notifications/SoundManager";
 import { getTask } from "../../features/tasks/taskApi";
 
@@ -21,7 +22,15 @@ export function EventProvider({ me }: { me: Me | null }) {
       mayRefetchQuery(query.queryKey, current, query.state.data) });
   }, [identity, queries]);
 
-  const onReady = useCallback(() => { void refetchPermitted(); }, [refetchPermitted]);
+  const onReady = useCallback(() => {
+    const current = viewer.current;
+    if (!current || current.id !== identity) return;
+    // An active initial read already reaches the API. Keep completed and inactive
+    // caches eligible for reconciliation, including after a stream reconnect.
+    void queries.invalidateQueries({ predicate: (query) =>
+      shouldRefetchOnReady(query.queryKey, current, query.state.fetchStatus,
+        query.state.data) });
+  }, [identity, queries]);
   const onPoll = useCallback(() => {
     const current = viewer.current;
     if (!current || current.id !== identity || document.hidden) return Promise.resolve();

@@ -49,7 +49,7 @@ export function TextAreaField({ label, optional, error, value, onChange, maxLeng
 }
 
 type SelectFieldProps = FieldBase & { value: string; onChange: (value: string) => void;
-  options: readonly { value: string; label: string }[]; placeholder?: string };
+  options: readonly { value: string; label: string }[]; placeholder?: string | null };
 
 export function SelectField({ label, optional, error, value, onChange, options,
   placeholder = "اختر قيمة", disabled, className }: SelectFieldProps) {
@@ -59,7 +59,7 @@ export function SelectField({ label, optional, error, value, onChange, options,
     <select id={id} value={value} onChange={(event) => onChange(event.target.value)}
       disabled={disabled} required={!optional} aria-invalid={Boolean(error)}
       aria-describedby={error ? `${id}-error` : undefined}>
-      <option value="">{placeholder}</option>
+      {placeholder !== null && <option value="">{placeholder}</option>}
       {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
     </select>
     <ValidationMessage id={`${id}-error`} message={error} />
@@ -67,10 +67,10 @@ export function SelectField({ label, optional, error, value, onChange, options,
 }
 
 type DecimalFieldProps = FieldBase & { value: string; onChange: (value: string) => void;
-  scale: 2 | 3; positive?: boolean };
+  scale: 2 | 3; positive?: boolean; placeholder?: string };
 
 export function DecimalField({ label, optional, error, value, onChange, scale,
-  positive = true, disabled, className }: DecimalFieldProps) {
+  positive = true, disabled, className, placeholder }: DecimalFieldProps) {
   const id = useId();
   const [touched, setTouched] = useState(false);
   const validation = error ?? (touched ? validateDecimalText(value, scale, !optional, positive) : null);
@@ -79,16 +79,18 @@ export function DecimalField({ label, optional, error, value, onChange, scale,
     <input id={id} type="text" inputMode="decimal" dir="ltr" value={value}
       onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(normalizeDecimalInput(event.target.value))}
       onBlur={() => setTouched(true)}
-      disabled={disabled} required={!optional} aria-invalid={Boolean(validation)}
+      disabled={disabled} required={!optional} placeholder={placeholder}
+      aria-invalid={Boolean(validation)}
       aria-describedby={validation ? `${id}-error` : undefined} />
     <ValidationMessage id={`${id}-error`} message={validation} />
   </label>;
 }
 
-type MobileFieldProps = FieldBase & { value: string; onChange: (value: string) => void };
+type MobileFieldProps = FieldBase & { value: string; onChange: (value: string) => void;
+  placeholder?: string };
 
 export function MobileField({ label, optional = true, error, value, onChange,
-  disabled, className }: MobileFieldProps) {
+  disabled, className, placeholder = "05xxxxxxxx" }: MobileFieldProps) {
   const id = useId();
   const [touched, setTouched] = useState(false);
   let validation = error;
@@ -101,7 +103,7 @@ export function MobileField({ label, optional = true, error, value, onChange,
     <input id={id} type="tel" inputMode="tel" dir="ltr" value={value} maxLength={10}
       onChange={(event) => onChange(normalizeDigits(event.target.value))}
       onBlur={() => setTouched(true)}
-      disabled={disabled} required={!optional} placeholder="05xxxxxxxx"
+      disabled={disabled} required={!optional} placeholder={placeholder}
       aria-invalid={Boolean(validation)} aria-describedby={validation ? `${id}-error` : undefined} />
     <ValidationMessage id={`${id}-error`} message={validation} />
   </label>;

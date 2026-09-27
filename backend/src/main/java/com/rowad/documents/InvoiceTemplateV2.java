@@ -8,6 +8,7 @@ import java.time.Instant;
 final class InvoiceTemplateV2 {
     static final String VERSION = "invoice-v2";
     static final String LEGAL_FOOTER = "نسخة داخلية لإدارة الطلبات، ولا تغني عن الفاتورة الضريبية الصادرة من النظام المعتمد.";
+    static final String TAX_FOOTER = "نسخة داخلية غير مرتبطة بمنصة فاتورة. لا تثبت اعتماداً أو تخليصاً من هيئة الزكاة والضريبة والجمارك.";
     private static final String CSS = resource("print.css");
     private static final String LOW_INK_CSS = resource("low-ink.css");
 
@@ -15,8 +16,41 @@ final class InvoiceTemplateV2 {
 
     static String render(CompanySnapshotInput company, OrderDocumentInput order,
             LogoSnapshotInput logo, String number, Instant issuedAt, String issuer) {
-        StringBuilder html = new StringBuilder(DocumentTemplateV1.open("فاتورة", CSS));
-        html.append("<main><header class=\"masthead\"><div class=\"company\"><h1>فاتورة</h1><p class=\"company-name\">")
+        return renderAs(company, order, logo, number, issuedAt, issuer,
+                "فاتورة", "الفاتورة", LEGAL_FOOTER, "");
+    }
+
+    static String renderQuotation(CompanySnapshotInput company, OrderDocumentInput order,
+            LogoSnapshotInput logo) {
+        return renderAs(company, order, logo, "Q-" + order.orderNumber(),
+                order.createdAt(), order.creatorDisplayName(), "عرض سعر", "عرض السعر",
+                "عرض سعر غير ضريبي. لا يمثل فاتورة أو إثبات سداد.", "");
+    }
+
+    static String renderTaxInvoice(ReceiptSnapshotFactory.Input input) {
+        String title = taxTitle(input.order());
+        var code = TaxInvoicePreviewQr.create(input);
+        String qr = "<div class=\"invoice-qr\"><img alt=\"رمز نص بيانات الفاتورة\" src=\""
+                + code.image() + "\"><span>" + (code.complete()
+                    ? "امسح لقراءة بيانات الفاتورة كاملة" : "امسح لقراءة ملخص الفاتورة")
+                + "</span></div>";
+        return renderAs(input.company(), input.order(), input.logo(),
+                "TI-" + input.order().orderNumber(), input.paidAt(),
+                input.cashierDisplayName(), title, "الفاتورة الضريبية",
+                TAX_FOOTER,
+                qr);
+    }
+
+    static String taxTitle(OrderDocumentInput order) {
+        return "COMPANY".equals(order.billingType()) ? "فاتورة ضريبية" : "فاتورة ضريبية مبسطة";
+    }
+
+    private static String renderAs(CompanySnapshotInput company, OrderDocumentInput order,
+            LogoSnapshotInput logo, String number, Instant issuedAt, String issuer,
+            String title, String definiteTitle, String footer, String extraMarkup) {
+        StringBuilder html = new StringBuilder(DocumentTemplateV1.open(title, CSS));
+        html.append("<main><header class=\"masthead\"><div class=\"company\"><h1>")
+                .append(title).append("</h1><p class=\"company-name\">")
                 .append(DocumentTemplateV1.escape(company.legalName()))
                 .append("</p><p>السجل التجاري: ")
                 .append(DocumentTemplateV1.ltr(company.commercialRegistration()))
@@ -26,8 +60,9 @@ final class InvoiceTemplateV2 {
                 .append("</p></div><div class=\"brand\">")
                 .append(DocumentTemplateV1.logo(logo))
                 .append("</div></header>");
-        html.append("<section class=\"meta\" aria-label=\"بيانات الفاتورة والعميل\">")
-                .append("<div><b>رقم الفاتورة</b><span>")
+        html.append("<section class=\"meta\" aria-label=\"بيانات ").append(definiteTitle)
+                .append(" والعميل\">")
+                .append("<div><b>رقم ").append(definiteTitle).append("</b><span>")
                 .append(DocumentTemplateV1.ltr(number)).append("</span></div>")
                 .append("<div><b>رقم الطلب</b><span>")
                 .append(DocumentTemplateV1.ltr(order.orderNumber())).append("</span></div>")
@@ -36,16 +71,30 @@ final class InvoiceTemplateV2 {
                 .append("<div><b>أصدرها</b><span>")
                 .append(DocumentTemplateV1.escape(issuer)).append("</span></div>")
                 .append("</section><section class=\"buyer\" aria-label=\"بيانات العميل\"><h2>بيانات العميل</h2>")
-                .append("<div class=\"buyer-grid\"><div><b>الاسم</b><span>")
-                .append(DocumentTemplateV1.escape(order.customerName())).append("</span></div>")
-                .append("<div><b>الجوال</b><span>")
-                .append(DocumentTemplateV1.ltr(order.customerPhone())).append("</span></div>")
-                .append("<div><b>الرقم الضريبي</b><span>")
-                .append(DocumentTemplateV1.ltr(order.buyerVatNumber())).append("</span></div>")
-                .append("<div><b>العنوان</b><span>")
-                .append(DocumentTemplateV1.escape(order.buyerAddress())).append("</span></div></div></section>");
-        html.append("<section class=\"items\" aria-label=\"بنود الفاتورة\"><h2>البنود</h2><table><thead>")
-                .append("<tr class=\"repeat-identity\"><th colspan=\"7\">فاتورة ")
+                .append("<div class=\"buyer-grid\"><div><b>نوع المشتري</b><span>")
+                .append("COMPANY".equals(order.billingType()) ? "شركة" : "عميل")
+                .append("</span></div></div>")
+                .append("<div class=\"buyer-grid\">");
+        if (order.customerName() != null) html.append("<div><b>الاسم</b><span>")
+                .append(DocumentTemplateV1.escape(order.customerName())).append("</span></div>");
+        if (order.customerPhone() != null) html.append("<div><b>الجوال</b><span>")
+                .append(DocumentTemplateV1.ltr(order.customerPhone())).append("</span></div>");
+        if (order.buyerVatNumber() != null) html.append("<div><b>الرقم الضريبي</b><span>")
+                .append(DocumentTemplateV1.ltr(order.buyerVatNumber())).append("</span></div>");
+        if (order.buyerAddress() != null) html.append("<div><b>العنوان</b><span>")
+                .append(DocumentTemplateV1.escape(order.buyerAddress())).append("</span></div>");
+        if (order.buyerIdType() != null && order.buyerIdNumber() != null) {
+            html.append("<div><b>تعريف المشتري (")
+                    .append(DocumentTemplateV1.escape(order.buyerIdType()))
+                    .append(")</b><span>")
+                    .append(DocumentTemplateV1.ltr(order.buyerIdNumber()))
+                    .append("</span></div>");
+        }
+        html.append("</div></section>");
+        html.append("<section class=\"items\" aria-label=\"بنود ").append(definiteTitle)
+                .append("\"><h2>البنود</h2><table><thead>")
+                .append("<tr class=\"repeat-identity\"><th colspan=\"7\">")
+                .append(title).append(" ")
                 .append(DocumentTemplateV1.ltr(number)).append(" <span>|</span> طلب ")
                 .append(DocumentTemplateV1.ltr(order.orderNumber())).append(" <span>|</span> ")
                 .append(DocumentTemplateV1.escape(company.legalName()))
@@ -67,11 +116,14 @@ final class InvoiceTemplateV2 {
                     .append("</td><td>").append(DocumentTemplateV1.money(line.grossAfterDiscount().asJson()))
                     .append("</td></tr>");
         }
-        html.append("</tbody></table></section><section class=\"final-summary\">"
-                + "<div class=\"summary-identity\">فاتورة ")
+        html.append("</tbody></table></section><section class=\"final-summary")
+                .append(extraMarkup.isBlank() ? "" : " with-qr")
+                .append("\">"
+                + "<div class=\"summary-identity\">").append(title).append(" ")
                 .append(DocumentTemplateV1.ltr(number)).append(" <span>|</span> طلب ")
                 .append(DocumentTemplateV1.ltr(order.orderNumber()))
-                .append("</div><div class=\"totals\" aria-label=\"إجماليات الفاتورة\">")
+                .append("</div><div class=\"totals\" aria-label=\"إجماليات ")
+                .append(definiteTitle).append("\">")
                 .append("<div><span>قبل الخصم</span><b>")
                 .append(DocumentTemplateV1.money(order.totalBeforeDiscount().asJson()))
                 .append("</b></div><div><span>الخصم</span><b>")
@@ -82,8 +134,8 @@ final class InvoiceTemplateV2 {
                 .append(DocumentTemplateV1.money(order.vatAmount().asJson()))
                 .append("</b></div><div class=\"grand\"><span>الإجمالي</span><b>")
                 .append(DocumentTemplateV1.money(order.grossTotal().asJson()))
-                .append("</b></div></div><footer>")
-                .append(LEGAL_FOOTER).append("</footer></section></main>")
+                .append("</b></div></div>").append(extraMarkup).append("<footer>")
+                .append(footer).append("</footer></section></main>")
                 .append(DocumentTemplateV1.close());
         return html.toString();
     }

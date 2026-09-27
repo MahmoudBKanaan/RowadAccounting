@@ -28,6 +28,7 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -137,6 +138,12 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiError> forbidden(Exception ex, HttpServletRequest request) {
         return error(HttpStatus.FORBIDDEN, "FORBIDDEN", "ليست لديك صلاحية لهذه العملية.",
                 Map.of(), request);
+    }
+
+    @ExceptionHandler(AsyncRequestNotUsableException.class)
+    public void disconnected() {
+        // MVC already owns completion after an SSE client disconnects. The
+        // response is committed, so there is no JSON error body to write.
     }
 
     @ExceptionHandler(Exception.class)

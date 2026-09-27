@@ -9,13 +9,18 @@ public final class OperationsStatusService {
     private final HealthService health;
     private final StorageCapacityService storage;
     private final BackupStatusManifest backup;
+    private final BackupDiskStatusReader backupDisk;
+    private final BackupCommandService commands;
     private final HostStatusReader host;
 
     public OperationsStatusService(HealthService health, StorageCapacityService storage,
-            BackupStatusManifest backup, HostStatusReader host) {
+            BackupStatusManifest backup, BackupDiskStatusReader backupDisk,
+            BackupCommandService commands, HostStatusReader host) {
         this.health = health;
         this.storage = storage;
         this.backup = backup;
+        this.backupDisk = backupDisk;
+        this.commands = commands;
         this.host = host;
     }
 
@@ -26,6 +31,7 @@ public final class OperationsStatusService {
     public record Status(Instant observedAtUtc, String appReadiness, String database,
             String migrations, String maintenancePhase, boolean maintenanceBlocked,
             ClockMonitor.Observation clock, Disk disk, BackupStatusManifest.Status backup,
+            BackupDiskStatusReader.Status backupDisk, BackupCommandService.Status command,
             HostStatusReader.Status host) {}
 
     public Status read() {
@@ -40,6 +46,16 @@ public final class OperationsStatusService {
                         budget.hostReserveBytes(), budget.backupForecastBytes(),
                         budget.databaseBudgetBytes(), space.level().name(), space.messageAr(),
                         space.uploadTotalBytes(), space.uploadUsableBytes()),
-                backup.read(), host.read());
+                backup.read(), backupDisk.read(), commands.read(), host.read());
+    }
+
+    public BackupCommandService.Status requestBackup() { return commands.request("BACKUP"); }
+
+    public BackupCommandService.Status requestRestoreVerification() {
+        if (backup.read().lastSuccessfulAtUtc() == null) {
+            throw BusinessRuleException.conflict("NO_VERIFIED_BACKUP",
+                    "لا توجد نسخة احتياطية مكتملة للتحقق من استعادتها.");
+        }
+        return commands.request("RESTORE_VERIFY");
     }
 }

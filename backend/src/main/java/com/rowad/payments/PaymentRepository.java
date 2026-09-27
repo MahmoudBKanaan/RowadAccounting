@@ -26,7 +26,8 @@ public class PaymentRepository {
     LockedOrder lock(UUID orderId) {
         List<LockedHeader> rows = jdbc.query("SELECT o.id,o.number_value,o.created_by,"
                 + "creator.display_name AS creator_name,o.created_at,o.customer_name,"
-                + "o.customer_phone,o.buyer_vat_number,o.buyer_address,o.status,o.invoice_id,"
+                + "o.customer_phone,o.buyer_vat_number,o.buyer_address,o.billing_type,"
+                + "o.buyer_id_type,o.buyer_id_number,o.status,o.invoice_id,"
                 + "o.version,o.total_before_discount,"
                 + "o.discount_amount,o.net_amount,o.vat_amount,o.gross_total "
                 + "FROM sales_order o JOIN app_user creator ON creator.id=o.created_by "
@@ -44,13 +45,16 @@ public class PaymentRepository {
                 + "category_code_snapshot,category_name_snapshot,kind_snapshot,name_snapshot,"
                 + "unit_snapshot,quantity,note,catalog_price_gross_snapshot,"
                 + "applied_unit_price_gross,gross_before_discount,discount_amount,"
-                + "net_amount,vat_amount,gross_after_discount,vat_rate_pct FROM order_line "
+                + "net_amount,vat_amount,gross_after_discount,vat_rate_pct,item_count,"
+                + "length_cm,width_cm,selected_option_labels,line_discount_pct,"
+                + "manual_price_used FROM order_line "
                 + "WHERE order_id=? ORDER BY position", this::line, orderId);
         OrderDocumentInput document = new OrderDocumentInput(h.id(),
                 String.format(Locale.ROOT, "%08d", h.numberValue()), h.creatorName(),
                 h.createdAt(), h.customerName(), h.customerPhone(), h.buyerVatNumber(),
                 h.buyerAddress(), lines, h.totalBeforeDiscount(), h.discountAmount(),
-                h.netAmount(), h.vatAmount(), h.grossTotal());
+                h.netAmount(), h.vatAmount(), h.grossTotal(), h.billingType(),
+                h.buyerIdType(), h.buyerIdNumber());
         return new LockedOrder(h.id(), h.creatorId(), h.status(), h.invoiceId(),
                 invoiceNumber, h.version(), document);
     }
@@ -83,7 +87,8 @@ public class PaymentRepository {
 
     private record LockedHeader(UUID id, long numberValue, UUID creatorId,
             String creatorName, Instant createdAt, String customerName, String customerPhone,
-            String buyerVatNumber, String buyerAddress, String status, UUID invoiceId,
+            String buyerVatNumber, String buyerAddress, String billingType,
+            String buyerIdType, String buyerIdNumber, String status, UUID invoiceId,
             long version, MoneyAmount totalBeforeDiscount,
             MoneyAmount discountAmount, MoneyAmount netAmount, MoneyAmount vatAmount,
             MoneyAmount grossTotal) {}
@@ -93,7 +98,9 @@ public class PaymentRepository {
                 rs.getObject("created_by", UUID.class), rs.getString("creator_name"),
                 rs.getTimestamp("created_at").toInstant(), rs.getString("customer_name"),
                 rs.getString("customer_phone"), rs.getString("buyer_vat_number"),
-                rs.getString("buyer_address"), rs.getString("status"),
+                rs.getString("buyer_address"), rs.getString("billing_type"),
+                rs.getString("buyer_id_type"), rs.getString("buyer_id_number"),
+                rs.getString("status"),
                 rs.getObject("invoice_id", UUID.class), rs.getLong("version"),
                 money(rs, "total_before_discount"),
                 money(rs, "discount_amount"), money(rs, "net_amount"),
@@ -106,11 +113,34 @@ public class PaymentRepository {
                 rs.getString("category_code_snapshot"), rs.getString("category_name_snapshot"),
                 rs.getString("kind_snapshot"), rs.getString("name_snapshot"),
                 rs.getString("unit_snapshot"), new QuantityAmount(rs.getBigDecimal("quantity")),
-                rs.getString("note"), money(rs, "catalog_price_gross_snapshot"),
+                documentNote(rs), money(rs, "catalog_price_gross_snapshot"),
                 money(rs, "applied_unit_price_gross"), money(rs, "gross_before_discount"),
                 money(rs, "discount_amount"), money(rs, "net_amount"),
                 money(rs, "vat_amount"), money(rs, "gross_after_discount"),
                 rs.getInt("vat_rate_pct"));
+    }
+
+    private static String documentNote(ResultSet rs) throws SQLException {
+        StringBuilder note = new StringBuilder();
+        if (rs.getString("note") != null) note.append(rs.getString("note"));
+        String options = rs.getString("selected_option_labels");
+        if (options != null && !options.isBlank()) append(note, "المواصفات: " + options);
+        if (rs.getBigDecimal("length_cm") != null) {
+            String measures = "العدد: " + rs.getInt("item_count") + "، الطول: "
+                    + rs.getBigDecimal("length_cm").toPlainString() + " سم";
+            if (rs.getBigDecimal("width_cm") != null)
+                measures += "، العرض: " + rs.getBigDecimal("width_cm").toPlainString() + " سم";
+            append(note, measures);
+        }
+        if (rs.getInt("line_discount_pct") > 0)
+            append(note, "خصم البند: " + rs.getInt("line_discount_pct") + "٪");
+        if (rs.getBoolean("manual_price_used")) append(note, "سعر يدوي — مراجعة المدير");
+        return note.isEmpty() ? null : note.toString();
+    }
+
+    private static void append(StringBuilder note, String value) {
+        if (!note.isEmpty()) note.append("؛ ");
+        note.append(value);
     }
 
     private static MoneyAmount money(ResultSet rs, String column) throws SQLException {

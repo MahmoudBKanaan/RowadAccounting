@@ -147,27 +147,28 @@ test("six real sessions preserve the KB grant union and protected role boundary"
         await expect(page.getByRole("heading", { name: "حالة النظام والنسخ الاحتياطي" }))
           .toBeVisible();
         await page.goto(`${service.origin}/catalog`);
-        await expect(page.getByText("إدارة الكتالوج غير متاحة حالياً")).toBeVisible();
-        await expect(page.getByRole("button", { name: "إضافة صنف" })).toBeDisabled();
+        await expect(page.getByRole("heading", { name: "المنتجات والخدمات" })).toBeVisible();
+        await expect(page.getByRole("button", { name: "إضافة صنف" })).toBeEnabled();
         expect(await page.evaluate(async () => (await fetch(
-          "/api/v1/catalog/items?status=all", { credentials: "same-origin" })).status)).toBe(403);
+          "/api/v1/catalog/items?status=all", { credentials: "same-origin" })).status)).toBe(200);
         const settingsAccess = await page.evaluate(async () => {
           const read = await fetch("/api/v1/admin/company", { credentials: "same-origin" });
+          const settings = await read.json();
           const { token } = await (await fetch("/api/v1/auth/csrf",
             { credentials: "same-origin" })).json();
           const update = await fetch("/api/v1/admin/company", {
             method: "PUT", credentials: "same-origin",
             headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token,
-              "If-Match": '"0"' },
-            body: JSON.stringify({ legalName: "شركة رواد التقدم للدعاية و الإعلان",
-              commercialRegistration: "1009047542", vatRegistration: "312329387200003",
-              address: "الرياض, صاحية اللبن, شارع حائل, ١٣٧٦٢" }),
+              "If-Match": `"${settings.version}"` },
+            body: JSON.stringify({ legalName: "", commercialRegistration: settings.commercialRegistration,
+              vatRegistration: settings.vatRegistration, address: settings.address,
+              phone: settings.phone, email: settings.email, website: settings.website }),
           });
           return { read: read.status, update: update.status };
         });
-        expect(settingsAccess).toEqual({ read: 403, update: 403 });
+        expect(settingsAccess).toEqual({ read: 200, update: 422 });
         await page.goto(`${service.origin}/admin/company`);
-        await expect(page.getByText("إعدادات الشركة غير متاحة حالياً")).toBeVisible();
+        await expect(page.getByRole("heading", { name: "تعديل بيانات الشركة" })).toBeVisible();
         const logoAccess = await page.evaluate(async () => {
           const id = "00000000-0000-4000-8000-000000000001";
           const read = await fetch(`/api/v1/admin/brand-assets/${id}`,
@@ -181,7 +182,7 @@ test("six real sessions preserve the KB grant union and protected role boundary"
           });
           return { read: read.status, upload: upload.status };
         });
-        expect(logoAccess).toEqual({ read: 403, upload: 403 });
+        expect(logoAccess).toEqual({ read: 404, upload: 422 });
       }
     }
 

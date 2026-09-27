@@ -43,7 +43,11 @@ export function RefundDialog({ order, writable, onRefresh }: {
     } finally { setBusy(false); }
   }
 
-  return <section aria-label="تأكيد الاسترداد" className="order-actions__refund">
+  return <section id="order-refund-action" aria-label="تأكيد الاسترداد" className="order-actions__refund">
+    <div className="order-detail__action-heading">
+      <span className="order-detail__action-icon order-detail__action-icon--amber" aria-hidden="true">↶</span>
+      <div><h2>الاسترداد</h2><p>تسجيل الاسترداد الكامل للطلب المدفوع</p></div>
+    </div>
     {order.status === "PAID" && state?.kind !== "uncertain"
       && state?.kind !== "confirmed" && <button type="button" disabled={!writable || busy
         || state?.kind === "conflict" || state?.kind === "rejected"}
@@ -66,7 +70,7 @@ export function RefundDialog({ order, writable, onRefresh }: {
       <p>طلب رقم <OrderNumber value={order.number} />. المبلغ الكامل للسداد الأصلي:
         {" "}<strong><SarAmount value={order.payment?.grossAmount ?? order.grossTotal} /></strong>.</p>
       <p>يسجل هذا الإجراء استرداد المبلغ كاملاً بعد تنفيذه خارج النظام. سيبقى الطلب
-        وسند القبض والفاتورة محفوظين، ولا توجد عملية عكس للاسترداد هنا.</p>
+        والإيصال والفاتورة محفوظين، ولا توجد عملية عكس للاسترداد هنا.</p>
       <TextAreaField label="ملاحظة الاسترداد" optional value={note}
         onChange={changeNote} maxLength={1000} disabled={busy || state?.kind === "uncertain"
           || state?.kind === "confirmed" || state?.kind === "conflict"} />

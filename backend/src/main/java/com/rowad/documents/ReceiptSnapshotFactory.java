@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/** Captures the full manual payment; later invoice issuance cannot rewrite this receipt. */
+/** Captures the full manual payment as an immutable receipt snapshot. */
 @Component
 public final class ReceiptSnapshotFactory {
     public record Input(CompanySnapshotInput company, OrderDocumentInput order,
@@ -35,7 +35,7 @@ public final class ReceiptSnapshotFactory {
                 || !input.order().grossTotal().equals(input.paidGross())) {
             throw new IllegalArgumentException("Receipt must match the full recorded payment");
         }
-        String version = ReceiptTemplateV2.VERSION;
+        String version = TaxInvoicePreviewTemplateV2.VERSION;
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("schemaVersion", 1);
         payload.put("documentType", "RECEIPT");
@@ -55,7 +55,7 @@ public final class ReceiptSnapshotFactory {
         payload.put("assets", DocumentSnapshotContent.assets(input.company(),
                 input.logo(), version));
 
-        String html = ReceiptTemplateV2.render(input);
+        String html = TaxInvoicePreviewTemplateV2.render(input);
         return new DocumentSnapshot(payload, html, version,
                 input.company().logoAssetId(), input.company().logoVersion());
     }

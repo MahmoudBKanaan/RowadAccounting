@@ -1,4 +1,5 @@
-/* KB §12.2 approximate UI-only colors. These are not official logo color codes. */
+/* KB §12.2 UI-only colors. Gradient stops below are sampled from the supplied
+   violet/blue/cyan artwork; they are not an official logo color specification. */
 :root {
   --ui-indigo: #21194d;
   --ui-turquoise: #4be0cf;
@@ -11,6 +12,12 @@
   --ui-sidebar-muted: #b9b4d5;
   --ui-sidebar-active: #493f73;
   --ui-focus: #4be0cf;
+  --brand-violet: #aa42fc;
+  --brand-blue: #61a5fc;
+  --brand-cyan: #37d7ee;
+  --brand-violet-deep: #45216d;
+  --brand-blue-deep: #30548f;
+  --brand-cyan-deep: #146674;
 }
 
 @font-face {

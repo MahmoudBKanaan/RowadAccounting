@@ -278,7 +278,8 @@ if ($backupRoot -match '(?i)onedrive' -or (Test-Path -LiteralPath $backupRoot -P
     throw 'Desktop backup root is not a local directory.'
 }
 $hostDirectories = @('uploads','uploads\multipart-temp','reports-temp','config','secrets',
-    'secrets\tls-server','secrets\bootstrap','logs','status','runs','backup-staging')
+    'secrets\tls-server','secrets\bootstrap','logs','status','runs','backup-staging',
+    'backup-commands')
 foreach ($sub in $hostDirectories) {
     $path = Join-Path $hostRoot $sub
     if (Test-Path -LiteralPath $path) { Assert-ProtectedDirectory $path }
@@ -384,6 +385,7 @@ $composeEnv = @(
     "ROWAD_SECRET_ROOT=$(& $slash (Join-Path $hostRoot 'secrets'))",
     "ROWAD_HOST_LOG_ROOT=$(& $slash (Join-Path $hostRoot 'logs'))",
     "ROWAD_HOST_STATUS_ROOT=$(& $slash (Join-Path $hostRoot 'status'))",
+    "ROWAD_HOST_BACKUP_COMMAND_ROOT=$(& $slash (Join-Path $hostRoot 'backup-commands'))",
     "ROWAD_APP_ENV_FILE=$(& $slash $appEnv)"
 ) -join "`n"
 New-ProtectedText (Join-Path $deployRoot 'production.env') ($composeEnv + "`n")

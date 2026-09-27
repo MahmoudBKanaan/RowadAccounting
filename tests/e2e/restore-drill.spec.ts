@@ -112,14 +112,16 @@ test("restored copy passes complete Arabic business smoke workflow", async ({ br
     };
     evidence.existing = existing;
 
+    await technician.getByRole("link", { name: "حسابي" }).click();
     await technician.getByRole("button", { name: "تفعيل التنبيهات الصوتية" }).click();
-    await expect(technician.getByRole("button", { name: "التنبيهات الصوتية مفعّلة" }))
+    await expect(technician.getByRole("button", { name: "إيقاف التنبيهات الصوتية" }))
       .toHaveAttribute("aria-pressed", "true");
     await technician.getByRole("button", { name: "تجربة الصوت" }).click();
     evidence.soundActivation = "manual-click-activated; audible output depends on browser/device";
 
     const order = await command(employee, "/api/v1/orders", "POST", {
       customerName: "عميل تجربة الاستعادة", pricingMode: "CATALOG", discountPercent: 0,
+      customerPhone: "0512345678",
       items: [{ catalogItemId: "00000000-0000-4000-8900-000000000005",
         catalogVersion: 0, quantity: "1.000" }],
     });
@@ -176,9 +178,20 @@ test("restored copy passes complete Arabic business smoke workflow", async ({ br
     const uploaded = await uploadDesign();
     expect(uploaded.status, JSON.stringify(uploaded.body)).toBe(201);
     const makeTask = async (title: string, attachments: unknown[]) => {
+      const source = await command(employee, "/api/v1/orders", "POST", {
+        customerName: `عميل ${title}`, customerPhone: "0512345678",
+        pricingMode: "CATALOG", discountPercent: 0,
+        items: [{ catalogItemId: "00000000-0000-4000-8900-000000000005",
+          catalogVersion: 0, quantity: "1.000" }],
+      });
+      expect(source.status, JSON.stringify(source.body)).toBe(201);
+      const taskOrderId = (source.body as { id: string }).id;
+      const taskOrder = await employee.evaluate(async (id) =>
+        (await (await fetch(`/api/v1/orders/${id}`)).json()), taskOrderId);
       const result = await command(employee, "/api/v1/tasks", "POST", {
         title, description: "تجربة استعادة", conditions: null,
-        applicationOptions: [], attachments,
+        applicationOptions: [], attachments, orderId: taskOrderId,
+        orderLineIds: [taskOrder.lines[0].id], deliveryHours: 24,
       });
       expect(result.status, JSON.stringify(result.body)).toBe(201);
       return (result.body as { id: string }).id;

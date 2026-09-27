@@ -4,10 +4,11 @@ import com.rowad.identity.AuthorizationPolicy;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** One authenticated read-only status route; no host-control routes. */
+/** Manager-only status and finite host backup commands. */
 @RestController
 @RequestMapping("/api/v1/admin/operations")
 public final class OperationsController {
@@ -23,5 +24,19 @@ public final class OperationsController {
     public ResponseEntity<OperationsStatusService.Status> get() {
         authorization.requireProtectedManagerGrant(authorization.currentActor(), "operations.read");
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(status.read());
+    }
+
+    @PostMapping("/backup")
+    public ResponseEntity<BackupCommandService.Status> backup() {
+        authorization.requireProtectedManagerGrant(authorization.currentActor(), "operations.read");
+        return ResponseEntity.accepted().cacheControl(CacheControl.noStore())
+                .body(status.requestBackup());
+    }
+
+    @PostMapping("/restore-verify")
+    public ResponseEntity<BackupCommandService.Status> restoreVerify() {
+        authorization.requireProtectedManagerGrant(authorization.currentActor(), "operations.read");
+        return ResponseEntity.accepted().cacheControl(CacheControl.noStore())
+                .body(status.requestRestoreVerification());
     }
 }

@@ -10,6 +10,7 @@ import com.rowad.shared.validation.OrderListQuery;
 import com.rowad.shared.validation.PageQuery;
 import com.rowad.tasks.TaskPolicy;
 import com.rowad.tasks.TaskStatus;
+import com.rowad.tasks.files.TaskItemFilename;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.jdbc.core.RowMapper;
@@ -124,7 +125,8 @@ public class ScopedReadService {
     }
 
     public record FileReference(UUID fileId, UUID taskId, UUID storageKey,
-            String originalName, long byteSize, String mimeClassification, String sha256) {}
+            String originalName, String downloadName, long byteSize,
+            String mimeClassification, String sha256) {}
 
     /** File IDs are opaque; every lookup joins its parent and applies task read scope in SQL. */
     public FileReference taskFile(UUID fileId) {
@@ -140,15 +142,23 @@ public class ScopedReadService {
         ReadScope scope = authorization.taskReadScope(actor);
         List<FileReference> found = sql.query(
                 "SELECT f.id, t.id AS task_id, f.storage_key, f.original_name, f.byte_size, "
-                + "f.mime_classification, f.sha256 "
+                + "f.mime_classification, f.sha256, a.order_line_id, "
+                + "l.name_snapshot, l.width_cm, l.length_cm "
                 + "FROM task_attachment a JOIN production_task t ON t.id = a.task_id "
                 + "JOIN file_object f ON f.id = a.file_id "
+                + "LEFT JOIN order_line l ON l.id = a.order_line_id "
                 + "WHERE f.id = :fileId" + (taskId == null ? "" : " AND t.id = :taskId")
                 + predicate(scope, "t") + " ORDER BY t.id LIMIT 1",
                 actorParams(actor).addValue("taskId", taskId).addValue("fileId", fileId),
                 (row, index) -> new FileReference(row.getObject("id", UUID.class),
                         row.getObject("task_id", UUID.class), row.getObject("storage_key", UUID.class),
-                        row.getString("original_name"), row.getLong("byte_size"),
+                        row.getString("original_name"), row.getObject("order_line_id") == null
+                                ? row.getString("original_name")
+                                : TaskItemFilename.forItem(row.getString("name_snapshot"),
+                                        row.getBigDecimal("width_cm"),
+                                        row.getBigDecimal("length_cm"),
+                                        row.getString("original_name")),
+                        row.getLong("byte_size"),
                         row.getString("mime_classification"), row.getString("sha256")));
         if (found.isEmpty()) throw inaccessible();
         return found.getFirst();

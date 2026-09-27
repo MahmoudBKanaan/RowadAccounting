@@ -70,7 +70,12 @@ export function CompanyLogoEditor({ settings }: { settings: CompanySettings }) {
     {settings.logoAssetId ? <div className="company-logo__frame">
       {preview ? <img src={preview} alt="الشعار النشط المعتمد للشركة" />
         : <p role="status">جارٍ تحميل الشعار…</p>}
-    </div> : <p>لم يُعتمد شعار جديد في النظام بعد.</p>}
+    </div> : <div className="company-logo__empty">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 2v14h16V5H4Zm3 11 3-4 2 2 3-4 3 6H7Zm1-8a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z" />
+      </svg>
+      <p>لم يُعتمد شعار جديد في النظام بعد.</p>
+    </div>}
     {previewError && <p className="company-error" role="alert">{previewError}</p>}
     {settings.logoAssetId && <p>نسخة الشعار النشط: {settings.logoVersion}</p>}
     <p className="company-hint">عرض الشعار الكامل لا يقل عن ١٢٠ بكسل على الشاشة.

@@ -65,7 +65,7 @@ class OrderLifecycleITTests {
         assertEquals("211.30", preview.netAmount().asJson());
         assertEquals("31.70", preview.vatAmount().asJson());
 
-        var created = orders.create(new OrderCreateRequestDto(null, null, null, null,
+        var created = orders.create(new OrderCreateRequestDto("عميل دورة اختبار", "0512345678", null, null,
                 "CATALOG", 10, List.of(itemRequest(firstItem, "2.000"),
                 itemRequest(secondItem, "0.500"))), "lifecycle-" + UUID.randomUUID());
         JsonNode response = json.readTree(created.bodyJson());
@@ -82,8 +82,8 @@ class OrderLifecycleITTests {
                 + "WHERE table_name='sales_order' AND column_name='task_id'", Long.class));
 
         var saved = queries.detail(created.resourceId());
-        assertNull(saved.customerName());
-        assertNull(saved.customerPhone());
+        assertEquals("عميل دورة اختبار", saved.customerName());
+        assertEquals("0512345678", saved.customerPhone());
         assertEquals(preview.grossTotal(), saved.grossTotal());
         assertEquals(preview.netAmount(), saved.netAmount());
         assertEquals(preview.vatAmount(), saved.vatAmount());
@@ -108,13 +108,15 @@ class OrderLifecycleITTests {
                 BigDecimal.class, saved.id()));
     }
 
-    @Test void optionalWhitespaceAndPersianDigitsNormalizeAtSave() {
-        var blank = orders.create(new OrderCreateRequestDto("   ", null, null, null,
-                "CATALOG", 0, List.of(itemRequest(firstItem, "1.000"))),
-                "blank-" + UUID.randomUUID());
-        var blankSaved = queries.detail(blank.resourceId());
-        assertNull(blankSaved.customerName());
-        assertNull(blankSaved.customerPhone());
+    @Test void missingCustomerDetailsAreRejectedAndPersianDigitsNormalizeAtSave() {
+        assertThrows(com.rowad.operations.BusinessRuleException.class,
+                () -> orders.create(new OrderCreateRequestDto("   ", "0512345678", null, null,
+                        "CATALOG", 0, List.of(itemRequest(firstItem, "1.000"))),
+                        "blank-name-" + UUID.randomUUID()));
+        assertThrows(com.rowad.operations.BusinessRuleException.class,
+                () -> orders.create(new OrderCreateRequestDto("عميل", null, null, null,
+                        "CATALOG", 0, List.of(itemRequest(firstItem, "1.000"))),
+                        "blank-phone-" + UUID.randomUUID()));
         var persian = orders.create(new OrderCreateRequestDto("عميل", "۰۵۱۲۳۴۵۶۷۸", null, null,
                 "CATALOG", 0, List.of(itemRequest(firstItem, "1.000"))),
                 "persian-" + UUID.randomUUID());
@@ -150,7 +152,7 @@ class OrderLifecycleITTests {
     }
 
     private OrderCreateRequestDto simple() {
-        return new OrderCreateRequestDto(null, null, null, null,
+        return new OrderCreateRequestDto("عميل دورة اختبار", "0512345678", null, null,
                 "CATALOG", 0, List.of(itemRequest(firstItem, "1.000")));
     }
 

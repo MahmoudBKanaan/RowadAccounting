@@ -67,7 +67,7 @@ The KB's stated limits remain unchanged: task title 1-200, description up to 5,0
 ### I003 - Username normalization
 
 1. Trim Unicode whitespace, normalize Arabic-Indic and Persian digits to ASCII, apply Unicode NFKC, and lowercase with `Locale.ROOT`.
-2. Allow Unicode letters, Unicode decimal digits, `.`, `_` and `-` only. The first and last character must be a letter or digit. Reject control/format characters, bidi overrides and whitespace inside the normalized username.
+2. Allow Unicode letters, Unicode decimal digits, `.`, `_` and `-`; also allow a single `@` in an email-shaped login name with a dotted domain. The first and last character must be a letter or digit. Reject control/format characters, bidi overrides and whitespace inside the normalized username.
 3. Validate the 3-64-code-point limit after normalization and enforce database uniqueness on `normalized_username`.
 4. Preserve the originally accepted username separately for display. Authentication and uniqueness use only the normalized value.
 
@@ -727,6 +727,8 @@ The KB's stated limits remain unchanged: task title 1-200, description up to 5,0
 
 ### I033 - Catalog route staging while authorization conflict remains open
 
+This staging gate was superseded by owner decision 00.05 on 24 September 2026; the routes now require the explicit `catalog.manage` grant.
+
 - This is an implementation staging choice, **not** a project-owner decision
   about management. `GET /catalog/items` exposes only active,
   positively priced items in active categories to authenticated order creators,
@@ -807,16 +809,16 @@ The KB's stated limits remain unchanged: task title 1-200, description up to 5,0
   version. Issued-document JSON/HTML/PDF rendering must use only its stored
   snapshot, never a join to current settings. The real issue commands and
   renderers are not yet built; a disposable fixture verifies the boundary.
-- Production GET/PUT `/api/v1/admin/company` remain 403 through
-  `CompanySettingsAccess` until the 00.02 settings delegation rule is chosen.
+- Production GET/PUT `/api/v1/admin/company` require the current
+  `settings.manage` grant under owner decision 00.07. The version and
+  future-document snapshot rules above still apply.
 
 ### I037 - Approved versioned logo intake (07.05)
 
-- This is a technical safety default, **not** an approval of artwork or a
-  decision on 00.02 settings delegation. Production logo administration uses
-  the same fail-closed `CompanySettingsAccess` gate as company settings.
-  An authenticated principal cannot activate a logo until the project owner
-  decides that gate and the exact exported artwork is approved separately.
+- This is a technical safety default, **not** an approval of artwork.
+  Production logo administration uses the same `settings.manage` grant as
+  company settings under owner decision 00.07. An authenticated principal
+  cannot activate a logo until its exact exported artwork is approved separately.
 - Intake accepts only static PNG, at most 2,000,000 bytes, 32–4096 pixels
   per dimension and at most 16,000,000 pixels, with 8-bit RGB, indexed or
   RGBA encoding. The server validates PNG chunk types/order, CRC, decoded
@@ -1454,7 +1456,7 @@ The KB's stated limits remain unchanged: task title 1-200, description up to 5,0
 
 ### I071 - Connected task queue and execution UI (13.06)
 
-- The task queue opens on `CREATED` and exposes the four KB state tabs. Search/page/size/status live in the URL and are sent only to the scoped backend list; the `myInProgress` checkbox is shown on the InProgress tab to accounts with `tasks.start`. This tab/filter presentation is an implementation choice, not a new task visibility rule. The backend remains the authority for own/all scope and assignment.
+- The task queue opens on all states, represented by an omitted status query parameter. A collapsed filter card contains search and five status choices; `myInProgress` appears on InProgress for accounts with `tasks.start`. Search/page/size/status live in the URL and are sent only to the scoped backend list. This filter presentation is not a new task visibility rule. The backend remains the authority for own/all scope and assignment.
 - Task detail renders saved Arabic specification, assignee/times, snapshotted option labels and protected attachment endpoints. START/COMPLETE/FAIL controls are shown only when the detail API marks the corresponding action permitted. The client still sends an idempotency key and treats an uncertain response as unresolved; a visible same-key reconciliation is offered. The server independently rechecks grant, assignee and lifecycle on every attempt.
 - Completion/failure use the existing focus-managed Arabic confirmation dialog, with a required failure reason and explicit finality text. The screen offers no order selector, payment prerequisite, task reassignment or post-start proof-upload affordance. UI display checks cannot substitute for the backend permission tests.
 
@@ -1478,7 +1480,7 @@ The KB's stated limits remain unchanged: task title 1-200, description up to 5,0
 ### I075 - Permission-scoped live query refresh (14.03)
 
 - An owner-tagged order/task event is now deliverable to the recorded creator with the corresponding own-read grant **or** to an active account with the current `orders.read.all`/`tasks.read.all` grant. User- and role-targeted scopes remain targeted. Deleted-aggregate notices use only the immutable event owner for own-read and the current all-read grant for other recipients; no deleted commercial data is sent. This is delivery routing for already-readable records, not a new business permission or an edit-all rule. The existing separate technician-role task-create event remains for historical compatibility, so a tab may see two minimal hints for the same new task.
-- The React event provider treats a notice only as a reason to invalidate known cached API reads. Order changes refresh the current account's order lists and matching detail; `INVOICE_ISSUED` names an invoice rather than an order, so it refreshes permitted order details without deriving an order ID from the event. Financial changes also refresh existing document-render status only with a current document-print grant. Task changes refresh the current account's task lists and matching detail. Own-only detail caches are eligible only when their saved creator is the current account. Unknown query keys and unimplemented report/dashboard queries are not fetched; the 00.02 report-access conflict remains blocked.
+- The React event provider treats a notice only as a reason to invalidate known cached API reads. Order changes refresh the current account's order lists and matching detail; `INVOICE_ISSUED` names an invoice rather than an order, so it refreshes permitted order details without deriving an order ID from the event. Financial changes also refresh existing document-render status only with a current document-print grant. Task changes refresh the current account's task lists and matching detail. The dashboard is refreshed for an order or task event only when the current account may read that domain. Own-only detail caches are eligible only when their saved creator is the current account. Unknown query keys are not fetched.
 - Reconnect/retention gaps refetch only known queries permitted by current session grants. Login/logout/revocation clear cached sensitive state and event position. If another tab rotates the same-origin session to a different account, `/auth/me` detects the identity change, clears the old cache, command intents and event position, and rebinds the single event connection. Server APIs still enforce every read; client grants/event payloads are presentation and refresh hints only.
 
 ### I076 - Browser-activated local sound routing (14.04)
@@ -1490,16 +1492,26 @@ The KB's stated limits remain unchanged: task title 1-200, description up to 5,0
 
 ## Decision amendment register
 
-The project owner resolved report authorization and operations-status authorization on 23 September 2026. Other defaults and confirmed requirements remain unchanged.
+The project owner resolved report authorization and operations-status authorization on 23 September 2026, made customer details mandatory for orders and authorized catalog item creation from the frontend on 24 September 2026, and changed task linkage and company settings access on 26 September 2026. The amendments below govern those differences from the frozen knowledge base.
 
 | Decision ID | Date | Affected rule | Classification | Project-owner direction | Implementation/test impact |
 | --- | --- | --- | --- | --- | --- |
 | 00.02 | 2026-09-23 | KB §5.2 versus §§5.1, 13 and 15 report access | Owner resolution | Allow delegated grants: `reports.read` authorizes report queries/pages and `reports.export` authorizes export creation/download, without requiring manager-role membership. | Backend guards, report routes and negative-access tests use explicit grants; manager seed retains both grants. |
 | 00.03 | 2026-09-23 | KB §5.2 delegation versus §5.1 manager-only backup health | Owner resolution | GET `/admin/operations` and its page require protected system-manager membership **and** `operations.read`; a custom role with the grant alone is insufficient. | Backend checks both conditions before probing health or reading the status manifest; the frontend mirrors the guard; negative grant-only tests are required. |
+| 00.04 | 2026-09-24 | KB §6 order customer fields and AT04 | Owner change | Customer name and mobile are required to create an order and to save draft edits. Blank or missing values must be rejected. Existing historical orders remain readable. | Editor shows required fields; API DTO and service reject missing values; OpenAPI and AT04 checks follow this amended rule. |
+| 00.05 | 2026-09-24 | KB §5.2 versus §15 catalog administration | Owner resolution | Enable frontend catalog item management for accounts with the explicit `catalog.manage` grant. The seeded system manager has this grant, and a custom role may receive it under §5.2. | Backend management reads and commands require the live grant; order creators may still read only active priced items. Browser and backend tests cover creation, validation, delegation and order selection. |
+| 00.06 | 2026-09-26 | KB §10 and AT20 independent tasks | Owner change | Every new task selects one or more saved items from one order created by the task creator. Each order item can be used in a task creation once, even if the draft task is deleted. The task uses the saved order item's identity, quantity, specifications and amount. | Link and claim tables enforce ownership, one-order grouping, single use and order-line immutability. The task editor selects available lines; task/order details show the link. Technicians do not receive commercial amounts without an order-read grant. Historical standalone tasks remain readable. Integration and browser tests cover the new contract. |
+| 00.07 | 2026-09-26 | KB §5.2 versus §15 company settings administration | Owner resolution | Any authenticated account with the current `settings.manage` grant may read and update company settings and access approved logo assets, including a manager or a custom-role delegate. | Backend rechecks live grants on every company and logo request; the frontend route and navigation use the same grant. Existing version, snapshot and logo approval controls remain in force. |
+| 00.08 | 2026-09-26 | Main page and account settings | Owner change | Replace the welcome card with six selectable analytics from a set of 15. Each user sees only records they may currently read; own-read order/task grants count only records created by that user. Monthly sales count orders both created and paid from the first day of the current Riyadh month through now, excluding currently refunded orders. | Versioned per-user choices and scoped backend aggregates; permission loss removes unavailable metrics from the effective selection. Backend integration, API contract, frontend and browser tests cover the behavior. |
+| 00.09 | 2026-09-27 | Backup page storage figures | Owner clarification | Show the actual total capacity of the Windows partition containing the approved backup repository and the space available for a new backup. Keep the upload filesystem measurement separately identified. | A protected host measurement reports partition total/free and available space after configured reserve and shared-partition staging allowance. The manager page displays the source partition and freshness, and never substitutes upload capacity when the backup measurement is missing or stale. |
+| 00.10 | 2026-09-27 | KB §13 backup operations and D13 restore button | Owner change | Add manager Backup and Restore buttons. Restore first verifies the current published snapshot in isolation. Publish a new backup as current only after it completes and passes repository, complete restore, recovery file hashes, and a temporary isolated database restore with schema and core count checks; preserve the previous good copy on failure. | Protected manager routes queue only fixed host actions, CSRF and a single active slot. The approved scheduled host worker consumes requests. Retention keeps at least two recent production snapshots. A full database/app drill and any live cutover remain separate host procedures. Backend, browser, status, retention and disposable database restore tests cover the contract. |
+| 00.11 | 2026-09-27 | KB §8 documents on orders | Owner change | Offer an invoice before payment completion and an إيصال after payment completion. Remove سند القبض as a current user-facing document name. A new invoice cannot be issued after payment. | The order print selector follows financial state, issuance is checked again under the backend order lock, and new receipts use the versioned `receipt-v3` template headed إيصال. Existing immutable receipt snapshots and cached PDFs retain their original bytes for historical integrity. |
+| 00.12 | 2026-09-27 | KB §11.2 task item filenames | Owner change | Name every order-item-linked task file `itemName[-width][-length]`, omitting unavailable dimensions. | The backend derives the public task-detail/download name from the immutable saved order line and preserves the original extension. Uploaded original names and opaque storage keys remain intact; historical task-wide files without an item link retain their original names. Unit and database integration tests verify formatting, saved detail and protected download headers. |
 
 ## Open source conflicts
 
 These are not rule changes and must not be silently resolved:
 
 - Report authorization: resolved by project-owner decision 00.02 above. Explicit `reports.read` and `reports.export` grants may be delegated; granting one does not imply the other.
-- Catalog and company-settings authorization: KB §5.2 permits non-protected delegation while several §15 routes describe manager actions. Protected-membership guards must not be added or removed without a recorded decision. Operations status is resolved by 00.03 above. Refunds and user/role administration remain manager-protected as explicitly required.
+- Catalog authorization: resolved by project-owner decision 00.05 above. The explicit `catalog.manage` grant authorizes management; catalog history and pricing invariants still apply.
+- Company-settings authorization: resolved by project-owner decision 00.07 above. `settings.manage` alone authorizes current company settings and approved logo operations; it does not grant protected manager actions. Operations status is resolved by 00.03 above. Refunds and user/role administration remain manager-protected as explicitly required.

@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { startRealServiceOrigin } from "./fixtures/real-service.mjs";
+import { createOrderWithTaskLines } from "./fixtures/task-order.mjs";
 
 type Notice = { eventId: number; type: string; entityId: string; entityVersion: number };
 
@@ -27,6 +28,7 @@ async function command(page: Page, path: string, method: string, body?: unknown)
 }
 
 async function createTask(page: Page, title: string, beforeCreate?: () => void) {
+  const order = await createOrderWithTaskLines(page, 1);
   const uploaded = await page.evaluate(async () => {
     const { token } = await (await fetch("/api/v1/auth/csrf")).json();
     const form = new FormData();
@@ -40,6 +42,7 @@ async function createTask(page: Page, title: string, beforeCreate?: () => void) 
   beforeCreate?.();
   const created = await command(page, "/api/v1/tasks", "POST", {
     title, description: null, conditions: null, applicationOptions: [],
+    orderId: order.id, orderLineIds: [order.lines[0].id], deliveryHours: 24,
     attachments: [{ uploadId: uploaded.body.uploadId, kind: "DESIGN", position: 1 }],
   });
   expect(created.status, JSON.stringify(created.body)).toBe(201);
@@ -118,7 +121,7 @@ test("independent HTTPS clients see permitted task and financial transitions wit
     latencies.push({ event: "TASK_FAILED", ms: Date.now() - start });
 
     const created = await command(employee, "/api/v1/orders", "POST", {
-      customerName: `LAN event customer ${Date.now()}`, pricingMode: "CATALOG",
+      customerName: `LAN event customer ${Date.now()}`, customerPhone: "0512345678", pricingMode: "CATALOG",
       discountPercent: 0, items: [{
         catalogItemId: "00000000-0000-4000-8700-000000000001",
         catalogVersion: 0, quantity: "1.000",
@@ -238,7 +241,7 @@ test("backend loss during payment shows uncertainty and same-key retry resolves 
     const employee = await login(employeeContext, service.origin, "e2e_employee");
     const cashier = await login(cashierContext, service.origin, "e2e_cashier");
     const created = await command(employee, "/api/v1/orders", "POST", {
-      customerName: `Outage event ${Date.now()}`, pricingMode: "CATALOG",
+      customerName: `Outage event ${Date.now()}`, customerPhone: "0512345678", pricingMode: "CATALOG",
       discountPercent: 0, items: [{
         catalogItemId: "00000000-0000-4000-8700-000000000001",
         catalogVersion: 0, quantity: "1.000",

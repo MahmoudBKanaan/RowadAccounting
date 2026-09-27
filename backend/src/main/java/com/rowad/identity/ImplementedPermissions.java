@@ -8,7 +8,7 @@ public final class ImplementedPermissions {
 
     public static final Set<String> KEYS = Set.of(
             "orders.create", "orders.read.own", "orders.read.all", "orders.update.own",
-            "orders.delete.own", "invoices.issue.own", "invoices.issue.all",
+            "orders.delete.own", "orders.review", "invoices.issue.own", "invoices.issue.all",
             "documents.print.own", "documents.print.all", "payments.confirm",
             "refunds.confirm", "tasks.create", "tasks.read.own", "tasks.read.all",
             "tasks.update.own", "tasks.delete.own", "tasks.start",

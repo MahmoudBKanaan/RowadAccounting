@@ -19,7 +19,7 @@ public final class DiscountAllocator {
 
     public Allocation allocate(List<BigDecimal> lineGrosses, int discountPercent) {
         if (lineGrosses == null || lineGrosses.isEmpty()
-                || !List.of(0, 5, 10, 20).contains(discountPercent)) {
+                || !List.of(0, 5, 10).contains(discountPercent)) {
             throw new IllegalArgumentException("Invalid discount allocation input");
         }
         BigDecimal before = ZERO_MONEY;

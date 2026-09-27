@@ -4,9 +4,11 @@ export type TaskAttachmentView = {
   id: string;
   kind: "DESIGN" | "MOCKUP";
   originalName: string;
+  downloadName: string;
   byteSize: number;
   mimeClassification: string;
   position: number;
+  orderLineId: string | null;
 };
 
 function filePath(id: string, action: "download" | "thumbnail"): string {

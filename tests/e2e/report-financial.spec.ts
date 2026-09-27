@@ -41,6 +41,7 @@ test("financial reports show event actors separately from the order creator over
           credentials: "same-origin", headers: { "Content-Type": "application/json",
             "X-CSRF-TOKEN": token, "Idempotency-Key": crypto.randomUUID() },
           body: JSON.stringify({ customerName: "عميل تقارير مالية تجريبي",
+            customerPhone: "0512345678",
             pricingMode: "CATALOG", discountPercent: 0, items: [{
               catalogItemId: "00000000-0000-4000-8700-000000000001",
               catalogVersion: 0, quantity: "1.000" }] }) });

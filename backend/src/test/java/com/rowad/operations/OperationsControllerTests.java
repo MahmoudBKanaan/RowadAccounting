@@ -32,4 +32,15 @@ class OperationsControllerTests {
         assertTrue(response.getHeaders().getCacheControl().contains("no-store"));
         verify(status).read();
     }
+
+    @Test void commandsRequireProtectedManagerBeforeQueuing() {
+        AuthorizationPolicy.Actor actor = new AuthorizationPolicy.Actor(UUID.randomUUID(),
+                Set.of("operations.read"), false);
+        when(authorization.currentActor()).thenReturn(actor);
+        doThrow(new AccessDeniedException("denied")).when(authorization)
+                .requireProtectedManagerGrant(actor, "operations.read");
+        assertThrows(AccessDeniedException.class, controller::backup);
+        assertThrows(AccessDeniedException.class, controller::restoreVerify);
+        verifyNoInteractions(status);
+    }
 }

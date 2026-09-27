@@ -103,10 +103,29 @@ class OrderUpdateIntegrationTests {
                 + "entity_id=? AND event_type='ORDER_UPDATED'", Long.class, id));
     }
 
+    @Test void editCannotClearCustomerNameOrMobile() {
+        UUID id = create();
+        UUID line = queries.detail(id).lines().getFirst().id();
+        var valid = update(line, null, false, "1.000");
+        var withoutName = new OrderUpdateRequest(" ", valid.customerPhone(),
+                valid.buyerVatNumber(), valid.buyerAddress(), valid.pricingMode(),
+                valid.discountPercent(), valid.items());
+        var missingName = assertThrows(BusinessRuleException.class,
+                () -> orders.update(id, 0, withoutName));
+        assertEquals("BUYER_NAME_REQUIRED", missingName.code());
+        var withoutPhone = new OrderUpdateRequest(valid.customerName(), null,
+                valid.buyerVatNumber(), valid.buyerAddress(), valid.pricingMode(),
+                valid.discountPercent(), valid.items());
+        var missingPhone = assertThrows(BusinessRuleException.class,
+                () -> orders.update(id, 0, withoutPhone));
+        assertEquals("CUSTOMER_PHONE_REQUIRED", missingPhone.code());
+        assertEquals(0, queries.detail(id).version());
+    }
+
     @Test void addReorderAndRemoveLinesAtomicallyWithCatalogVersionCheck() {
         UUID id = create();
         UUID original = queries.detail(id).lines().getFirst().id();
-        var badNew = new OrderUpdateRequest("عميل", null, null, null, "CATALOG", 0,
+        var badNew = new OrderUpdateRequest("عميل", "0512345678", null, null, "CATALOG", 0,
                 List.of(new OrderUpdateRequest.Line(null, catalogItem, 99L,
                         new QuantityAmount(new BigDecimal("1.000")), null, null, false)));
         BusinessRuleException staleCatalog = assertThrows(BusinessRuleException.class,
@@ -114,7 +133,7 @@ class OrderUpdateIntegrationTests {
         assertEquals("CATALOG_PRICE_CHANGED", staleCatalog.code());
         assertEquals(0, queries.detail(id).version());
 
-        var addBeforeOld = new OrderUpdateRequest("عميل", null, null, null, "CATALOG", 0,
+        var addBeforeOld = new OrderUpdateRequest("عميل", "0512345678", null, null, "CATALOG", 0,
                 List.of(new OrderUpdateRequest.Line(null, catalogItem, 0L,
                                 new QuantityAmount(new BigDecimal("2.000")), "جديد", null, false),
                         new OrderUpdateRequest.Line(original, catalogItem, null,
@@ -126,7 +145,7 @@ class OrderUpdateIntegrationTests {
         assertEquals(original, lines.get(1).id());
         assertNotEquals(original, lines.getFirst().id());
 
-        orders.update(id, 1, new OrderUpdateRequest("عميل", null, null, null,
+        orders.update(id, 1, new OrderUpdateRequest("عميل", "0512345678", null, null,
                 "CATALOG", 0, List.of(new OrderUpdateRequest.Line(original, catalogItem,
                 null, new QuantityAmount(new BigDecimal("1.000")), null, null, false))));
         assertEquals(1, queries.detail(id).lines().size());
@@ -186,7 +205,7 @@ class OrderUpdateIntegrationTests {
     }
 
     private UUID create() {
-        var request = new OrderCreateRequestDto("عميل", null, null, null,
+        var request = new OrderCreateRequestDto("عميل", "0512345678", null, null,
                 "CATALOG", 0, List.of(new OrderItemRequestDto(catalogItem, 0L,
                 new QuantityAmount(new BigDecimal("1.000")), null, null)));
         return orders.create(request, "update-" + UUID.randomUUID()).resourceId();
@@ -194,7 +213,7 @@ class OrderUpdateIntegrationTests {
 
     private OrderUpdateRequest update(UUID savedLine, Long catalogVersion,
             boolean refresh, String quantity) {
-        return new OrderUpdateRequest("عميل معدل", null, null, null, "CATALOG", 0,
+        return new OrderUpdateRequest("عميل معدل", "0512345678", null, null, "CATALOG", 0,
                 List.of(new OrderUpdateRequest.Line(savedLine, catalogItem, catalogVersion,
                         new QuantityAmount(new BigDecimal(quantity)), "ملاحظة معدلة",
                         null, refresh)));

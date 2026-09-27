@@ -18,7 +18,8 @@ if ((Test-Path -LiteralPath $marker) -and (Get-Content -LiteralPath $marker -Raw
     throw 'Shape root has an unrecognized marker.'
 }
 if (-not (Test-Path -LiteralPath $marker)) { Set-Content -LiteralPath $marker 'ROWAD_DISPOSABLE_SHAPE_V1' }
-foreach ($subdir in @('uploads','uploads/multipart-temp','reports-temp','config','status','logs','secrets','secrets/tls-server')) {
+foreach ($subdir in @('uploads','uploads/multipart-temp','reports-temp','config','status','logs',
+        'backup-commands','secrets','secrets/tls-server')) {
     New-Item -ItemType Directory -Path (Join-Path $rootFull $subdir) -Force | Out-Null
 }
 New-Item -ItemType Directory -Path (Join-Path $rootFull 'deployment') -Force | Out-Null
@@ -59,6 +60,7 @@ $shapeEnv = @(
     "ROWAD_HOST_REPORT_TEMP_ROOT=$(& $slash (Join-Path $rootFull 'reports-temp'))"
     "ROWAD_CONFIG_ROOT=$(& $slash (Join-Path $rootFull 'config'))"
     "ROWAD_HOST_STATUS_ROOT=$(& $slash (Join-Path $rootFull 'status'))"
+    "ROWAD_HOST_BACKUP_COMMAND_ROOT=$(& $slash (Join-Path $rootFull 'backup-commands'))"
     "ROWAD_HOST_LOG_ROOT=$(& $slash (Join-Path $rootFull 'logs'))"
     "ROWAD_SECRET_ROOT=$(& $slash $secretRoot)"
     "ROWAD_SHAPE_MIGRATION_PASSWORD=$migration"

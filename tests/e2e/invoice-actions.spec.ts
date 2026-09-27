@@ -1,95 +1,115 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type BrowserContext } from "@playwright/test";
 import { startRealServiceOrigin } from "./fixtures/real-service.mjs";
 
-test("invoice issue confirms saved totals, reconciles a lost response, and keeps print read-only", async ({ browser }) => {
+async function login(context: BrowserContext, origin: string, username: string) {
+  const page = await context.newPage();
+  await page.goto(origin);
+  await page.getByLabel("اسم المستخدم").fill(username);
+  await page.getByLabel("كلمة المرور", { exact: true }).fill("Rowad-Test-2026!");
+  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+  await expect(page.locator(".topbar__identity strong")).toBeVisible();
+  return page;
+}
+
+test("saved unpaid orders print quotations and paid orders print tax-invoice previews without print side effects", async ({ browser }) => {
   test.setTimeout(120_000);
   test.skip(!process.env.ROWAD_REAL_AUTH_ORIGIN || !process.env.ROWAD_REAL_AUTH_PFX,
     "Requires the marked disposable PostgreSQL/HTTPS service");
   const service = await startRealServiceOrigin();
-  const context = await browser.newContext({ ignoreHTTPSErrors: true });
+  const employeeContext = await browser.newContext({ ignoreHTTPSErrors: true });
+  const cashierContext = await browser.newContext({ ignoreHTTPSErrors: true });
+  const technicianContext = await browser.newContext({ ignoreHTTPSErrors: true });
   try {
-    const page = await context.newPage();
-    await page.goto(service.origin);
-    await page.getByLabel("اسم المستخدم").fill("e2e_employee");
-    await page.getByLabel("كلمة المرور", { exact: true }).fill("Rowad-Test-2026!");
-    await page.getByRole("button", { name: "تسجيل الدخول" }).click();
-    await expect(page.locator(".topbar__identity strong")).toBeVisible();
-
-    const created = await page.evaluate(async () => {
+    const employee = await login(employeeContext, service.origin, "e2e_employee");
+    const cashier = await login(cashierContext, service.origin, "e2e_cashier");
+    const technician = await login(technicianContext, service.origin, "e2e_technician");
+    const created = await employee.evaluate(async () => {
       const { token } = await (await fetch("/api/v1/auth/csrf",
         { credentials: "same-origin" })).json();
       const response = await fetch("/api/v1/orders", { method: "POST",
         credentials: "same-origin", headers: { "Content-Type": "application/json",
           "X-CSRF-TOKEN": token, "Idempotency-Key": crypto.randomUUID() },
-        body: JSON.stringify({ customerName: "اختبار إصدار الفاتورة", pricingMode: "CATALOG",
-          discountPercent: 10, items: [{ catalogItemId: "00000000-0000-4000-8700-000000000001",
+        body: JSON.stringify({ customerName: "اختبار عرض السعر", customerPhone: "0512345678",
+          pricingMode: "CATALOG", discountPercent: 10, items: [{
+            catalogItemId: "00000000-0000-4000-8700-000000000001",
             catalogVersion: 0, quantity: "2.000" }] }) });
       return { status: response.status, body: await response.json() };
     });
     expect(created.status).toBe(201);
     const orderId = created.body.id as string;
-    await page.goto(`${service.origin}/orders/${orderId}`);
-    await expect(page.getByRole("link", { name: "طباعة الفاتورة" })).toHaveCount(0);
-    await page.getByRole("button", { name: "إصدار الفاتورة", exact: true }).click();
-    const dialog = page.getByRole("dialog", { name: "تأكيد إصدار الفاتورة" });
-    await expect(dialog).toContainText("إصدار الفاتورة سيقفل بيانات الطلب نهائياً. هل تريد المتابعة؟");
-    await expect(dialog).toContainText("207.00");
-    await expect(dialog).toContainText("180.00");
-    await expect(dialog).toContainText("27.00");
-
-    let firstKey = "";
-    let posts = 0;
-    await page.route(`**/api/v1/orders/${orderId}/invoice`, async (route) => {
-      posts += 1;
-      const key = route.request().headers()["idempotency-key"];
-      if (posts === 1) firstKey = key;
-      else expect(key).toBe(firstKey);
-      const response = await route.fetch();
-      expect(response.status()).toBe(201);
-      if (posts === 1) await route.abort("failed");
-      else await route.fulfill({ response });
-    });
-    await dialog.getByRole("button", { name: "نعم، أصدر الفاتورة" }).click();
-    await expect(page.getByRole("button", { name: "التحقق من نتيجة الإصدار بالمفتاح نفسه" }))
-      .toBeVisible();
-    await expect(page.locator(".order-detail__facts")).toContainText("صدرت الفاتورة");
-    await expect(page.getByRole("link", { name: "تعديل الطلب" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "حذف الطلب نهائياً" })).toHaveCount(0);
-    await page.getByRole("button", { name: "التحقق من نتيجة الإصدار بالمفتاح نفسه" }).click();
-    await expect(page.getByText("صدرت الفاتورة، وأصبحت بيانات الطلب مقفلة.",
-      { exact: false })).toBeVisible();
-    expect(posts).toBe(2);
-    expect(firstKey).toMatch(/^[0-9a-f-]{36}$/);
-
-    const before = await page.evaluate(async (id) =>
+    const quotePath = `/api/v1/orders/${orderId}/quotation/pdf`;
+    await employee.goto(`${service.origin}/orders/${orderId}`);
+    await expect(employee.getByRole("link", { name: "طباعة عرض السعر" }))
+      .toHaveAttribute("href", quotePath);
+    await expect(employee.getByRole("button", { name: "إصدار الفاتورة", exact: true }))
+      .toHaveCount(0);
+    const before = await employee.evaluate(async (id) =>
       (await fetch(`/api/v1/orders/${id}`, { credentials: "same-origin" })).json(), orderId);
-    expect(before.invoice).not.toBeNull();
+    expect(before.status).toBe("PENDING_PAYMENT");
+    expect(before.invoice).toBeNull();
     expect(before.payment).toBeNull();
-    const invoiceId = before.invoice.id as string;
-    await page.route(`**/api/v1/invoices/${invoiceId}/render`, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
-        documentId: invoiceId, documentType: "INVOICE", number: before.invoice.number,
-        renderState: "READY", jobState: "SUCCEEDED", attempts: 1,
-        maxAutomaticAttempts: 5, nextAttemptAt: null, message: "", canRetry: false }) });
-    });
-    await page.reload();
-    const print = page.getByRole("link", { name: "طباعة الفاتورة" });
-    await expect(print).toHaveAttribute("href", `/api/v1/invoices/${invoiceId}/pdf`);
-    await expect(print).toHaveAttribute("target", "_blank");
-    await page.evaluate(async (id) => {
-      await fetch(`/api/v1/invoices/${id}/pdf`, { credentials: "same-origin" });
-      await fetch(`/api/v1/invoices/${id}/pdf`, { credentials: "same-origin" });
-    }, invoiceId);
-    const after = await page.evaluate(async (id) =>
+    const quote = await employee.evaluate(async (path) => {
+      const response = await fetch(path, { credentials: "same-origin" });
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      return { status: response.status, type: response.headers.get("content-type"),
+        filename: response.headers.get("content-disposition"),
+        signature: new TextDecoder().decode(bytes.slice(0, 5)) };
+    }, quotePath);
+    expect(quote.status).toBe(200);
+    expect(quote.type).toContain("application/pdf");
+    expect(quote.filename).toContain(`Q-${before.number}.pdf`);
+    expect(quote.signature).toBe("%PDF-");
+    const foreignQuote = await technician.evaluate(async (path) =>
+      (await fetch(path, { credentials: "same-origin" })).status, quotePath);
+    expect(foreignQuote).toBe(403);
+    const afterQuote = await employee.evaluate(async (id) =>
       (await fetch(`/api/v1/orders/${id}`, { credentials: "same-origin" })).json(), orderId);
-    expect(after.invoice.id).toBe(invoiceId);
-    expect(after.invoice.number).toBe(before.invoice.number);
-    expect(after.status).toBe(before.status);
-    expect(after.grossTotal).toBe(before.grossTotal);
-    expect(after.version).toBe(before.version);
-    expect(after.payment).toBeNull();
+    expect(afterQuote.version).toBe(before.version);
+    expect(afterQuote.payment).toBeNull();
+
+    const confirmed = await cashier.evaluate(async (id) => {
+      const { token } = await (await fetch("/api/v1/auth/csrf",
+        { credentials: "same-origin" })).json();
+      const response = await fetch(`/api/v1/orders/${id}/payment`, {
+        method: "POST", credentials: "same-origin", headers: { "X-CSRF-TOKEN": token,
+          "Idempotency-Key": crypto.randomUUID() } });
+      return { status: response.status, body: await response.json() };
+    }, orderId);
+    expect(confirmed.status).toBe(200);
+    const receiptId = confirmed.body.receiptId as string;
+    await expect.poll(async () => employee.evaluate(async (id) =>
+      (await (await fetch(`/api/v1/receipts/${id}/render`,
+        { credentials: "same-origin" })).json()).renderState, receiptId),
+    { timeout: 45_000 }).toBe("READY");
+    await employee.reload();
+    await expect(employee.getByRole("link", { name: "طباعة عرض السعر" })).toHaveCount(0);
+    await expect(employee.getByRole("link", { name: "طباعة الفاتورة الضريبية" }))
+      .toHaveAttribute("href", `/api/v1/receipts/${receiptId}/pdf`);
+    const paidBeforePrint = await employee.evaluate(async (id) =>
+      (await fetch(`/api/v1/orders/${id}`, { credentials: "same-origin" })).json(), orderId);
+    const taxInvoice = await employee.evaluate(async (id) => {
+      const response = await fetch(`/api/v1/receipts/${id}/pdf`,
+        { credentials: "same-origin" });
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      return { status: response.status, type: response.headers.get("content-type"),
+        filename: response.headers.get("content-disposition"),
+        signature: new TextDecoder().decode(bytes.slice(0, 5)) };
+    }, receiptId);
+    expect(taxInvoice.status).toBe(200);
+    expect(taxInvoice.type).toContain("application/pdf");
+    expect(taxInvoice.filename).toContain(`TI-${before.number}.pdf`);
+    expect(taxInvoice.signature).toBe("%PDF-");
+    const quoteAfterPayment = await employee.evaluate(async (path) =>
+      (await fetch(path, { credentials: "same-origin" })).status, quotePath);
+    expect(quoteAfterPayment).toBe(409);
+    const paidAfterPrint = await employee.evaluate(async (id) =>
+      (await fetch(`/api/v1/orders/${id}`, { credentials: "same-origin" })).json(), orderId);
+    expect(paidAfterPrint.status).toBe("PAID");
+    expect(paidAfterPrint.version).toBe(paidBeforePrint.version);
+    expect(paidAfterPrint.grossTotal).toBe(paidBeforePrint.grossTotal);
+    expect(paidAfterPrint.payment.receiptId).toBe(receiptId);
   } finally {
-    await context.close();
+    await Promise.all([employeeContext.close(), cashierContext.close(), technicianContext.close()]);
     await service.close();
   }
 });

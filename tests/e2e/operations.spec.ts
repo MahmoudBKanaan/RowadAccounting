@@ -31,8 +31,12 @@ test("protected manager sees sanitized read-only system status over HTTPS", asyn
         expect(response.status).toBe(200);
         expect(response.body).not.toMatch(/password|repository|secret|jdbc:|C:\\/i);
         expect(response.body).toContain('"backupState":"NOT_CONFIGURED"');
+        expect(response.body).toContain('"backupDisk":{"availability":"NOT_CONFIGURED"');
         await expect(page.getByRole("button", { name: "تحديث الحالة" })).toBeVisible();
-        await expect(page.getByRole("button", { name: /استعادة|Docker|أمر/ })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "إنشاء نسخة احتياطية (BACKUP)" }))
+          .toBeDisabled();
+        await expect(page.getByRole("button", { name: "استعادة نسخة للتحقق" }))
+          .toBeDisabled();
       } else {
         await expect(page.getByRole("heading", { name: "غير مصرح بالوصول" })).toBeVisible();
         const code = await page.evaluate(async () => (await fetch("/api/v1/admin/operations",
@@ -47,6 +51,7 @@ test("protected manager sees sanitized read-only system status over HTTPS", asyn
 });
 
 test("manager sees failed attempt and true last-success age independently", async ({ browser }) => {
+  test.setTimeout(90_000);
   test.skip(!process.env.ROWAD_REAL_AUTH_ORIGIN || !process.env.ROWAD_REAL_AUTH_PFX,
     "Requires the disposable PostgreSQL/HTTPS backend started by test.ps1");
   const service = await startRealServiceOrigin();
@@ -58,19 +63,56 @@ test("manager sees failed attempt and true last-success age independently", asyn
     await page.getByLabel("كلمة المرور", { exact: true }).fill("Rowad-Test-2026!");
     await page.getByRole("button", { name: "تسجيل الدخول" }).click();
     await expect(page.locator(".topbar__identity strong")).toBeVisible();
+    const commands: string[] = [];
+    let commandAction: "BACKUP" | "RESTORE_VERIFY" | null = null;
     await page.route("**/api/v1/admin/operations", async (route) => {
-      const response = await route.fetch();
-      const body = await response.json();
-      body.backup = { backupState: "FAILED", lastAttemptAtUtc: "2026-09-23T11:00:00Z",
-        lastSuccessfulAtUtc: "2026-09-22T09:00:00Z", lastSuccessAgeSeconds: 27 * 3600,
-        overdue: true, restoreTestState: "NOT_PERFORMED", lastRestoreTestAtUtc: null };
-      await route.fulfill({ response, json: body });
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+        observedAtUtc: "2026-09-24T12:00:00Z", appReadiness: "UP", database: "UP",
+        migrations: "UP", maintenancePhase: "NONE", maintenanceBlocked: false,
+        clock: { anomalyCode: "NONE", anomalyObservedAtUtc: null, anomalyMillis: 0 },
+        disk: { totalBytes: 100_000_000_000, usableBytes: 50_000_000_000,
+          stagedBytes: 0, finalizedBytes: 0, databaseBytes: 1_000_000,
+          hostReserveBytes: 10_000_000_000, backupForecastBytes: 1_000_000_000,
+          databaseBudgetBytes: 10_000_000_000, level: "NORMAL", warningAr: "",
+          uploadTotalBytes: 100_000_000_000, uploadUsableBytes: 50_000_000_000 },
+        host: { availability: "NOT_CONFIGURED", clockState: "NOT_CHECKED",
+          checkedAtUtc: null, diskTotalBytes: 0, diskUsableBytes: 0 },
+        backupDisk: { availability: "CURRENT", partition: "D:",
+          measuredAtUtc: "2026-09-24T11:59:00Z", totalBytes: 500_000_000_000,
+          freeBytes: 200_000_000_000, availableForBackupBytes: 128_525_163_520 },
+        command: { availability: "CURRENT", requestId: commandAction ? "00000000-0000-0000-0000-000000000001" : null,
+          action: commandAction, state: commandAction ? "SUCCEEDED" : "IDLE",
+          atUtc: commandAction ? "2026-09-24T12:00:00Z" : null },
+        backup: { backupState: "FAILED", lastAttemptAtUtc: "2026-09-23T11:00:00Z",
+          lastSuccessfulAtUtc: "2026-09-22T09:00:00Z", lastSuccessAgeSeconds: 27 * 3600,
+          overdue: true, restoreTestState: "NOT_PERFORMED", lastRestoreTestAtUtc: null,
+          lastRestoreTestDurationSeconds: null, lastRestoreTestCutoffUtc: null,
+          lastRestoreTestOperator: null, nextRestoreTestAtUtc: null,
+          nextRestoreTestOwner: null },
+      }) });
+    });
+    await page.route("**/api/v1/admin/operations/*", async (route) => {
+      commands.push(route.request().url().split("/").pop() ?? "");
+      commandAction = route.request().url().endsWith("restore-verify") ? "RESTORE_VERIFY" : "BACKUP";
+      await route.fulfill({ status: 202, contentType: "application/json", body: JSON.stringify({
+        availability: "CURRENT", requestId: "00000000-0000-0000-0000-000000000001",
+        action: commandAction, state: "QUEUED", atUtc: "2026-09-24T12:00:00Z",
+      }) });
     });
     await page.goto(`${service.origin}/admin/operations`);
-    await expect(page.getByText("فشلت آخر محاولة نسخ احتياطي")).toBeVisible();
+    await expect(page.getByText("فشلت آخر محاولة نسخ احتياطي"))
+      .toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(/مرّت أكثر من ٢٦ ساعة/)).toBeVisible();
     await expect(page.getByText(/٢٧ ساعة|27 ساعة/)).toBeVisible();
     await expect(page.getByText("لم يُنفّذ اختبار استعادة بعد")).toBeVisible();
+    await expect(page.getByText("D:", { exact: true })).toBeVisible();
+    await expect(page.getByText("500.0 غيغابايت")).toBeVisible();
+    await expect(page.getByText("128.5 غيغابايت")).toBeVisible();
+    await page.getByRole("button", { name: "إنشاء نسخة احتياطية (BACKUP)" }).click();
+    await expect(page.getByText("اكتمل النسخ والتحقق من سلامة اللقطة.")).toBeVisible();
+    await page.getByRole("button", { name: "استعادة نسخة للتحقق" }).click();
+    await expect(page.getByText("اكتملت الاستعادة والتحقق في مساحة منفصلة؛ لم تُستبدل البيانات الحية.")).toBeVisible();
+    expect(commands).toEqual(["backup", "restore-verify"]);
   } finally {
     await context.close();
     await service.close();

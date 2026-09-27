@@ -13,20 +13,38 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class CatalogRepository {
     private static final String COLUMNS = "i.id,i.name_ar,i.category_id,c.code,c.name_ar,"
-            + "i.kind,i.unit,i.gross_price,i.active,i.version,i.created_at,i.updated_at";
+            + "i.kind,i.unit,i.gross_price,i.active,i.version,i.created_at,i.updated_at,"
+            + "i.source_code,i.description_ar,i.material_ar,i.delivery_hours,i.warranty_ar,"
+            + "COALESCE(iu.use_count,0),COALESCE(cu.use_count,0)";
+    private static final String USAGE_JOINS = " LEFT JOIN catalog_item_usage iu ON iu.catalog_item_id=i.id"
+            + " LEFT JOIN catalog_category_usage cu ON cu.category_id=c.id ";
     private final JdbcTemplate jdbc;
 
     public CatalogRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     public record Item(UUID id, String nameAr, UUID categoryId, String categoryCode,
             String categoryNameAr, CatalogKind kind, String unit, BigDecimal grossPrice,
-            boolean active, long version, Instant createdAt, Instant updatedAt) {}
+            boolean active, long version, Instant createdAt, Instant updatedAt,
+            String sourceCode, String descriptionAr, String materialAr,
+            Integer deliveryHours, String warrantyAr, long usageCount,
+            long categoryUsageCount) {}
+
+    public record Option(UUID id, String labelAr, String priceRule,
+            BigDecimal priceValue, String groupKey) {}
+
+    public List<Option> options(UUID itemId) {
+        return jdbc.query("SELECT id,label_ar,price_rule,price_value,group_key "
+                + "FROM catalog_option WHERE catalog_item_id=? ORDER BY position",
+                (row, index) -> new Option(row.getObject(1, UUID.class), row.getString(2),
+                        row.getString(3), row.getBigDecimal(4), row.getString(5)), itemId);
+    }
 
     public record Category(UUID id, String code, String nameAr, boolean active) {}
 
     public List<Item> selectable(String search, int size, long offset) {
         return jdbc.query("SELECT " + COLUMNS + " FROM catalog_item i "
                 + "JOIN catalog_category c ON c.id=i.category_id "
+                + USAGE_JOINS
                 + "WHERE i.active=true AND c.active=true AND i.gross_price>0 "
                 + "AND (?='' OR position(lower(?) in lower(i.name_ar))>0) "
                 + "ORDER BY i.name_ar,i.id LIMIT ? OFFSET ?", this::item,
@@ -45,6 +63,7 @@ public class CatalogRepository {
     public List<Item> all(String search, int size, long offset) {
         return jdbc.query("SELECT " + COLUMNS + " FROM catalog_item i "
                 + "JOIN catalog_category c ON c.id=i.category_id "
+                + USAGE_JOINS
                 + "WHERE (?='' OR position(lower(?) in lower(i.name_ar))>0) "
                 + "ORDER BY i.created_at DESC,i.id DESC LIMIT ? OFFSET ?", this::item,
                 search, search, size, offset);
@@ -59,7 +78,7 @@ public class CatalogRepository {
 
     public Item find(UUID id, boolean lock) {
         List<Item> rows = jdbc.query("SELECT " + COLUMNS + " FROM catalog_item i "
-                + "JOIN catalog_category c ON c.id=i.category_id WHERE i.id=?"
+                + "JOIN catalog_category c ON c.id=i.category_id " + USAGE_JOINS + "WHERE i.id=?"
                 + (lock ? " FOR UPDATE OF i" : ""), this::item, id);
         return rows.isEmpty() ? null : rows.getFirst();
     }
@@ -68,6 +87,7 @@ public class CatalogRepository {
     public Item lockSelectableForSnapshot(UUID id) {
         List<Item> rows = jdbc.query("SELECT " + COLUMNS + " FROM catalog_item i "
                 + "JOIN catalog_category c ON c.id=i.category_id "
+                + USAGE_JOINS
                 + "WHERE i.id=? AND i.active=true AND c.active=true AND i.gross_price>0 "
                 + "FOR SHARE OF i,c", this::item, id);
         return rows.isEmpty() ? null : rows.getFirst();
@@ -90,6 +110,7 @@ public class CatalogRepository {
     public List<Item> inactive(String search, int size, long offset) {
         return jdbc.query("SELECT " + COLUMNS + " FROM catalog_item i "
                 + "JOIN catalog_category c ON c.id=i.category_id "
+                + USAGE_JOINS
                 + "WHERE i.active=false AND (?='' OR position(lower(?) in lower(i.name_ar))>0) "
                 + "ORDER BY i.created_at DESC,i.id DESC LIMIT ? OFFSET ?", this::item,
                 search, search, size, offset);
@@ -140,6 +161,9 @@ public class CatalogRepository {
                 row.getObject(3, UUID.class), row.getString(4), row.getString(5),
                 CatalogKind.valueOf(row.getString(6)), row.getString(7),
                 row.getBigDecimal(8), row.getBoolean(9), row.getLong(10),
-                row.getTimestamp(11).toInstant(), row.getTimestamp(12).toInstant());
+                row.getTimestamp(11).toInstant(), row.getTimestamp(12).toInstant(),
+                row.getString(13), row.getString(14), row.getString(15),
+                row.getObject(16, Integer.class), row.getString(17),
+                row.getLong(18), row.getLong(19));
     }
 }

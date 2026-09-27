@@ -13,7 +13,17 @@ public record OrderDocumentInput(UUID orderId, String orderNumber, String creato
         Instant createdAt, String customerName, String customerPhone,
         String buyerVatNumber, String buyerAddress, List<Line> lines,
         MoneyAmount totalBeforeDiscount, MoneyAmount discountAmount,
-        MoneyAmount netAmount, MoneyAmount vatAmount, MoneyAmount grossTotal) {
+        MoneyAmount netAmount, MoneyAmount vatAmount, MoneyAmount grossTotal,
+        String billingType, String buyerIdType, String buyerIdNumber) {
+    public OrderDocumentInput(UUID orderId, String orderNumber, String creatorDisplayName,
+            Instant createdAt, String customerName, String customerPhone,
+            String buyerVatNumber, String buyerAddress, List<Line> lines,
+            MoneyAmount totalBeforeDiscount, MoneyAmount discountAmount,
+            MoneyAmount netAmount, MoneyAmount vatAmount, MoneyAmount grossTotal) {
+        this(orderId, orderNumber, creatorDisplayName, createdAt, customerName,
+                customerPhone, buyerVatNumber, buyerAddress, lines, totalBeforeDiscount,
+                discountAmount, netAmount, vatAmount, grossTotal, "CUSTOMER", null, null);
+    }
     public record Line(int position, UUID catalogItemId, String categoryCode,
             String categoryNameAr, String kind, String nameAr, String unit,
             QuantityAmount quantity, String note, MoneyAmount catalogUnitGross,

@@ -16,12 +16,29 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
         Select-Object -First 1
     if (-not $modernPowerShell) {
         [Console]::Error.WriteLine('Rowad startup failed: PowerShell 7 is required. Run Start-Rowad.cmd after installing it.')
+        try {
+            $self = Get-CimInstance Win32_Process -Filter "ProcessId=$PID"
+            if ((Get-Process -Id $self.ParentProcessId -ErrorAction Stop).ProcessName -eq 'explorer') {
+                [Console]::WriteLine('Press Enter to close this window.')
+                [void] [Console]::ReadLine()
+            }
+        } catch { }
         exit 1
     }
     $forward = @('-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath)
     if ($NoBrowser) { $forward += '-NoBrowser' }
     & $modernPowerShell @forward
-    exit $LASTEXITCODE
+    $childExitCode = $LASTEXITCODE
+    if ($childExitCode -ne 0) {
+        try {
+            $self = Get-CimInstance Win32_Process -Filter "ProcessId=$PID"
+            if ((Get-Process -Id $self.ParentProcessId -ErrorAction Stop).ProcessName -eq 'explorer') {
+                [Console]::WriteLine('Press Enter to close this window.')
+                [void] [Console]::ReadLine()
+            }
+        } catch { }
+    }
+    exit $childExitCode
 }
 
 $ErrorActionPreference = 'Stop'
@@ -42,12 +59,70 @@ $node = 'C:\RowadBuildTools\node-v24.19.0\node-v24.19.0-win-x64'
 $mavenCache = 'C:\RowadBuildCache\packages\maven-repository'
 $npmCache = 'C:\RowadBuildCache\packages\npm-cache'
 $url = 'https://localhost:8443/'
+$runtimeDirectory = Split-Path -Parent $stableJar
+$failureLog = Join-Path $runtimeDirectory 'last-startup-error.txt'
+$startupLog = Join-Path $runtimeDirectory 'last-startup-transcript.txt'
+$commandLog = Join-Path $runtimeDirectory 'last-startup-output.txt'
 
 function Fail([string] $message) { throw "ROWAD_DEV_START: $message" }
 
 function Invoke-Checked([string] $executable, [string[]] $arguments, [string] $label) {
-    & $executable @arguments
+    & $executable @arguments 2>&1 | Tee-Object -FilePath $commandLog -Append
     if ($LASTEXITCODE -ne 0) { Fail "$label failed (exit $LASTEXITCODE)." }
+}
+
+function Install-FrontendDependencies([string] $npm) {
+    & $npm 'ci' '--offline' '--cache' $npmCache '--no-audit' '--no-fund' 2>&1 |
+        Tee-Object -FilePath $commandLog -Append
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host 'Offline npm install could not complete; resolving missing dependencies online...'
+        Invoke-Checked $npm @('ci', '--cache', $npmCache,
+            '--no-audit', '--no-fund') 'Frontend dependency install'
+    }
+}
+
+function Test-SourcesNewer([string] $artifact, [string[]] $sourcePaths) {
+    if (-not (Test-Path -LiteralPath $artifact -PathType Leaf)) { return $true }
+    $builtAt = (Get-Item -LiteralPath $artifact).LastWriteTimeUtc
+    foreach ($sourcePath in $sourcePaths) {
+        if (-not (Test-Path -LiteralPath $sourcePath)) { continue }
+        $item = Get-Item -LiteralPath $sourcePath
+        if ($item.PSIsContainer) {
+            if (Get-ChildItem -LiteralPath $sourcePath -Recurse -File |
+                    Where-Object { $_.LastWriteTimeUtc -gt $builtAt } |
+                    Select-Object -First 1) { return $true }
+        } elseif ($item.LastWriteTimeUtc -gt $builtAt) { return $true }
+    }
+    return $false
+}
+
+function Test-ExecutableBackendJar([string] $path) {
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $false }
+    try {
+        $archive = [IO.Compression.ZipFile]::OpenRead($path)
+        try {
+            $entry = $archive.GetEntry('META-INF/MANIFEST.MF')
+            if (-not $entry -or
+                -not $archive.GetEntry('BOOT-INF/classes/com/rowad/RowadApplication.class')) {
+                return $false
+            }
+            $reader = [IO.StreamReader]::new($entry.Open())
+            try { $manifest = $reader.ReadToEnd() }
+            finally { $reader.Dispose() }
+            return $manifest -match '(?m)^Main-Class: org\.springframework\.boot\.loader\.launch\.JarLauncher\r?$'
+        } finally { $archive.Dispose() }
+    } catch { return $false }
+}
+
+function Pause-IfExplorerLaunch {
+    try {
+        $self = Get-CimInstance Win32_Process -Filter "ProcessId=$PID"
+        $parent = Get-Process -Id $self.ParentProcessId -ErrorAction Stop
+        if ($parent.ProcessName -eq 'explorer') {
+            [Console]::WriteLine('Press Enter to close this window.')
+            [void] [Console]::ReadLine()
+        }
+    } catch { }
 }
 
 function Test-Engine {
@@ -124,6 +199,10 @@ function Test-Https([string] $certificate, [string] $address) {
 }
 
 try {
+    New-Item -ItemType Directory -Path $runtimeDirectory -Force | Out-Null
+    Remove-Item -LiteralPath $failureLog -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $commandLog -ErrorAction SilentlyContinue
+    Start-Transcript -LiteralPath $startupLog -Force | Out-Null
     Write-Host 'Checking the Rowad development launcher and local prerequisites...'
     if ($PSVersionTable.PSVersion.Major -lt 7 -or -not $IsWindows -or
         -not [Environment]::Is64BitOperatingSystem) {
@@ -194,7 +273,7 @@ try {
     }
 
     foreach ($part in @('C:\RowadBuildCache', 'C:\RowadBuildCache\disposable', $envFile,
-            $certDirectory)) {
+            $certDirectory, $runtimeDirectory, $override, $stableJar)) {
         if ((Test-Path -LiteralPath $part) -and
             ((Get-Item -LiteralPath $part -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
             Fail 'A disposable configuration path passes through a filesystem link.'
@@ -228,54 +307,77 @@ try {
         }
     } finally { $leaf.Dispose() }
 
+    $backendSources = @((Join-Path $repo 'backend\src\main'),
+        (Join-Path $repo 'backend\pom.xml'), (Join-Path $repo 'backend\.mvn'))
+    $frontendSources = @((Join-Path $repo 'frontend\src'),
+        (Join-Path $repo 'frontend\public'), (Join-Path $repo 'frontend\index.html'),
+        (Join-Path $repo 'frontend\package.json'),
+        (Join-Path $repo 'frontend\package-lock.json'),
+        (Join-Path $repo 'frontend\vite.config.ts'))
+    $buildBackend = (Test-SourcesNewer $backendJar $backendSources) -or
+        -not (Test-ExecutableBackendJar $backendJar)
+    $buildFrontend = Test-SourcesNewer $frontendIndex $frontendSources
+    $refreshStableJar = (Test-Path -LiteralPath $override -PathType Leaf) -and
+        (($buildBackend) -or (Test-SourcesNewer $stableJar @($backendJar)))
     $originalPath = $env:Path
     $originalJavaHome = $env:JAVA_HOME
     try {
-        if (-not (Test-Path -LiteralPath $backendJar -PathType Leaf) -and
-            -not ((Test-Path -LiteralPath $override -PathType Leaf) -and
-                (Test-Path -LiteralPath $stableJar -PathType Leaf))) {
+        if ($buildBackend) {
             if (-not (Test-Path -LiteralPath (Join-Path $jdk 'bin\java.exe'))) {
                 Fail 'Pinned JDK 21 is missing; cannot build the backend.'
             }
             $env:JAVA_HOME = $jdk
             $env:Path = "$(Join-Path $jdk 'bin');$originalPath"
-            Write-Host 'Building the missing backend artifact from pinned offline dependencies...'
+            Write-Host 'Building the current backend source and its dependencies...'
             Push-Location (Join-Path $repo 'backend')
             try {
-                Invoke-Checked '.\mvnw.cmd' @('-o', '-B', '-ntp', "-Dmaven.repo.local=$mavenCache",
-                    '-DskipTests', 'package') 'Backend build'
+                & '.\mvnw.cmd' '-o' '-B' '-ntp' "-Dmaven.repo.local=$mavenCache" '-DskipTests' 'package' 2>&1 |
+                    Tee-Object -FilePath $commandLog -Append
+                if ($LASTEXITCODE -ne 0) {
+                    Write-Host 'Offline Maven build could not complete; resolving missing dependencies online...'
+                    Invoke-Checked '.\mvnw.cmd' @('-B', '-ntp',
+                        "-Dmaven.repo.local=$mavenCache", '-DskipTests', 'package') 'Backend build'
+                }
             } finally { Pop-Location }
+            $refreshStableJar = Test-Path -LiteralPath $override -PathType Leaf
         }
-        if (-not (Test-Path -LiteralPath $frontendIndex -PathType Leaf)) {
+        if ($buildFrontend) {
             $npm = Join-Path $node 'npm.cmd'
             if (-not (Test-Path -LiteralPath $npm)) { Fail 'Pinned Node/npm is missing; cannot build the frontend.' }
             $env:Path = "$node;$originalPath"
-            Write-Host 'Building the missing frontend artifact from pinned offline dependencies...'
+            Write-Host 'Building the current frontend source and its dependencies...'
             Push-Location (Join-Path $repo 'frontend')
             try {
-                if (-not (Test-Path -LiteralPath 'node_modules\vite\bin\vite.js')) {
-                    Invoke-Checked $npm @('ci', '--offline', '--cache', $npmCache,
-                        '--no-audit', '--no-fund') 'Frontend dependency install'
+                $missingDependencies = -not (Test-Path -LiteralPath 'node_modules\vite\bin\vite.js')
+                if ($missingDependencies) { Install-FrontendDependencies $npm }
+                & $npm 'run' 'build' 2>&1 | Tee-Object -FilePath $commandLog -Append
+                if ($LASTEXITCODE -ne 0) {
+                    Write-Host 'Frontend build failed; retrying once in case source files were still being written...'
+                    Start-Sleep -Seconds 2
+                    & $npm 'run' 'build' 2>&1 | Tee-Object -FilePath $commandLog -Append
                 }
-                Invoke-Checked $npm @('run', 'build') 'Frontend build'
+                if ($LASTEXITCODE -ne 0) {
+                    if ($missingDependencies) { Fail 'Frontend build failed after installing dependencies.' }
+                    Write-Host 'Frontend build failed with existing node_modules; reinstalling pinned dependencies...'
+                    Install-FrontendDependencies $npm
+                    Invoke-Checked $npm @('run', 'build') 'Frontend build'
+                }
             } finally { Pop-Location }
         }
     } finally {
         $env:Path = $originalPath
         $env:JAVA_HOME = $originalJavaHome
     }
-    if ((-not (Test-Path -LiteralPath $backendJar -PathType Leaf) -and
-            -not ((Test-Path -LiteralPath $override -PathType Leaf) -and
-                (Test-Path -LiteralPath $stableJar -PathType Leaf))) -or
+    if (-not (Test-Path -LiteralPath $backendJar -PathType Leaf) -or
         -not (Test-Path -LiteralPath $frontendIndex -PathType Leaf)) {
         Fail 'A backend or frontend artifact is still missing after the build.'
+    }
+    if (-not (Test-ExecutableBackendJar $backendJar)) {
+        Fail 'The backend build left an incomplete JAR; retry when the concurrent build finishes.'
     }
 
     $composeArgs = @('--env-file', $envFile, '-f', $compose)
     if (Test-Path -LiteralPath $override -PathType Leaf) {
-        if (-not (Test-Path -LiteralPath $stableJar -PathType Leaf)) {
-            Fail 'Existing dev Compose override references a missing stable backend JAR.'
-        }
         $composeArgs += @('-f', $override)
     }
     $composeArgs += @('-p', 'rowad-dev')
@@ -307,12 +409,43 @@ try {
             Invoke-Checked 'docker' @('pull', $image) "$service image download"
         }
     }
-    if (-not (Test-StackHealthy $composeArgs)) {
+    if ($refreshStableJar) {
+        $nextJar = Join-Path $runtimeDirectory 'rowad-backend.next.jar'
+        $previousJar = Join-Path $runtimeDirectory 'rowad-backend.previous.jar'
+        Copy-Item -LiteralPath $backendJar -Destination $nextJar -Force
+        if (-not (Test-ExecutableBackendJar $nextJar)) {
+            Fail 'The copied backend JAR is incomplete; the running backend was not replaced.'
+        }
+        if ((Get-FileHash -LiteralPath $backendJar -Algorithm SHA256).Hash -ne
+            (Get-FileHash -LiteralPath $nextJar -Algorithm SHA256).Hash) {
+            Fail 'The copied backend JAR did not match its source.'
+        }
+        Write-Host 'Stopping the app and web containers before refreshing the backend JAR...'
+        Invoke-Checked 'docker' (@('compose') + $composeArgs + @('stop', 'web', 'app')) `
+            'Development app stop'
+        if (Test-Path -LiteralPath $previousJar) { Remove-Item -LiteralPath $previousJar -Force }
+        if (Test-Path -LiteralPath $stableJar) {
+            Move-Item -LiteralPath $stableJar -Destination $previousJar
+        }
+        try { Move-Item -LiteralPath $nextJar -Destination $stableJar }
+        catch {
+            if (Test-Path -LiteralPath $previousJar) {
+                Move-Item -LiteralPath $previousJar -Destination $stableJar
+            }
+            throw
+        }
+        Write-Host 'Updated the stable development backend JAR.'
+    } elseif ($buildBackend) {
+        Write-Host 'Restarting the app and web containers to load the rebuilt backend JAR...'
+        Invoke-Checked 'docker' (@('compose') + $composeArgs + @('stop', 'web', 'app')) `
+            'Development app stop'
+    }
+    if (-not (Test-StackHealthy $composeArgs) -or $buildFrontend) {
         Write-Host 'Starting stopped/missing rowad-dev containers from locally cached images...'
         Invoke-Checked 'docker' (@('compose') + $composeArgs + @('up', '-d', '--no-build',
             '--pull', 'never', '--wait', '--wait-timeout', '240')) 'Docker Compose startup'
     } else {
-        Write-Host 'The rowad-dev database and backend are already healthy; keeping them running.'
+        Write-Host 'The rowad-dev database, backend, and frontend are already healthy.'
     }
     if (-not (Test-StackHealthy $composeArgs)) { Fail 'One or more rowad-dev containers is not healthy.' }
     Write-Host 'Verifying the running backend uses the dev profile and dev database...'
@@ -333,7 +466,7 @@ try {
     Write-Host "Rowad development frontend and backend are ready: $url"
     Write-Host 'This is localhost-only development, not a production/LAN release.'
     if (Test-Path -LiteralPath $override -PathType Leaf) {
-        Write-Host 'The backend uses the existing stable development JAR; this launcher does not redeploy source edits.'
+        Write-Host 'The backend is running from the refreshed stable development JAR.'
     }
     if (-not $NoBrowser) {
         try {
@@ -344,6 +477,16 @@ try {
         }
     }
 } catch {
-    [Console]::Error.WriteLine("Rowad startup failed: $($_.Exception.Message)")
+    $message = "Rowad startup failed: $($_.Exception.Message)"
+    try {
+        @($message, "Script trace: $($_.ScriptStackTrace)", "Transcript: $startupLog",
+            "Command output: $commandLog") |
+            Set-Content -LiteralPath $failureLog -Encoding utf8NoBOM
+    }
+    catch { }
+    [Console]::Error.WriteLine("$message`nFailure details: $failureLog`nStartup transcript: $startupLog`nCommand output: $commandLog")
+    try { Stop-Transcript | Out-Null } catch { }
+    Pause-IfExplorerLaunch
     exit 1
 }
+try { Stop-Transcript | Out-Null } catch { }

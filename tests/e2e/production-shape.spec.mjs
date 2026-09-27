@@ -38,13 +38,15 @@ test('production HTTPS order, payment, task, large upload and PDF flows', async 
     const manager = await login(browser, 'e2e_manager'); sessions.push(manager.context);
 
     const order = await request(employee.page, 'POST', '/api/v1/orders', {
-      customerName: 'عميل شكل الإنتاج', pricingMode: 'CATALOG', discountPercent: 0,
+      customerName: 'عميل شكل الإنتاج', customerPhone: '0512345678', pricingMode: 'CATALOG', discountPercent: 0,
       items: [{ catalogItemId: '00000000-0000-4000-8700-000000000001',
         catalogVersion: 0, quantity: '1.000' }],
     });
     expect(order.status).toBe(201);
     expect(order.body.grossTotal).toBe('115.00');
     const orderId = order.body.id;
+    const orderDetail = await request(employee.page, 'GET', `/api/v1/orders/${orderId}`);
+    expect(orderDetail.status).toBe(200);
     const payment = await request(cashier.page, 'POST', `/api/v1/orders/${orderId}/payment`);
     expect(payment.status).toBe(200);
     const paid = await request(cashier.page, 'GET', `/api/v1/orders/${orderId}`);
@@ -82,6 +84,7 @@ test('production HTTPS order, payment, task, large upload and PDF flows', async 
 
     const task = await request(employee.page, 'POST', '/api/v1/tasks', {
       title: 'مهمة شكل الإنتاج', description: 'اختبار الحفظ', conditions: 'اختبار الحفظ',
+      orderId, orderLineIds: [orderDetail.body.lines[0].id], deliveryHours: 24,
       applicationOptions: [], attachments: [{ uploadId: staged.body.uploadId,
         kind: 'DESIGN', position: 1 }],
     });

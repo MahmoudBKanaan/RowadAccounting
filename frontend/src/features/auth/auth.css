@@ -19,6 +19,136 @@
 .auth-identity div { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem; border: 1px solid #eeeaf5; border-radius: 8px; }
 .auth-identity dt { color: #655f74; }.auth-identity dd { margin: 0; color: #241b45; }
 
+/* Account details and dashboard preferences share one settings surface. */
+.content .auth-card.account-settings {
+  width: min(100%, 980px);
+  margin: 1.5rem auto 2rem;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border-radius: var(--md-radius-dialog) !important;
+  background: linear-gradient(160deg, var(--md-surface), #fcfbfe);
+  box-shadow: var(--md-elevation-3) !important;
+}
+.account-settings__header { margin-bottom: 1.5rem; }
+.account-settings__header .eyebrow { margin-bottom: .35rem; }
+.account-settings__header h1 { margin: 0; font-size: clamp(1.55rem, 2.5vw, 2rem); }
+.account-settings__profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: 1.25rem;
+}
+.account-settings__profile-grid > div {
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border-radius: var(--md-radius-card) !important;
+  background: var(--md-surface-low);
+  box-shadow: var(--md-elevation-1) !important;
+}
+.account-settings__profile-grid h2,
+.account-settings .dashboard-preferences h2 {
+  margin: 0 0 .5rem;
+  color: var(--md-primary);
+  font-size: 1.2rem;
+}
+.account-settings__profile-grid p { margin: 0; }
+.account-settings__profile .auth-identity { margin: 1rem 0 0; }
+.account-settings__profile .auth-identity div {
+  min-width: 0;
+  padding: .85rem 1rem;
+  border-radius: var(--md-radius-control) !important;
+  background: var(--md-surface);
+  box-shadow: var(--md-elevation-1) !important;
+}
+.account-settings__profile .auth-identity dd { overflow-wrap: anywhere; }
+.account-settings__profile .sound-activation {
+  border-radius: var(--md-radius-card) !important;
+  background: var(--md-surface-low);
+  box-shadow: var(--md-elevation-1) !important;
+}
+.account-settings .dashboard-preferences {
+  position: relative;
+  margin-top: 2rem;
+  padding-top: 2rem;
+}
+.account-settings .dashboard-preferences::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--md-surface-container-high) 16%,
+    var(--md-surface-container-high) 84%, transparent);
+}
+.account-settings .dashboard-preferences .eyebrow { margin-bottom: .35rem; }
+.account-settings .dashboard-preferences > p:not(.eyebrow) {
+  color: var(--ui-muted);
+  line-height: 1.7;
+}
+.account-settings .dashboard-preferences__count {
+  display: inline-flex;
+  margin: .5rem 0 0;
+  padding: .45rem .85rem;
+  border-radius: 999px;
+  background: var(--md-surface-container);
+  color: var(--md-primary) !important;
+  font-weight: 700;
+}
+.account-settings .dashboard-preferences__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem;
+  margin: 1.25rem 0 1.5rem;
+}
+.account-settings .dashboard-preferences__choice {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  min-width: 0;
+  padding: 1rem;
+  border-radius: 20px !important;
+  background: var(--md-surface-low);
+  box-shadow: var(--md-elevation-1) !important;
+  cursor: pointer;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+.account-settings .dashboard-preferences__choice:hover,
+.account-settings .dashboard-preferences__choice:has(input:checked) {
+  background: #eef8f4;
+  box-shadow: var(--md-elevation-2) !important;
+}
+.account-settings .dashboard-preferences__choice:has(input:focus-visible) {
+  box-shadow: 0 0 0 5px rgb(75 224 207 / 45%), var(--md-elevation-2) !important;
+}
+.account-settings .dashboard-preferences__choice input { flex: 0 0 20px; margin-top: .2rem; }
+.account-settings .dashboard-preferences__choice span { display: grid; min-width: 0; gap: .25rem; }
+.account-settings .dashboard-preferences__choice strong { color: var(--ui-text); }
+.account-settings .dashboard-preferences__choice small { color: var(--ui-muted); line-height: 1.6; }
+.account-settings .dashboard-preferences__save {
+  min-height: 48px;
+  padding: .75rem 1.5rem;
+  border-radius: var(--md-radius-control) !important;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  box-shadow: var(--md-elevation-2) !important;
+}
+.account-settings .dashboard-preferences__save:hover:not(:disabled) {
+  background: var(--md-primary-hover);
+  box-shadow: var(--md-elevation-3) !important;
+}
+
+@media (max-width: 700px) {
+  .account-settings__profile-grid,
+  .account-settings .dashboard-preferences__grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .content .auth-card.account-settings { margin: 1rem auto; padding: 1rem; }
+  .account-settings__profile-grid { gap: .9rem; }
+  .account-settings .dashboard-preferences__save { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-settings .dashboard-preferences__choice { transition: none; }
+}
+
 @media (max-width: 640px) {
   .login-screen { padding: 1rem; }
   .login-screen > .auth-card { padding: 1.5rem; }

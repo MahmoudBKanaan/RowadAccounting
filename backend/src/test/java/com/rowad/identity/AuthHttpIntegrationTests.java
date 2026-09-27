@@ -172,6 +172,18 @@ class AuthHttpIntegrationTests {
         assertFalse(notices.body().contains("private-owner"));
     }
 
+    @Test void eventStreamRejectsAuthenticatedAccountsWithoutBusinessReadGrants()
+            throws Exception {
+        HttpResponse<String> csrf = get("/api/v1/auth/csrf", null);
+        HttpResponse<String> login = post("/api/v1/auth/login", sessionCookie(csrf),
+                token(csrf), "application/json", json("Initial-Pass-2026!"));
+        assertEquals(200, login.statusCode(), login.body());
+        jdbc.update("DELETE FROM user_role WHERE user_id=?", user);
+        HttpResponse<String> response = get("/api/v1/events", sessionCookie(login));
+        assertEquals(403, response.statusCode(), response.body());
+        assertFalse(response.body().contains("highWater"));
+    }
+
     private HttpResponse<String> command(String method, String path, String cookie,
             String csrf, String version, String body) throws Exception {
         HttpRequest.Builder request = HttpRequest.newBuilder(uri(path))
@@ -182,6 +194,31 @@ class AuthHttpIntegrationTests {
         if (csrf != null) request.header("X-CSRF-TOKEN", csrf);
         if (version != null) request.header("If-Match", version);
         return client.send(request.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test void dashboardHttpRoutesRequireSessionAndPersistVersionedChoices() throws Exception {
+        assertEquals(401, get("/api/v1/dashboard", null).statusCode());
+        HttpResponse<String> csrf = get("/api/v1/auth/csrf", null);
+        HttpResponse<String> login = post("/api/v1/auth/login", sessionCookie(csrf),
+                token(csrf), "application/json", json("Initial-Pass-2026!"));
+        assertEquals(200, login.statusCode(), login.body());
+        String cookie = sessionCookie(login);
+        HttpResponse<String> read = get("/api/v1/dashboard", cookie);
+        assertEquals(200, read.statusCode(), read.body());
+        assertTrue(read.headers().firstValue("Cache-Control").orElse("").contains("no-store"));
+        var data = mapper.readTree(read.body());
+        assertEquals(15, data.get("availableMetrics").size());
+        assertEquals(6, data.get("selectedKeys").size());
+        String selection = mapper.writeValueAsString(Map.of("metricKeys", data.get("selectedKeys")));
+        String freshCsrf = token(get("/api/v1/auth/csrf", cookie));
+        assertEquals(403, command("PUT", "/api/v1/dashboard/preferences", cookie,
+                null, "\"0\"", selection).statusCode());
+        HttpResponse<String> saved = command("PUT", "/api/v1/dashboard/preferences", cookie,
+                freshCsrf, "\"0\"", selection);
+        assertEquals(200, saved.statusCode(), saved.body());
+        assertEquals(1, mapper.readTree(saved.body()).get("preferencesVersion").asInt());
+        assertEquals(409, command("PUT", "/api/v1/dashboard/preferences", cookie,
+                freshCsrf, "\"0\"", selection).statusCode());
     }
 
     @Test
@@ -685,7 +722,7 @@ class AuthHttpIntegrationTests {
     }
 
     @Test
-    void catalogHttpListsOnlySelectableItemsAndKeepsManagementClosed() throws Exception {
+    void catalogHttpListsOnlySelectableItemsForEmployee() throws Exception {
         UUID active = UUID.randomUUID();
         UUID inactive = UUID.randomUUID();
         UUID printing = UUID.fromString("00000000-0000-4000-8000-000000000001");
@@ -733,9 +770,9 @@ class AuthHttpIntegrationTests {
             assertEquals(200, managerLogin.statusCode(), managerLogin.body());
             String managerCookie = sessionCookie(managerLogin);
             String managerToken = token(get("/api/v1/auth/csrf", managerCookie));
-            assertEquals(403, get("/api/v1/catalog/items?includeInactive=true",
+            assertEquals(200, get("/api/v1/catalog/items?includeInactive=true",
                     managerCookie).statusCode());
-            assertEquals(403, command("POST", "/api/v1/admin/catalog/items",
+            assertEquals(422, command("POST", "/api/v1/admin/catalog/items",
                     managerCookie, managerToken, null, "{}").statusCode());
 
             HttpResponse<String> employeeCsrf = get("/api/v1/auth/csrf", null);
@@ -745,6 +782,8 @@ class AuthHttpIntegrationTests {
             assertEquals(200, employeeLogin.statusCode(), employeeLogin.body());
             String employeeCookie = sessionCookie(employeeLogin);
             String employeeToken = token(get("/api/v1/auth/csrf", employeeCookie));
+            assertEquals(403, command("POST", "/api/v1/admin/catalog/items",
+                    employeeCookie, employeeToken, null, "{}").statusCode());
             assertEquals(403, get("/api/v1/admin/roles", employeeCookie).statusCode());
             assertEquals(403, get("/api/v1/admin/permissions", employeeCookie).statusCode());
             assertEquals(403, command("POST", "/api/v1/admin/roles", employeeCookie,
@@ -753,7 +792,7 @@ class AuthHttpIntegrationTests {
             @SuppressWarnings("unchecked") java.util.List<Map<String, Object>> catalog =
                     mapper.readValue(get("/api/v1/admin/permissions", managerCookie).body(),
                             java.util.List.class);
-            assertEquals(26, catalog.size());
+            assertEquals(27, catalog.size());
             assertFalse(catalog.stream().anyMatch(item -> "orders.update.all".equals(item.get("key"))));
             String code = "CUSTOM_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12)
                     .toUpperCase(java.util.Locale.ROOT);

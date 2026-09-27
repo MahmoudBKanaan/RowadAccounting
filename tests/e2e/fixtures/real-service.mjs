@@ -55,9 +55,13 @@ export async function startRealServiceOrigin() {
         : extname(file) === ".css" ? "text/css"
           : extname(file) === ".svg" ? "image/svg+xml"
             : extname(file) === ".ttf" ? "font/ttf" : "text/html";
+      const content = await readFile(file);
       res.writeHead(200, { "content-type": `${type}; charset=utf-8` });
-      res.end(await readFile(file));
-    } catch { res.writeHead(404).end(); }
+      res.end(content);
+    } catch {
+      if (!res.destroyed && !res.headersSent) res.writeHead(404).end();
+      else if (!res.destroyed) res.destroy();
+    }
   });
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
   return {

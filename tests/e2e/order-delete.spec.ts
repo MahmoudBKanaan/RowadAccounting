@@ -26,6 +26,7 @@ test("only the owner's eligible draft has an Arabic permanent-delete confirmatio
         credentials: "same-origin", headers: { "Content-Type": "application/json",
           "X-CSRF-TOKEN": token, "Idempotency-Key": crypto.randomUUID() },
         body: JSON.stringify({ customerName: "عميل حذف اختباري",
+          customerPhone: "0512345678",
           pricingMode: "CATALOG", discountPercent: 0,
           items: [{ catalogItemId: "00000000-0000-4000-8700-000000000001",
             catalogVersion: 0, quantity: "1.000" }] }) });

@@ -16,6 +16,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.session.jdbc.JdbcIndexedSessionRepository;
@@ -65,6 +66,10 @@ public final class EventStreamController {
             @RequestParam(value = "after", required = false) String after)
             throws IOException {
         AuthorizationPolicy.Actor user = authorization.currentActor();
+        if (!user.has("orders.read.own") && !user.has("orders.read.all")
+                && !user.has("tasks.read.own") && !user.has("tasks.read.all")) {
+            throw new AccessDeniedException("ليست لديك صلاحية لعرض الإشعارات.");
+        }
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         SessionActor actor = (SessionActor) authentication.getPrincipal();
         var session = request.getSession(false);
@@ -104,9 +109,9 @@ public final class EventStreamController {
             throw new org.springframework.security.authentication.AuthenticationCredentialsNotFoundException(
                     "Rowad session revoked");
         }
-        emitter.onCompletion(() -> close(stream));
-        emitter.onTimeout(() -> close(stream));
-        emitter.onError(error -> close(stream));
+        emitter.onCompletion(() -> discard(stream));
+        emitter.onTimeout(() -> discard(stream));
+        emitter.onError(error -> discard(stream));
         try {
             if (position.gap()) {
                 emitter.send(SseEmitter.event().name("replay-gap")
@@ -118,7 +123,7 @@ public final class EventStreamController {
             emitter.send(SseEmitter.event().name("ready")
                     .data(new Ready(position.highWater())));
         } catch (IOException | RuntimeException failure) {
-            close(stream);
+            discard(stream);
             throw failure;
         }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
@@ -169,6 +174,8 @@ public final class EventStreamController {
                     stream.emitter.send(SseEmitter.event().comment("heartbeat"));
                     stream.lastSentAt = System.currentTimeMillis();
                 }
+            } catch (IOException failure) {
+                discard(stream);
             } catch (Exception failure) {
                 close(stream);
             }
@@ -176,16 +183,18 @@ public final class EventStreamController {
     }
 
     private void close(Stream stream) {
-        if (!stream.open.compareAndSet(true, false)) return;
+        if (!discard(stream)) return;
+        try { stream.emitter.complete(); }
+        catch (IllegalStateException ignored) { /* container already closed the async response */ }
+    }
+
+    private boolean discard(Stream stream) {
+        if (!stream.open.compareAndSet(true, false)) return false;
         streams.remove(stream.id, stream);
         availableStreams.release();
         try { if (stream.cancellation != null) stream.cancellation.close(); }
         catch (Exception ignored) { /* deregistration is best-effort after closure */ }
-        // Tomcat can call onError before this cleanup reaches complete(). Its
-        // AsyncContext then rejects completion from the scheduled push thread.
-        // The stream is already removed and its permit released above.
-        try { stream.emitter.complete(); }
-        catch (IllegalStateException ignored) { /* container already closed the async response */ }
+        return true;
     }
 
     @PreDestroy

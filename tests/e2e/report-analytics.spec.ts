@@ -83,6 +83,7 @@ test("authorized reviewer can inspect all eight Arabic report views", async ({ p
       await page.goto(`${app.origin}/reports/${key}`);
       if (key === "internal-vat") {
         await expect(page.getByText("اختر تاريخ إصدار الفاتورة أو تاريخ الحركة صراحةً لعرض الملخص.")).toBeVisible();
+        await page.getByRole("button", { name: "عرض عوامل التصفية" }).click();
         await page.getByLabel("أساس التاريخ").selectOption("issue");
         await page.getByRole("button", { name: "تطبيق عوامل التصفية" }).click();
       }
@@ -93,6 +94,32 @@ test("authorized reviewer can inspect all eight Arabic report views", async ({ p
       await expect(page.getByRole("button", { name: "تصدير PDF" })).toBeDisabled();
     }
     expect(new Set(app.requested)).toEqual(new Set(reports.map(([key]) => key)));
+  } finally { await app.close(); }
+});
+
+test("report filters start collapsed and reset applied filters", async ({ page }) => {
+  const app = await mockOrigin(["reports.read"]);
+  try {
+    await page.goto(`${app.origin}/reports/order-register?dateBasis=creation&from=2026-09-01&status=PAID&page=2`);
+    const toggle = page.getByRole("button", { name: "عرض عوامل التصفية" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByLabel("من تاريخ")).toBeHidden();
+    await toggle.click();
+    await expect(page.getByLabel("من تاريخ")).toHaveValue("2026-09-01");
+    await expect(page.getByLabel("حالة الطلب الحالية")).toHaveValue("PAID");
+    await page.getByRole("button", { name: "إعادة تعيين عوامل التصفية" }).click();
+    await expect.poll(() => new URL(page.url()).search).toBe("?dateBasis=creation");
+    await expect(page.getByLabel("من تاريخ")).toHaveValue("");
+    await expect(page.getByLabel("حالة الطلب الحالية")).toHaveValue("");
+    await page.getByRole("button", { name: "إخفاء عوامل التصفية" }).click();
+    await expect(page.getByLabel("من تاريخ")).toBeHidden();
+
+    await page.goto(`${app.origin}/reports/internal-vat?dateBasis=issue&from=2026-09-01`);
+    await page.getByRole("button", { name: "عرض عوامل التصفية" }).click();
+    await page.getByRole("button", { name: "إعادة تعيين عوامل التصفية" }).click();
+    await expect.poll(() => new URL(page.url()).search).toBe("");
+    await expect(page.getByLabel("أساس التاريخ")).toHaveValue("");
+    await expect(page.getByText("اختر تاريخ إصدار الفاتورة أو تاريخ الحركة صراحةً لعرض الملخص.")).toBeVisible();
   } finally { await app.close(); }
 });
 

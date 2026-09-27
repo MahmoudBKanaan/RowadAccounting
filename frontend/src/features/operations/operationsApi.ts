@@ -17,6 +17,10 @@ export type OperationsStatus = {
   host: { availability: "NOT_CONFIGURED" | "UNAVAILABLE" | "STALE" | "CURRENT";
     clockState: "NOT_CHECKED" | "PASSED" | "DRIFT" | "BACKWARDS";
     checkedAtUtc: string | null; diskTotalBytes: number; diskUsableBytes: number };
+  backupDisk: { availability: "NOT_CONFIGURED" | "UNAVAILABLE" | "STALE" | "CURRENT";
+    partition: string | null; measuredAtUtc: string | null;
+    totalBytes: number; freeBytes: number; availableForBackupBytes: number };
+  command: BackupCommandStatus;
   backup: { backupState: "NOT_CONFIGURED" | "UNAVAILABLE" | "NEVER" | "RUNNING"
     | "STALE" | "FAILED" | "SUCCEEDED"; lastAttemptAtUtc: string | null;
     lastSuccessfulAtUtc: string | null; lastSuccessAgeSeconds: number | null;
@@ -30,7 +34,21 @@ export type OperationsStatus = {
     nextRestoreTestOwner: string | null };
 };
 
+export type BackupCommandStatus = { availability: "NOT_CONFIGURED" | "CURRENT" | "UNAVAILABLE";
+  requestId: string | null; action: "BACKUP" | "RESTORE_VERIFY" | null;
+  state: "IDLE" | "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "UNAVAILABLE";
+  atUtc: string | null };
+
 export function getOperationsStatus(signal?: AbortSignal): Promise<OperationsStatus> {
   return apiRequest<OperationsStatus>("/api/v1/admin/operations", { signal,
     activity: "background" });
+}
+
+export function startBackup(): Promise<BackupCommandStatus> {
+  return apiRequest<BackupCommandStatus>("/api/v1/admin/operations/backup", { method: "POST" });
+}
+
+export function verifyBackupRestore(): Promise<BackupCommandStatus> {
+  return apiRequest<BackupCommandStatus>("/api/v1/admin/operations/restore-verify",
+    { method: "POST" });
 }

@@ -27,13 +27,22 @@ public class OrderQueryService {
     private static final String SUMMARY = "SELECT o.id,o.number_value,o.created_by,"
             + "creator.display_name AS creator_name,o.customer_name,o.customer_phone,"
             + "o.status,o.invoice_id,inv.number AS invoice_number,inv.issued_at,"
-            + "o.net_amount,o.vat_amount,o.gross_total,o.created_at,o.updated_at,o.version ";
+            + "o.net_amount,o.vat_amount,o.gross_total,o.created_at,o.updated_at,o.version,"
+            + "o.manual_review_required,o.review_status,EXISTS (SELECT 1 FROM task_order_line_claim claim "
+            + "JOIN order_line line ON line.id=claim.order_line_id "
+            + "WHERE line.order_id=o.id) AS has_claims,"
+            + "EXISTS (SELECT 1 FROM order_review_event review "
+            + "WHERE review.order_id=o.id) AS has_reviews ";
     private static final String DETAIL = "SELECT o.id,o.number_value,o.created_by,"
             + "creator.display_name AS creator_name,o.customer_name,o.customer_phone,"
-            + "o.buyer_vat_number,o.buyer_address,o.status,o.pricing_mode,o.discount_pct,"
+            + "o.buyer_vat_number,o.buyer_address,o.billing_type,o.buyer_id_type,"
+            + "o.buyer_id_number,o.buyer_street,o.buyer_building_number,o.buyer_district,"
+            + "o.buyer_city,o.buyer_postal_code,o.buyer_country_code,"
+            + "o.status,o.pricing_mode,o.discount_pct,"
             + "o.total_before_discount,o.discount_amount,o.net_amount,o.vat_amount,"
             + "o.gross_total,o.created_at,o.updated_at,o.version,o.invoice_id,"
-            + "inv.number AS invoice_number,inv.issued_by,inv.issued_at ";
+            + "inv.number AS invoice_number,inv.issued_by,inv.issued_at,"
+            + "o.manual_review_required,o.review_status ";
 
     private final AuthorizationPolicy authorization;
     private final NamedParameterJdbcTemplate sql;
@@ -51,7 +60,11 @@ public class OrderQueryService {
             String status, boolean invoiceIssued, UUID invoiceId,
             String invoiceNumber, UtcTimestamp issuedAt, MoneyAmount netAmount,
             MoneyAmount vatAmount, MoneyAmount grossTotal,
-            UtcTimestamp createdAt, UtcTimestamp updatedAt, long version) {}
+            UtcTimestamp createdAt, UtcTimestamp updatedAt, long version,
+            boolean manualReviewRequired, String reviewStatus,
+            List<OrderService.ActionHint> availableActions) {
+        public Summary { availableActions = List.copyOf(availableActions); }
+    }
 
     public record SavedLine(UUID id, int position, UUID catalogItemId, Long catalogVersion,
             UUID categoryId, String categoryCode, String categoryNameAr, String kind,
@@ -59,7 +72,11 @@ public class OrderQueryService {
             MoneyAmount appliedUnitGross, QuantityAmount quantity, String note,
             int vatRatePercent, MoneyAmount grossBeforeDiscount,
             MoneyAmount discountAmount, MoneyAmount netAmount, MoneyAmount vatAmount,
-            MoneyAmount grossAfterDiscount) {}
+            MoneyAmount grossAfterDiscount, int itemCount,
+            java.math.BigDecimal lengthCm, java.math.BigDecimal widthCm,
+            int lineDiscountPercent, boolean manualPriceUsed,
+            String selectedOptionIds, String selectedOptionLabels,
+            UUID taskId, String taskDisplayNumber, String taskStatus) {}
 
     public record InvoiceInfo(UUID id, String number, UUID issuedBy,
             UtcTimestamp issuedAt) {}
@@ -75,8 +92,13 @@ public class OrderQueryService {
 
     public record Detail(UUID id, OrderNumber number, UUID createdBy,
             String creatorName, String customerName, String customerPhone,
-            String buyerVatNumber, String buyerAddress, String status,
-            String pricingMode, int discountPercent, boolean invoiceIssued,
+            String buyerVatNumber, String buyerAddress, String billingType,
+            String buyerIdType, String buyerIdNumber, String buyerStreet,
+            String buyerBuildingNumber, String buyerDistrict, String buyerCity,
+            String buyerPostalCode, String buyerCountryCode, String status,
+            String pricingMode, int discountPercent, boolean manualReviewRequired,
+            String reviewStatus,
+            boolean invoiceIssued,
             InvoiceInfo invoice, PaymentInfo payment, RefundInfo refund,
             List<SavedLine> lines, MoneyAmount totalBeforeDiscount,
             MoneyAmount discountAmount, MoneyAmount netAmount, MoneyAmount vatAmount,
@@ -100,7 +122,7 @@ public class OrderQueryService {
         String ordering = "o." + filter.page().sortField().sqlColumn() + " " + direction
                 + ",o.id " + direction;
         List<Summary> items = sql.query(SUMMARY + BASE + where + " ORDER BY " + ordering
-                + " LIMIT :limit OFFSET :offset", params, this::summary);
+                + " LIMIT :limit OFFSET :offset", params, (rs, index) -> summary(rs, actor));
         return new ApiPage<>(items, filter.page().page(), filter.page().size(),
                 total == null ? 0 : total);
     }
@@ -121,8 +143,15 @@ public class OrderQueryService {
                 + "l.category_name_snapshot,l.kind_snapshot,l.name_snapshot,l.unit_snapshot,"
                 + "l.catalog_price_gross_snapshot,l.applied_unit_price_gross,l.quantity,"
                 + "l.note,l.vat_rate_pct,l.gross_before_discount,l.discount_amount,"
-                + "l.net_amount,l.vat_amount,l.gross_after_discount FROM order_line l "
-                + "JOIN sales_order o ON o.id=l.order_id WHERE o.id=:id"
+                + "l.net_amount,l.vat_amount,l.gross_after_discount,l.item_count,"
+                + "l.length_cm,l.width_cm,l.line_discount_pct,l.manual_price_used,"
+                + "o.pricing_mode AS order_pricing_mode,"
+                + "l.selected_option_ids,l.selected_option_labels,"
+                + "task.id AS task_id,task.display_number AS task_display_number,"
+                + "task.status AS task_status FROM order_line l "
+                + "JOIN sales_order o ON o.id=l.order_id "
+                + "LEFT JOIN task_order_line link ON link.order_line_id=l.id "
+                + "LEFT JOIN production_task task ON task.id=link.task_id WHERE o.id=:id"
                 + ownScope(scope) + " ORDER BY l.position", params, this::line);
         List<PaymentInfo> payments = sql.query("SELECT p.id,p.confirmed_by,"
                 + "payment_actor.display_name AS confirmed_by_name,p.paid_at,"
@@ -154,7 +183,11 @@ public class OrderQueryService {
                 row.version());
         return new Detail(row.id(), row.number(), row.createdBy(), row.creatorName(),
                 row.customerName(), row.customerPhone(), row.buyerVatNumber(),
-                row.buyerAddress(), row.status(), row.pricingMode(), row.discountPercent(),
+                row.buyerAddress(), row.billingType(), row.buyerIdType(), row.buyerIdNumber(),
+                row.buyerStreet(), row.buyerBuildingNumber(), row.buyerDistrict(),
+                row.buyerCity(), row.buyerPostalCode(), row.buyerCountryCode(),
+                row.status(), row.pricingMode(), row.discountPercent(),
+                row.manualReviewRequired(), row.reviewStatus(),
                 row.invoice() != null, row.invoice(), optional(payments), optional(refunds),
                 lines, row.totalBeforeDiscount(), row.discountAmount(), row.netAmount(),
                 row.vatAmount(), row.grossTotal(), row.createdAt(), row.updatedAt(),
@@ -188,22 +221,37 @@ public class OrderQueryService {
         return where.toString();
     }
 
-    private Summary summary(ResultSet rs, int index) throws SQLException {
-        return new Summary(rs.getObject("id", UUID.class), new OrderNumber(rs.getLong("number_value")),
-                rs.getObject("created_by", UUID.class), rs.getString("creator_name"),
+    private Summary summary(ResultSet rs, Actor actor) throws SQLException {
+        UUID id = rs.getObject("id", UUID.class);
+        UUID createdBy = rs.getObject("created_by", UUID.class);
+        UUID invoiceId = rs.getObject("invoice_id", UUID.class);
+        String status = rs.getString("status");
+        long version = rs.getLong("version");
+        OrderPolicy.Facts facts = new OrderPolicy.Facts(id, createdBy,
+                OrderStatus.valueOf(status), invoiceId, version);
+        return new Summary(id, new OrderNumber(rs.getLong("number_value")),
+                createdBy, rs.getString("creator_name"),
                 rs.getString("customer_name"), rs.getString("customer_phone"),
-                rs.getString("status"), rs.getObject("invoice_id") != null,
-                rs.getObject("invoice_id", UUID.class), rs.getString("invoice_number"),
+                status, invoiceId != null, invoiceId, rs.getString("invoice_number"),
                 timestamp(rs, "issued_at"), money(rs, "net_amount"),
                 money(rs, "vat_amount"), money(rs, "gross_total"),
                 timestamp(rs, "created_at"), timestamp(rs, "updated_at"),
-                rs.getLong("version"));
+                version, rs.getBoolean("manual_review_required"),
+                rs.getString("review_status"),
+                policy.availableActions(actor, facts, rs.getBoolean("has_claims"),
+                        rs.getBoolean("has_reviews")).stream()
+                        .map(OrderService.ActionHint::from).toList());
     }
 
     private record DetailRow(UUID id, OrderNumber number, UUID createdBy,
             String creatorName, String customerName, String customerPhone,
-            String buyerVatNumber, String buyerAddress, String status,
-            String pricingMode, int discountPercent, InvoiceInfo invoice,
+            String buyerVatNumber, String buyerAddress, String billingType,
+            String buyerIdType, String buyerIdNumber, String buyerStreet,
+            String buyerBuildingNumber, String buyerDistrict, String buyerCity,
+            String buyerPostalCode, String buyerCountryCode, String status,
+            String pricingMode, int discountPercent, boolean manualReviewRequired,
+            String reviewStatus,
+            InvoiceInfo invoice,
             MoneyAmount totalBeforeDiscount, MoneyAmount discountAmount,
             MoneyAmount netAmount, MoneyAmount vatAmount, MoneyAmount grossTotal,
             UtcTimestamp createdAt, UtcTimestamp updatedAt, long version) {}
@@ -218,8 +266,14 @@ public class OrderQueryService {
                 rs.getObject("created_by", UUID.class), rs.getString("creator_name"),
                 rs.getString("customer_name"), rs.getString("customer_phone"),
                 rs.getString("buyer_vat_number"), rs.getString("buyer_address"),
+                rs.getString("billing_type"), rs.getString("buyer_id_type"),
+                rs.getString("buyer_id_number"), rs.getString("buyer_street"),
+                rs.getString("buyer_building_number"), rs.getString("buyer_district"),
+                rs.getString("buyer_city"), rs.getString("buyer_postal_code"),
+                rs.getString("buyer_country_code"),
                 rs.getString("status"), rs.getString("pricing_mode"),
-                rs.getInt("discount_pct"), invoice,
+                rs.getInt("discount_pct"), rs.getBoolean("manual_review_required"),
+                rs.getString("review_status"), invoice,
                 money(rs, "total_before_discount"), money(rs, "discount_amount"),
                 money(rs, "net_amount"), money(rs, "vat_amount"),
                 money(rs, "gross_total"), timestamp(rs, "created_at"),
@@ -238,7 +292,15 @@ public class OrderQueryService {
                 new QuantityAmount(rs.getBigDecimal("quantity")), rs.getString("note"),
                 rs.getInt("vat_rate_pct"), money(rs, "gross_before_discount"),
                 money(rs, "discount_amount"), money(rs, "net_amount"),
-                money(rs, "vat_amount"), money(rs, "gross_after_discount"));
+                money(rs, "vat_amount"), money(rs, "gross_after_discount"),
+                rs.getInt("item_count"), rs.getBigDecimal("length_cm"),
+                rs.getBigDecimal("width_cm"), rs.getInt("line_discount_pct"),
+                rs.getBoolean("manual_price_used")
+                        || "MANUAL".equals(rs.getString("order_pricing_mode")),
+                rs.getString("selected_option_ids"),
+                rs.getString("selected_option_labels"),
+                rs.getObject("task_id", UUID.class), rs.getString("task_display_number"),
+                rs.getString("task_status"));
     }
 
     private static MoneyAmount money(ResultSet rs, String name) throws SQLException {

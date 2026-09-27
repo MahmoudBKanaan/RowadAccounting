@@ -67,15 +67,15 @@ public class InvoiceService {
         Actor actor = authorization.currentActor();
         InvoiceIssueRepository.LockedOrder order = repository.lock(orderId);
         authorization.requireInvoiceIssue(actor, order.creatorId());
-        // Payment and issuance are independent. PAID remains issuable, while a
-        // REFUNDED order may retain an existing invoice but may never gain one.
+        // Invoice issuance belongs to the unpaid phase. Existing snapshots remain
+        // historical documents after payment or refund.
         if ("REFUNDED".equals(order.status())) {
             throw BusinessRuleException.conflict("INVOICE_REFUNDED_ORDER",
                     "لا يمكن إصدار فاتورة لطلب مسترد.");
         }
-        if (!"PENDING_PAYMENT".equals(order.status()) && !"PAID".equals(order.status())) {
+        if (!"PENDING_PAYMENT".equals(order.status())) {
             throw BusinessRuleException.conflict("INVOICE_ORDER_STATE",
-                    "حالة الطلب لا تسمح بإصدار الفاتورة.");
+                    "لا يمكن إصدار الفاتورة بعد تأكيد السداد.");
         }
         if (order.invoiceId() != null) {
             InvoiceIssueRepository.Existing existing = repository.existing(order.invoiceId());

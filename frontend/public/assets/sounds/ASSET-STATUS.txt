@@ -1,9 +1,18 @@
-أُضيفت أصوات WAV محلية أصلية وقابلة لإعادة التوليد بالأمر
-node scripts/generate-notification-sounds.mjs من مجلد frontend.
-الملفات:
+التنبيه الافتراضي مدته ١٠ ثوانٍ ومأخوذ من ملف MP3 الذي قدمه مالك المشروع:
+Danger Alarm Sound Effect - Lhenstyle channel (youtube).mp3
+تُستخدم النسخة نفسها للأنواع الثلاثة من التنبيهات.
+
+بصمة SHA-256 للملف الأصلي:
+6BA0B75B9DF965D0AB3688DBE053DA68ED8FF884C7A8BCB97606A50148EB82D2
+
+الملف الأصلي محفوظ في frontend/assets/sounds/source/danger-alarm-original.mp3.
+النسخة المعالجة محفوظة في frontend/assets/sounds/source/default-alarm-master.wav.
+تأخذ المعالجة أول ١٠ ثوانٍ، مع تلاشي قصير في البداية والنهاية وضبط القمة.
+لإعادة توليد النسخة المعالجة، شغّل node tests/e2e/render-default-alarm.mjs
+من جذر المشروع (يتطلب Playwright/Chromium في tests/e2e).
+ثم شغّل node frontend/scripts/generate-notification-sounds.mjs من جذر المشروع.
+
+الملفات المنشورة:
 - task-new.wav
 - task-completed.wav
 - task-failed.wav
-يجب أن يستمع مالك المشروع لهذه النغمات ويعتمدها، ثم يختبرها على أجهزة
-ومتصفحات التشغيل المستهدفة قبل اعتماد AT41/14.04 للإصدار النهائي.
-لا تُستخدم ملفات صوتية أو خدمة تنبيهات خارجية.

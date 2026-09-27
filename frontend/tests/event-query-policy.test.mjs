@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mayRefetchQuery, shouldRefetchForEvent } from
+import { mayRefetchQuery, shouldRefetchForEvent, shouldRefetchOnReady } from
   "../src/shared/events/eventQueryPolicy.ts";
 
 const employee = { id: "employee", permissions: ["orders.read.own", "tasks.read.own"],
@@ -34,6 +34,16 @@ test("financial changes refresh only eligible order lists and scoped details", (
     event("ORDER_PAID")), false);
 });
 
+test("a saved order refreshes catalog usage choices for permitted editors", () => {
+  const creator = { ...employee, permissions: [...employee.permissions, "orders.create"] };
+  assert.equal(shouldRefetchForEvent(["order-editor-catalog"], creator,
+    event("ORDER_CREATED")), true);
+  assert.equal(shouldRefetchForEvent(["order-editor-catalog"], creator,
+    event("ORDER_UPDATED")), false);
+  assert.equal(shouldRefetchForEvent(["order-editor-catalog"], employee,
+    event("ORDER_CREATED")), false);
+});
+
 test("task changes refresh task queue and matching detail, never financial views", () => {
   assert.equal(shouldRefetchForEvent(["tasks", "technician", {}], technician,
     event("TASK_CREATED", "task-1")), true);
@@ -64,6 +74,14 @@ test("reconnect refetches only known currently permitted caches", () => {
   assert.equal(mayRefetchQuery(["unknown-sensitive-data"], cashier), false);
 });
 
+test("ready reconciliation leaves an active initial read alone", () => {
+  const key = ["orders", "employee", {}];
+  assert.equal(shouldRefetchOnReady(key, employee, "fetching"), false);
+  assert.equal(shouldRefetchOnReady(key, employee, "idle"), true);
+  assert.equal(shouldRefetchOnReady(key, employee, "paused"), true);
+  assert.equal(shouldRefetchOnReady(key, technician, "idle"), false);
+});
+
 test("order and task notices refresh only authorized report queries", () => {
   const key = ["reports", "reviewer", "payment-refund-activity", "dateBasis=event"];
   for (const type of ["ORDER_CREATED", "INVOICE_ISSUED", "ORDER_PAID",
@@ -73,4 +91,17 @@ test("order and task notices refresh only authorized report queries", () => {
   }
   assert.equal(shouldRefetchForEvent(["reports", "other-account", "task-overview"],
     reviewer, event("TASK_CREATED")), false);
+});
+
+test("dashboard refetches for relevant readable domains without crossing accounts", () => {
+  assert.equal(mayRefetchQuery(["dashboard", "employee"], employee), true);
+  assert.equal(mayRefetchQuery(["dashboard", "other-account"], employee), false);
+  assert.equal(mayRefetchQuery(["dashboard", "technician"], technician), true);
+  assert.equal(mayRefetchQuery(["dashboard", "reviewer"], reviewer), false);
+  assert.equal(shouldRefetchForEvent(["dashboard", "employee"], employee,
+    event("ORDER_PAID")), true);
+  assert.equal(shouldRefetchForEvent(["dashboard", "technician"], technician,
+    event("ORDER_PAID")), false);
+  assert.equal(shouldRefetchForEvent(["dashboard", "technician"], technician,
+    event("TASK_COMPLETED")), true);
 });

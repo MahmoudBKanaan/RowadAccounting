@@ -13,6 +13,7 @@ export type DraftFile = {
   progress: number;
   uploadId?: string;
   retainedFileId?: string;
+  orderLineId?: string;
   file?: File;
   error?: string;
 };
@@ -27,6 +28,23 @@ export type StagedUpload = {
 export type UploadCapacity = { level: "NORMAL" | "WARNING" | "CRITICAL" | "BLOCKED";
   messageAr: string };
 export type TaskOption = { code: string; label: string };
+export type EligibleOrder = { id: string; number: string; customerName: string;
+  availableItems: number; itemNames: string };
+export type TaskOrderItem = { orderId: string; orderNumber: string; orderLineId: string;
+  position: number; nameAr: string; unit: string; quantity: string; itemCount: number;
+  lengthCm: string | null; widthCm: string | null; selectedOptionLabels: string;
+  note: string | null; grossAmount: string | null; available: boolean };
+
+export function getEligibleOrders(search: string, signal?: AbortSignal): Promise<EligibleOrder[]> {
+  return apiRequest<EligibleOrder[]>(`/api/v1/tasks/eligible-orders?search=${encodeURIComponent(search)}`,
+    { signal, activity: "background" });
+}
+
+export function getOrderItems(orderId: string, signal?: AbortSignal): Promise<TaskOrderItem[]> {
+  return apiRequest<TaskOrderItem[]>(
+    `/api/v1/tasks/order-items?orderId=${encodeURIComponent(orderId)}`,
+    { signal, activity: "background" });
+}
 
 export function getTaskOptions(signal?: AbortSignal): Promise<TaskOption[]> {
   return apiRequest<TaskOption[]>("/api/v1/tasks/options", { signal, activity: "background" });
@@ -41,21 +59,28 @@ export type TaskDraftRequest = {
   description: string | null;
   conditions: string | null;
   applicationOptions: string[];
+  orderId: string | null;
+  orderLineIds: string[];
+  deliveryHours: number | null;
   attachments: { uploadId?: string; retainedFileId?: string;
-    kind: AttachmentKind; position: number }[];
+    kind: AttachmentKind; position: number; orderLineId?: string }[];
+  lineOptions?: { orderLineId: string; optionCodes: string[] }[];
 };
 
 export type SavedTask = { id: string; displayNumber: string; version: number };
 
 export function retainedFiles(files: TaskAttachmentView[]): DraftFile[] {
   return files.map((file) => ({ localId: file.id, kind: file.kind,
-    name: file.originalName, byteSize: file.byteSize,
+    name: file.downloadName, byteSize: file.byteSize,
     mimeClassification: file.mimeClassification, state: "retained",
-    progress: 100, retainedFileId: file.id }));
+    progress: 100, retainedFileId: file.id, orderLineId: file.orderLineId ?? undefined }));
 }
 
 export function taskDraft(title: string, description: string, conditions: string,
-    applicationOptions: string[], files: DraftFile[]): TaskDraftRequest {
+    applicationOptions: string[], files: DraftFile[], orderId: string | null = null,
+    orderLineIds: string[] = [], requireOrderItems = false,
+    deliveryHours: string | number | null = null,
+    lineOptions: { orderLineId: string; optionCodes: string[] }[] = []): TaskDraftRequest {
   if (title.trim().length === 0 || title.trim().length > 200) {
     throw new Error("عنوان المهمة مطلوب وبحد أقصى ٢٠٠ حرف.");
   }
@@ -68,11 +93,32 @@ export function taskDraft(title: string, description: string, conditions: string
   if (files.some((file) => file.state !== "staged" && file.state !== "retained")) {
     throw new Error("انتظر اكتمال الرفع المؤقت أو ألغِ الملف المتعثر قبل حفظ المهمة.");
   }
+  if (requireOrderItems && (!orderId || orderLineIds.length === 0)) {
+    throw new Error("اختر طلباً وبنداً محفوظاً واحداً على الأقل للمهمة.");
+  }
+  if (orderLineIds.length > 100 || new Set(orderLineIds).size !== orderLineIds.length
+      || (!orderId && orderLineIds.length > 0)) {
+    throw new Error("اختر بنوداً غير مكررة من طلب واحد.");
+  }
+  const selectedLines = new Set(orderLineIds);
+  if (files.some((file) => file.orderLineId && !selectedLines.has(file.orderLineId))
+      || lineOptions.some((item) => !selectedLines.has(item.orderLineId))
+      || new Set(lineOptions.map((item) => item.orderLineId)).size !== lineOptions.length) {
+    throw new Error("الملفات أو خيارات التطبيق مرتبطة ببند غير محدد.");
+  }
+  const hours = deliveryHours === null || deliveryHours === "" ? null : Number(deliveryHours);
+  if (((requireOrderItems || orderId) && hours === null) || (hours !== null
+      && (!Number.isInteger(hours) || hours < 1 || hours > 8760))) {
+    throw new Error("أدخل مهلة التسليم بالساعات، عدداً صحيحاً بين ١ و٨٧٦٠.");
+  }
   return { title: title.trim(), description: description.trim() || null,
-    conditions: conditions.trim() || null, applicationOptions,
+    conditions: conditions.trim() || null, applicationOptions, orderId, orderLineIds,
+    lineOptions,
+    deliveryHours: hours,
     attachments: files.map((file, index) => ({
       ...(file.uploadId ? { uploadId: file.uploadId } : {}),
       ...(file.retainedFileId ? { retainedFileId: file.retainedFileId } : {}),
+      ...(file.orderLineId ? { orderLineId: file.orderLineId } : {}),
       kind: file.kind, position: index + 1,
     })) };
 }

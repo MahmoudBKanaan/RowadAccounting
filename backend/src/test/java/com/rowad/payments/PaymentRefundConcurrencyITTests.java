@@ -412,7 +412,7 @@ class PaymentRefundConcurrencyITTests {
     private OrderUpdateRequest update(UUID order, String name) {
         UUID line = jdbc.queryForObject("SELECT id FROM order_line WHERE order_id=?",
                 UUID.class, order);
-        return new OrderUpdateRequest(name, null, null, null, "CATALOG", 0,
+        return new OrderUpdateRequest(name, "0512345678", null, null, "CATALOG", 0,
                 List.of(new OrderUpdateRequest.Line(line, item, null,
                         new QuantityAmount(new BigDecimal("1.000")), null, null, false)));
     }
@@ -420,7 +420,7 @@ class PaymentRefundConcurrencyITTests {
     private UUID newOrder() {
         long catalogVersion = jdbc.queryForObject("SELECT version FROM catalog_item WHERE id=?",
                 Long.class, item);
-        return as(creator, () -> orders.create(new OrderCreateRequestDto(null, null, null,
+        return as(creator, () -> orders.create(new OrderCreateRequestDto("عميل تنافس مالي", "0512345678", null,
                 null, "CATALOG", 0, List.of(new OrderItemRequestDto(item, catalogVersion,
                         new QuantityAmount(new BigDecimal("1.000")), null, null))), key()))
                 .resourceId();

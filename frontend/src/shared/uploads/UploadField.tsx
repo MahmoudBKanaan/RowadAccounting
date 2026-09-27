@@ -1,28 +1,27 @@
 import { useEffect, useRef, useState, type ChangeEvent, type Dispatch, type SetStateAction } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { AttachmentList } from "./AttachmentList";
 import { cancelTaskUpload, getUploadCapacity, stageTaskFile, taskError,
   type AttachmentKind, type DraftFile, type UploadCapacity } from "../../features/tasks/taskFiles";
 import "./uploads.css";
 
 type Props = { files: DraftFile[]; onChange: Dispatch<SetStateAction<DraftFile[]>>;
-  disabled: boolean };
+  disabled: boolean; totalFiles?: number; itemName?: string; allowNewFiles?: boolean };
 
-export function UploadField({ files, onChange, disabled }: Props) {
+export function UploadField({ files, onChange, disabled, totalFiles, itemName,
+    allowNewFiles = true }: Props) {
   const [kind, setKind] = useState<AttachmentKind>("DESIGN");
   const [notice, setNotice] = useState("");
   const [removing, setRemoving] = useState<string | null>(null);
-  const [capacity, setCapacity] = useState<UploadCapacity | null>(null);
+  const capacityQuery = useQuery({ queryKey: ["upload-capacity"],
+    queryFn: getUploadCapacity, retry: false, staleTime: 5_000 });
+  const capacity: UploadCapacity | null = capacityQuery.isError
+    ? { level: "BLOCKED", messageAr: "تعذر التحقق من سعة التخزين أو الاتصال بالخادم المحلي." }
+    : capacityQuery.data ?? null;
   const controllers = useRef(new Map<string, AbortController>());
   useEffect(() => () => { controllers.current.forEach((controller) => controller.abort()); }, []);
-  useEffect(() => {
-    let current = true;
-    void getUploadCapacity().then((result) => { if (current) setCapacity(result); })
-      .catch(() => { if (current) setCapacity({ level: "BLOCKED",
-        messageAr: "تعذر التحقق من سعة التخزين أو الاتصال بالخادم المحلي." }); });
-    return () => { current = false; };
-  }, []);
   const uploading = files.some((file) => file.state === "uploading");
-  const intakeBlocked = capacity === null || capacity.level === "BLOCKED";
+  const intakeBlocked = capacity?.level === "BLOCKED";
 
   async function start(item: DraftFile) {
     if (!item.file) return;
@@ -46,14 +45,16 @@ export function UploadField({ files, onChange, disabled }: Props) {
       onChange((old) => old.map((file) => file.localId === item.localId
         ? { ...file, state: "error", error: taskError(failure) } : file));
     } finally { controllers.current.delete(item.localId); }
-    void getUploadCapacity().then(setCapacity).catch(() => undefined);
+    void capacityQuery.refetch();
   }
 
   function pick(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file || disabled || intakeBlocked) return;
-    if (files.length >= 10) { setNotice("الحد الأقصى عشرة مرفقات للمهمة."); return; }
+    if (!file || disabled || !allowNewFiles || intakeBlocked) return;
+    if ((totalFiles ?? files.length) >= 10) {
+      setNotice("الحد الأقصى عشرة مرفقات للمهمة."); return;
+    }
     if (file.size < 1 || file.size > 100_000_000) {
       setNotice("حجم الملف يجب أن يكون من ١ إلى ١٠٠٬٠٠٠٬٠٠٠ بايت."); return;
     }
@@ -82,17 +83,21 @@ export function UploadField({ files, onChange, disabled }: Props) {
     onChange((old) => old.filter((file) => file.localId !== item.localId));
   }
 
+  const title = itemName ? `ملفات البند: ${itemName}` : "ملفات المهمة";
   return <fieldset className="upload-field" disabled={disabled || removing !== null}>
-    <legend>ملفات المهمة</legend>
-    <p>ملف تصميم واحد على الأقل، حتى عشرة ملفات، وحد كل ملف ١٠٠٬٠٠٠٬٠٠٠ بايت.</p>
+    <legend className="upload-field__legend">{title}</legend>
+    <h3 className="upload-field__title" aria-hidden="true">{title}</h3>
+    <p>{itemName
+      ? "ملفات هذا البند اختيارية؛ يجب أن تحتوي المهمة على ملف تصميم واحد على الأقل، وبحد أقصى عشرة ملفات للمهمة وحجم ١٠٠٬٠٠٠٬٠٠٠ بايت لكل ملف."
+      : "ملف تصميم واحد على الأقل، حتى عشرة ملفات، وحد كل ملف ١٠٠٬٠٠٠٬٠٠٠ بايت."}</p>
     {capacity === null && <p role="status">جارٍ التحقق من سعة التخزين…</p>}
     {capacity?.messageAr && <p role="status">{capacity.messageAr}</p>}
-    <label>تصنيف الملف الجديد <select value={kind}
+    {allowNewFiles && <label>تصنيف الملف الجديد <select value={kind}
       onChange={(event) => setKind(event.target.value as AttachmentKind)}>
       <option value="DESIGN">ملف تصميم</option><option value="MOCKUP">صورة نموذجية</option>
-    </select></label>
-    <label>اختيار ملف واحد <input type="file" onChange={pick}
-      disabled={disabled || uploading || files.length >= 10 || intakeBlocked} /></label>
+    </select></label>}
+    {allowNewFiles && <label>اختيار ملف واحد <input type="file" onChange={pick}
+      disabled={disabled || uploading || (totalFiles ?? files.length) >= 10 || intakeBlocked} /></label>}
     {notice && <p role="status">{notice}</p>}
     <AttachmentList files={files} disabled={disabled} onChange={onChange}
       onCancel={(file) => { void cancel(file); }} onRetry={(file) => { void start(file); }} />

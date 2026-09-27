@@ -1351,7 +1351,7 @@ Instruction registry
     - frontend/tests/catalog-api.test.mjs
     - tests/e2e/auth-and-roles.spec.ts
 
-07.04 [!] Implement company settings with future-document semantics
+07.04 [~] Implement company settings with future-document semantics
   Implemented: versioned singleton settings read/update service and
     GET/PUT API with validation and If-Match. The exact Appendix A identity,
     address spelling, SAR/Asia-Riyadh presentation and blank optional contacts
@@ -1364,8 +1364,8 @@ Instruction registry
     settings updates change subsequent copied values without changing old
     stored snapshots. Real manager GET/PUT both returned 403. Regenerated
     OpenAPI and 7/7 focused contract tests passed afterward.
-  Blockers: owner must decide settings delegation under 00.02 before the
-    production API can open. Actual invoice/receipt issue commands and PDF
+  Historical blocker (resolved by owner decision 00.07 on 2026-09-26):
+    settings delegation and the production API access gate. Actual invoice/receipt issue commands and PDF
     renderers are not built, so their end-to-end future-document behavior
     cannot be claimed from the fixture alone. No live settings were changed.
   Evidence paths:
@@ -1381,7 +1381,8 @@ Instruction registry
     host-protected exact checksum/variant approval list, immutable variant
     versions, optimistic company-logo pointer activation and same-file replay.
     The company screen has a protected active-image preview and upload control.
-    Production company/logo administration remains 403 pending 00.02.
+    At this verification point, production company/logo administration remained
+    403. Owner decision 00.07 later replaced that access gate.
   Verified: disposable full suite passed (142 backend, 22 frontend, typecheck,
     production build/bundle check and 6 real HTTPS browser tests). One
     additional focused approval-list test passed. Generated PNG fixtures
@@ -1389,8 +1390,8 @@ Instruction registry
     older invoice/receipt logo references with a pending document job.
   Blockers: LogoSpecs.pdf and approved exact exported PNG variants are not
     available, so no production logo is approved/active and guide-based visual
-    spacing cannot be verified. The owner has not chosen the 00.02 settings
-    delegation rule. Real document issue/PDF renderer is not yet built; the
+    spacing cannot be verified. The settings delegation rule was later resolved
+    by owner decision 00.07. Real document issue/PDF renderer is not yet built; the
     old/new document check is a disposable fixture, not a live document test.
   Evidence paths:
     - docs/evidence/07.05-safe-logo-verification.txt
@@ -1413,10 +1414,10 @@ Instruction registry
     tests. A test-only manager-to-employee service fixture covered company
     configuration, logo pointer, P001 activation/selection/retirement,
     stale versions, denied roles and safe unused deletion. Existing history
-    fixtures proved immutable old line/document values. Browser tests proved
-    real production management remains 403 and unpriced seeds unselectable.
-  Blockers: 00.02 catalog/settings authorization is undecided, so no real
-    admin-to-employee write flow can run. Approved LogoSpecs/export files,
+    fixtures proved immutable old line/document values. At this verification
+    point, browser tests found company management still 403 and unpriced seeds
+    unselectable; owner decisions 00.05 and 00.07 later changed the access rule.
+  Blockers: Approved LogoSpecs/export files,
     actual prices and live contact approvals are absent. Order-entry UI and
     actual issued PDF rendering are future work. The test-only 17.25 SAR
     price and generated logo have not been imported to live data.
@@ -1428,6 +1429,26 @@ Instruction registry
     - tests/evidence/20260922-105607-476486a8/TEST-com.rowad.shared.api.ApiContractTests.xml
     - frontend/tests/company-logo-api.test.mjs
     - tests/e2e/catalog-and-company.spec.ts
+
+07.04–07.06 authorization follow-up (2026-09-26; owner decision 00.07)
+  Company settings GET/PUT and active-logo read/upload now check the current
+    account's settings.manage grant. Manager membership is not an extra
+    condition; a custom-role delegate receives the same access. Revoking the
+    grant denies subsequent requests. The frontend route/navigation uses the
+    same grant and no longer describes an undecided owner policy.
+  Verification: focused disposable PostgreSQL tests for company settings,
+    catalog/company integration and OpenAPI passed 19/19 after a test-fixture
+    role-code correction. Frontend tests passed 52/52; TypeScript typecheck
+    and production build passed. OpenAPI was regenerated from the route catalog.
+    Real disposable HTTPS browser checks passed 4/4 in
+    tests/evidence/20260926-224418-7985db94 and 1/1 in
+    tests/evidence/20260926-224712-beb52de7. They covered the manager page,
+    delegated non-manager page, ungranted denial and protected-role boundaries.
+    The localhost development stack was rebuilt and restarted successfully with
+    Start-Rowad.ps1 -NoBrowser; it is not a production/LAN deployment.
+  Remaining: final installed-system acceptance, approved
+    logo bytes, real company/contact review and release sign-off are separate
+    gates. No production settings or logo were changed by these tests.
 
 08.01 [x] Create a pure decimal pricing service
   Implemented: immutable ordered pricing input and result records plus a
@@ -2872,6 +2893,9 @@ Instruction registry
       opt-in relevant cashier/manager order-detail sounds, per-session event
       and entity deduplication, and one visible replay-backlog summary.
     - SSE ready.highWater replay boundary and logout/identity cleanup.
+    - Explicit tab deactivation, same-account grant-change cancellation, and
+      stale/interrupted playback protection. Final packaging now requires
+      each of the three named local WAV files with a basic RIFF/WAVE check.
   Verification:
     - Fresh guarded disposable run passed: backend 300 tests, zero
       failures/errors (one existing optional renderer check skipped);
@@ -2879,6 +2903,10 @@ Instruction registry
     - Browser sound test used a test-only playback spy, two authenticated
       contexts and a forced SSE reconnect. It proved routing and deduplication,
       not audible output on target hardware or approved local asset bytes.
+    - 2026-09-24 guarded disposable follow-up passed: backend 365 tests,
+      zero failures/errors (four skips); frontend 50 tests and
+      typecheck/build/bundle; selected HTTPS browser sound test 1/1. The
+      browser scenario also covered creator completion and failure alerts.
   Missing for DONE:
     - Project-owner approved task-new.wav, task-completed.wav and
       task-failed.wav; all three are absent from the supplied project.
@@ -2891,6 +2919,9 @@ Instruction registry
     - tests/evidence/20260923-062449-6c450cfb/backend.log
     - tests/evidence/20260923-062449-6c450cfb/frontend-test.log
     - tests/evidence/20260923-062449-6c450cfb/browser-test.log
+    - tests/evidence/20260924-000534-be5eaf17/summary.txt
+    - tests/evidence/20260924-000534-be5eaf17/frontend-test.log
+    - tests/evidence/20260924-000534-be5eaf17/browser-test.log
 
 14.05 [ ] Add the SSE proxy and polling fallback
   Implemented:

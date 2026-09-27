@@ -29,7 +29,13 @@ function cachedCreator(data: unknown): string | null {
 export function mayRefetchQuery(key: readonly unknown[], viewer: EventViewer,
     cachedData?: unknown): boolean {
   switch (key[0]) {
+    case "dashboard": return key[1] === viewer.id
+      && (mayReadOrders(viewer) || mayReadTasks(viewer));
     case "orders": return key[1] === viewer.id && mayReadOrders(viewer);
+    case "order-reviews": return key[1] === viewer.id
+      && viewer.protectedManager && has(viewer, "orders.review");
+    case "order-review-detail": return key[1] === viewer.id
+      && viewer.protectedManager && has(viewer, "orders.review");
     case "order-detail": return has(viewer, "orders.read.all")
       || (has(viewer, "orders.read.own") && cachedCreator(cachedData) === viewer.id);
     case "document-render": return has(viewer, "documents.print.own", "documents.print.all");
@@ -53,12 +59,22 @@ export function mayRefetchQuery(key: readonly unknown[], viewer: EventViewer,
   }
 }
 
+/** A ready signal reconciles cached views, but an in-flight API read is already doing so. */
+export function shouldRefetchOnReady(key: readonly unknown[], viewer: EventViewer,
+    fetchStatus: "fetching" | "paused" | "idle", cachedData?: unknown): boolean {
+  return fetchStatus !== "fetching" && mayRefetchQuery(key, viewer, cachedData);
+}
+
 export function shouldRefetchForEvent(key: readonly unknown[], viewer: EventViewer,
     notice: EventNotice, cachedData?: unknown): boolean {
   if (!mayRefetchQuery(key, viewer, cachedData)) return false;
   if (orderEvents.has(notice.type)) {
+    if (key[0] === "order-editor-catalog") return notice.type === "ORDER_CREATED";
+    if (key[0] === "dashboard") return mayReadOrders(viewer);
     if (key[0] === "reports") return true;
     if (key[0] === "orders") return true;
+    if (key[0] === "order-reviews") return true;
+    if (key[0] === "order-review-detail") return key[2] === notice.entityId;
     if (key[0] === "order-detail") {
       // INVOICE_ISSUED names the invoice, not its order. An authorized order
       // detail must be reloaded through its scoped API to learn that link.
@@ -67,6 +83,7 @@ export function shouldRefetchForEvent(key: readonly unknown[], viewer: EventView
     return key[0] === "document-render" && financialEvents.has(notice.type);
   }
   if (taskEvents.has(notice.type)) {
+    if (key[0] === "dashboard") return mayReadTasks(viewer);
     if (key[0] === "reports") return true;
     return key[0] === "tasks" || (key[0] === "task-detail" && key[1] === notice.entityId);
   }

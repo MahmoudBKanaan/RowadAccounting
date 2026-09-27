@@ -1,0 +1,2 @@
+ALTER TABLE sales_order VALIDATE CONSTRAINT sales_order_review_state;
+ALTER TABLE sales_order VALIDATE CONSTRAINT sales_order_review_metadata;

@@ -34,7 +34,7 @@ G01 - Requirements and governance
   [PASS] Archived KB hash is frozen and verified.
   [PASS] D01-D20 remain recorded as KB defaults, not user-confirmed amendments.
   [PASS] Report authorization decision 00.02 approves delegated explicit grants.
-  [BLOCKED] Catalog/settings/operations delegation mapping is not approved.
+  [PASS] Catalog, company-settings and operations authorization decisions are recorded.
   [BLOCKED] Developer, host operator and production/business approvers are not named.
   [BLOCKED] Approved logo, staff roster, prices and real samples are missing.
   Required evidence:
@@ -65,8 +65,8 @@ G03 - Required CRUD and lifecycle workflows
   [NOT RUN] SSE refresh, replay/deduplication and activated local sounds work.
 
 G04 - Authorization and security
-  [BLOCKED] Catalog/settings/operations delegation mapping remains unresolved;
-            release-wide report and route authorization evidence is incomplete.
+  [NOT RUN] Final installed-system authorization evidence is incomplete;
+            delegated company access requires release-bound verification.
   [NOT RUN] Every read/write/file/document/report route is backend-authorized.
   [NOT RUN] Ownership/state guards cannot be bypassed by combined roles or direct API.
   [NOT RUN] Last-usable-manager, session revocation and protected roles are proven.

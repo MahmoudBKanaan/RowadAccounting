@@ -4,6 +4,7 @@ import { App } from "./app/App";
 import { Providers } from "./app/Providers";
 import "./shared/styles/tokens.css";
 import "./app/styles.css";
+import "./shared/styles/material.css";
 
 const root = document.getElementById("root");
 if (!root) {

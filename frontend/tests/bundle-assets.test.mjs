@@ -50,6 +50,8 @@ test("all notification sounds are playable local PCM WAV assets", () => {
     assert.equal(wave.readUInt16LE(34), 16, name);
     assert.equal(wave.toString("ascii", 36, 40), "data", name);
     assert.equal(wave.readUInt32LE(40), wave.length - 44, name);
+    const duration = wave.readUInt32LE(40) / wave.readUInt32LE(28);
+    assert.equal(duration, 10, `${name} must play for exactly ten seconds`);
     assert.ok(wave.length > 10_000, name);
     assert.ok(wave.subarray(44).some((sample) => sample !== 0), `Silent ${name}`);
   }

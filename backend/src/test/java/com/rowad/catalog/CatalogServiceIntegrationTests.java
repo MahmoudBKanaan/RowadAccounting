@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Real PostgreSQL checks; a test-only access override exercises commands without deciding 00.02. */
+/** Real PostgreSQL catalog command, validation and visibility checks. */
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
@@ -55,7 +55,7 @@ class CatalogServiceIntegrationTests {
                 UsernamePasswordAuthenticationToken.authenticated(
                         new SessionActor(actorId, 0), null, List.of()));
         commandTestService = new CatalogService(repository, authorization,
-                new CatalogManageAccess() { @Override public void requireManage() {} },
+                new CatalogManageAccess(authorization) { @Override public void requireManage() {} },
                 mutations, manager);
     }
 
@@ -63,7 +63,7 @@ class CatalogServiceIntegrationTests {
     void clear() { SecurityContextHolder.clearContext(); }
 
     @Test
-    void seedsStayUnpricedInactiveAndProductionManagementStaysBlocked() {
+    void seedsStayUnpricedInactiveAndEmployeeCannotManage() {
         assertEquals(30L, jdbc.queryForObject("SELECT count(*) FROM catalog_item "
                 + "WHERE id::text LIKE '00000000-0000-4000-8400-%' AND NOT active "
                 + "AND gross_price IS NULL", Long.class));
@@ -82,6 +82,46 @@ class CatalogServiceIntegrationTests {
                 + "WHERE code='TECHNICIAN'", UUID.randomUUID(), actorId);
         assertThrows(AccessDeniedException.class,
                 () -> productionService.list(0, 25, null, false));
+    }
+
+    @Test
+    void managerAndDelegatedCatalogGrantCanCreateWhileEmployeeCanOnlySelectActiveItem() {
+        jdbc.update("DELETE FROM user_role WHERE user_id=?", actorId);
+        jdbc.update("INSERT INTO user_role(id,user_id,role_id) SELECT ?,?,id FROM app_role "
+                + "WHERE code='SYSTEM_MANAGER'", UUID.randomUUID(), actorId);
+        String name = "صنف مفوض " + UUID.randomUUID();
+        CatalogService.ItemView created = productionService.create(input(name, "17.25", true));
+        assertEquals("17.25", created.grossPrice());
+        CatalogService.ItemView updated = productionService.update(created.id(), created.version(),
+                input(name, "18.50", true));
+        assertEquals("18.50", updated.grossPrice());
+        assertTrue(productionService.list(0, 25, name, "all").items().stream()
+                .anyMatch(item -> item.id().equals(created.id())));
+
+        jdbc.update("DELETE FROM user_role WHERE user_id=?", actorId);
+        jdbc.update("INSERT INTO user_role(id,user_id,role_id) SELECT ?,?,id FROM app_role "
+                + "WHERE code='EMPLOYEE'", UUID.randomUUID(), actorId);
+        assertEquals(updated.id(), productionService.list(0, 25, name, "active")
+                .items().getFirst().id());
+        assertThrows(AccessDeniedException.class,
+                () -> productionService.list(0, 25, name, "all"));
+        assertThrows(AccessDeniedException.class,
+                () -> productionService.create(input("غير مصرح", "1.00", true)));
+
+        UUID roleId = UUID.randomUUID();
+        jdbc.update("INSERT INTO app_role(id,code,name_ar) VALUES (?,'CATALOG_TEST','اختبار الكتالوج')",
+                roleId);
+        jdbc.update("INSERT INTO role_permission(id,role_id,permission_key) "
+                + "VALUES (?,?,'catalog.manage')", UUID.randomUUID(), roleId);
+        jdbc.update("INSERT INTO user_role(id,user_id,role_id) VALUES (?,?,?)",
+                UUID.randomUUID(), actorId, roleId);
+        CatalogService.ItemView delegated = productionService.create(
+                input("صنف مفوض آخر " + UUID.randomUUID(), "9.50", true));
+        assertEquals("9.50", delegated.grossPrice());
+        assertEquals(1, productionService.list(0, 25, delegated.nameAr(), "all")
+                .totalElements());
+        productionService.retireOrDelete(updated.id(), updated.version());
+        assertEquals(0, productionService.list(0, 25, name, "active").totalElements());
     }
 
     @Test

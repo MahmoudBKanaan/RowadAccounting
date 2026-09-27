@@ -31,7 +31,11 @@ export function InvoiceActions({ order, canIssue, writable, onRefresh }: {
   }
 
   if (!canIssue && !issued && state.kind !== "uncertain") return null;
-  return <section aria-label="إصدار الفاتورة" className="order-actions__invoice">
+  return <section id="order-invoice-action" aria-label="إصدار الفاتورة" className="order-actions__invoice">
+    <div className="order-detail__action-heading">
+      <span className="order-detail__action-icon" aria-hidden="true">✦</span>
+      <div><h2>إصدار الفاتورة</h2><p>إنشاء الفاتورة من تفاصيل الطلب المحفوظة</p></div>
+    </div>
     {issued && <p role="status">صدرت الفاتورة، وأصبحت بيانات الطلب مقفلة. الطباعة إجراء منفصل.</p>}
     {!issued && canIssue && state.kind !== "uncertain" && <button type="button"
       disabled={!writable || busy || state.kind === "sending"}

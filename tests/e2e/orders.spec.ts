@@ -22,6 +22,12 @@ test("order boundaries reconcile preview and persisted snapshots without task/pa
     await employee.goto(`${service.origin}/orders/new`);
     await expect(employee.getByLabel("اسم العميل")).toBeVisible();
     await expect(employee.getByLabel("جوال العميل")).toBeVisible();
+    await expect(employee.getByLabel("اسم العميل")).toHaveAttribute("required", "");
+    await expect(employee.getByLabel("جوال العميل")).toHaveAttribute("required", "");
+    await employee.getByLabel("نوع الفاتورة").selectOption("COMPANY");
+    await expect(employee.getByLabel("اسم الشركة القانوني")).toHaveAttribute("required", "");
+    await expect(employee.getByLabel("جوال التواصل")).toHaveAttribute("required", "");
+    await employee.getByLabel("نوع الفاتورة").selectOption("CUSTOMER");
     await expect(employee.locator("[name='taskId'],[name='paymentMethod']")).toHaveCount(0);
     await expect(employee.getByText("اختر مهمة")).toHaveCount(0);
 
@@ -34,7 +40,7 @@ test("order boundaries reconcile preview and persisted snapshots without task/pa
         { catalogItemId: "00000000-0000-4000-8700-000000000002",
           catalogVersion: 0, quantity: "0.500", note: "سطر ثان" },
       ];
-      const body = { customerName: "   ", customerPhone: null,
+      const body = { customerName: "عميل اختبار الطلب", customerPhone: "0512345678",
         pricingMode: "CATALOG", discountPercent: 10, items };
       const post = (path: string, payload: object, key?: string) => fetch(path, {
         method: "POST", credentials: "same-origin",
@@ -50,6 +56,10 @@ test("order boundaries reconcile preview and persisted snapshots without task/pa
       const malformedResponse = await post("/api/v1/orders",
         { ...body, customerPhone: "123" }, crypto.randomUUID());
       const malformed = await malformedResponse.json();
+      const missingNameResponse = await post("/api/v1/orders",
+        { ...body, customerName: "   " }, crypto.randomUUID());
+      const missingPhoneResponse = await post("/api/v1/orders",
+        { ...body, customerPhone: null }, crypto.randomUUID());
       const tamperedCreate: number[] = [];
       for (const injected of [{ createdBy: crypto.randomUUID() }, { status: "PAID" },
         { grossTotal: "0.01" }, { taskId: crypto.randomUUID() }]) {
@@ -67,7 +77,7 @@ test("order boundaries reconcile preview and persisted snapshots without task/pa
         { ...body, customerName: "عميل عربي", customerPhone: "٠٥١٢٣٤٥٦٧٨" },
         crypto.randomUUID());
       const arabic = await arabicResponse.json();
-      const edit = { customerName: "تعديل غير مسموح", customerPhone: null,
+      const edit = { customerName: "تعديل غير مسموح", customerPhone: "0512345678",
         pricingMode: "CATALOG", discountPercent: 10,
         items: detail.lines.map((line: { id: string; catalogItemId: string;
           quantity: string }) => ({ savedLineId: line.id,
@@ -84,6 +94,8 @@ test("order boundaries reconcile preview and persisted snapshots without task/pa
       const after = await (await fetch(`/api/v1/orders/${created.id}`)).json();
       return { previewStatus: previewResponse.status, preview,
         malformedStatus: malformedResponse.status, malformed,
+        missingNameStatus: missingNameResponse.status,
+        missingPhoneStatus: missingPhoneResponse.status,
         tamperedCreate, createdStatus: createdResponse.status, created, detail,
         persianStatus: persianResponse.status, persian,
         arabicStatus: arabicResponse.status, arabic, tamperedUpdate,
@@ -92,13 +104,15 @@ test("order boundaries reconcile preview and persisted snapshots without task/pa
     expect(flow.previewStatus).toBe(200);
     expect(flow.malformedStatus).toBe(422);
     expect(flow.malformed.message).toMatch(/[\u0600-\u06ff]/);
+    expect(flow.missingNameStatus).toBe(422);
+    expect(flow.missingPhoneStatus).toBe(422);
     expect(flow.tamperedCreate).toEqual([400, 400, 400, 400]);
     expect(flow.createdStatus).toBe(201);
     expect(flow.created.number).toMatch(/^[0-9]{8}$/);
     expect(typeof flow.created.number).toBe("string");
     expect(flow.created.status).toBe("PENDING_PAYMENT");
-    expect(flow.created.customerName).toBeNull();
-    expect(flow.created.customerPhone).toBeNull();
+    expect(flow.created.customerName).toBe("عميل اختبار الطلب");
+    expect(flow.created.customerPhone).toBe("0512345678");
     expect(flow.created).not.toHaveProperty("taskId");
     expect(flow.created).not.toHaveProperty("paymentMethod");
     expect(flow.detail.invoiceIssued).toBe(false);
@@ -128,7 +142,7 @@ test("order boundaries reconcile preview and persisted snapshots without task/pa
       const edit = await fetch(`/api/v1/orders/${orderId}`, { method: "PUT",
         credentials: "same-origin", headers: { "Content-Type": "application/json",
           "X-CSRF-TOKEN": token, "If-Match": '"0"' },
-        body: JSON.stringify({ customerName: "تعديل صندوق", pricingMode: "CATALOG",
+        body: JSON.stringify({ customerName: "تعديل صندوق", customerPhone: "0512345678", pricingMode: "CATALOG",
           discountPercent: 0, items: [{ catalogItemId:
             "00000000-0000-4000-8700-000000000001", catalogVersion: 0,
             quantity: "1.000", refreshCatalog: false }] }) });

@@ -32,9 +32,9 @@ class DiscountAllocatorAndTaxCalculatorTests {
         assertEquals(List.of(money("0.01"), money("0.01"), money("0.00")),
                 tied.lines());
         var weighted = allocator.allocate(List.of(money("0.02"), money("0.03"),
-                money("0.04")), 20);
-        assertEquals(money("0.02"), weighted.total());
-        assertEquals(List.of(money("0.00"), money("0.01"), money("0.01")),
+                money("0.04")), 10);
+        assertEquals(money("0.01"), weighted.total());
+        assertEquals(List.of(money("0.00"), money("0.00"), money("0.01")),
                 weighted.lines());
         assertThrows(UnsupportedOperationException.class,
                 () -> tied.lines().add(money("0.01")));
@@ -48,7 +48,7 @@ class DiscountAllocatorAndTaxCalculatorTests {
                     index % 3 == 0 ? money("1.333") : money("2.001")));
         }
         BigDecimal before = gross.stream().reduce(money("0.00"), BigDecimal::add);
-        for (int rate : List.of(0, 5, 10, 20)) {
+        for (int rate : List.of(0, 5, 10)) {
             var result = allocator.allocate(gross, rate);
             BigDecimal expectedDiscount = before.multiply(BigDecimal.valueOf(rate))
                     .divide(money("100"), 2, RoundingMode.HALF_UP);

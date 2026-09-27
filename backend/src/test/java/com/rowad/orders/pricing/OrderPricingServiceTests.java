@@ -32,11 +32,11 @@ class OrderPricingServiceTests {
         assertMoney("69.57", manual.netAmount());
         assertMoney("10.43", manual.vatAmount());
         assertMoney("80.00", manual.grossTotal());
-        PricedOrder twentyPercent = calculator.price(new PricingInput(PricingMode.CATALOG, 20,
+        PricedOrder tenPercent = calculator.price(new PricingInput(PricingMode.CATALOG, 10,
                 List.of(line("115.00", null, "1"))));
-        assertMoney("92.00", twentyPercent.grossTotal());
-        assertMoney("80.00", twentyPercent.netAmount());
-        assertMoney("12.00", twentyPercent.vatAmount());
+        assertMoney("103.50", tenPercent.grossTotal());
+        assertMoney("90.00", tenPercent.netAmount());
+        assertMoney("13.50", tenPercent.vatAmount());
         assertMoney("109.25", calculator.price(new PricingInput(PricingMode.CATALOG, 5,
                 List.of(line("115.00", null, "1")))).grossTotal());
         assertMoney("0.01", calculator.price(new PricingInput(PricingMode.CATALOG, 0,
@@ -56,11 +56,11 @@ class OrderPricingServiceTests {
         assertMoney("0.13", priced.grossTotal());
         reconcile(priced);
 
-        PricedOrder unequal = calculator.price(new PricingInput(PricingMode.CATALOG, 20,
+        PricedOrder unequal = calculator.price(new PricingInput(PricingMode.CATALOG, 10,
                 List.of(line("0.02", null, "1"), line("0.03", null, "1"),
                         line("0.04", null, "1"))));
         assertMoney("0.00", unequal.lines().get(0).discountAmount());
-        assertMoney("0.01", unequal.lines().get(1).discountAmount());
+        assertMoney("0.00", unequal.lines().get(1).discountAmount());
         assertMoney("0.01", unequal.lines().get(2).discountAmount());
         reconcile(unequal);
     }
@@ -83,7 +83,7 @@ class OrderPricingServiceTests {
             lines.add(line(i % 2 == 0 ? "17.25" : "0.07", null,
                     i % 3 == 0 ? "1.333" : "2.001"));
         }
-        PricedOrder priced = calculator.price(new PricingInput(PricingMode.CATALOG, 20, lines));
+        PricedOrder priced = calculator.price(new PricingInput(PricingMode.CATALOG, 10, lines));
         assertEquals(100, priced.lines().size());
         for (int i = 0; i < 100; i++) {
             assertEquals(i + 1, priced.lines().get(i).position());
@@ -103,7 +103,7 @@ class OrderPricingServiceTests {
         for (int attempt = 0; attempt < 50; attempt++) {
             assertEquals(expected, moneySignature(calculator.price(input)));
         }
-        for (int rate : List.of(0, 5, 10, 20)) {
+        for (int rate : List.of(0, 5, 10)) {
             PricingInput atRate = new PricingInput(PricingMode.CATALOG, rate, input.lines());
             PricedOrder priced = calculator.price(atRate);
             assertEquals(rate, priced.discountPercent());
@@ -123,7 +123,7 @@ class OrderPricingServiceTests {
     void rejectsInvalidModesDiscountsReferencesAndLineCounts() {
         assertCode("PRICING_MODE_INVALID", () -> calculator.price(
                 new PricingInput(null, 0, List.of(line("1.00", null, "1")))));
-        for (int discount : List.of(-1, 7, 25)) {
+        for (int discount : List.of(-1, 7, 20, 25)) {
             assertCode("PRICING_DISCOUNT_INVALID", () -> calculator.price(
                     new PricingInput(PricingMode.CATALOG, discount,
                             List.of(line("1.00", null, "1")))));
@@ -177,7 +177,7 @@ class OrderPricingServiceTests {
         List<PricingInput.Line> fiveTiny = new ArrayList<>();
         for (int i = 0; i < 5; i++) fiveTiny.add(line("0.01", null, "1"));
         assertCode("PRICING_LINE_ZERO", () -> calculator.price(
-                new PricingInput(PricingMode.CATALOG, 20, fiveTiny)));
+                new PricingInput(PricingMode.CATALOG, 10, fiveTiny)));
         assertMoney("100000000.00", calculator.price(new PricingInput(PricingMode.CATALOG,
                 0, List.of(line("1000000.00", null, "100")))).grossTotal());
         assertMoney("100000.00", calculator.price(new PricingInput(PricingMode.CATALOG,

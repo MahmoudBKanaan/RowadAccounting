@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../../shared/api/client";
 import { uncertainMutationFailure } from "../../shared/api/commands";
@@ -10,8 +10,9 @@ import { deleteEligibleOrder, getOrderForDelete } from "./orderDeleteApi";
 import { OrderActionBar } from "./OrderActionBar";
 import { OrderDetail } from "./OrderDetail";
 import { DocumentRenderStatus } from "./DocumentRenderStatus";
-import { InvoiceActions } from "./InvoiceActions";
 import { PaymentActions } from "./PaymentActions";
+import { orderPrintDocument } from "./orderPrintDocument";
+import { QuotationPrintLink } from "./QuotationPrintLink";
 import { RefundDialog } from "./RefundDialog";
 import { useSession } from "../../app/SessionProvider";
 import "./orders.css";
@@ -19,6 +20,7 @@ import "./orders.css";
 /** Saved, server-scoped order values and eligible draft actions. */
 export function OrderDetailPage() {
   const { id } = useParams();
+  const { hash } = useLocation();
   const cache = useQueryClient();
   const connection = useConnectionState();
   const { me } = useSession();
@@ -29,6 +31,16 @@ export function OrderDetailPage() {
   const [error, setError] = useState("");
   const [uncertain, setUncertain] = useState(false);
   const [deleted, setDeleted] = useState(false);
+
+  useEffect(() => {
+    const target = hash.slice(1);
+    if (!order.data || ![
+      "order-manage-action", "order-payment-action",
+      "order-refund-action", "order-document-action",
+    ].includes(target)) return;
+    const frame = requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: "start" }));
+    return () => cancelAnimationFrame(frame);
+  }, [hash, order.data]);
 
   if (deleted) return <section className="order-detail" role="status">
     <h1>حُذف الطلب نهائياً</h1>
@@ -78,11 +90,8 @@ export function OrderDetailPage() {
 
   const canPrint = Boolean(me && (me.permissions.includes("documents.print.all")
     || (me.permissions.includes("documents.print.own") && me.id === detail.createdBy)));
-  const canIssue = Boolean(me && (me.permissions.includes("invoices.issue.all")
-    || (me.permissions.includes("invoices.issue.own") && me.id === detail.createdBy))
-    && detail.status !== "REFUNDED");
-
-  async function refreshAfterIssue() {
+  const printDocument = canPrint ? orderPrintDocument(detail) : null;
+  async function refreshAfterPayment() {
     await order.refetch();
     await cache.invalidateQueries({ queryKey: ["orders"] });
   }
@@ -99,16 +108,16 @@ export function OrderDetailPage() {
       <button type="button" onClick={() => { void order.refetch(); }}>تحديث</button>
     </div>}
     <OrderDetail detail={detail} />
-    {canIssue && <InvoiceActions key={detail.id} order={detail} canIssue={canIssue}
-      writable={connection === "online" && !order.isError} onRefresh={refreshAfterIssue} />}
     {canConfirmPayment && <PaymentActions key={`payment:${detail.id}`} order={detail}
-      writable={connection === "online" && !order.isError} onRefresh={refreshAfterIssue} />}
+      writable={connection === "online" && !order.isError} onRefresh={refreshAfterPayment} />}
     {canConfirmRefund && <RefundDialog key={`refund:${detail.id}`} order={detail}
-      writable={connection === "online" && !order.isError} onRefresh={refreshAfterIssue} />}
-    {canPrint && detail.invoice && <DocumentRenderStatus kind="invoices"
-      documentId={detail.invoice.id} writable={connection === "online" && !order.isError} />}
-    {canPrint && detail.payment?.receiptId && <DocumentRenderStatus kind="receipts"
-      documentId={detail.payment.receiptId} writable={connection === "online" && !order.isError} />}
+      writable={connection === "online" && !order.isError} onRefresh={refreshAfterPayment} />}
+    {printDocument && <div id="order-document-action" className="order-detail__document-card">
+      {printDocument.kind === "quotation"
+        ? <QuotationPrintLink orderId={printDocument.orderId} />
+        : <DocumentRenderStatus key={`${printDocument.kind}:${printDocument.documentId}`}
+            kind={printDocument.kind} documentId={printDocument.documentId}
+            writable={connection === "online" && !order.isError} />}</div>}
     <OrderActionBar order={detail} writable={connection === "online" && !order.isError}
       uncertainDelete={uncertain} onDelete={() => setConfirming(true)}
       onRefresh={() => { void refresh(); }} />

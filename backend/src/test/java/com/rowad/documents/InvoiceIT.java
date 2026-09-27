@@ -27,7 +27,7 @@ class InvoiceIT {
         }
     }
 
-    @Test void receiptAcknowledgesOnlyFullPaymentAndFreezesOptionalInvoiceReference()
+    @Test void paymentCreatesItemizedTaxInvoicePreviewAndRetainsOptionalPriorReference()
             throws Exception {
         var order = InvoiceTemplateV2Test.fixtureOrder(1);
         var logo = InvoiceTemplateV2Test.syntheticTestLogo();
@@ -40,11 +40,12 @@ class InvoiceIT {
         DocumentSnapshot beforeInvoice = factory.create(new ReceiptSnapshotFactory.Input(
                 company, order, logo, paymentId, cashier, "أمين الصندوق", "R-00000042",
                 CONFIRMED, null, null, order.netAmount(), order.vatAmount(), order.grossTotal()));
-        assertEquals("receipt-v2", beforeInvoice.templateVersion());
-        assertTrue(beforeInvoice.html().contains("<h1>سند قبض</h1>"));
-        assertTrue(beforeInvoice.html().contains("<p class=\"acknowledgement\">"
-                + ReceiptTemplateV2.STATEMENT + "</p>"));
-        assertTrue(beforeInvoice.html().contains("R-00000042"));
+        assertEquals("tax-invoice-preview-v2", beforeInvoice.templateVersion());
+        assertTrue(beforeInvoice.html().contains("<h1>فاتورة ضريبية مبسطة</h1>"));
+        assertFalse(beforeInvoice.html().contains("سند قبض"));
+        assertTrue(beforeInvoice.html().contains("<tr><td class=\"item-name\">"));
+        assertTrue(beforeInvoice.html().contains("data:image/png;base64,"));
+        assertTrue(beforeInvoice.html().contains("TI-00000042"));
         assertTrue(beforeInvoice.html().contains("00000042"));
         assertTrue(beforeInvoice.html().contains("أمين الصندوق"));
         assertTrue(beforeInvoice.html().contains("عميل الاختبار"));
@@ -53,7 +54,7 @@ class InvoiceIT {
         assertTrue(beforeInvoice.html().contains("15.00"));
         assertTrue(beforeInvoice.html().contains("min-width: 35mm"));
         assertTrue(beforeInvoice.html().contains("counter(page)"));
-        assertFalse(beforeInvoice.html().contains("الفاتورة عند السداد"));
+        assertFalse(beforeInvoice.html().contains("حالة السداد"));
         assertNull(beforeInvoice.payload().get("invoiceIdAtPayment"));
         assertEquals("115.00", beforeInvoice.payload().get("paidGross"));
         TrustedSnapshotHtmlPolicy.validate(UUID.randomUUID(), beforeInvoice);
@@ -63,8 +64,6 @@ class InvoiceIT {
                 company, order, logo, UUID.randomUUID(), cashier, "أمين الصندوق",
                 "R-00000043", CONFIRMED, existingInvoice, "I-00000017",
                 order.netAmount(), order.vatAmount(), order.grossTotal()));
-        assertTrue(afterInvoice.html().contains("الفاتورة عند السداد"));
-        assertTrue(afterInvoice.html().contains("I-00000017"));
         assertEquals(existingInvoice.toString(), afterInvoice.payload().get("invoiceIdAtPayment"));
         assertFalse(beforeInvoice.html().contains("I-00000017"));
         TrustedSnapshotHtmlPolicy.validate(UUID.randomUUID(), afterInvoice);
@@ -80,5 +79,26 @@ class InvoiceIT {
                 company, order, logo, UUID.randomUUID(), UUID.randomUUID(), "أمين الصندوق",
                 "R-00000042", CONFIRMED, null, null,
                 order.netAmount(), order.vatAmount(), order.grossTotal()));
+    }
+
+    @Test void companyBillingUsesStandardTaxInvoicePreviewHeading() throws Exception {
+        var saved = InvoiceTemplateV2Test.fixtureOrder(1);
+        var companyOrder = new OrderDocumentInput(saved.orderId(), saved.orderNumber(),
+                saved.creatorDisplayName(), saved.createdAt(), saved.customerName(),
+                saved.customerPhone(), saved.buyerVatNumber(), saved.buyerAddress(),
+                saved.lines(), saved.totalBeforeDiscount(), saved.discountAmount(),
+                saved.netAmount(), saved.vatAmount(), saved.grossTotal(),
+                "COMPANY", "CR", "1009047542");
+        var supplier = new CompanySnapshotInput("شركة رواد للطباعة", "1009047542",
+                "312329387200003", "صاحية اللبن", null, null, null,
+                "SAR", "Asia/Riyadh", null, null, 1);
+        var preview = new ReceiptSnapshotFactory().create(new ReceiptSnapshotFactory.Input(
+                supplier, companyOrder, null, UUID.randomUUID(), UUID.randomUUID(),
+                "أمين الصندوق", "R-00000042", CONFIRMED, null, null,
+                saved.netAmount(), saved.vatAmount(), saved.grossTotal()));
+        assertTrue(preview.html().contains("<h1>فاتورة ضريبية</h1>"));
+        assertFalse(preview.html().contains("<h1>فاتورة ضريبية مبسطة</h1>"));
+        assertTrue(preview.html().contains("<b>الرقم الضريبي</b>"));
+        TrustedSnapshotHtmlPolicy.validate(UUID.randomUUID(), preview);
     }
 }

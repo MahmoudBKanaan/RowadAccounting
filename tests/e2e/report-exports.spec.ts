@@ -167,6 +167,7 @@ test("one discounted order reconciles screen, invoice PDF and filtered report ex
       const manager = await login(managerContext, service.origin, "e2e_manager");
       const created = await post(employee, "/api/v1/orders", {
         customerName: `مطابقة التصدير ${crypto.randomUUID().slice(0, 8)}`,
+        customerPhone: "0512345678",
         pricingMode: "CATALOG", discountPercent: 10,
         items: [{ catalogItemId: "00000000-0000-4000-8700-000000000001",
           catalogVersion: 0, quantity: "2.000" }],
@@ -241,6 +242,7 @@ test("an open authorized report refetches after a second client's order event",
       { timeout: 15_000 });
       const created = await post(employee, "/api/v1/orders", {
         customerName: `تحديث التقرير ${crypto.randomUUID().slice(0, 8)}`,
+        customerPhone: "0512345678",
         pricingMode: "CATALOG", discountPercent: 0,
         items: [{ catalogItemId: "00000000-0000-4000-8700-000000000001",
           catalogVersion: 0, quantity: "1.000" }],
@@ -253,4 +255,3 @@ test("an open authorized report refetches after a second client's order event",
       await managerContext.close(); await employeeContext.close(); await service.close();
     }
   });
-

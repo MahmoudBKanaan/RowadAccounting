@@ -123,6 +123,9 @@ services:
       ROWAD_UPLOAD_POLICY_FILE: /etc/rowad/upload-policy.properties
       ROWAD_LOGO_APPROVAL_MANIFEST: /etc/rowad/approved-logos.txt
       ROWAD_BACKUP_STATUS_MANIFEST: /var/lib/rowad/status/rowad-backup-status.properties
+      ROWAD_BACKUP_DISK_STATUS_MANIFEST: /var/lib/rowad/status/rowad-backup-disk.properties
+      ROWAD_BACKUP_COMMAND_ROOT: /var/lib/rowad/backup-commands
+      ROWAD_BACKUP_COMMAND_STATUS_MANIFEST: /var/lib/rowad/status/rowad-backup-command.properties
       ROWAD_LOG_DIR: /var/log/rowad
       SPRING_SERVLET_MULTIPART_LOCATION: /var/lib/rowad/uploads/multipart-temp
       TZ: Asia/Riyadh
@@ -151,6 +154,10 @@ services:
         source: ${ROWAD_HOST_STATUS_ROOT:?Set the protected status directory}
         target: /var/lib/rowad/status
         read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${ROWAD_HOST_BACKUP_COMMAND_ROOT:?Set the protected backup command directory}
+        target: /var/lib/rowad/backup-commands
         bind: {create_host_path: false}
       - type: bind
         source: ${ROWAD_HOST_LOG_ROOT:?Set the protected local log directory}

@@ -1,12 +1,14 @@
 import { apiRequest } from "../../shared/api/client.ts";
+import type { OrderLineInput } from "./ordersApi";
 
 export type OrderPreviewInput = {
   orderId?: string;
   orderVersion?: number;
   pricingMode: "CATALOG" | "MANUAL";
-  discountPercent: 0 | 5 | 10 | 20;
+  discountPercent: 0 | 5 | 10;
   items: { catalogItemId: string; catalogVersion?: number; quantity: string;
-    unitPriceGross?: string; savedLineId?: string; refreshCatalog?: boolean }[];
+    unitPriceGross?: string; savedLineId?: string; refreshCatalog?: boolean;
+    configuration?: OrderLineInput["configuration"] }[];
 };
 
 export type OrderPreviewLine = {
@@ -25,6 +27,12 @@ export type OrderPreviewLine = {
   netAmount: string;
   vatAmount: string;
   grossAfterDiscount: string;
+  itemCount: number;
+  lengthCm: string | null;
+  widthCm: string | null;
+  lineDiscountPercent: number;
+  manualPriceUsed: boolean;
+  selectedOptionLabels: string;
 };
 
 export type OrderPreview = {
@@ -36,6 +44,7 @@ export type OrderPreview = {
   netAmount: string;
   vatAmount: string;
   grossTotal: string;
+  manualReviewRequired: boolean;
 };
 
 /** A calculation request, never a create/payment command or saved state. */

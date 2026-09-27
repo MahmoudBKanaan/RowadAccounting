@@ -149,7 +149,8 @@ try {
     $env:ROWAD_TEST_CLUSTER_DIR = $cluster
     $env:ROWAD_TEST_EVIDENCE_DIR = $evidence
 
-    if ($BrowserOnly -and (Invoke-Psql 'rowad_test_0205' "SELECT count(*) FROM flyway_schema_history WHERE success = true") -ne '21') {
+    $expectedMigrations = @(Get-ChildItem -LiteralPath (Join-Path $repo 'backend/src/main/resources/db/migration') -Filter 'V*.sql').Count
+    if ($BrowserOnly -and (Invoke-Psql 'rowad_test_0205' "SELECT count(*) FROM flyway_schema_history WHERE success = true") -ne [string]$expectedMigrations) {
         throw 'BrowserOnly requires the migrated disposable database from a full test run.'
     }
     if (-not $BrowserOnly) {
@@ -395,8 +396,9 @@ try {
         "Cluster: $cluster",
         "Reason: $failureReason",
         "Mode: $(if ($BrowserOnly) { 'browser-only follow-up' } elseif ($BackendOnly) { 'backend-only full unit/integration suite' } else { 'full suite' })",
-        $(if ($BackendOnly) { 'Browser tests: NOT RUN in this invocation.' } else {
-            'Browser test scope: six isolated real HTTPS role sessions, protected API denials and account flows.' })
+        $(if ($BackendOnly) { 'Browser tests: NOT RUN in this invocation.' } elseif ($BrowserSpec) {
+            "Browser test scope: $BrowserSpec"
+        } else { 'Browser test scope: all browser specs.' })
     )
     if ($hasTestMutex) { $testMutex.ReleaseMutex() }
     $testMutex.Dispose()

@@ -10,7 +10,6 @@ import { LtrValue } from "../../shared/format/identifiers";
 import { formatMoney, sarSymbol } from "../../shared/format/money";
 import { ConfirmationDialog } from "../../shared/forms/ConfirmationDialog";
 import { SelectField } from "../../shared/forms/Fields";
-import { SearchFilter } from "../../shared/filters/SearchFilter";
 import { useListUrlFilters } from "../../shared/filters/useListUrlFilters";
 import { PaginatedTable, type TableColumn } from "../../shared/tables/PaginatedTable";
 import { pageCount } from "../../shared/tables/page";
@@ -39,18 +38,21 @@ export function CatalogList() {
   const [needsRefresh, setNeedsRefresh] = useState(false);
   const [notice, setNotice] = useState("");
 
-  // A small all-items read proves management access before rendering any editor.
-  // It remains 403 until the project owner resolves decision 00.02.
+  // A small all-items read proves current management access before rendering an editor.
   const access = useQuery({ queryKey: ["catalog-manage-access", me?.id],
     queryFn: ({ signal }) => listCatalogItems(0, 1, "", "all", signal),
     enabled: Boolean(me), retry: false });
   const allowed = access.isSuccess;
   const items = useQuery({ queryKey: ["catalog-items", me?.id, filters.page,
-      filters.size, filters.search, status],
+      filters.size, status],
     queryFn: ({ signal }) => listCatalogItems(filters.page, filters.size,
-      filters.search, status, signal), enabled: allowed, retry: false });
+      "", status, signal), enabled: allowed, retry: false });
   const categories = useQuery({ queryKey: ["catalog-categories", me?.id],
     queryFn: ({ signal }) => listCatalogCategories(signal), enabled: allowed, retry: false });
+
+  useEffect(() => {
+    if (filters.search) filters.clearSearch();
+  }, [filters.search]);
 
   useEffect(() => {
     if (items.data && filters.page >= pageCount(items.data.totalElements, filters.size)) {
@@ -106,8 +108,8 @@ export function CatalogList() {
     { key: "name", heading: "المنتج أو الخدمة", render: (item) => <strong>{item.nameAr}</strong> },
     { key: "category", heading: "الفئة", render: (item) => item.categoryNameAr },
     { key: "kind", heading: "التصنيف", render: (item) => item.kind === "PRODUCT" ? "منتج" : "خدمة" },
-    { key: "unit", heading: "الوحدة", render: (item) => item.unit },
-    { key: "price", heading: "السعر الشامل", render: (item) => item.grossPrice
+    { key: "unit", heading: "وحدة التسعير", render: (item) => item.unit },
+    { key: "price", heading: "سعر الوحدة الشامل", render: (item) => item.grossPrice
       ? <><LtrValue>{formatMoney(item.grossPrice)}</LtrValue> {sarSymbol}</> : "لم يُحدد" },
     { key: "state", heading: "الحالة", render: (item) =>
       <StatusBadge status={item.active ? "active" : "inactive"} /> },
@@ -131,7 +133,7 @@ export function CatalogList() {
     {access.isError && <div className="catalog-blocked" role="alert">
       <strong>إدارة الكتالوج غير متاحة حالياً</strong>
       <p>{access.error instanceof ApiError && access.error.status === 403
-        ? "الواجهة محفوظة دون تشغيل حتى يحدد مالك المشروع قاعدة تفويض إدارة الكتالوج. لم تُفعّل أي عملية تعديل."
+        ? "ليست لديك صلاحية إدارة المنتجات والخدمات. اطلب من مدير النظام منح صلاحية إدارة الكتالوج."
         : failureMessage(access.error)}</p>
       <button type="button" onClick={() => { void access.refetch(); }}>إعادة التحقق</button>
     </div>}
@@ -140,9 +142,6 @@ export function CatalogList() {
       {error && !draft && !retiring && <p className="catalog-error" role="alert">
         {failureMessage(error)}</p>}
       <div className="catalog-filters">
-        <SearchFilter label="ابحث باسم المنتج أو الخدمة" value={filters.searchInput}
-          onChange={filters.setSearchInput} onSubmit={filters.submitSearch}
-          onClear={filters.clearSearch} />
         <SelectField label="الحالة" value={status} options={[
           { value: "all", label: "الكل" }, { value: "active", label: "النشطة" },
           { value: "inactive", label: "غير النشطة" },

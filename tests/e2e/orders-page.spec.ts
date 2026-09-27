@@ -42,14 +42,48 @@ test("Arabic order list, saved detail and action slots respect real order scope"
     const employee = pages[0];
     await employee.goto(`${service.origin}/orders?search=${encodeURIComponent(marker)}`);
     await expect(employee.getByRole("heading", { name: "الطلبات", exact: true })).toBeVisible();
+    await employee.getByRole("button", { name: /الفلاتر/ }).click();
     await expect(employee.getByRole("searchbox")).toHaveValue(marker);
     await expect(employee.getByText("إجمالي النتائج: 1")).toBeVisible();
     await expect(employee.getByRole("link", { name: mine.number })).toBeVisible();
+    const numberCard = await employee.getByRole("link", { name: mine.number }).evaluate((link) => ({
+      radius: getComputedStyle(link).borderRadius,
+      shadow: getComputedStyle(link).boxShadow,
+      height: link.getBoundingClientRect().height,
+    }));
+    expect(numberCard.radius).toBe("16px");
+    expect(numberCard.shadow).toContain("7px 18px");
+    expect(numberCard.height).toBeGreaterThanOrEqual(52);
     await expect(employee.getByRole("link", { name: cashierOrder.number })).toHaveCount(0);
+    await expect(employee.getByRole("columnheader", { name: "الإجراءات" })).toBeVisible();
+    const mineActions = employee.getByRole("group", { name: `إجراءات الطلب ${mine.number}` });
+    await expect(mineActions.getByRole("link", { name: "عرض الطلب" })).toBeVisible();
+    await expect(mineActions.getByRole("link", { name: "تعديل" })).toBeVisible();
+    await expect(mineActions.getByRole("link", { name: "حذف" })).toBeVisible();
+    await expect(mineActions.getByRole("button", { name: "طباعة عرض السعر" })).toBeVisible();
+    const rowStyle = await employee.locator(".orders-table tbody tr").first().evaluate((row) => ({
+      shadow: getComputedStyle(row).boxShadow,
+      firstRadius: getComputedStyle(row.querySelector("td")!).borderTopRightRadius,
+    }));
+    expect(rowStyle.shadow).toContain("7px 18px");
+    expect(rowStyle.firstRadius).toBe("24px");
+    await employee.setViewportSize({ width: 1366, height: 900 });
+    await employee.getByRole("button", { name: "توسيع القائمة الجانبية" }).click();
+    await expect(employee.locator(".sidebar")).toHaveCSS("width", "254px");
+    for (const width of [1366, 1280]) {
+      await employee.setViewportSize({ width, height: 900 });
+      const tableFit = await employee.locator(".orders-table tbody tr").first().evaluate((row) => {
+        const region = row.closest(".paginated-table__scroll")!;
+        return { display: getComputedStyle(row).display, columns: row.children.length,
+          available: region.clientWidth, content: region.scrollWidth };
+      });
+      expect(tableFit.display).toBe("table-row");
+      expect(tableFit.columns).toBe(9);
+      expect(tableFit.content).toBeLessThanOrEqual(tableFit.available + 1);
+    }
+    await employee.setViewportSize({ width: 1280, height: 720 });
     await expect(employee.getByRole("table")).toContainText("بانتظار السداد");
-    await expect(employee.getByRole("table")).toContainText("لم تصدر الفاتورة");
-    await employee.getByLabel("حالة الفاتورة").selectOption("UNISSUED");
-    await expect(employee).toHaveURL(/issueState=UNISSUED/);
+    await expect(employee.getByRole("table")).toContainText("عرض سعر");
     await employee.getByLabel("الحالة المالية").selectOption("PENDING_PAYMENT");
     await expect(employee).toHaveURL(/status=PENDING_PAYMENT/);
     await employee.getByLabel("عدد الصفوف في الصفحة").selectOption("50");
@@ -62,45 +96,39 @@ test("Arabic order list, saved detail and action slots respect real order scope"
     await expect(employee.getByRole("heading", { name: `طلب رقم ${mine.number}` })).toBeVisible();
     await expect(employee.locator(".order-detail__facts")).toContainText("المنشئ");
     await expect(employee.locator(".order-detail__facts")).toContainText("تاريخ الإنشاء");
-    await expect(employee.locator(".order-detail__facts")).toContainText("لم تصدر الفاتورة");
+    await expect(employee.locator(".order-detail__facts")).toContainText("عرض سعر");
     await expect(employee.locator(".order-detail__lines")).toContainText("صنف معاينة اختبار");
     await expect(employee.locator(".order-detail__lines")).toContainText("ملاحظة لقطة محفوظة");
     await expect(employee.locator(".order-detail__lines")).toContainText("115.00");
     await expect(employee.getByRole("link", { name: "تعديل الطلب" })).toBeVisible();
     await expect(employee.getByRole("button", { name: "حذف الطلب نهائياً" })).toBeVisible();
-    await expect(employee.getByRole("button", { name: "إصدار الفاتورة", exact: true }))
-      .toBeEnabled();
+    await expect(employee.getByRole("link", { name: "طباعة عرض السعر" }))
+      .toHaveAttribute("href", `/api/v1/orders/${mine.id}/quotation/pdf`);
     await expect(employee.getByRole("button", { name: "تأكيد السداد", exact: true })).toHaveCount(0);
     await expect(employee.getByRole("button", { name: "تأكيد الاسترداد", exact: true })).toHaveCount(0);
-    await expect(employee.getByRole("link", { name: "طباعة الفاتورة" })).toHaveCount(0);
-    await expect(employee.getByRole("link", { name: "طباعة سند القبض" })).toHaveCount(0);
-    const prematurePdf = await employee.evaluate(async () =>
-      (await fetch(`/api/v1/invoices/${crypto.randomUUID()}/pdf`,
-        { credentials: "same-origin" })).status);
-    expect(prematurePdf).toBe(404);
+    await expect(employee.getByRole("link", { name: "طباعة الفاتورة الضريبية" })).toHaveCount(0);
+    const quotation = await employee.evaluate(async (id) =>
+      (await fetch(`/api/v1/orders/${id}/quotation/pdf`,
+        { credentials: "same-origin" })).status, mine.id);
+    expect(quotation).toBe(200);
     await employee.reload();
-    await expect(employee.locator(".order-detail__facts")).toContainText("لم تصدر الفاتورة");
+    await expect(employee.locator(".order-detail__facts")).toContainText("عرض سعر");
 
     const manager = pages[2];
     await manager.goto(`${service.origin}/orders?search=${encodeURIComponent(marker)}`);
     await expect(manager.getByText("إجمالي النتائج: 2")).toBeVisible();
     await expect(manager.getByRole("link", { name: mine.number })).toBeVisible();
     await expect(manager.getByRole("link", { name: cashierOrder.number })).toBeVisible();
+    await expect(manager.getByRole("group", { name: `إجراءات الطلب ${mine.number}` })
+      .getByRole("link", { name: "تعديل" })).toHaveCount(0);
     await manager.goto(`${service.origin}/orders/${mine.id}`);
     await expect(manager.getByText("هذا الطلب متاح لك للعرض فقط.", { exact: false })).toBeVisible();
     await expect(manager.getByRole("link", { name: "تعديل الطلب" })).toHaveCount(0);
     await expect(manager.getByRole("button", { name: "حذف الطلب نهائياً" })).toHaveCount(0);
-    await expect(manager.getByRole("button", { name: "إصدار الفاتورة", exact: true }))
-      .toHaveCount(0);
+    await expect(manager.getByRole("link", { name: "طباعة عرض السعر" })).toBeVisible();
 
     // Presentation-only locked state; this route mock does not issue a document.
     const mockInvoiceId = crypto.randomUUID();
-    await employee.route(`**/api/v1/invoices/${mockInvoiceId}/render`, async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
-        documentId: mockInvoiceId, documentType: "INVOICE", number: "I-00000042",
-        renderState: "READY", jobState: "SUCCEEDED", attempts: 1,
-        maxAutomaticAttempts: 5, nextAttemptAt: null, message: "", canRetry: false }) });
-    });
     await employee.route(`**/api/v1/orders/${mine.id}`, async (route) => {
       const response = await route.fetch();
       const body = await response.json();
@@ -113,8 +141,8 @@ test("Arabic order list, saved detail and action slots respect real order scope"
     await expect(employee.getByText(/إصدار الفاتورة يقفل الطلب غير المسدد نهائياً/)).toBeVisible();
     await expect(employee.getByRole("link", { name: "تعديل الطلب" })).toHaveCount(0);
     await expect(employee.getByRole("button", { name: "حذف الطلب نهائياً" })).toHaveCount(0);
-    const printLink = employee.getByRole("link", { name: "طباعة الفاتورة" });
-    await expect(printLink).toHaveAttribute("href", `/api/v1/invoices/${mockInvoiceId}/pdf`);
+    const printLink = employee.getByRole("link", { name: "طباعة عرض السعر" });
+    await expect(printLink).toHaveAttribute("href", `/api/v1/orders/${mine.id}/quotation/pdf`);
     await expect(printLink).toHaveAttribute("target", "_blank");
   } finally {
     await Promise.all(contexts.map((context) => context.close()));

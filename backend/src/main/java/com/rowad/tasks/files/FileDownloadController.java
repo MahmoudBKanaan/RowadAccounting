@@ -61,7 +61,7 @@ public final class FileDownloadController {
 
     private FileStore.Blob authorized(UUID fileId) {
         ScopedReadService.FileReference reference = reads.taskFile(fileId);
-        return new FileStore.Blob(reference.storageKey(), reference.originalName(),
+        return new FileStore.Blob(reference.storageKey(), reference.downloadName(),
                 reference.byteSize(), reference.mimeClassification(), reference.sha256());
     }
 }

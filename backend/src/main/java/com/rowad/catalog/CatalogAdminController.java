@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Routes exist, but the service denies management until owner decision 00.02. */
+/** Versioned catalog management routes guarded by catalog.manage in the service. */
 @RestController
 @RequestMapping("/api/v1/admin/catalog/items")
 public class CatalogAdminController {

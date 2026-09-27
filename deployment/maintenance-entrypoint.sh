@@ -150,11 +150,11 @@ SQL
         if [ "$command_name" = retention-preview ]; then
             exec restic --repo /repository --password-file /run/secrets/restic-password \
                 forget --dry-run --json --tag rowad-production --group-by '' \
-                --keep-last 1 --keep-daily 14 --keep-weekly 8 --keep-monthly 12
+                --keep-last 2 --keep-daily 14 --keep-weekly 8 --keep-monthly 12
         fi
         exec restic --repo /repository --password-file /run/secrets/restic-password \
             forget --json --tag rowad-production --group-by '' \
-            --keep-last 1 --keep-daily 14 --keep-weekly 8 --keep-monthly 12
+            --keep-last 2 --keep-daily 14 --keep-weekly 8 --keep-monthly 12
         ;;
     prune)
         [ "$#" -eq 0 ] || fail 'prune accepts no arguments'

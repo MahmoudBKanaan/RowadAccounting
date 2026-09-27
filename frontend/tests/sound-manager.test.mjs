@@ -94,3 +94,69 @@ test("playback errors distinguish browser blocking from an unreadable sound file
     assert.match(manager.snapshot().message, expected);
   }
 });
+
+test("deactivation stops sound and keeps later notices silent until another gesture", async () => {
+  let pauses = 0;
+  const calls = [];
+  const manager = new SoundManager((source) => ({ preload: "", currentTime: 0,
+    pause() { pauses += 1; }, async play() { calls.push(source); } }));
+  manager.setIdentity(me("tech", ["tasks.read.all", "tasks.start"]));
+  await manager.activate();
+  manager.deactivate();
+  assert.equal(manager.snapshot().active, false);
+  assert.ok(pauses > 0);
+  await manager.handleNotice(notice(20, "TASK_CREATED", "new"), false,
+    async () => null, null);
+  assert.equal(calls.length, 1);
+  await manager.activate();
+  await manager.handleNotice(notice(21, "TASK_CREATED", "newer"), false,
+    async () => null, null);
+  assert.equal(calls.length, 3);
+});
+
+test("same-account grant revocation removes financial opt-in and cancels pending creator lookup", async () => {
+  const { manager, calls } = fixture();
+  manager.setIdentity(me("cashier", ["orders.read.all", "payments.confirm", "tasks.read.all"]));
+  await manager.activate();
+  manager.setFinancialEnabled(true);
+  assert.equal(manager.snapshot().financialEnabled, true);
+  let finishLookup;
+  const pending = manager.handleNotice(notice(30, "TASK_COMPLETED", "task"), false,
+    () => new Promise((resolve) => { finishLookup = resolve; }), null);
+  manager.setIdentity(me("cashier", ["orders.read.all", "tasks.read.all"]));
+  assert.equal(manager.snapshot().financialEnabled, false);
+  finishLookup("cashier");
+  await pending;
+  await manager.handleNotice(notice(31, "ORDER_PAID", "order"), false,
+    async () => null, "order");
+  assert.equal(calls.length, 1);
+});
+
+test("late playback resolution cannot reactivate a logged-out tab", async () => {
+  let finishPlayback;
+  const manager = new SoundManager(() => ({ preload: "", currentTime: 0,
+    pause() {}, play() { return new Promise((resolve) => { finishPlayback = resolve; }); } }));
+  manager.setIdentity(me("tech", ["tasks.read.all", "tasks.start"]));
+  const activation = manager.activate();
+  manager.reset();
+  finishPlayback();
+  assert.equal(await activation, false);
+  assert.deepEqual(manager.snapshot(), { active: false, financialEnabled: false, message: "" });
+});
+
+test("an interrupted older playback does not disable a successful newer sound", async () => {
+  let rejectFirst;
+  let plays = 0;
+  const manager = new SoundManager(() => ({ preload: "", currentTime: 0,
+    pause() {}, play() {
+      plays += 1;
+      return plays === 1 ? new Promise((_, reject) => { rejectFirst = reject; })
+        : Promise.resolve();
+    } }));
+  manager.setIdentity(me("tech", ["tasks.read.all", "tasks.start"]));
+  const older = manager.activate();
+  assert.equal(await manager.activate(), true);
+  rejectFirst(new Error("interrupted"));
+  assert.equal(await older, false);
+  assert.equal(manager.snapshot().active, true);
+});

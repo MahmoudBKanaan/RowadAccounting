@@ -1,23 +1,29 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useSession } from "../../app/SessionProvider";
 import { ApiError, apiRequest } from "../../shared/api/client";
 import { CommandIntent, uncertainMutationFailure } from "../../shared/api/commands";
 import { useConnectionState } from "../../shared/api/connection";
+import { SarAmount } from "../../shared/format/identifiers";
 import { UploadField } from "../../shared/uploads/UploadField";
 import type { TaskAttachmentView } from "./attachmentsApi";
-import { getTaskOptions, retainedFiles, taskDraft, taskError, updateTask,
-  type DraftFile, type SavedTask, type TaskOption } from "./taskFiles";
+import { cancelTaskUpload, getEligibleOrders, getOrderItems, getTaskOptions, retainedFiles, taskDraft,
+  taskError, updateTask, type DraftFile, type SavedTask, type TaskOption,
+  type EligibleOrder, type TaskOrderItem } from "./taskFiles";
+import "./tasks.css";
 
 type EditDetail = { id: string; displayNumber: string; createdBy: string;
   title: string; description: string | null; conditions: string | null;
   status: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "FAILED";
   version: number; applicationOptions: { code: string; label: string }[];
-  attachments: TaskAttachmentView[] };
+  lineOptions: { orderLineId: string; code: string; label: string }[];
+  attachments: TaskAttachmentView[]; orderId: string | null;
+  orderNumber: string | null; items: TaskOrderItem[]; deliveryHours: number | null };
 
 export function TaskEditor() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const editing = Boolean(id);
   const { me } = useSession();
   const connection = useConnectionState();
@@ -28,12 +34,25 @@ export function TaskEditor() {
       `/api/v1/tasks/${encodeURIComponent(id!)}`, { signal, activity: "background" }) });
   const availableOptions = useQuery({ queryKey: ["task-options"], retry: false,
     queryFn: ({ signal }) => getTaskOptions(signal) });
+  const [orderId, setOrderId] = useState<string | null>(
+    editing ? null : searchParams.get("orderId"));
+  const [selectedOrder, setSelectedOrder] = useState<EligibleOrder | null>(null);
+  const [orderLineIds, setOrderLineIds] = useState<string[]>([]);
+  const eligibleOrders = useQuery({ queryKey: ["task-eligible-orders"],
+    enabled: !editing, retry: false,
+    queryFn: ({ signal }) => getEligibleOrders("", signal) });
+  const availableItems = useQuery({ queryKey: ["task-order-items", orderId],
+    enabled: !editing && Boolean(orderId), retry: false,
+    queryFn: ({ signal }) => getOrderItems(orderId!, signal) });
   const [loadedId, setLoadedId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [conditions, setConditions] = useState("");
+  const [deliveryHours, setDeliveryHours] = useState("");
   const [options, setOptions] = useState<string[]>([]);
   const [files, setFiles] = useState<DraftFile[]>([]);
+  const [lineOptions, setLineOptions] = useState<Record<string, string[]>>({});
+  const [lineFiles, setLineFiles] = useState<Record<string, DraftFile[]>>({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [uncertainEdit, setUncertainEdit] = useState(false);
@@ -44,8 +63,18 @@ export function TaskEditor() {
     if (!id || !saved.data || loadedId === id) return;
     setTitle(saved.data.title); setDescription(saved.data.description ?? "");
     setConditions(saved.data.conditions ?? "");
+    setDeliveryHours(saved.data.deliveryHours?.toString() ?? "");
     setOptions(saved.data.applicationOptions.map((option) => option.code));
-    setFiles(retainedFiles(saved.data.attachments)); setLoadedId(id);
+    setOrderId(saved.data.orderId);
+    setOrderLineIds(saved.data.items.map((item) => item.orderLineId));
+    setFiles(retainedFiles(saved.data.attachments.filter((file) => !file.orderLineId)));
+    setLineFiles(Object.fromEntries(saved.data.items.map((item) => [item.orderLineId,
+      retainedFiles(saved.data!.attachments.filter((file) =>
+        file.orderLineId === item.orderLineId))])));
+    setLineOptions(Object.fromEntries(saved.data.items.map((item) => [item.orderLineId,
+      (saved.data!.lineOptions ?? []).filter((option) =>
+        option.orderLineId === item.orderLineId).map((option) => option.code)])));
+    setLoadedId(id);
   }, [id, saved.data, loadedId]);
 
   const detail = editing ? saved.data : undefined;
@@ -63,13 +92,49 @@ export function TaskEditor() {
       selectableOptions.push(item);
     }
   }
+  for (const item of saved.data?.lineOptions ?? []) {
+    if (!selectableOptions.some((option) => option.code === item.code)) {
+      selectableOptions.push({ code: item.code, label: item.label });
+    }
+  }
+  const orderItems = editing ? saved.data?.items ?? [] : availableItems.data ?? [];
+  const orderChoices = [...(eligibleOrders.data ?? [])];
+  if (selectedOrder && !orderChoices.some((item) => item.id === selectedOrder.id)) {
+    orderChoices.push(selectedOrder);
+  }
+  if (orderId && !orderChoices.some((item) => item.id === orderId)) {
+    orderChoices.push({ id: orderId, number: orderId, customerName: "الطلب المحدد",
+      availableItems: 0, itemNames: "" });
+  }
+  const selectedItems = orderItems.filter((item) => orderLineIds.includes(item.orderLineId));
+  const totalFiles = files.length + selectedItems.reduce((count, item) =>
+    count + (lineFiles[item.orderLineId]?.length ?? 0), 0);
+  const changeLineFiles = (lineId: string): Dispatch<SetStateAction<DraftFile[]>> => (action) =>
+    setLineFiles((current) => ({ ...current, [lineId]: typeof action === "function"
+      ? action(current[lineId] ?? []) : action }));
+  function discardLineFiles(lineIds: string[]) {
+    for (const lineId of lineIds) {
+      for (const file of lineFiles[lineId] ?? []) {
+        if (file.uploadId) void cancelTaskUpload(file.uploadId).catch(() => undefined);
+      }
+    }
+    setLineFiles((current) => Object.fromEntries(Object.entries(current)
+      .filter(([lineId]) => !lineIds.includes(lineId))));
+    setLineOptions((current) => Object.fromEntries(Object.entries(current)
+      .filter(([lineId]) => !lineIds.includes(lineId))));
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (locked || connection !== "online") return;
     setError("");
     let request;
-    try { request = taskDraft(title, description, conditions, options, files); }
+    try { request = taskDraft(title, description, conditions, options,
+      [...files, ...selectedItems.flatMap((item) => (lineFiles[item.orderLineId] ?? [])
+        .map((file) => ({ ...file, orderLineId: item.orderLineId })))],
+      orderId, orderLineIds, !editing, deliveryHours,
+      selectedItems.map((item) => ({ orderLineId: item.orderLineId,
+        optionCodes: lineOptions[item.orderLineId] ?? [] }))); }
     catch (failure) { setError(taskError(failure)); return; }
     setBusy(true);
     try {
@@ -108,45 +173,206 @@ export function TaskEditor() {
     <Link to={`/tasks/${encodeURIComponent(id!)}`}>عودة إلى تفاصيل المهمة</Link>
   </section>;
 
-  return <section aria-labelledby="task-editor-title">
-    <p><Link to={detail ? `/tasks/${detail.id}` : "/tasks"}>العودة إلى المهام</Link></p>
-    <h1 id="task-editor-title">{editing ? "تعديل المهمة" : "إنشاء مهمة"}</h1>
-    {!eligible && <p role="status">هذه المهمة مقفلة أو لا تملك حق تعديلها. المرفقات للقراءة فقط.</p>}
-    <p>الملفات المرفوعة هنا مؤقتة. لا تُحدّث تعليمات الإنتاج إلا بعد تأكيد حفظ المهمة.</p>
-    <form onSubmit={(event) => { void save(event); }}>
-      <label>عنوان المهمة <input required maxLength={200} value={title} disabled={locked}
-        onChange={(event) => setTitle(event.target.value)} /></label>
-      <label>الوصف (اختياري) <textarea maxLength={5000} value={description} disabled={locked}
-        onChange={(event) => setDescription(event.target.value)} /></label>
-      <label>شروط التنفيذ (اختياري) <textarea maxLength={2000} value={conditions} disabled={locked}
-        onChange={(event) => setConditions(event.target.value)} /></label>
-      <fieldset disabled={locked}>
-        <legend>خيارات التطبيق (اختياري، يمكن اختيار أكثر من خيار)</legend>
+  return <section className="task-editor" aria-labelledby="task-editor-title">
+    <header className="task-editor__hero">
+      <div className="task-editor__hero-copy">
+        <Link className="task-editor__back" to={detail ? `/tasks/${detail.id}` : "/tasks"}>
+          العودة إلى المهام</Link>
+        <p className="task-editor__eyebrow">مساحة الإنتاج</p>
+        <h1 id="task-editor-title">{editing ? "تعديل المهمة" : "إنشاء مهمة"}</h1>
+        <p className="task-editor__intro">{editing
+          ? "راجع البنود المرتبطة وحدّث تعليمات التنفيذ وملفات التصميم."
+          : "اربط المهمة ببنود الطلب، ثم أضف تعليمات التنفيذ وملفات التصميم."}</p>
+      </div>
+      <div className="task-editor__hero-symbol" aria-hidden="true">{editing ? "✎" : "＋"}</div>
+    </header>
+    {!eligible && <p className="task-editor__notice" role="status">
+      هذه المهمة مقفلة أو لا تملك حق تعديلها. المرفقات للقراءة فقط.</p>}
+    <form className="task-editor__form" onSubmit={(event) => { void save(event); }}>
+      <fieldset className="task-editor__card task-editor__details" disabled={locked}
+        aria-labelledby="task-editor-details-title">
+        <div className="task-editor__card-heading">
+          <span className="task-editor__step" aria-hidden="true">١</span>
+          <div><h2 id="task-editor-details-title">تفاصيل المهمة</h2>
+            <p>اكتب تعليمات واضحة تساعد الفني على تنفيذ العمل.</p></div>
+        </div>
+        <div className="task-editor__detail-fields">
+          <label className="task-editor__field task-editor__field--wide">عنوان المهمة
+            <input required maxLength={200} value={title} disabled={locked}
+              placeholder="مثال: تجهيز لوحة الواجهة"
+              onChange={(event) => setTitle(event.target.value)} /></label>
+          <label className="task-editor__field task-editor__field--wide">مهلة التسليم (بالساعات)
+            <input required type="number" min="1" max="8760" step="1" inputMode="numeric"
+              value={deliveryHours} disabled={locked}
+              onChange={(event) => setDeliveryHours(event.target.value)} />
+            <small>يبدأ العد من وقت إنشاء المهمة.</small>
+          </label>
+          <label className="task-editor__field">الوصف (اختياري)
+            <textarea rows={4} maxLength={5000} value={description} disabled={locked}
+              placeholder="وصف العمل المطلوب"
+              onChange={(event) => setDescription(event.target.value)} /></label>
+          <label className="task-editor__field">شروط التنفيذ (اختياري)
+            <textarea rows={4} maxLength={2000} value={conditions} disabled={locked}
+              placeholder="المقاسات، الخامة أو متطلبات التسليم"
+              onChange={(event) => setConditions(event.target.value)} /></label>
+        </div>
+      </fieldset>
+      {editing ? <section className="task-editor__card task-editor__order" aria-labelledby="task-editor-order-title">
+        <div className="task-editor__card-heading">
+          <span className="task-editor__step" aria-hidden="true">٢</span>
+          <div><h2 id="task-editor-order-title">بنود الطلب المرتبطة</h2>
+            <p>بنود الطلب المحفوظة لهذه المهمة.</p></div>
+        </div>
+        {detail?.orderNumber && <p className="task-editor__selected-order">
+          طلب رقم <bdi dir="ltr">{detail.orderNumber}</bdi></p>}
+        {orderItems.length === 0 && <p className="task-editor__empty">
+          مهمة قديمة بلا بنود طلب مرتبطة.</p>}
+      </section> : <fieldset className="task-editor__card task-editor__order" disabled={locked}
+        aria-labelledby="task-editor-order-title">
+        <div className="task-editor__card-heading">
+          <span className="task-editor__step" aria-hidden="true">٢</span>
+          <div><h2 id="task-editor-order-title">الطلب وبنوده</h2>
+            <p>اختر طلباً أنشأته لتحديد البنود التي ستُنفذ في هذه المهمة.</p></div>
+        </div>
+        <div className="task-editor__order-fields">
+          <label className="task-editor__field">الطلب
+            <select required value={orderId ?? ""} onChange={(event) => {
+              const nextId = event.target.value || null;
+              discardLineFiles(Object.keys(lineFiles));
+              setOrderId(nextId); setOrderLineIds([]);
+              setSelectedOrder(orderChoices.find((order) => order.id === nextId) ?? null);
+            }}>
+              <option value="">اختر طلباً أنشأته</option>
+              {orderChoices.map((order) => <option key={order.id} value={order.id}>
+                {order.number} — {order.customerName} — {order.itemNames}
+                ({order.availableItems} بنود متاحة)
+              </option>)}
+            </select>
+          </label>
+        </div>
+        {eligibleOrders.isError && <p className="task-editor__error" role="alert">
+          تعذر تحميل الطلبات المتاحة.</p>}
+        {eligibleOrders.data?.length === 0 && <p className="task-editor__empty">
+          لا توجد طلبات ببنود متاحة. أنشئ طلباً أولاً.</p>}
+      </fieldset>}
+      <fieldset className="task-editor__card task-editor__items"
+        disabled={locked || editing || availableItems.isPending}
+        aria-labelledby="task-editor-items-title">
+        <div className="task-editor__card-heading">
+          <span className="task-editor__step" aria-hidden="true">٣</span>
+          <div><h2 id="task-editor-items-title">بنود الطلب للمهمة</h2>
+            <p>{editing ? "تفاصيل البنود المرتبطة" : "اختر بنداً واحداً على الأقل."}</p></div>
+        </div>
+        {availableItems.isError && !editing && <p className="task-editor__error" role="alert">
+          تعذر تحميل بنود الطلب.</p>}
+        {!orderId && <p className="task-editor__empty">اختر طلباً في البطاقة السابقة لعرض بنوده.</p>}
+        <div className="task-editor__item-list">
+          {orderItems.map((item) => <label className="task-editor__item" key={item.orderLineId}>
+            {!editing && <input type="checkbox" disabled={!item.available}
+              checked={orderLineIds.includes(item.orderLineId)}
+              onChange={(event) => {
+                if (!event.target.checked) discardLineFiles([item.orderLineId]);
+                setOrderLineIds((current) => event.target.checked
+                  ? [...current, item.orderLineId]
+                  : current.filter((id) => id !== item.orderLineId));
+              }} />}
+            <span className="task-editor__item-copy">
+              <strong>{item.nameAr}</strong>
+              <span>الكمية <bdi dir="ltr">{item.quantity}</bdi> {item.unit}
+                {item.itemCount > 1 && <> · عدد القطع {item.itemCount}</>}
+                {item.lengthCm && <> · الطول {item.lengthCm} سم</>}
+                {item.widthCm && <> · العرض {item.widthCm} سم</>}
+                {item.selectedOptionLabels && <> · المواصفات {item.selectedOptionLabels}</>}
+                {item.note && <> · ملاحظة {item.note}</>}
+                {!item.available && !editing && <> · استُخدم في إنشاء مهمة مسبقاً</>}
+              </span>
+            </span>
+            {item.grossAmount && <span className="task-editor__item-price">
+              <SarAmount value={item.grossAmount} /></span>}
+          </label>)}
+        </div>
+      </fieldset>
+      <fieldset className="task-editor__card task-editor__options" disabled={locked}
+        aria-labelledby="task-editor-options-title">
+        <div className="task-editor__card-heading">
+          <span className="task-editor__step" aria-hidden="true">٤</span>
+          <div><h2 id="task-editor-options-title">خيارات التطبيق</h2>
+            <p>اختر خيارات التطبيق لكل بند من بنود المهمة على حدة.</p></div>
+        </div>
         {availableOptions.isPending && <p role="status">جارٍ تحميل خيارات التطبيق…</p>}
-        {availableOptions.isError && <p role="alert">
+        {availableOptions.isError && <p className="task-editor__error" role="alert">
           تعذر تحميل الخيارات المتاحة. الخيارات المحفوظة لا تزال ظاهرة؛ حدّث الصفحة للمحاولة مجدداً.
         </p>}
-        {selectableOptions.map((item) => <label key={item.code}>
-          <input type="checkbox" checked={options.includes(item.code)}
-            onChange={(event) => setOptions((current) => event.target.checked
-              ? [...current, item.code] : current.filter((code) => code !== item.code))} />
-          {item.label}{!availableOptions.data?.some((current) => current.code === item.code)
-            && <span> (خيار محفوظ لم يعد متاحاً للمهام الجديدة)</span>}
-        </label>)}
+        {selectedItems.length === 0 && <p className="task-editor__empty">اختر بنود المهمة أولاً.</p>}
+        {selectedItems.map((line) => <div className="task-editor__line-group" key={line.orderLineId}>
+          <h3>{line.nameAr}</h3>
+          <div className="task-editor__option-list">
+            {selectableOptions.map((item) => <label className="task-editor__option"
+                key={`${line.orderLineId}-${item.code}`}>
+              <input type="checkbox" checked={(lineOptions[line.orderLineId] ?? []).includes(item.code)}
+                disabled={!availableOptions.data?.some((current) => current.code === item.code)
+                  && !(lineOptions[line.orderLineId] ?? []).includes(item.code)}
+                onChange={(event) => setLineOptions((current) => {
+                  const codes = current[line.orderLineId] ?? [];
+                  return { ...current, [line.orderLineId]: event.target.checked
+                    ? [...codes, item.code] : codes.filter((code) => code !== item.code) };
+                })} />
+              <span>{item.label}{!availableOptions.data?.some((current) => current.code === item.code)
+                && <small>خيار محفوظ لم يعد متاحاً للمهام الجديدة</small>}</span>
+            </label>)}
+          </div>
+        </div>)}
+        {options.length > 0 && <div className="task-editor__line-group">
+          <h3>خيارات عامة محفوظة من إصدار سابق</h3>
+          <div className="task-editor__option-list">{selectableOptions.map((item) =>
+            <label className="task-editor__option" key={`legacy-${item.code}`}>
+              <input type="checkbox" checked={options.includes(item.code)}
+                disabled={Boolean(orderId) && !options.includes(item.code)}
+                onChange={(event) => setOptions((current) => event.target.checked
+                  ? [...current, item.code] : current.filter((code) => code !== item.code))} />
+              <span>{item.label}</span>
+            </label>)}</div>
+        </div>}
       </fieldset>
-      <UploadField files={files} onChange={setFiles} disabled={locked || connection !== "online"} />
-      {error && <p role="alert">{error}</p>}
-      {conflict && detail && <Link to={`/tasks/${detail.id}`}>
-        حدث تعارض في حالة المهمة أو نسختها؛ افتح التفاصيل المحدّثة قبل إعادة المحاولة.
-      </Link>}
-      {uncertainEdit && detail && <p role="status">
-        نتيجة التعديل غير مؤكدة. افتح المهمة وتحقق من النسخة والمرفقات قبل إعادة الإرسال.
-      </p>}
-      {uncertainCreate && <button type="button" disabled={busy || connection !== "online"}
-        onClick={() => { void submitCreate(true); }}>التحقق من نتيجة الحفظ بالمفتاح نفسه</button>}
-      <button type="submit" disabled={locked || connection !== "online"}>
-        {busy ? "جارٍ الحفظ…" : editing ? "حفظ تعديل المهمة" : "حفظ المهمة وربط الملفات"}
-      </button>
+      <section className="task-editor__card task-editor__files" aria-labelledby="task-editor-files-title">
+        <div className="task-editor__card-heading">
+          <span className="task-editor__step" aria-hidden="true">٥</span>
+          <div><h2 id="task-editor-files-title">ملفات التصميم</h2>
+            <p>أرفق الملفات ببندها. يلزم ملف تصميم واحد على الأقل للمهمة وبحد أقصى عشرة ملفات إجمالاً.</p></div>
+        </div>
+        {selectedItems.length === 0 && <p className="task-editor__empty">اختر بنود المهمة أولاً.</p>}
+        {selectedItems.map((line) => <div className="task-editor__line-group"
+            key={line.orderLineId}>
+          <UploadField files={lineFiles[line.orderLineId] ?? []}
+            onChange={changeLineFiles(line.orderLineId)} totalFiles={totalFiles}
+            itemName={line.nameAr} disabled={locked || connection !== "online"} />
+        </div>)}
+        {files.length > 0 && <div className="task-editor__line-group">
+          <h3>ملفات عامة محفوظة من إصدار سابق</h3>
+          <UploadField files={files} onChange={setFiles} totalFiles={totalFiles}
+            allowNewFiles={!orderId}
+            disabled={locked || connection !== "online"} />
+        </div>}
+      </section>
+      <footer className="task-editor__actions">
+        <div className="task-editor__save-copy">
+          <strong>{editing ? "جاهز لحفظ التعديل؟" : "جاهز لحفظ المهمة؟"}</strong>
+          <span>تُعتمد تعليمات الإنتاج والملفات بعد تأكيد الحفظ.</span>
+        </div>
+        {error && <p className="task-editor__error" role="alert">{error}</p>}
+        {conflict && detail && <Link to={`/tasks/${detail.id}`}>
+          حدث تعارض في حالة المهمة أو نسختها؛ افتح التفاصيل المحدّثة قبل إعادة المحاولة.
+        </Link>}
+        {uncertainEdit && detail && <p role="status">
+          نتيجة التعديل غير مؤكدة. افتح المهمة وتحقق من النسخة والمرفقات قبل إعادة الإرسال.
+        </p>}
+        {uncertainCreate && <button type="button" disabled={busy || connection !== "online"}
+          onClick={() => { void submitCreate(true); }}>التحقق من نتيجة الحفظ بالمفتاح نفسه</button>}
+        <button className="task-editor__submit" type="submit"
+          disabled={locked || connection !== "online"}>
+          {busy ? "جارٍ الحفظ…" : editing ? "حفظ تعديل المهمة" : "حفظ المهمة وربط الملفات"}
+        </button>
+      </footer>
     </form>
   </section>;
 }

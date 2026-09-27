@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { startRealServiceOrigin } from "./fixtures/real-service.mjs";
+import { createOrderWithTaskLines } from "./fixtures/task-order.mjs";
 
 const PDF = Buffer.from("%PDF-1.7\nRowad disposable task design\n%%EOF\n");
 
@@ -14,8 +15,11 @@ async function login(context: BrowserContext, origin: string, username: string) 
 }
 
 async function createTask(page: Page, origin: string, title: string, withMockup: boolean) {
-  await page.goto(`${origin}/tasks/new`);
+  const order = await createOrderWithTaskLines(page, 1);
+  await page.goto(`${origin}/tasks/new?orderId=${order.id}`);
+  await page.getByRole("group", { name: /بنود الطلب للمهمة/ }).getByRole("checkbox").check();
   await page.getByLabel("عنوان المهمة").fill(title);
+  await page.getByLabel("مهلة التسليم (بالساعات)").fill("24");
   await page.getByLabel("الوصف").fill("وصف إنتاج تجريبي");
   await page.getByLabel("شروط التنفيذ").fill("شروط تنفيذ تجريبية");
   await page.getByLabel("تطبيق على فوركس").check();
@@ -36,12 +40,16 @@ async function createTask(page: Page, origin: string, title: string, withMockup:
   const detail = await page.evaluate(async (taskId) =>
     (await fetch(`/api/v1/tasks/${taskId}`, { credentials: "same-origin" })).json(), id);
   expect(detail.status).toBe("CREATED");
-  expect(detail.applicationOptions.map((option: { label: string }) => option.label))
+  expect(detail.lineOptions.map((option: { label: string }) => option.label))
     .toContain("تطبيق على فوركس");
+  expect(detail.attachments.every((file: { orderLineId: string }) =>
+    file.orderLineId === order.lines[0].id)).toBe(true);
   expect(detail.attachments).toHaveLength(withMockup ? 2 : 1);
   expect(detail.attachments[0].kind).toBe("DESIGN");
   if (withMockup) expect(detail.attachments[1].kind).toBe("MOCKUP");
-  expect(detail.orderId).toBeUndefined();
+  expect(detail.orderId).toBe(order.id);
+  expect(detail.items.map((item: { orderLineId: string }) => item.orderLineId))
+    .toEqual([order.lines[0].id]);
   expect(detail.grossTotal).toBeUndefined();
   return id;
 }
@@ -56,6 +64,17 @@ test("employee creates tasks and a separate technician completes and fails throu
   try {
     const employee = await login(employeeContext, service.origin, "e2e_employee");
     const technician = await login(technicianContext, service.origin, "e2e_technician");
+    await employee.goto(`${service.origin}/tasks`);
+    const createLink = employee.getByRole("link", { name: "إنشاء مهمة ورفع ملفات التصميم" });
+    await expect(createLink).toBeVisible();
+    const createStyle = await createLink.evaluate((link) => {
+      const style = getComputedStyle(link);
+      return { radius: style.borderTopLeftRadius, shadow: style.boxShadow };
+    });
+    expect(createStyle.radius).toBe("20px");
+    expect(createStyle.shadow).toContain("7px 18px");
+    await expect(employee.getByRole("button", { name: "إظهار فلاتر المهام" }))
+      .toBeVisible();
     const title = `مهمة إكمال تجريبية ${Date.now()}`;
     const taskId = await createTask(employee, service.origin, title, true);
     await expect(employee.getByRole("button", { name: "بدء التنفيذ" })).toHaveCount(0);
@@ -63,7 +82,15 @@ test("employee creates tasks and a separate technician completes and fails throu
     await expect(employee.getByRole("link", { name: "تنزيل الملف" })).toHaveCount(2);
 
     await technician.goto(`${service.origin}/tasks`);
-    await expect(technician.getByRole("button", { name: "جديدة" })).toHaveAttribute("aria-current", "page");
+    const showFilters = technician.getByRole("button", { name: "إظهار فلاتر المهام" });
+    await expect(showFilters).toHaveAttribute("aria-expanded", "false");
+    await expect(technician.getByRole("region", { name: "فلاتر المهام" })).toBeHidden();
+    await showFilters.click();
+    await expect(technician.getByRole("button", { name: "الكل عدا المكتملة" }))
+      .toHaveAttribute("aria-pressed", "true");
+    await expect(technician.getByLabel("الفترة")).toHaveValue("LAST_7_DAYS");
+    await expect(technician.getByRole("group", { name: "حالات المهام" }).getByRole("button"))
+      .toHaveCount(6);
     await technician.getByRole("searchbox", { name: "ابحث برقم المهمة أو عنوانها" }).fill(title);
     const row = technician.getByRole("row", { name: new RegExp(title) });
     await expect(row).toBeVisible();
@@ -78,6 +105,7 @@ test("employee creates tasks and a separate technician completes and fails throu
     await expect(technician.getByRole("button", { name: "إكمال المهمة" })).toBeVisible();
 
     await technician.goto(`${service.origin}/tasks?status=IN_PROGRESS`);
+    await technician.getByRole("button", { name: "إظهار فلاتر المهام" }).click();
     await technician.getByLabel("مهامي قيد التنفيذ").click();
     await expect(technician.getByLabel("مهامي قيد التنفيذ")).toBeChecked();
     await expect(technician.getByRole("row", { name: new RegExp(title) })).toBeVisible();

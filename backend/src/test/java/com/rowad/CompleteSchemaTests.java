@@ -47,7 +47,7 @@ class CompleteSchemaTests {
                 "tasks.create", "tasks.read.own", "tasks.read.all", "tasks.update.own",
                 "tasks.delete.own", "tasks.start", "tasks.complete.assigned", "tasks.fail.assigned",
                 "reports.read", "reports.export", "users.manage", "roles.manage", "catalog.manage",
-                "settings.manage", "operations.read"
+                "settings.manage", "operations.read", "orders.review"
         };
         String[] labels = {
                 "إنشاء الطلبات", "عرض طلباتي", "عرض جميع الطلبات", "تعديل طلباتي المؤهلة",
@@ -57,22 +57,25 @@ class CompleteSchemaTests {
                 "تعديل مهامي الجديدة", "حذف مهامي الجديدة", "بدء تنفيذ المهام",
                 "إكمال المهام المسندة إلي", "تسجيل فشل المهام المسندة إلي", "عرض التقارير",
                 "تصدير التقارير", "إدارة المستخدمين", "إدارة الأدوار والصلاحيات",
-                "إدارة المنتجات والخدمات", "إدارة إعدادات الشركة", "عرض حالة التشغيل والنسخ الاحتياطي"
+                "إدارة المنتجات والخدمات", "إدارة إعدادات الشركة", "عرض حالة التشغيل والنسخ الاحتياطي",
+                "مراجعة أسعار الطلبات اليدوية"
         };
         List<Map<String, Object>> actual = runtime.queryForList(
                 "SELECT permission_key, name_ar, description_ar, protected_scope FROM permission ORDER BY id");
-        assertEquals(26, actual.size());
+        assertEquals(27, actual.size());
         for (int i = 0; i < keys.length; i++) {
             assertEquals(keys[i], actual.get(i).get("permission_key"));
             assertEquals(labels[i], actual.get(i).get("name_ar"));
-            assertEquals(labels[i], actual.get(i).get("description_ar"));
-            assertEquals(Set.of("refunds.confirm", "users.manage", "roles.manage").contains(keys[i]),
+            assertEquals("orders.review".equals(keys[i])
+                    ? "قبول السعر اليدوي أو إحالته لمزيد من التحقيق" : labels[i],
+                    actual.get(i).get("description_ar"));
+            assertEquals(Set.of("refunds.confirm", "users.manage", "roles.manage", "orders.review").contains(keys[i]),
                     actual.get(i).get("protected_scope"));
         }
         assertEquals(List.of("CASHIER|أمين الصندوق|false", "EMPLOYEE|موظف|false",
                 "SYSTEM_MANAGER|مدير|true", "TECHNICIAN|فني طباعة|false"), runtime.queryForList(
                 "SELECT code || '|' || name_ar || '|' || protected FROM app_role ORDER BY code", String.class));
-        assertEquals(36, runtime.queryForObject("SELECT count(*) FROM role_permission", Integer.class));
+        assertEquals(37, runtime.queryForObject("SELECT count(*) FROM role_permission", Integer.class));
         assertEquals(Set.of("orders.create", "orders.read.own", "orders.update.own",
                 "orders.delete.own", "invoices.issue.own", "documents.print.own", "tasks.create",
                 "tasks.read.own", "tasks.update.own", "tasks.delete.own"), grantsFor("EMPLOYEE"));
@@ -81,7 +84,7 @@ class CompleteSchemaTests {
                 "tasks.create", "tasks.read.all", "tasks.update.own", "tasks.delete.own"), grantsFor("CASHIER"));
         assertEquals(Set.of("orders.read.all", "documents.print.all", "refunds.confirm",
                 "tasks.read.all", "reports.read", "reports.export", "users.manage", "roles.manage",
-                "catalog.manage", "settings.manage", "operations.read"), grantsFor("SYSTEM_MANAGER"));
+                "catalog.manage", "settings.manage", "operations.read", "orders.review"), grantsFor("SYSTEM_MANAGER"));
         assertEquals(Set.of("tasks.read.all", "tasks.start", "tasks.complete.assigned",
                 "tasks.fail.assigned"), grantsFor("TECHNICIAN"));
         assertEquals(0, runtime.queryForObject("SELECT count(*) FROM app_user", Integer.class));

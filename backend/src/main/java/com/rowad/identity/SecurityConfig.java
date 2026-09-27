@@ -75,9 +75,18 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/auth/logout", "/api/v1/auth/me",
                         "/api/v1/auth/change-password")
                 .authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/v1/dashboard")
+                .authenticated()
+                .requestMatchers(HttpMethod.PUT, "/api/v1/dashboard/preferences")
+                .authenticated()
+                .requestMatchers("/api/v1/order-reviews", "/api/v1/order-reviews/*",
+                        "/api/v1/order-reviews/*/decision")
+                .authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/events")
                 .authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/orders/*")
+                .authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/v1/orders/*/quotation/pdf")
                 .authenticated()
                 .requestMatchers(HttpMethod.PUT, "/api/v1/orders/*")
                 .authenticated()
@@ -103,6 +112,9 @@ public class SecurityConfig {
                         "/api/v1/report-jobs/*/download")
                 .authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/admin/operations")
+                .authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/v1/admin/operations/backup",
+                        "/api/v1/admin/operations/restore-verify")
                 .authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/system/notices")
                 .authenticated()

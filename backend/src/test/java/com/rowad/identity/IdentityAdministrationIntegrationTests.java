@@ -27,6 +27,8 @@ class IdentityAdministrationIntegrationTests {
     @Autowired private JdbcTemplate jdbc;
     @Autowired private PasswordService passwords;
     @Autowired private IdentityAdministrationService administration;
+    @Autowired private RoleAdminService roles;
+    @Autowired private AuthorizationPolicy authorization;
     @Autowired private PlatformTransactionManager transactionManager;
     private UUID managerId;
     private UUID userId;
@@ -82,6 +84,90 @@ class IdentityAdministrationIntegrationTests {
                 Long.class, userId));
         assertFalse(Boolean.TRUE.equals(jdbc.queryForObject(
                 "SELECT active FROM app_user WHERE id = ?", Boolean.class, userId)));
+    }
+
+    @Test
+    void assignedRoleGrantsAppearAndDisappearWithSessionRevocation() {
+        UUID employeeRole = jdbc.queryForObject(
+                "SELECT id FROM app_role WHERE code = 'EMPLOYEE'", UUID.class);
+        administration.replaceUserRoles(userId, Set.of(employeeRole, customRoleId));
+        long assignedVersion = authVersion(userId);
+
+        roles.update(customRoleId, 0, new RoleAdminService.UpdateRole(
+                "دور اختبار", "دور اختبار", List.of("reports.read", "catalog.manage")));
+        long grantedVersion = authVersion(userId);
+        assertEquals(assignedVersion + 1, grantedVersion);
+        authenticate(userId, assignedVersion);
+        assertThrows(org.springframework.security.authentication.AuthenticationCredentialsNotFoundException.class,
+                authorization::currentActor);
+        authenticate(userId, grantedVersion);
+        AuthorizationPolicy.Actor granted = authorization.currentActor();
+        assertTrue(granted.has("orders.create"));
+        assertTrue(granted.has("reports.read"));
+        assertTrue(granted.has("catalog.manage"));
+        assertFalse(granted.protectedManager());
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> authorization.requireProtectedManagerGrant(granted, "roles.manage"));
+
+        authenticate(managerId, 0);
+        assertEquals("ROLE_ASSIGNED", assertThrows(BusinessRuleException.class,
+                () -> roles.delete(customRoleId, 1)).code());
+        roles.update(customRoleId, 1, new RoleAdminService.UpdateRole(
+                "دور اختبار", "دور اختبار", List.of("catalog.manage")));
+        long reducedVersion = authVersion(userId);
+        authenticate(userId, grantedVersion);
+        assertThrows(org.springframework.security.authentication.AuthenticationCredentialsNotFoundException.class,
+                authorization::currentActor);
+        authenticate(userId, reducedVersion);
+        AuthorizationPolicy.Actor reduced = authorization.currentActor();
+        assertFalse(reduced.has("reports.read"));
+        assertTrue(reduced.has("catalog.manage"));
+
+        authenticate(managerId, 0);
+        administration.replaceUserRoles(userId, Set.of(employeeRole));
+        long removedVersion = authVersion(userId);
+        authenticate(userId, reducedVersion);
+        assertThrows(org.springframework.security.authentication.AuthenticationCredentialsNotFoundException.class,
+                authorization::currentActor);
+        authenticate(userId, removedVersion);
+        AuthorizationPolicy.Actor removed = authorization.currentActor();
+        assertTrue(removed.has("orders.create"));
+        assertFalse(removed.has("reports.read"));
+        assertFalse(removed.has("catalog.manage"));
+
+        authenticate(managerId, 0);
+        roles.delete(customRoleId, 2);
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM app_role WHERE id = ?",
+                Integer.class, customRoleId));
+    }
+
+    @Test
+    void roleEditorRejectsUnknownDuplicateRefundAndStaleGrantChanges() {
+        assertEquals("PERMISSIONS_INVALID", assertThrows(BusinessRuleException.class,
+                () -> roles.update(customRoleId, 0, new RoleAdminService.UpdateRole(
+                        "دور اختبار", "", List.of("unimplemented.permission")))).code());
+        assertEquals("PERMISSIONS_INVALID", assertThrows(BusinessRuleException.class,
+                () -> roles.update(customRoleId, 0, new RoleAdminService.UpdateRole(
+                        "دور اختبار", "", List.of("reports.read", "reports.read")))).code());
+        assertEquals("REFUND_MANAGER_ONLY", assertThrows(BusinessRuleException.class,
+                () -> roles.update(customRoleId, 0, new RoleAdminService.UpdateRole(
+                        "دور اختبار", "", List.of("refunds.confirm")))).code());
+        roles.update(customRoleId, 0, new RoleAdminService.UpdateRole(
+                "دور اختبار", "", List.of("reports.read")));
+        assertEquals("STALE_VERSION", assertThrows(BusinessRuleException.class,
+                () -> roles.update(customRoleId, 0, new RoleAdminService.UpdateRole(
+                        "دور اختبار", "", List.of()))).code());
+    }
+
+    private long authVersion(UUID id) {
+        return jdbc.queryForObject("SELECT auth_version FROM app_user WHERE id = ?",
+                Long.class, id);
+    }
+
+    private void authenticate(UUID id, long version) {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated(
+                        new SessionActor(id, version), null, List.of()));
     }
 
     @Test

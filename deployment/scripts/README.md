@@ -11,6 +11,9 @@ recovery password. It refuses existing output. Its public CA and fingerprint
 record go under `C:\RowadData\config\pki-public`; only the leaf chain and key
 go under `C:\RowadData\secrets\tls-server`. The encrypted CA PFX remains in
 `C:\RowadData\secrets\pki-ca` and must be separately backed up and protected.
+`Export-OperatingPcCertificate.ps1` verifies the public CA against the issuance
+record and copies only the public certificate to `operating-pc-certificate` in
+the project for approved client PCs. Re-run it after any CA rotation.
 The optional `-CaPassword` parameter supports automated disposable validation;
 production operators should let the script prompt and escrow the password
 outside the host. `Set-ProductionFirewall.ps1` requires an elevated shell and
@@ -126,13 +129,29 @@ restic snapshot and must be rerun for a completed backup.
 `backup.ps1 -SnapshotOnce -ConfigPath C:\RowadData\config\backup-run.json`
 performs a fresh dump/recovery-set capture and then snapshots the manifest's
 exact file list while the write lease is held. It checks the restic exit and
-completed snapshot ID, lists that snapshot, and compares every file path to
-the verified include list. After safe reader shutdown, lease release and
-temporary-secret cleanup, it atomically publishes the snapshot ID, source
+completed snapshot ID, lists that snapshot, compares every file path to
+the verified include list, checks the repository and restores the complete
+candidate into an isolated directory for manifest/hash verification. It also
+loads the restored PostgreSQL archive into a temporary network-isolated database
+and compares migration and core record counts with the recovery manifest. Only
+after safe reader shutdown, lease release and temporary-secret cleanup does it
+atomically publish the snapshot ID, source
 cutoff and `SNAPSHOT_SANITY_CHECKED` level in the protected status file. A
 failed attempt retains the prior successful generation and runs no retention.
-This is not a full restore drill; the production path still needs a run on an
-approved non-cloud Desktop repository and later independent restore evidence.
+This candidate check is separate from the full database/app restore drill.
+
+`Process-BackupCommand.ps1` is the fixed-action host worker registered every
+minute by `Register-BackupSchedule.ps1`. It reads one bounded request from
+`C:\RowadData\backup-commands`, runs `backup.ps1 -SnapshotOnce` or
+`Verify-BackupSnapshot.ps1`, and writes only state/action/request ID/time to the
+app-readable status directory. The latter restores the latest published
+snapshot into an isolated protected directory and verifies its manifest,
+file hashes, and restored database facts while the live app and database remain
+in place. Failed or
+interrupted requests never rerun automatically; inspect the protected run
+record and request file before operator recovery. The page disables commands
+when the worker heartbeat is older than five minutes. Retention keeps at
+least the latest two production snapshots after a verified replacement.
 
 An interrupted lease is recorded in protected `C:\RowadData\status\backup-active-lease.json`
 and the exact run directory. Every maintenance container started by a backup has
@@ -177,6 +196,18 @@ role accounts and run `tests/e2e/restore-drill.spec.ts`. It saves protected
 workflow/PDF/ZIP/screenshot evidence, times Docker availability through
 completion, and updates restore-test status without changing the previous good
 backup identity. It fails closed when the real snapshot or restore is missing.
+
+`Measure-BackupDisk.ps1 -ConfigPath C:\RowadData\config\backup-run.json`
+measures the Windows partition that contains the approved local Desktop backup
+repository. Its protected status file reports the partition letter, actual
+total capacity and free space, and space available for a new backup after the
+configured untouched reserve and any staging allowance on that same partition.
+The manager's backup card reads this file through the application's read-only
+status mount. `Register-BackupSchedule.ps1` measures once when registering and
+adds a task that refreshes it every 15 minutes and at account logon. An absent,
+invalid or measurement older than one hour is shown as unavailable or stale;
+the application's upload-volume figures are separate. The measurement does not
+create a backup or guarantee enough space for a future backup of unknown size.
 
 `setup.ps1 -ConfigPath <protected-local-config>` is the guarded first-run
 installer. Copy `deployment/templates/setup.config.example.json` to a protected

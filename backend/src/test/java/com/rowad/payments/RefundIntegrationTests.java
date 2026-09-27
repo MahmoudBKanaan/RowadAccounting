@@ -273,7 +273,7 @@ class RefundIntegrationTests {
 
     private UUID newOrder() {
         actor(creator);
-        return orders.create(new OrderCreateRequestDto(null, null, null, null,
+        return orders.create(new OrderCreateRequestDto("عميل استرداد", "0512345678", null, null,
                 "CATALOG", 0, List.of(new OrderItemRequestDto(item, 0L,
                 new QuantityAmount(new BigDecimal("1.000")), null, null))),
                 "order-for-refund-" + UUID.randomUUID()).resourceId();

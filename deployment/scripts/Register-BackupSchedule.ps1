@@ -46,7 +46,9 @@ foreach ($field in @('backupDbPasswordFile','resticPasswordFile')) {
 & docker info --format '{{.ServerVersion}}' 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Docker engine is not available in the registering account context.' }
 foreach ($name in @('backup.ps1','scheduled-backup.ps1','retention.ps1',
-        'scheduled-restore-drill.ps1','restore-drill.ps1')) {
+        'scheduled-restore-drill.ps1','restore-drill.ps1','Measure-BackupDisk.ps1',
+        'Backup-SnapshotHealth.ps1','Verify-BackupSnapshot.ps1','Process-BackupCommand.ps1',
+        'Backup-CommandContract.ps1')) {
     if (-not (Test-Path -LiteralPath (Join-Path $scriptRoot $name) -PathType Leaf)) {
         throw "The installed and tested release is missing $name. No tasks registered."
     }
@@ -63,7 +65,9 @@ if ($drill.state -ne 'PASSED' -or $drill.schemaVersion -ne 1) {
 }
 $pwsh = Join-Path $PSHOME 'pwsh.exe'
 if (-not (Test-Path -LiteralPath $pwsh -PathType Leaf)) { throw 'PowerShell 7 is missing.' }
-$names = @('Rowad Daily Backup','Rowad Weekly Repository Check','Rowad Monthly Restore Drill')
+$names = @('Rowad Daily Backup','Rowad Weekly Repository Check',
+    'Rowad Monthly Restore Drill','Rowad Backup Disk Measurement',
+    'Rowad Backup Command Worker')
 foreach ($name in $names) {
     if (Get-ScheduledTask -TaskPath '\Rowad\' -TaskName $name -ErrorAction SilentlyContinue) {
         throw "Existing scheduled task $name requires explicit operator review; no replacement was made."
@@ -73,6 +77,8 @@ if ($ValidateOnly) {
     Write-Output 'SCHEDULE VALIDATED. No Windows tasks were registered.'
     return
 }
+
+& (Join-Path $scriptRoot 'Measure-BackupDisk.ps1') -ConfigPath $configFull
 
 $principal = New-ScheduledTaskPrincipal -UserId $identity -LogonType Interactive -RunLevel Limited
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew `
@@ -90,10 +96,16 @@ $daily = New-ScheduledTaskTrigger -Daily -At ([datetime]::Today.AddHours(3))
 $logon = New-ScheduledTaskTrigger -AtLogOn -User $identity
 $weekly = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At ([datetime]::Today.AddHours(4))
 $monthlyGate = New-ScheduledTaskTrigger -Daily -At ([datetime]::Today.AddHours(5))
+$diskCheck = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) `
+    -RepetitionInterval (New-TimeSpan -Minutes 15)
+$commandCheck = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) `
+    -RepetitionInterval (New-TimeSpan -Minutes 1)
 $definitions = @(
     @{ name=$names[0]; action=(New-RowadAction 'scheduled-backup.ps1'); triggers=@($daily,$logon) },
     @{ name=$names[1]; action=(New-RowadAction 'retention.ps1' ' -CheckOnly'); triggers=@($weekly) },
-    @{ name=$names[2]; action=(New-RowadAction 'scheduled-restore-drill.ps1'); triggers=@($monthlyGate) }
+    @{ name=$names[2]; action=(New-RowadAction 'scheduled-restore-drill.ps1'); triggers=@($monthlyGate) },
+    @{ name=$names[3]; action=(New-RowadAction 'Measure-BackupDisk.ps1'); triggers=@($diskCheck,$logon) },
+    @{ name=$names[4]; action=(New-RowadAction 'Process-BackupCommand.ps1'); triggers=@($commandCheck,$logon) }
 )
 $created = [Collections.Generic.List[string]]::new()
 try {

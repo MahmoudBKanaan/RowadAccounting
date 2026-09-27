@@ -82,7 +82,7 @@ export function ReportDetailPage() {
     <ReportExportButton key={`${me?.id ?? "guest"}:${config.key}`} config={config}
       params={params} data={data} accountId={me?.id}
       canExport={Boolean(me?.permissions.includes("reports.export"))} />
-    <ReportFilters config={config} params={params} onApply={setParams} />
+    <ReportFilters key={config.key} config={config} params={params} onApply={setParams} />
     {config.key === "internal-vat" && !hasBasis &&
       <p>اختر تاريخ إصدار الفاتورة أو تاريخ الحركة صراحةً لعرض الملخص.</p>}
     {hasBasis && checkedType !== type && <p role="status">جارٍ التحقق من صلاحية التقرير…</p>}

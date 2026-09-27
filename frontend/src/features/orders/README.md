@@ -2,7 +2,8 @@
 
 The optional `/orders/preview` page remains calculation-only. The connected
 `/orders/new` and `/orders/:id/edit` editor uses multiple catalog lines,
-optional buyer fields, notes and catalog/manual pricing. It shows confirmed
+required customer name and mobile for both receipt types, company billing details,
+notes and catalog/manual pricing. It shows confirmed
 server-preview totals for the exact current input before saving. Existing draft
 lines retain their historical snapshots instead of silently using current
 catalog values. The backend recalculates at commit.
@@ -30,7 +31,7 @@ not live prices.
 
 Boundary tests under `backend/src/test/java/com/rowad/orders` and
 `tests/e2e/orders.spec.ts` use disposable PostgreSQL/HTTPS to compare previews
-with saved line and order values, verify optional mobile/name handling,
+with saved line and order values, verify required mobile/name handling,
 concurrent creates, non-reused sequence gaps, and direct API tampering denial.
 The real invoice, payment and refund routes have separate integration coverage;
 final production PDF/report parity remains a release gate.

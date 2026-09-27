@@ -8,7 +8,7 @@ function previewable(mime: string): boolean {
   return mime === "image/png" || mime === "image/jpeg";
 }
 
-function Attachment({ file }: { file: TaskAttachmentView }) {
+function Attachment({ file, itemName }: { file: TaskAttachmentView; itemName?: string }) {
   const [preview, setPreview] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
 
@@ -31,12 +31,13 @@ function Attachment({ file }: { file: TaskAttachmentView }) {
 
   return <li className="task-attachment">
     <div className="task-attachment__preview">
-      {preview ? <img src={preview} alt={`معاينة ${file.originalName}`} />
+      {preview ? <img src={preview} alt={`معاينة ${file.downloadName}`} />
         : <span aria-hidden="true">{file.mimeClassification === "application/pdf" ? "PDF" : "▣"}</span>}
     </div>
     <div className="task-attachment__details">
+      {itemName && <strong className="task-attachment__line">{itemName}</strong>}
       <span className="task-attachment__kind">{file.kind === "DESIGN" ? "ملف تصميم" : "صورة نموذجية"}</span>
-      <bdi dir="auto" className="task-attachment__name">{file.originalName}</bdi>
+      <bdi dir="auto" className="task-attachment__name">{file.downloadName}</bdi>
       <small>{new Intl.NumberFormat("ar-SA").format(file.byteSize)} بايت</small>
       {notice && <small role="status">{notice}</small>}
     </div>
@@ -45,13 +46,20 @@ function Attachment({ file }: { file: TaskAttachmentView }) {
 }
 
 /** Render only attachment metadata supplied by the authorized task-detail API. */
-export function TaskAttachments({ attachments }: { attachments: TaskAttachmentView[] }) {
-  if (attachments.length === 0) return <p>لا توجد مرفقات متاحة.</p>;
-  return <section aria-labelledby="task-attachments-title">
-    <h2 id="task-attachments-title">المرفقات</h2>
-    <ul className="task-attachments">
+export function TaskAttachments({ attachments, items }: { attachments: TaskAttachmentView[];
+  items?: { orderLineId: string; nameAr: string }[] }) {
+  return <section className="task-detail__card task-detail__attachments"
+    aria-labelledby="task-attachments-title">
+    <div className="task-detail__card-heading">
+      <span className="task-detail__card-mark task-detail__card-mark--green" aria-hidden="true">▣</span>
+      <div><h2 id="task-attachments-title">المرفقات</h2>
+        <p>ملفات التصميم والصور المحفوظة مع المهمة</p></div>
+    </div>
+    {attachments.length ? <ul className="task-attachments">
       {[...attachments].sort((a, b) => a.position - b.position)
-        .map((file) => <Attachment key={file.id} file={file} />)}
-    </ul>
+        .map((file) => <Attachment key={file.id} file={file}
+          itemName={file.orderLineId ? items?.find((item) =>
+            item.orderLineId === file.orderLineId)?.nameAr ?? "بند الطلب" : undefined} />)}
+    </ul> : <p className="task-detail__empty">لا توجد مرفقات متاحة.</p>}
   </section>;
 }

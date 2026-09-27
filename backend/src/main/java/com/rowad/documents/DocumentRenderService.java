@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class DocumentRenderService {
     public static final String FAILED_MESSAGE = "تعذر تجهيز ملف الفاتورة، يرجى إعادة المحاولة.";
     public static final String RECEIPT_FAILED_MESSAGE =
-            "تعذر تجهيز ملف سند القبض، يرجى إعادة المحاولة.";
+            "تعذر تجهيز ملف الفاتورة الضريبية، يرجى إعادة المحاولة.";
     private final DocumentRepository documents;
     private final AuthorizationPolicy authorization;
     private final BusinessMutationInterceptor mutation;

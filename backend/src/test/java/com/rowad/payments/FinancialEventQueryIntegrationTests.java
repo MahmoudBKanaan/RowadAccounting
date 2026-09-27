@@ -264,7 +264,7 @@ class FinancialEventQueryIntegrationTests {
 
     private UUID newOrder(int discountPercent) {
         actor(creator);
-        UUID orderId = orders.create(new OrderCreateRequestDto(null, null, null, null,
+        UUID orderId = orders.create(new OrderCreateRequestDto("عميل أحداث مالية", "0512345678", null, null,
                 "CATALOG", discountPercent, List.of(new OrderItemRequestDto(item, 0L,
                 new QuantityAmount(new BigDecimal("1.000")), null, null))), key()).resourceId();
         // This fixture sets business dates deliberately; the production create

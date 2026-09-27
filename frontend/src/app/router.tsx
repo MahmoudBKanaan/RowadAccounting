@@ -1,14 +1,15 @@
-import { Link, Route, Routes } from "react-router";
+import { Link, Navigate, Route, Routes } from "react-router";
 import { UsersPage } from "../features/admin/users/UsersPage";
 import { RolesPage } from "../features/admin/roles/RolesPage";
 import { AccountPage, ForcedChangePage } from "../features/auth/AccountPage";
 import { LoginPage } from "../features/auth/LoginPage";
-import { DashboardPage, PolicyBlockedScreen } from "../features/dashboard/DashboardPage";
+import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { CatalogList } from "../features/catalog/CatalogList";
 import { OrderPreviewPage } from "../features/orders/OrderPreviewPage";
 import { OrderEditor } from "../features/orders/OrderEditor";
 import { OrderDetailPage } from "../features/orders/OrderDetailPage";
 import { OrdersPage } from "../features/orders/OrdersPage";
+import { OrderReviewsPage } from "../features/orders/OrderReviewsPage";
 import { CompanyPage } from "../features/company/CompanyPage";
 import { OperationsPage } from "../features/operations/OperationsPage";
 import { ReportDetailPage, ReportsPage } from "../features/reports/ReportPages";
@@ -40,6 +41,10 @@ export function App() {
       <Route path="orders" element={<RequireSession anyGrant={routeGrants.ordersRead}>
         <OrdersPage />
       </RequireSession>} />
+      <Route path="order-reviews" element={<RequireSession anyGrant={routeGrants.orderReviews} protectedManager>
+        <OrderReviewsPage />
+      </RequireSession>} />
+      <Route path="orders/reviews" element={<Navigate to="/order-reviews" replace />} />
       <Route path="orders/new" element={<RequireSession anyGrant={routeGrants.ordersCreate}>
         <OrderEditor />
       </RequireSession>} />

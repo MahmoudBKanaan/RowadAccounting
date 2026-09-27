@@ -31,7 +31,7 @@ import javax.imageio.ImageIO;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** No production settings access override: only the disposable test service can write. */
+/** Company and logo access follows the current database grant. */
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
@@ -64,11 +64,9 @@ class CompanySettingsIntegrationTests {
         SecurityContextHolder.getContext().setAuthentication(
                 UsernamePasswordAuthenticationToken.authenticated(
                         new SessionActor(actorId, 0), null, List.of()));
-        testService = new CompanySettingsService(repository, authorization,
-                new CompanySettingsAccess() { @Override public void requireManage() {} },
-                mutations, manager);
+        testService = production;
         testBrands = new BrandAssetService(brandAssets, repository, authorization,
-                new CompanySettingsAccess() { @Override public void requireManage() {} },
+                new CompanySettingsAccess(authorization),
                 new ApprovedLogoPolicy("") {
                     @Override public void requireApproved(String variant, String sha256) {}
                 }, mutations, manager);
@@ -78,7 +76,7 @@ class CompanySettingsIntegrationTests {
     void clear() { SecurityContextHolder.clearContext(); }
 
     @Test
-    void sourceValuesRemainExactAndLiveSettingsRoutesStayFailClosed() {
+    void sourceValuesRemainExactAndManagerCanReadAndUpdateSettings() {
         CompanySettingsService.SettingsView seeded = testService.read();
         assertEquals("شركة رواد التقدم للدعاية و الإعلان", seeded.legalName());
         assertEquals("1009047542", seeded.commercialRegistration());
@@ -90,10 +88,48 @@ class CompanySettingsIntegrationTests {
         assertNull(seeded.email());
         assertNull(seeded.website());
         assertNull(seeded.logoAssetId());
+        assertEquals(seeded, production.read());
+        assertEquals("عنوان اختبار المدير", production.update(seeded.version(),
+                input(seeded, "عنوان اختبار المدير")).address());
+    }
+
+    @Test
+    void delegatedGrantAllowsCompanyAndLogoAccessAndRevocationTakesEffect() throws Exception {
+        UUID delegateId = UUID.randomUUID();
+        UUID roleId = UUID.randomUUID();
+        String username = "companydelegate" + delegateId.toString().replace("-", "");
+        jdbc.update("INSERT INTO app_user(id,username,normalized_username,display_name,"
+                + "password_hash,must_change_password) VALUES (?,?,?,'مفوض اختبار','test',false)",
+                delegateId, username, username);
+        jdbc.update("INSERT INTO app_role(id,code,name_ar) VALUES (?,?,'إعدادات اختبار')",
+                roleId, "COMPANY_TEST_" + roleId.toString().replace("-", "")
+                        .toUpperCase(java.util.Locale.ROOT));
+        jdbc.update("INSERT INTO user_role(id,user_id,role_id) VALUES (?,?,?)",
+                UUID.randomUUID(), delegateId, roleId);
+        actAs(delegateId);
         assertThrows(AccessDeniedException.class, production::read);
-        assertThrows(AccessDeniedException.class, () -> production.update(seeded.version(),
-                input(seeded, "تغيير غير مصرح")));
-        assertEquals(SOURCE_ADDRESS, repository.current("").address());
+        assertThrows(AccessDeniedException.class, () -> production.update(0,
+                new CompanySettingsService.SettingsInput("غير مسموح", "1", "1", "عنوان",
+                        null, null, null)));
+
+        UUID grantId = UUID.randomUUID();
+        jdbc.update("INSERT INTO role_permission(id,role_id,permission_key) VALUES (?,?,?)",
+                grantId, roleId, "settings.manage");
+        assertFalse(authorization.currentActor().protectedManager());
+        CompanySettingsService.SettingsView current = production.read();
+        CompanySettingsService.SettingsView updated = production.update(current.version(),
+                input(current, "عنوان المفوض التجريبي"));
+        assertEquals("عنوان المفوض التجريبي", updated.address());
+        byte[] image = png(Color.GREEN);
+        UUID logoId = testBrands.uploadAndActivate("MONOGRAM", "logo.png",
+                new ByteArrayInputStream(image), updated.version()).asset().id();
+        assertArrayEquals(image, productionBrands.activeImage(logoId));
+
+        jdbc.update("DELETE FROM role_permission WHERE id=?", grantId);
+        assertThrows(AccessDeniedException.class, production::read);
+        assertThrows(AccessDeniedException.class, () -> production.update(0,
+                input(current, "غير مسموح")));
+        assertThrows(AccessDeniedException.class, () -> productionBrands.activeImage(logoId));
     }
 
     @Test
@@ -218,6 +254,12 @@ class CompanySettingsIntegrationTests {
         return new CompanySettingsService.SettingsInput(old.legalName(),
                 old.commercialRegistration(), old.vatRegistration(), address,
                 old.phone(), old.email(), old.website());
+    }
+
+    private void actAs(UUID id) {
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated(
+                        new SessionActor(id, 0), null, List.of()));
     }
 
     private record DocumentIds(UUID invoiceId, UUID receiptId) {}

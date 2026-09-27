@@ -74,7 +74,7 @@ export function CompanySettingsEditor({ settings }: { settings: CompanySettings 
     finally { setBusy(false); }
   }
 
-  return <section className="company-details" aria-labelledby="company-editor-title">
+  return <section className="company-details company-details--editor" aria-labelledby="company-editor-title">
     <h2 id="company-editor-title">تعديل بيانات الشركة</h2>
     <p className="company-hint">تؤثر التعديلات في الفواتير والإيصالات التي ستُصدر لاحقاً فقط.
       المستندات الصادرة سابقاً لا تتغير.</p>
@@ -82,7 +82,7 @@ export function CompanySettingsEditor({ settings }: { settings: CompanySettings 
       event.preventDefault(); void save();
     }}>
       <ConnectionBanner />
-      <TextField label="الاسم القانوني" value={draft.legalName} maxLength={200}
+      <TextField className="company-form__wide" label="الاسم القانوني" value={draft.legalName} maxLength={200}
         error={fields.legalName} onChange={(value) => change("legalName", value)} disabled={busy} />
       <TextField label="رقم السجل التجاري" value={draft.commercialRegistration}
         maxLength={30} direction="ltr" error={fields.commercialRegistration}
@@ -91,9 +91,9 @@ export function CompanySettingsEditor({ settings }: { settings: CompanySettings 
       <TextField label="رقم التسجيل الضريبي" value={draft.vatRegistration}
         maxLength={30} direction="ltr" error={fields.vatRegistration}
         onChange={(value) => change("vatRegistration", normalizeDigits(value))} disabled={busy} />
-      <TextAreaField label="العنوان" value={draft.address} maxLength={500} rows={3}
+      <TextAreaField className="company-form__wide" label="العنوان" value={draft.address} maxLength={500} rows={3}
         error={fields.address} onChange={(value) => change("address", value)} disabled={busy} />
-      {addressChanged && <label className="company-address-confirm">
+      {addressChanged && <label className="company-address-confirm company-form__wide">
         <input type="checkbox" checked={confirmedAddress} disabled={busy}
           onChange={(event) => setConfirmedAddress(event.target.checked)} />
         أؤكد اعتماد تعديل العنوان للمستندات التي ستُصدر لاحقاً
@@ -105,7 +105,7 @@ export function CompanySettingsEditor({ settings }: { settings: CompanySettings 
       <TextField label="بريد الشركة الإلكتروني" optional value={draft.email ?? ""}
         maxLength={254} direction="ltr" error={fields.email}
         onChange={(value) => change("email", value || null)} disabled={busy} />
-      <TextField label="موقع الشركة" optional value={draft.website ?? ""} maxLength={255}
+      <TextField className="company-form__wide" label="موقع الشركة" optional value={draft.website ?? ""} maxLength={255}
         direction="ltr" error={fields.website}
         onChange={(value) => change("website", value || null)} disabled={busy} />
       {needsReview && <ConflictNotice

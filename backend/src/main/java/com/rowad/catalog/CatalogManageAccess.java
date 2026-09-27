@@ -1,12 +1,18 @@
 package com.rowad.catalog;
 
-import org.springframework.security.access.AccessDeniedException;
+import com.rowad.identity.AuthorizationPolicy;
 import org.springframework.stereotype.Component;
 
-/** Fail closed until the owner settles the 00.02 catalog delegation rule. */
+/** Catalog commands require the current account's explicit management grant. */
 @Component
 public class CatalogManageAccess {
+    private final AuthorizationPolicy authorization;
+
+    public CatalogManageAccess(AuthorizationPolicy authorization) {
+        this.authorization = authorization;
+    }
+
     public void requireManage() {
-        throw new AccessDeniedException("إدارة المنتجات والخدمات معطلة حتى اعتماد قاعدة الصلاحيات.");
+        authorization.requireGrant(authorization.currentActor(), "catalog.manage");
     }
 }

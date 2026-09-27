@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { startRealServiceOrigin } from "./fixtures/real-service.mjs";
+import { createOrderWithTaskLines } from "./fixtures/task-order.mjs";
 
 const PDF = Buffer.from("%PDF-1.7\nDisposable task acceptance design\n%%EOF\n");
 
@@ -56,8 +57,12 @@ test("task ownership, all seven options and post-claim locks survive direct brow
     const options = optionResponse.body as { code: string; label: string }[];
     expect(options).toHaveLength(7);
     const title = `قبول مهمة مستقلة ${Date.now()}`;
-    await employee.goto(`${service.origin}/tasks/new`);
+    const order = await createOrderWithTaskLines(employee, 1);
+    await employee.goto(`${service.origin}/tasks/new?orderId=${order.id}`);
+    await employee.getByRole("group", { name: /بنود الطلب للمهمة/ })
+      .getByRole("checkbox").check();
     await employee.getByLabel("عنوان المهمة").fill(title);
+    await employee.getByLabel("مهلة التسليم (بالساعات)").fill("24");
     await employee.getByLabel("شروط التنفيذ").fill("شروط قبول محفوظة");
     for (const option of options) await employee.getByLabel(option.label).check();
     const upload = employee.getByLabel("اختيار ملف واحد");
@@ -75,12 +80,18 @@ test("task ownership, all seven options and post-claim locks survive direct brow
     expect(saved.status).toBe(200);
     expect(saved.body.status).toBe("CREATED");
     expect(saved.body.conditions).toBe("شروط قبول محفوظة");
-    expect(saved.body.applicationOptions).toHaveLength(7);
-    expect(new Set(saved.body.applicationOptions.map((item: { label: string }) => item.label)))
+    expect(saved.body.applicationOptions).toHaveLength(0);
+    expect(saved.body.lineOptions).toHaveLength(7);
+    expect(new Set(saved.body.lineOptions.map((item: { label: string }) => item.label)))
       .toEqual(new Set(options.map((item) => item.label)));
+    expect(saved.body.lineOptions.every((item: { orderLineId: string }) =>
+      item.orderLineId === order.lines[0].id)).toBe(true);
     expect(saved.body.attachments.map((item: { kind: string }) => item.kind))
       .toEqual(["DESIGN", "MOCKUP"]);
-    expect(saved.body.orderId).toBeUndefined();
+    expect(saved.body.attachments.every((item: { orderLineId: string }) =>
+      item.orderLineId === order.lines[0].id)).toBe(true);
+    expect(saved.body.orderId).toBe(order.id);
+    expect(saved.body.items[0].orderLineId).toBe(order.lines[0].id);
     expect(saved.body.paymentStatus).toBeUndefined();
 
     const currentDraft = { title: "تعديل قبل البدء", description: "وصف قبول",

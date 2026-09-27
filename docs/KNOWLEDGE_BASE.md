@@ -8,6 +8,8 @@
 
 This document is the implementation baseline for the MVP. The application is Arabic-only; the technical documentation and internal programming identifiers may use English. User-facing screens, validation, notifications, invoice and receipt content, reports, and permission descriptions must be Arabic. There is no language switch or second-language feature.
 
+**26 September 2026 amendment — order-linked tasks:** The later user requirement supersedes every statement below that describes tasks as independent of orders. A new task must select one or more saved, unclaimed items from one order created by the task creator. The task reads the item's identity, quantity, specifications and amount from the saved order line; users cannot enter or alter separate task-item values. An order item may be claimed for task creation only once, even if a draft task is later deleted. Linked order contents cannot be edited or deleted. A technician may see production specifications but not commercial amounts without order-read permission. Existing historical tasks without an order link remain readable.
+
 ## Contents
 
 1. Authority, scope and confirmed requirements
@@ -50,7 +52,7 @@ In particular, the manager is no longer completely read-only: the manager has ad
 
 Provide one shared local application in which employees create orders and production tasks, cashiers confirm whole-order payment, technicians process a shared task queue, and managers review activity and administer the system.
 
-This is an **order and financial-status management system**, not a general ledger or full accounting package. Payment takes place outside this system. Official tax invoicing and all ZATCA compliance remain in another application. No connection to that application is included.
+This is an **order and financial-status management system**, not a general ledger or full accounting package. Payment takes place outside this system. The current paid printout is a ZATCA-style tax-invoice preview generated locally; it is not cleared, reported, or integrated with Fatoora. The owner plans to add ZATCA API integration later.
 
 ## 1.3 Included functionality
 
@@ -58,9 +60,9 @@ This is an **order and financial-status management system**, not a general ledge
 | --- | --- |
 | Interface | Arabic only, right-to-left; accessible from authenticated LAN browsers. |
 | Orders | Multiple catalog lines, quantity, VAT-inclusive prices, optional customer name and mobile number. |
-| Pricing | Catalog prices; 5%, 10% or 20% order discount; alternatively manual pricing. |
+| Pricing | Catalog prices; 0%, 5% or 10% order discount; alternatively manual pricing. |
 | Order statuses | Pending payment, paid, refunded; exactly these three financial statuses. |
-| Invoices | Separate issue and print actions. Issuance freezes order content. ZATCA-like visual details only. |
+| Printable order documents | A saved unpaid order prints a non-tax quotation without payment status. After payment the primary printout is an itemized tax-invoice preview with the current payment status. |
 | Payments | Cashier confirmation button; no gateway, payment method, deposit or partial payment. |
 | Refunds | Manager-only full refund marking. Preserve the order, exclude it from current net totals. |
 | Tasks | Independent of orders; description, production condition, design and finished-product mockup attachments, application options. |
@@ -74,7 +76,7 @@ This is an **order and financial-status management system**, not a general ledge
 
 ## 1.4 Excluded functionality
 
-No expenses, purchases, supplier balances, inventory, accounting journals, profit calculation, bank reconciliation, electronic payments, payment methods, partial payments, partial refunds, official electronic-invoice generation or transmission, ZATCA clearance/reporting, email/SMS/WhatsApp, cloud storage, customer portal, order-task relationship, delivery/order-fulfilment statuses, technician reassignment, reopened tasks, task cancellation state, recycle bin, or comprehensive edit-history module.
+No expenses, purchases, supplier balances, inventory, accounting journals, profit calculation, bank reconciliation, electronic payments, payment methods, partial payments, partial refunds, official electronic-invoice transmission, ZATCA clearance/reporting, email/SMS/WhatsApp, cloud storage, customer portal, delivery/order-fulfilment statuses, technician reassignment, reopened tasks, task cancellation state, recycle bin, or comprehensive edit-history module.
 
 Do not introduce these as hidden dependencies. A later feature request requires a revised scope and database migration.
 
@@ -87,14 +89,14 @@ These defaults make the specification executable without another discovery round
 | D01 | Employees see their own orders and tasks. Cashiers see every order and task. Technicians see every task but no order financial data. | Preserves original ownership rules and the user's cashier clarification. |
 | D02 | Employees issue invoices for their own orders; cashiers may issue invoices for any order. Managers only print unless holding another role. | Invoice-issuance roles were not explicitly settled. Issuance never permits editing someone else's order. |
 | D03 | Content can be edited/deleted only while an order is pending payment **and** has no issued invoice, by its creator with the required permission. | Satisfies both the unpaid-only rule and the later invoice lock. |
-| D04 | Payment may be confirmed before or after invoice issuance. A paid order is immediately locked. | Keeps issue, print and payment separate; does not invent an invoice prerequisite. |
+| D04 | The normal print path is quotation while pending payment and tax-invoice preview after full payment. The old prepayment invoice command and retained receipts remain for historical compatibility. | Printing either document has no payment or order lifecycle effect. |
 | D05 | Manual pricing and preset order discounts are mutually exclusive. Manual mode exposes each line's VAT-inclusive unit price. | Interprets the user's “or enter the price manually.” |
 | D06 | Quantity has up to three decimal places. Pricing is unit price × quantity; no dimension calculator. | Allows square metres without adding production-estimation scope. |
 | D07 | The mockup is a reference showing the expected finished product, uploaded while the task is Created. It is not a post-completion proof upload. | The wording describes the appearance after completion; locking rules prevent employee uploads later. |
 | D08 | At least one design attachment is required. Mockups, description, production condition and application options are optional. | Keeps creation practical while ensuring there is production material. |
 | D09 | Application options are multi-select. Their values are copied into the task; they do not change any order price. | Orders and tasks are entirely separate. |
 | D10 | Maximum attachment size is exactly 100,000,000 bytes per file; maximum 10 files per task, uploaded separately. | Makes “100 MB” and request limits unambiguous. |
-| D11 | A4 portrait, normal browser print dialog, invoices and receipts only. No special printer integration. | The user declined additional printing requirements. |
+| D11 | A4 portrait and the normal browser print dialog for quotation and tax-invoice preview. | No special printer integration. |
 | D12 | User deletion becomes deactivation when records reference that user. Referenced catalog items are retired, not removed from history. | Prevents broken attribution and historical records. Unused records may be hard-deleted. |
 | D13 | Normal business deletion is permanent in the live application; no restore button or generic audit-history screen. | Reflects the user's rejection of recoverable deletion. Existing backup snapshots follow their retention policy. |
 | D14 | Live dashboard totals exclude refunded orders; date-range payment reports preserve payment and refund events on their actual dates. | Prevents historical totals from being silently rewritten or refunds counted twice. |
@@ -138,7 +140,7 @@ Company name, registration values, address and logo are snapshotted into each is
 | Pending payment / paid / refunded | بانتظار السداد / مدفوع / مسترد |
 | Created / In progress / Completed / Failed | جديدة / قيد التنفيذ / مكتملة / فاشلة |
 | Issue invoice / print invoice | إصدار الفاتورة / طباعة الفاتورة |
-| Print receipt | طباعة سند القبض |
+| Print receipt | طباعة الإيصال |
 | Confirm payment / mark refunded | تأكيد السداد / تأكيد الاسترداد |
 | Condition / finished-product mockup | شروط التنفيذ / نموذج المنتج النهائي |
 | Start / complete / fail task | بدء التنفيذ / إكمال المهمة / تسجيل فشل المهمة |
@@ -214,6 +216,7 @@ Modules share one database but mutate their data through application services. C
 | --- | --- | --- | --- | --- |
 | Create an order | Yes | Yes | No | No |
 | Read orders | Own | All | All | No |
+| Review manually priced orders | No | No | All | No |
 | Edit/delete an eligible order | Own | Own | No | No |
 | Issue invoice | Own | All | No | No |
 | Print invoice or existing receipt | Own | All | All | No |
@@ -241,6 +244,7 @@ orders.read.own               عرض طلباتي
 orders.read.all               عرض جميع الطلبات
 orders.update.own             تعديل طلباتي المؤهلة
 orders.delete.own             حذف طلباتي المؤهلة
+orders.review                 مراجعة أسعار الطلبات اليدوية
 invoices.issue.own            إصدار فواتير طلباتي
 invoices.issue.all            إصدار فواتير جميع الطلبات
 documents.print.own           طباعة مستندات طلباتي
@@ -266,7 +270,7 @@ settings.manage               إدارة إعدادات الشركة
 operations.read               عرض حالة التشغيل والنسخ الاحتياطي
 ```
 
-Seed cashier permissions explicitly rather than relying on mutable role inheritance. A user's effective grant set is the union of their active roles. A missing grant means denied; no explicit-deny system is needed. Record ownership and invariant guards cannot be overridden by adding a role. Require system-manager membership as well as `refunds.confirm` for refunds. Reserve user/role administration for the manager role in the MVP. Role names elsewhere describe the seeded access model. The manager may delegate other implemented, non-protected permissions through custom roles; financial/report access still requires its explicit grants. Refunds and user/role administration additionally require protected manager membership, even when a custom role contains the corresponding permission key.
+Seed cashier permissions explicitly rather than relying on mutable role inheritance. A user's effective grant set is the union of their active roles. A missing grant means denied; no explicit-deny system is needed. Record ownership and invariant guards cannot be overridden by adding a role. Require system-manager membership as well as `refunds.confirm` for refunds and `orders.review` for manual-price review. Reserve user/role administration for the manager role in the MVP. Role names elsewhere describe the seeded access model. The manager may delegate other implemented, non-protected permissions through custom roles; financial/report access still requires its explicit grants. Refunds, manual-price review, and user/role administration additionally require protected manager membership, even when a custom role contains the corresponding permission key.
 
 Do not expose `orders.update.all`, `orders.delete.all`, task reassignment, task reopening, invoice editing or refund reversal: these capabilities do not exist in this version.
 
@@ -320,11 +324,17 @@ When exhausted, block creation with an Arabic error and leave existing records u
 
 Invoice and receipt numbers use separate internal sequences and namespaces, for example `I-00000001` and `R-00000001`. These are internal identifiers, not ZATCA identifiers. They never replace the required order number or share its counter.
 
+## 6.5 Manual-price review
+
+Any line with a manually entered unit price marks the order for manager review. The manual-price fact remains visible after review. A manager with the protected `orders.review` grant sees these orders on the standalone `/order-reviews` page; the default queue shows pending and investigating orders, with filters for each state, accepted orders and all reviews. The reviewer can accept the price or flag the order again for further investigation. Investigation requires a written reason; an accepted order can be reopened when new information appears. Each decision records the reviewer, time, note and order version in an append-only history. Competing decisions use the separate `reviewVersion` in `If-Match` to prevent overwriting a newer price or review result. A commercial order edit increments `reviewVersion` and restarts review; invoice, payment and refund actions do not change it. A stale review decision refreshes the displayed details and requires the manager to inspect them before deciding again.
+
+Review state is independent of financial status: `PENDING`, `INVESTIGATING` or `ACCEPTED` for manually priced orders, and `NONE` otherwise. The review flag does not block invoicing, payment or production. If an eligible draft is edited, its review decision resets to `PENDING` when a manual price remains, or `NONE` when no manual price remains; the earlier decision stays in history. An order with review history cannot be deleted.
+
 # 7. Prices, discounts and VAT calculations
 
 ## 7.1 Pricing modes
 
-**Catalog mode:** The server loads each active item's fixed VAT-inclusive price. Allowed order discount is 0%, 5%, 10% or 20%. Price fields are read-only.
+**Catalog mode:** The server loads each active item's fixed VAT-inclusive price. Allowed order discount is 0%, 5% or 10%. Price fields are read-only. Previously saved 20% orders retain their historical totals; editing one requires choosing an allowed rate.
 
 **Manual mode:** The creator can edit each line's VAT-inclusive unit price. The discount is forced to 0%; switching modes clears the preset discount and recalculates the preview. Catalog values remain visible as reference where available. The creator can use the same value as the catalog price or a different positive value.
 
@@ -350,43 +360,45 @@ For every line: `grossAfterDiscount = L − allocatedDiscount`; `net = round(gro
 | --- | --- | --- | --- | --- | --- |
 | One line: 115.00 × 2, discount 10% | 230.00 | 23.00 | 207.00 | 180.00 | 27.00 |
 | One line: manual price 80.00 × 1 | 80.00 | 0.00 | 80.00 | 69.57 | 10.43 |
-| One line: 115.00 × 1, discount 20% | 115.00 | 23.00 | 92.00 | 80.00 | 12.00 |
+| One line: 115.00 × 1, discount 10% | 115.00 | 11.50 | 103.50 | 90.00 | 13.50 |
 
 These are mathematical test fixtures, not proposed selling prices. The 15% rate and inclusive-price policy come from the user's requirements; the calculation rules are internal design choices, not a tax-filing determination.
 
-# 8. Invoice issuance, printing and receipts
+# 8. Quotations, tax-invoice previews and retained payment records
 
 ## 8.1 Legal boundary and appearance
 
-Provide a familiar structured invoice appearance: supplier identity, CR, VAT number, address, buyer fields where supplied, document/order numbers, issue date/time, item descriptions, quantities, unit prices, discounts, taxable totals, VAT and amount due. The title is **فاتورة** with a clear footer: **نسخة داخلية لإدارة الطلبات، ولا تغني عن الفاتورة الضريبية الصادرة من النظام المعتمد.**
+The saved unpaid order has a printable **عرض سعر** (quotation), numbered from its order number. It shows current saved lines and totals, supplier/buyer details and an explicit non-tax quotation footer. It contains no payment-status label and does not issue a financial document or lock the order.
 
-Do not claim that this document is a ZATCA-compliant electronic invoice. Do not generate fabricated clearance results, cryptographic stamps, compliant QR payloads or integration identifiers. Matching a document layout is separate from electronic-invoicing implementation; the official ZATCA overview describes regulated electronic generation and processing beyond simply printing an invoice. [R06]
+After full payment, the primary printout is **فاتورة ضريبية** for company billing or **فاتورة ضريبية مبسطة** for customer billing. It is built from the immutable payment-time snapshot and shows supplier/buyer identity, order/document number, payment time, itemized prices, discounts, VAT and totals. Starting with `tax-invoice-preview-v2`, its QR scans as readable Arabic invoice text: the full payment-time invoice text when it fits at a legible QR density, or a clearly labelled summary with the key invoice details for longer invoices. This replaces the earlier ZATCA-style TLV QR and is not a ZATCA-compliant QR. Previously issued PDFs retain their original QR. Every printed copy shows the current payment status, including after a refund; the QR reflects the immutable payment-time snapshot rather than a later payment-status stamp.
 
-No official invoice reference or import is mandatory. Official invoicing remains an external operational process, without an API dependency.
+These are ZATCA-style local previews. They do not contain a ZATCA clearance result, digital stamp, Phase 2 XML, or API reporting. The PDF states that it is an internal copy not cleared by Fatoora. Do not describe it as a compliant or cleared electronic tax invoice until the later integration is implemented and validated. [R06]
 
 ## 8.2 Issue action
 
-The issue button is available only to an authorized issuer when no invoice exists and the order is not refunded. Validate the order, show its final totals, then ask: **إصدار الفاتورة سيقفل بيانات الطلب نهائياً. هل تريد المتابعة؟**
+The current order UI no longer requires or offers the old prepayment invoice issue action before printing. A quotation is available immediately for a saved pending order to a user with document-print permission. It is generated from the current saved version; reject it if the order is changed or paid during PDF preparation.
 
-In one database transaction, lock/recheck the order, allocate an internal invoice number, persist an immutable snapshot, set the invoice relation, increment the version and enqueue PDF rendering. Duplicate requests return the existing invoice instead of issuing another. An order may be pending or paid when issued; issuance never confirms payment.
+The older prepayment invoice endpoint and records remain for compatibility with historical data and existing integrations. Their immutable snapshots must not be rewritten to look like quotations or tax-invoice previews.
 
-The snapshot includes company details, buyer details, ordered lines, all totals, issued-at time, issuer display name, order number, template version and logo version. Retain the exact escaped HTML/template version and all required asset versions for later rendering; an upgrade must not remove the ability to render a pending historical snapshot. The original PDF contains only stable issue-time data. Do not insert the current payment status into an old invoice on every reprint.
+The payment-time snapshot retains company details, buyer details, ordered lines, totals, paid-at time, cashier display name, template version and logo version. The original stored PDF contains stable payment-time data. The current status is stamped only on an authorized print copy and never changes the retained snapshot or PDF bytes.
 
-An issued snapshot is the authoritative document even if the first PDF render fails. Keep the order locked, expose **تعذر تجهيز ملف الفاتورة، يرجى إعادة المحاولة.**, and retry rendering from the same snapshot. Never issue a second invoice because a renderer or printer failed.
+If PDF rendering fails after payment, keep the payment and snapshot, show a retryable render error, and render the same retained snapshot. Printing or retrying must not confirm payment again.
 
 ## 8.3 Print action
 
-Printing is a read action on an existing invoice/receipt. It must never create an invoice, alter an order, confirm a payment or allocate another document number. No invoice exists before issuance, so the print-invoice button is disabled with an explanatory Arabic hint.
+Printing is a read action. It must never alter an order, confirm a payment or allocate another document number.
 
-Generate/cache a PDF from the immutable snapshot. Return it through an authenticated endpoint. Reprints use the same cached PDF and document number. Browser cancellation, printer failure and multiple copies have no financial effects.
+The order list and detail page offer the quotation while pending payment. After payment, including after a later refund, the primary Print action offers the tax-invoice preview. The internal receipt and any earlier invoice remain retained records. Legacy paid receipts are converted to the current tax-invoice print layout from their retained payment snapshots without rewriting those snapshots.
+
+New paid PDFs are generated and cached from the immutable payment snapshot. Return a print copy through an authenticated endpoint, marked with the current payment status on every page. Reprints keep the same document number, but the printed status changes after payment or refund. Browser cancellation, printer failure and multiple copies have no financial effects.
 
 Default print layout: A4 portrait, white background, Arabic RTL, black body text, restrained updated brand colors, repeating table headers, page numbers, and no clipped rows. Multi-page invoices repeat identifying information. Native browser/printer dialogs follow the workstation's own language; the application's custom print screen is Arabic.
 
 ## 8.4 Receipt
 
-When payment is confirmed, create one immutable **سند قبض** snapshot for the full amount, identifying order, customer when supplied, amount, confirmation time, cashier and internal receipt number. It acknowledges a manual confirmation, not processing by a payment gateway; show **تم تسجيل تأكيد السداد في النظام.**
+When payment is confirmed, retain one immutable internal payment record for the full amount, identifying order, customer when supplied, amount, confirmation time, cashier and internal receipt number. It acknowledges a manual confirmation, not processing by a payment gateway; show **تم تسجيل تأكيد السداد في النظام.** The same payment-time snapshot generates the new tax-invoice preview.
 
-A receipt may exist before an invoice. Reference the order always, and an invoice only if it existed at receipt creation. Do not retroactively rewrite a receipt after later invoice issuance. No unpaid receipt is generated. The original receipt is retained after a refund, while the order screen clearly shows مسترد and refund details.
+An internal receipt may exist without an older invoice. Reference the order always, and an older invoice only if it existed at payment confirmation. No unpaid receipt is generated. Retain the original payment snapshot after a refund; printed tax-invoice previews show the current status, including مسترد after a refund.
 
 # 9. Payment confirmation and refunds
 
@@ -435,7 +447,7 @@ A new task can be created manually after a failure. It is a separate record, not
 
 ## 10.3 Ownership and operations
 
-The task queue shows new tasks first, ordered by creation time. Separate tabs show جديدة, قيد التنفيذ, مكتملة and فاشلة, plus a personal **مهامي قيد التنفيذ** filter for technicians. The assignee and start time are visible to readers. Multiple simultaneous active tasks per technician are allowed; capacity limits were not requested.
+The task queue opens with all permitted task states, ordered by creation time. A collapsed filter card contains search and the five state choices: جديدة, قيد التنفيذ, مكتملة, فاشلة and جميع الحالات (the default). It also offers a personal **مهامي قيد التنفيذ** filter for technicians when the in-progress state is selected. The assignee and start time are visible to readers. Multiple simultaneous active tasks per technician are allowed; capacity limits were not requested.
 
 The application does not prove that a person physically printed the job; it records the authenticated account's declarations. Do not infer production cost, order revenue or customer delivery from task state.
 
@@ -458,6 +470,8 @@ Upload one file per request, maximum 100,000,000 bytes. Stream to disk, not base
 At least one attachment has kind `DESIGN`; zero or more have kind `MOCKUP`. Default preview supports safe raster thumbnails such as PNG/JPEG; all other formats use a format icon and download. Apply a decoded-pixel limit (default 20 megapixels), processing timeout and memory limit to thumbnail creation. Larger raster files remain downloadable without a generated preview. In particular, do not render untrusted SVG/HTML or load a native project file into the page. PDF downloading is supported; a controlled preview can be added only after security testing.
 
 Use random storage keys, sanitized original filenames for display/download, file length, MIME classification and SHA-256 checksum. Keep files outside the web root. Force non-preview downloads as attachments with `nosniff`; reject path traversal, null bytes, absolute paths, overlong names and malformed requests. These controls reflect OWASP's upload guidance, while the exact allowlist and limits are project choices. [R07]
+
+For files bound to a saved order item, task detail and authenticated download use the item snapshot as the public filename: `itemName[-widthCm][-lengthCm].extension`, with width before length and absent dimensions omitted. The uploaded extension is retained. Unsafe filename characters are replaced and the item name is shortened to fit the 255-byte UTF-8 filename limit. The original upload name remains stored for provenance, and immutable blobs keep their opaque storage keys. Historical task-wide attachments without an order-item link continue to use their original names because no item can be identified reliably.
 
 ## 11.3 File/database consistency
 
@@ -635,11 +649,12 @@ Use `Idempotency-Key` for create/issue/payment/refund/start/close commands. A re
 | `GET /orders/{id}` | Authorized detail, action availability and reason labels. |
 | `PUT /orders/{id}` | Eligible own order only; version required. |
 | `DELETE /orders/{id}` | Eligible own order only; version required. |
+| `GET /orders/{id}/quotation/pdf` | Authorized saved unpaid quotation; no financial side effect. |
 | `POST /orders/{id}/invoice` | Issue once; own/all issue grant; not refunded. |
 | `POST /orders/{id}/payment` | Full confirmation; pending only; cashier permission. |
 | `POST /orders/{id}/refund` | Full refund; paid only; manager membership and grant. |
 | `GET /invoices/{id}/pdf` | Existing authorized PDF; no issuance side effect. |
-| `GET /receipts/{id}/pdf` | Existing authorized receipt; no payment side effect. |
+| `GET /receipts/{id}/pdf` | Authorized tax-invoice preview from a retained payment snapshot, with current payment status; no payment side effect. |
 | `GET /tasks` | All or own scope based on permissions. |
 | `POST /tasks` | Create with verified temporary attachment IDs. |
 | `GET /tasks/{id}` | Authorized details/attachments. |
@@ -893,9 +908,9 @@ Performance failures trigger profiling and agreed tuning, not silent weakening o
 | AT07 | Validate 0/5/10/20 discounts; reject 7%, negative values and manual mode plus preset discount. |
 | AT08 | Exercise rounding-cent allocation across many lines; allocated discounts and VAT totals reconcile exactly. |
 | AT09 | Creator can edit/delete pending unissued order; another employee and cashier cannot edit/delete it. |
-| AT10 | Issue an unpaid invoice: content locks; status stays pending; print does not change anything. |
-| AT11 | Confirm payment before issuance: order locks, one receipt exists, later issuance remains possible. |
-| AT12 | Print/cancel/reprint repeatedly: document number and financial totals remain unchanged. |
+| AT10 | Save an unpaid order and print its quotation immediately: no invoice/payment is created, no status appears, and printing does not lock the order. |
+| AT11 | Confirm payment before issuance: order locks, one receipt exists, and later invoice issuance is rejected. |
+| AT12 | Print/cancel/reprint repeatedly: document number and financial totals remain unchanged; paid tax-invoice previews show the current paid or refunded status. |
 | AT13 | Two issue clicks/network retry create exactly one invoice. Renderer failure leaves the issued snapshot locked and retryable. |
 | AT14 | Confirm payment twice/concurrently: exactly one payment and one receipt. |
 | AT15 | Non-manager refund attempt fails, even when calling the endpoint directly. |
@@ -1116,5 +1131,17 @@ The technical references below were consulted on 20 September 2026. URLs are sup
 | R18 | restic: backup and deduplication | https://restic.readthedocs.io/en/stable/040_backup.html |
 | R19 | restic: retention and repository verification | https://restic.readthedocs.io/en/stable/060_forget.html ; https://restic.readthedocs.io/en/stable/045_working_with_repos.html |
 | R20 | Docker Desktop: backup/restore data | https://docs.docker.com/desktop/settings-and-maintenance/backup-and-restore/ |
+
+### 25.4 Dashboard amendment (owner direction, 26 September 2026)
+
+The main page presents six analytics selected by the current user in account settings from a fixed set of 15 order and task metrics. Every aggregate uses the user's current order and task read grants. An own-read grant counts only records created by that user; an all-read grant counts all records in that domain. No grant means no metric from that domain. The initial six are total orders, pending orders, total tasks, completed tasks, monthly sales count and monthly sales value where permitted. Monthly sales include currently paid, nonrefunded orders both created and paid between the first day of the current Riyadh month and the current instant. The API stores each user's six choices and revalidates them after a permission change. The implementation decision is recorded as 00.08 in `docs/implementation-decisions.md`.
+
+### 25.5 Backup partition capacity amendment (owner direction, 27 September 2026)
+
+The backup page identifies the actual local Windows partition containing the approved backup repository. It displays that partition's total capacity and current free space, plus the amount available for a new backup after the configured untouched reserve and any staging allowance on the same partition. Upload storage is identified separately. If the host measurement is missing or stale, the page must say so rather than present another disk's capacity as backup space. Decision 00.09 in `docs/implementation-decisions.md` records this clarification.
+
+### 25.6 Manager backup and isolated restore amendment (owner direction, 27 September 2026)
+
+The manager backup page has Backup and Restore buttons. Backup requests the approved Windows host to create a new snapshot. The new snapshot becomes the current good copy only after it finishes and passes repository, complete isolated file/hash checks, and a temporary network-isolated PostgreSQL restore with schema and core count checks; failure preserves the previous good copy. Retention preserves at least the two latest production snapshots. Restore first restores and verifies the latest published backup in an isolated protected directory and temporary database while live application data remains in place. Any live cutover requires its separate recovery procedure. Decision 00.10 in `docs/implementation-decisions.md` records this change to the earlier no-restore-button decision.
 
 **End of specification.** Changes to business rules should update this document, related migrations/API schemas and acceptance tests together.

@@ -7,11 +7,12 @@ import { CommandIntent, finishCommand, prepareCommand,
 import { useConnectionState } from "../../shared/api/connection";
 import { StatusBadge } from "../../shared/components/StatusBadge";
 import { formatRiyadhDateTime } from "../../shared/format/dates";
-import { LtrValue } from "../../shared/format/identifiers";
+import { LtrValue, SarAmount } from "../../shared/format/identifiers";
 import { ConfirmationDialog } from "../../shared/forms/ConfirmationDialog";
 import { TaskAttachments } from "./TaskAttachments";
 import { allowedTaskAction, getTask, taskActionSpec,
   type TaskOutcome, type TaskStatus } from "./taskApi";
+import { TaskDeadline } from "./TaskDeadline";
 import "./tasks.css";
 
 type ExecutionAction = "START" | "COMPLETE" | "FAIL";
@@ -101,6 +102,7 @@ export function TaskDetail() {
     <button type="button" onClick={() => { void task.refetch(); }}>تحديث</button>
   </section>;
   const detail = task.data;
+  const lineOptions = detail.lineOptions ?? [];
   const canStart = allowedTaskAction(detail, "START");
   const canComplete = allowedTaskAction(detail, "COMPLETE");
   const canFail = allowedTaskAction(detail, "FAIL");
@@ -108,40 +110,112 @@ export function TaskDetail() {
   const commandBusy = busy || connection !== "online" || Boolean(pending.current);
 
   return <section className="task-detail" aria-labelledby="task-detail-title">
-    <p><Link to="/tasks">العودة إلى المهام</Link></p>
-    <div className="task-detail__heading"><div>
-      <p><LtrValue>{detail.displayNumber}</LtrValue></p>
-      <h1 id="task-detail-title">{detail.title}</h1>
-    </div><StatusBadge status={badges[detail.status]} /></div>
-    <p role="status">{outcomes[detail.status]}</p>
-    <dl className="task-detail__facts">
-      <div><dt>المنشئ</dt><dd>{detail.creatorName}</dd></div>
-      <div><dt>الفني المسند</dt><dd>{detail.technicianName ?? "لم يُسند بعد"}</dd></div>
-      <div><dt>أُنشئت</dt><dd>{formatRiyadhDateTime(detail.createdAt)}</dd></div>
-      {detail.startedAt && <div><dt>بدأ التنفيذ</dt>
-        <dd>{formatRiyadhDateTime(detail.startedAt)}</dd></div>}
-      {detail.endedAt && <div><dt>انتهى التنفيذ</dt>
-        <dd>{formatRiyadhDateTime(detail.endedAt)}</dd></div>}
-    </dl>
-    {detail.description && <section><h2>الوصف</h2><p>{detail.description}</p></section>}
-    {detail.conditions && <section><h2>شروط التنفيذ</h2><p>{detail.conditions}</p></section>}
-    <section><h2>خيارات التطبيق</h2>
-      {detail.applicationOptions.length ? <ul>{detail.applicationOptions.map((option) =>
-        <li key={option.code}>{option.label}</li>)}</ul> : <p>لم تُحدد خيارات تطبيق.</p>}
+    <header className="task-detail__hero">
+      <div className="task-detail__hero-copy">
+        <Link className="task-detail__back" to="/tasks">العودة إلى المهام</Link>
+        <p className="task-detail__eyebrow">تفاصيل المهمة <LtrValue>{detail.displayNumber}</LtrValue></p>
+        <div className="task-detail__heading"><div>
+          <h1 id="task-detail-title">{detail.title}</h1>
+        </div><StatusBadge status={badges[detail.status]} /></div>
+        <p className="task-detail__outcome" role="status">{outcomes[detail.status]}</p>
+      </div>
+      <div className="task-detail__hero-schedule">
+        <span>موعد التسليم</span>
+        <strong><TaskDeadline deadline={detail.deliveryDeadlineAt}
+          active={detail.status === "CREATED" || detail.status === "IN_PROGRESS"} /></strong>
+        {detail.deliveryHours != null && <small>مهلة التنفيذ: {detail.deliveryHours} ساعة</small>}
+      </div>
+    </header>
+    <section className="task-detail__card" aria-labelledby="task-facts-title">
+      <div className="task-detail__card-heading">
+        <span className="task-detail__card-mark" aria-hidden="true">01</span>
+        <div><h2 id="task-facts-title">بيانات المهمة</h2>
+          <p>المسؤولون والمواعيد المسجلة لهذه المهمة</p></div>
+      </div>
+      <dl className="task-detail__facts">
+        <div><dt>المنشئ</dt><dd>{detail.creatorName}</dd></div>
+        <div><dt>الفني المسند</dt><dd>{detail.technicianName ?? "لم يُسند بعد"}</dd></div>
+        <div><dt>أُنشئت</dt><dd>{formatRiyadhDateTime(detail.createdAt)}</dd></div>
+        <div><dt>مهلة التسليم</dt><dd>{detail.deliveryHours == null ? "لم تُحدد" :
+          `${detail.deliveryHours} ساعة`}</dd></div>
+        <div><dt>موعد التسليم</dt><dd><TaskDeadline deadline={detail.deliveryDeadlineAt}
+          active={detail.status === "CREATED" || detail.status === "IN_PROGRESS"} /></dd></div>
+        {detail.startedAt && <div><dt>بدأ التنفيذ</dt>
+          <dd>{formatRiyadhDateTime(detail.startedAt)}</dd></div>}
+        {detail.endedAt && <div><dt>انتهى التنفيذ</dt>
+          <dd>{formatRiyadhDateTime(detail.endedAt)}</dd></div>}
+      </dl>
     </section>
-    {detail.failureReason && <section><h2>سبب الفشل</h2>
-      <p>{detail.failureReason}</p></section>}
-    <TaskAttachments attachments={detail.attachments} />
-    <div className="task-detail__actions">
-      {canEdit && <Link to={`/tasks/${encodeURIComponent(detail.id)}/edit`}>
-        تعديل المهمة ومرفقاتها</Link>}
-      {canStart && <button type="button" disabled={commandBusy}
-        onClick={() => { void send("START"); }}>بدء التنفيذ</button>}
-      {canComplete && <button type="button" disabled={commandBusy}
-        onClick={() => { setCommandState(null); setDialog("COMPLETE"); }}>إكمال المهمة</button>}
-      {canFail && <button type="button" disabled={commandBusy}
-        onClick={() => { setCommandState(null); setDialog("FAIL"); }}>تسجيل فشل المهمة</button>}
+    {detail.orderId && <section className="task-detail__card task-detail__order"
+      aria-labelledby="task-order-items-title">
+      <div className="task-detail__card-heading">
+        <span className="task-detail__card-mark task-detail__card-mark--green" aria-hidden="true">02</span>
+        <div><h2 id="task-order-items-title">بنود الطلب المرتبطة</h2>
+          <p>طلب رقم <bdi dir="ltr">{detail.orderNumber}</bdi></p></div>
+        {detail.items.some((item) => item.grossAmount !== null) &&
+          <Link className="task-detail__order-link" to={`/orders/${detail.orderId}`}>عرض الطلب</Link>}
+      </div>
+      <ol className="task-detail__items">{detail.items.map((item) => <li key={item.orderLineId}>
+        <div className="task-detail__item-heading"><strong>{item.nameAr}</strong>
+          {item.grossAmount && <span><SarAmount value={item.grossAmount} /></span>}</div>
+        <dl>
+          <div><dt>الكمية</dt><dd><bdi dir="ltr">{item.quantity}</bdi> {item.unit}</dd></div>
+          {item.itemCount > 1 && <div><dt>عدد القطع</dt><dd>{item.itemCount}</dd></div>}
+          {item.lengthCm && <div><dt>الطول</dt><dd>{item.lengthCm} سم</dd></div>}
+          {item.widthCm && <div><dt>العرض</dt><dd>{item.widthCm} سم</dd></div>}
+          {item.selectedOptionLabels && <div><dt>المواصفات</dt><dd>{item.selectedOptionLabels}</dd></div>}
+          {item.note && <div><dt>ملاحظة</dt><dd>{item.note}</dd></div>}
+          {lineOptions.some((option) => option.orderLineId === item.orderLineId) &&
+            <div><dt>خيارات التطبيق</dt><dd>{lineOptions
+              .filter((option) => option.orderLineId === item.orderLineId)
+              .map((option) => option.label).join("، ")}</dd></div>}
+          {item.grossAmount && <div><dt>إجمالي البند</dt>
+            <dd><SarAmount value={item.grossAmount} /></dd></div>}
+        </dl>
+      </li>)}</ol>
+    </section>}
+    <div className="task-detail__content">
+      {detail.description && <section className="task-detail__card">
+        <div className="task-detail__card-heading"><span className="task-detail__card-mark"
+          aria-hidden="true">✦</span><h2>الوصف</h2></div>
+        <p className="task-detail__prose">{detail.description}</p></section>}
+      {detail.conditions && <section className="task-detail__card">
+        <div className="task-detail__card-heading"><span className="task-detail__card-mark"
+          aria-hidden="true">✓</span><h2>شروط التنفيذ</h2></div>
+        <p className="task-detail__prose">{detail.conditions}</p></section>}
+      <section className="task-detail__card">
+        <div className="task-detail__card-heading"><span className="task-detail__card-mark"
+          aria-hidden="true">◈</span><h2>خيارات التطبيق</h2></div>
+        {detail.applicationOptions.length ? <ul className="task-detail__options">
+          {detail.applicationOptions.map((option) =>
+            <li key={option.code}>{option.label}</li>)}</ul>
+          : <p className="task-detail__empty">{lineOptions.length
+            ? "خيارات التطبيق موضحة بجانب كل بند طلب."
+            : "لم تُحدد خيارات تطبيق."}</p>}
+      </section>
+      {detail.failureReason && <section className="task-detail__card task-detail__failure">
+        <div className="task-detail__card-heading"><span className="task-detail__card-mark"
+          aria-hidden="true">!</span><h2>سبب الفشل</h2></div>
+        <p className="task-detail__prose">{detail.failureReason}</p></section>}
     </div>
+    <TaskAttachments attachments={detail.attachments} items={detail.items} />
+    {(canEdit || canStart || canComplete || canFail) && <section className="task-detail__card task-detail__action-card"
+      aria-label="إجراءات المهمة">
+      <div className="task-detail__card-heading">
+        <span className="task-detail__card-mark task-detail__card-mark--green" aria-hidden="true">↗</span>
+        <div><h2>إجراءات المهمة</h2><p>الإجراءات المتاحة لحسابك في الحالة الحالية</p></div>
+      </div>
+      <div className="task-detail__actions">
+        {canEdit && <Link to={`/tasks/${encodeURIComponent(detail.id)}/edit`}>
+          تعديل المهمة ومرفقاتها</Link>}
+        {canStart && <button type="button" className="task-detail__action--positive" disabled={commandBusy}
+          onClick={() => { void send("START"); }}>بدء التنفيذ</button>}
+        {canComplete && <button type="button" className="task-detail__action--positive" disabled={commandBusy}
+          onClick={() => { setCommandState(null); setDialog("COMPLETE"); }}>إكمال المهمة</button>}
+        {canFail && <button type="button" className="task-detail__action--fail" disabled={commandBusy}
+          onClick={() => { setCommandState(null); setDialog("FAIL"); }}>تسجيل فشل المهمة</button>}
+      </div>
+    </section>}
     {connection !== "online" && <p role="status">
       الاتصال أو الكتابة غير متاحين حالياً. يمكنك قراءة المهمة، لكن لا ترسل إجراءً جديداً.
     </p>}

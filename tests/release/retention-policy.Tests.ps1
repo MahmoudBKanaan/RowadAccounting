@@ -25,16 +25,18 @@ function InvokeRestic([string[]] $ResticArgs) {
     return $result
 }
 InvokeRestic @('init') | Out-Null
-for ($number = 1; $number -le 3; $number++) {
+for ($number = 1; $number -le 5; $number++) {
     [IO.File]::WriteAllText((Join-Path $source 'record.txt'), "generation $number")
     InvokeRestic @('backup','--tag','rowad-production','--tag',"rowad-dump-$number",
         '/source/record.txt') | Out-Null
 }
 $productionBefore = @(InvokeRestic @('snapshots','--json','--tag','rowad-production') |
     ConvertFrom-Json -AsHashtable)
-if ($productionBefore.Count -ne 3) { throw 'Fixture needs three production snapshots.' }
+if ($productionBefore.Count -ne 5) { throw 'Fixture needs five production snapshots.' }
 $latest = @($productionBefore | Sort-Object { [DateTimeOffset]::Parse([string]$_.time) }) |
     Select-Object -Last 1
+$latestTwo = @($productionBefore | Sort-Object { [DateTimeOffset]::Parse([string]$_.time) } |
+    Select-Object -Last 2 | ForEach-Object id)
 [IO.File]::WriteAllText((Join-Path $source 'record.txt'), 'unrelated')
 InvokeRestic @('backup','--tag','unrelated','/source/record.txt') | Out-Null
 function InvokePolicy([string] $Operation) {
@@ -49,13 +51,14 @@ function InvokePolicy([string] $Operation) {
 InvokePolicy 'retention-preview' | Out-Null
 $previewIds = @(InvokeRestic @('snapshots','--json') | ConvertFrom-Json -AsHashtable |
     ForEach-Object id)
-if ($previewIds.Count -ne 4) { throw 'Dry-run changed repository snapshots.' }
+if ($previewIds.Count -ne 6) { throw 'Dry-run changed repository snapshots.' }
 InvokePolicy 'retention-apply' | Out-Null
 InvokePolicy 'prune' | Out-Null
 $productionAfter = @(InvokeRestic @('snapshots','--json','--tag','rowad-production') |
     ConvertFrom-Json -AsHashtable)
 $allAfter = @(InvokeRestic @('snapshots','--json') | ConvertFrom-Json -AsHashtable)
 if (@($productionAfter | Where-Object id -eq $latest.id).Count -ne 1 -or
+    @($productionAfter | Where-Object { $_.id -in $latestTwo }).Count -ne 2 -or
     $productionAfter.Count -ge $productionBefore.Count -or
     @($allAfter | Where-Object { 'unrelated' -in $_.tags }).Count -ne 1) {
     throw 'Retention did not prune older generations safely.'

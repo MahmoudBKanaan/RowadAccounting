@@ -193,7 +193,7 @@ function Write-RowadRestoreTestResult([string] $Root, [object] $Previous,
 
 function Write-RowadBackupSuccess([string] $Root, [object] $Previous,
         [string] $AttemptAtUtc, [string] $CompletedAtUtc, [string] $CutoffAtUtc,
-        [string] $GenerationId, [string] $SnapshotId) {
+        [string] $GenerationId, [string] $SnapshotId, [string] $HealthEvidencePath) {
     if ($SnapshotId -notmatch '^[a-f0-9]{64}$' -or
         $GenerationId -notmatch '^dump-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$') {
         throw 'Successful backup requires an exact snapshot and generation identity.'
@@ -213,6 +213,21 @@ function Write-RowadBackupSuccess([string] $Root, [object] $Previous,
         $completed -gt [DateTimeOffset]::UtcNow.AddMinutes(2)) {
         throw 'Successful backup cutoff/completion order is invalid.'
     }
+    if (-not $HealthEvidencePath -or
+        [IO.Path]::GetFileName($HealthEvidencePath) -ne 'snapshot-health.json' -or
+        -not (Test-Path -LiteralPath $HealthEvidencePath -PathType Leaf) -or
+        (Get-Item -LiteralPath $HealthEvidencePath).Length -gt 2048) {
+        throw 'A bounded full snapshot-restore health record is required before publication.'
+    }
+    Assert-RowadProtectedFile $HealthEvidencePath
+    $health = Get-Content -LiteralPath $HealthEvidencePath -Raw | ConvertFrom-Json -AsHashtable
+    if ($health.schemaVersion -ne 1 -or $health.state -ne 'VERIFIED' -or
+        $health.snapshotId -ne $SnapshotId -or $health.generationId -ne $GenerationId -or
+        $health.verification -ne 'RESTIC_CHECK_FULL_RESTORE_HASHES_AND_DB_HEALTH' -or
+        [long]$health.checkedFileCount -lt 1 -or
+        $health.sourceCutoffUtc -ne $CutoffAtUtc) {
+        throw 'Restored snapshot health evidence does not match this backup.'
+    }
     $status = Join-Path $Root 'status'
     Assert-RowadProtectedDirectory $status
     $current = Read-RowadBackupStatus -Root $Root
@@ -229,14 +244,8 @@ function Write-RowadBackupSuccess([string] $Root, [object] $Previous,
     $lines.Add("lastSuccessfulGenerationId=$GenerationId")
     $lines.Add("lastSuccessfulCutoffUtc=$($cutoff.ToString('o'))")
     $lines.Add('lastSuccessfulVerificationLevel=SNAPSHOT_SANITY_CHECKED')
-    $lines.Add("restoreTestState=$($Previous.restoreTestState)")
-    if ($Previous.Contains('lastRestoreTestAtUtc')) {
-        $lines.Add("lastRestoreTestAtUtc=$($Previous.lastRestoreTestAtUtc)")
-    }
-    foreach ($key in @('lastRestoreTestDurationSeconds','lastRestoreTestCutoffUtc',
-            'lastRestoreTestOperator','nextRestoreTestAtUtc','nextRestoreTestOwner')) {
-        if ($Previous.Contains($key)) { $lines.Add("$key=$($Previous[$key])") }
-    }
+    # A drill for the previous snapshot never qualifies a newly published one.
+    $lines.Add('restoreTestState=NOT_PERFORMED')
     $path = Join-Path $status 'rowad-backup-status.properties'
     $temporary = Join-Path $status ('rowad-backup-status.' + [guid]::NewGuid().ToString('N') + '.tmp')
     try {

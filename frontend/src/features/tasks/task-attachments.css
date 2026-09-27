@@ -7,6 +7,7 @@
 .task-attachment__details { min-width: 0; flex: 1; display: grid; gap: .15rem; }
 .task-attachment__name { overflow-wrap: anywhere; }
 .task-attachment__kind, .task-attachment__details small { color: #536078; }
+.task-attachment__line { color: #176b55; }
 .task-attachment a { white-space: nowrap; }
 @media (max-width: 40rem) { .task-attachment { flex-wrap: wrap; }
   .task-attachment a { margin-inline-start: 6rem; } }

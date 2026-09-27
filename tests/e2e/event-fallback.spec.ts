@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { startRealServiceOrigin } from "./fixtures/real-service.mjs";
+import { createOrderWithTaskLines } from "./fixtures/task-order.mjs";
 
 async function login(context: BrowserContext, origin: string, username: string): Promise<Page> {
   const page = await context.newPage();
@@ -12,7 +13,8 @@ async function login(context: BrowserContext, origin: string, username: string):
 }
 
 async function createTask(page: Page, title: string): Promise<void> {
-  const result = await page.evaluate(async (name) => {
+  const order = await createOrderWithTaskLines(page, 1);
+  const result = await page.evaluate(async ({ name, orderId, lineId }) => {
     const { token } = await (await fetch("/api/v1/auth/csrf")).json();
     const form = new FormData();
     form.append("file", new Blob(["%PDF-1.7\nDisposable fallback design\n%%EOF\n"],
@@ -25,10 +27,11 @@ async function createTask(page: Page, title: string): Promise<void> {
       headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token,
         "Idempotency-Key": crypto.randomUUID() },
       body: JSON.stringify({ title: name, description: null, conditions: null,
-        applicationOptions: [], attachments: [{ uploadId: staged.uploadId,
+        applicationOptions: [], orderId, orderLineIds: [lineId], deliveryHours: 24,
+        attachments: [{ uploadId: staged.uploadId,
           kind: "DESIGN", position: 1 }] }) });
     return { status: response.status, body: await response.json() };
-  }, title);
+  }, { name: title, orderId: order.id, lineId: order.lines[0].id });
   expect(result.status, JSON.stringify(result.body)).toBe(201);
 }
 
@@ -54,8 +57,10 @@ test("failed SSE falls back to background 15-second scoped polling and stops on 
     const title = `مهمة احتياطية ${Date.now()}`;
     await technician.goto(`${service.origin}/tasks?search=${encodeURIComponent(title)}`);
     await expect(technician.getByText("لا توجد مهام مطابقة", { exact: false })).toBeVisible();
-    await expect(technician.getByText("التحديثات المباشرة متصلة.")).toBeVisible();
+    await technician.getByRole("link", { name: "حسابي" }).click();
     await technician.getByRole("button", { name: "تفعيل التنبيهات الصوتية" }).click();
+    await technician.goBack();
+    await expect(technician.getByText("لا توجد مهام مطابقة", { exact: false })).toBeVisible();
     const initialSounds = await technician.evaluate(() => (window as any).rowadSoundCalls.length);
     const taskRequests: string[] = [];
     technician.on("request", (request) => {
@@ -77,7 +82,7 @@ test("failed SSE falls back to background 15-second scoped polling and stops on 
       .toBe(initialSounds);
 
     service.resumeEventStreams();
-    await expect(technician.getByText("التحديثات المباشرة متصلة.")).toBeVisible({ timeout: 20_000 });
+    await expect(technician.locator(".event-connection")).toHaveCount(0, { timeout: 20_000 });
     await technician.waitForTimeout(1_000); // allow the one ready reconciliation
     const afterReady = taskRequests.length;
     await technician.waitForTimeout(16_000);

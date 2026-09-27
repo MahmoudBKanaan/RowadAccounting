@@ -52,6 +52,21 @@ and app/database clock skew. A later `PASSED` operator check can clear the
 workstation warning, while the historical observation remains visible to
 managers. Clock notices never alter financial or task timestamps.
 
+## Backup repository partition
+
+The backup card uses a separate protected host measurement of the partition
+containing the approved local Desktop restic repository. The host operator's
+`Measure-BackupDisk.ps1` reads the actual Windows `DriveInfo.TotalSize` and
+`AvailableFreeSpace` for that repository partition, then subtracts the
+configured untouched reserve and, when staging shares the partition, the
+staging allowance to report space available for a new backup. It writes a
+bounded `rowad-backup-disk.properties` file in `C:\RowadData\status`; only
+the partition letter, measurements and time reach the manager API. The
+repository path and configuration remain on the host. Registration of the
+approved backup schedule measures once and then repeats every 15 minutes.
+If a measurement is absent, invalid or over one hour old, the page shows
+unavailable or stale instead of reusing the upload filesystem's capacity.
+
 Workstations distinguish a confirmed server maintenance response (read-only),
 a server dependency failure (temporarily degraded), and an actual connection
 loss (offline). PDF-render and backup failures remain separate from a

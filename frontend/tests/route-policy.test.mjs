@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hasAnyGrant, policyBlockedScreens, routeGrants,
+import { hasAnyGrant, routeGrants,
   safeReturnPath } from "../src/app/routePolicy.ts";
 
 test("every KB work screen has an explicit presentation grant boundary", () => {
   assert.deepEqual(Object.keys(routeGrants).sort(), ["ordersRead", "ordersCreate", "ordersEdit",
+    "orderReviews",
     "tasksRead", "tasksCreate", "tasksEdit", "reports", "catalog", "company",
     "operations"].sort());
   for (const grants of Object.values(routeGrants)) {
@@ -15,11 +16,14 @@ test("every KB work screen has an explicit presentation grant boundary", () => {
   assert.equal(hasAnyGrant(["tasks.read.all"], routeGrants.tasksRead), true);
   assert.equal(hasAnyGrant(["orders.read.all"], routeGrants.ordersEdit), false);
   assert.equal(hasAnyGrant(["orders.update.own"], routeGrants.ordersEdit), true);
-  assert.deepEqual(policyBlockedScreens, ["catalog", "company"]);
+  assert.deepEqual(routeGrants.company, ["settings.manage"]);
+  assert.deepEqual(routeGrants.orderReviews, ["orders.review"]);
 });
 
 test("post-login return paths stay inside known local screens", () => {
   assert.equal(safeReturnPath("/orders/123/edit"), "/orders/123/edit");
+  assert.equal(safeReturnPath("/order-reviews"), "/order-reviews");
+  assert.equal(safeReturnPath("/orders/reviews"), "/order-reviews");
   assert.equal(safeReturnPath("/tasks/new"), "/tasks/new");
   assert.equal(safeReturnPath("/admin/company"), "/admin/company");
   assert.equal(safeReturnPath("//outside.example"), "/");

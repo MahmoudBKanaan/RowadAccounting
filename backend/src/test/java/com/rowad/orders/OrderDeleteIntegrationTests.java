@@ -219,13 +219,13 @@ class OrderDeleteIntegrationTests {
     }
 
     private OrderCreateRequestDto request() {
-        return new OrderCreateRequestDto("عميل اختبار", null, null, null,
+        return new OrderCreateRequestDto("عميل اختبار", "0512345678", null, null,
                 "CATALOG", 0, List.of(new OrderItemRequestDto(item, 0L,
                 new QuantityAmount(new BigDecimal("1.000")), null, null)));
     }
 
     private OrderUpdateRequest update(UUID line) {
-        return new OrderUpdateRequest("عميل معدل", null, null, null, "CATALOG", 0,
+        return new OrderUpdateRequest("عميل معدل", "0512345678", null, null, "CATALOG", 0,
                 List.of(new OrderUpdateRequest.Line(line, item, null,
                 new QuantityAmount(new BigDecimal("2.000")), null, null, false)));
     }

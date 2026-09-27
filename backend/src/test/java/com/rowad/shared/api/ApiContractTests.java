@@ -49,6 +49,8 @@ class ApiContractTests {
         assertEquals(List.of("FOREX", "VINYL_BOARD"), filter.optionCodes());
         assertTrue(filter.myInProgress());
         assertEquals(25, filter.page().size());
+        assertEquals("NOT_COMPLETED", TaskListQuery.parse(Map.of("status", "NOT_COMPLETED"))
+                .status());
         assertThrows(ApiInputException.class, () -> TaskListQuery.parse(Map.of(
                 "optionCodes", "FOREX,FOREX")));
         assertThrows(ApiInputException.class, () -> TaskListQuery.parse(Map.of(
@@ -188,9 +190,19 @@ class ApiContractTests {
                     new QuantityAmount(new BigDecimal("2.000")), null, null)));
             assertTrue(validator.validate(invalid).stream().anyMatch(v ->
                     v.getPropertyPath().toString().equals("discountPercent")));
-            var localizedPhone = new OrderCreateRequestDto(null, "٠٥١٢٣٤٥٦٧٨", null, null,
+            var retiredRate = new OrderCreateRequestDto(null, "0512345678", null, null,
+                    "CATALOG", 20, invalid.items());
+            assertTrue(validator.validate(retiredRate).stream().anyMatch(v ->
+                    v.getPropertyPath().toString().equals("discountPercent")));
+            assertTrue(validator.validate(invalid).stream().anyMatch(v ->
+                    v.getPropertyPath().toString().equals("customerName")));
+            var localizedPhone = new OrderCreateRequestDto("عميل", "٠٥١٢٣٤٥٦٧٨", null, null,
                     "CATALOG", 0, invalid.items());
             assertTrue(validator.validate(localizedPhone).isEmpty());
+            var missingPhone = new OrderCreateRequestDto("عميل", null, null, null,
+                    "CATALOG", 0, invalid.items());
+            assertTrue(validator.validate(missingPhone).stream().anyMatch(v ->
+                    v.getPropertyPath().toString().equals("customerPhone")));
             assertEquals("0512345678", PhoneNormalizer.normalize(localizedPhone.customerPhone()));
             var task = new TaskCreateRequestDto("😀".repeat(200), null, null, List.of(),
                     List.of(new TaskAttachmentRequestDto(UUID.randomUUID(), "DESIGN")));
@@ -227,11 +239,12 @@ class ApiContractTests {
         Map<String, Object> paths = (Map<String, Object>) document.get("paths");
         assertTrue(paths.keySet().stream().allMatch(path -> path.startsWith("/api/v1/")));
         assertFalse(paths.keySet().stream().anyMatch(path -> path.contains("actuator")
-                || path.contains("restore") || path.contains("shell")));
+                || (path.contains("restore") && !path.equals("/api/v1/admin/operations/restore-verify"))
+                || path.contains("shell")));
         assertEquals(OpenApiCatalog.routes().stream().map(r -> "/api/v1" + r.path()).distinct().count(),
                 paths.size());
-        // Appendix C inventory plus the bounded thumbnail and uploader capacity routes.
-        assertEquals(60, OpenApiCatalog.routes().size());
+        // Appendix C inventory plus thumbnail, uploader capacity, and manager review routes.
+        assertEquals(70, OpenApiCatalog.routes().size());
         for (OpenApiCatalog.Route route : OpenApiCatalog.routes()) {
             @SuppressWarnings("unchecked")
             Map<String, Object> methods = (Map<String, Object>) paths.get("/api/v1" + route.path());
@@ -246,7 +259,14 @@ class ApiContractTests {
         assertEquals(Set.of("id", "number", "status", "grossTotal", "createdAt"),
                 properties(schemas, "OrderSummaryDto"));
         assertEquals(Set.of("customerName", "customerPhone", "buyerVatNumber", "buyerAddress",
-                "pricingMode", "discountPercent", "items"), properties(schemas, "OrderCreateRequestDto"));
+                "pricingMode", "discountPercent", "items", "billingType", "buyerIdType",
+                "buyerIdNumber", "buyerStreet", "buyerBuildingNumber", "buyerDistrict",
+                "buyerCity", "buyerPostalCode", "buyerCountryCode"),
+                properties(schemas, "OrderCreateRequestDto"));
+        @SuppressWarnings("unchecked") Map<String, Object> createOrder =
+                (Map<String, Object>) schemas.get("OrderCreateRequestDto");
+        assertEquals(Set.of("customerName", "customerPhone", "pricingMode", "discountPercent", "items"),
+                Set.copyOf((List<String>) createOrder.get("required")));
         @SuppressWarnings("unchecked")
         Map<String, Object> orderItem = (Map<String, Object>) schemas.get("OrderItemRequestDto");
         assertEquals(Set.of("catalogItemId", "catalogVersion", "quantity"),
@@ -258,11 +278,18 @@ class ApiContractTests {
         assertEquals(Set.of("legalName", "commercialRegistration", "vatRegistration",
                 "address", "phone", "email", "website"),
                 properties(schemas, "CompanySettingsInput"));
+        @SuppressWarnings("unchecked") Map<String, Object> catalogMethods =
+                (Map<String, Object>) paths.get("/api/v1/admin/catalog/items");
+        @SuppressWarnings("unchecked") Map<String, Object> catalogPost =
+                (Map<String, Object>) catalogMethods.get("post");
+        assertEquals("implemented", catalogPost.get("x-rowad-implementation"));
+        assertTrue(catalogPost.toString().contains("catalog.manage"));
         @SuppressWarnings("unchecked") Map<String, Object> companyMethods =
                 (Map<String, Object>) paths.get("/api/v1/admin/company");
         @SuppressWarnings("unchecked") Map<String, Object> companyPut =
                 (Map<String, Object>) companyMethods.get("put");
-        assertEquals("blocked-owner-decision", companyPut.get("x-rowad-implementation"));
+        assertEquals("implemented", companyPut.get("x-rowad-implementation"));
+        assertTrue(companyPut.toString().contains("settings.manage"));
         assertTrue(companyPut.toString().contains("If-Match"));
         assertEquals(Set.of("id", "variant", "version", "filename", "checksumSha256",
                 "width", "height", "companySettingsVersion"), properties(schemas, "BrandAssetView"));
@@ -270,10 +297,11 @@ class ApiContractTests {
                 (Map<String, Object>) paths.get("/api/v1/admin/brand-assets");
         @SuppressWarnings("unchecked") Map<String, Object> logoPost =
                 (Map<String, Object>) logoMethods.get("post");
-        assertEquals("blocked-owner-decision", logoPost.get("x-rowad-implementation"));
+        assertEquals("implemented", logoPost.get("x-rowad-implementation"));
+        assertTrue(logoPost.toString().contains("settings.manage"));
         assertTrue(logoPost.toString().contains("image/png"));
         assertTrue(logoPost.toString().contains("If-Match"));
-        assertTrue(artifact.contains("blocked-owner-decision"));
+        assertFalse(artifact.contains("blocked-owner-decision"));
         assertTrue(artifact.contains("^[0-9]{8}$"));
     }
 

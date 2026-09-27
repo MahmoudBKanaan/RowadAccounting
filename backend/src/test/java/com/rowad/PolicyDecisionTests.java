@@ -23,7 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PolicyDecisionTests {
-    private final OrderPolicy orders = new OrderPolicy();
+    private final OrderPolicy orders = new OrderPolicy(
+            org.mockito.Mockito.mock(org.springframework.jdbc.core.JdbcTemplate.class));
     private final TaskPolicy tasks = new TaskPolicy();
     private final UUID creator = UUID.randomUUID();
     private final UUID other = UUID.randomUUID();
@@ -78,6 +79,28 @@ class PolicyDecisionTests {
         BusinessRuleException stale = assertThrows(BusinessRuleException.class,
                 () -> orders.require(multiRole, draft, OrderPolicy.Action.UPDATE, 3));
         assertEquals("CONFLICT", stale.status().name());
+    }
+
+    @Test
+    void listActionHintsRespectLinkedProductionLines() {
+        Actor owner = actor(creator, "orders.update.own", "orders.delete.own");
+        OrderPolicy.Facts draft = new OrderPolicy.Facts(UUID.randomUUID(), creator,
+                OrderStatus.PENDING_PAYMENT, null, 1);
+        assertTrue(orders.availableActions(owner, draft, false).stream()
+                .allMatch(PolicyDecision::permitted));
+        assertTrue(orders.availableActions(owner, draft, true).stream()
+                .noneMatch(PolicyDecision::permitted));
+        var jdbc = org.mockito.Mockito.mock(org.springframework.jdbc.core.JdbcTemplate.class);
+        var snapshotPolicy = new OrderPolicy(jdbc);
+        assertTrue(snapshotPolicy.availableActions(owner, draft, false, false).stream()
+                .allMatch(PolicyDecision::permitted));
+        assertTrue(snapshotPolicy.availableActions(owner, draft, false, true).stream()
+                .filter(decision -> decision.name().equals("DELETE"))
+                .noneMatch(PolicyDecision::permitted));
+        assertTrue(snapshotPolicy.availableActions(owner, draft, false, true).stream()
+                .filter(decision -> decision.name().equals("UPDATE"))
+                .allMatch(PolicyDecision::permitted));
+        org.mockito.Mockito.verifyNoInteractions(jdbc);
     }
 
     @Test

@@ -24,12 +24,16 @@ public class OrderDraftResolver {
             MoneyAmount catalogUnitGross, MoneyAmount appliedUnitGross,
             QuantityAmount quantity, MoneyAmount grossBeforeDiscount,
             MoneyAmount discountAmount, MoneyAmount netAmount,
-            MoneyAmount vatAmount, MoneyAmount grossAfterDiscount) {}
+            MoneyAmount vatAmount, MoneyAmount grossAfterDiscount,
+            int itemCount, java.math.BigDecimal lengthCm,
+            java.math.BigDecimal widthCm, int lineDiscountPercent,
+            boolean manualPriceUsed, String selectedOptionLabels) {}
 
     public record PreviewResponse(String pricingMode, int discountPercent,
             List<PreviewLine> lines, MoneyAmount totalBeforeDiscount,
             MoneyAmount discountAmount, MoneyAmount netAmount,
-            MoneyAmount vatAmount, MoneyAmount grossTotal) {
+            MoneyAmount vatAmount, MoneyAmount grossTotal,
+            boolean manualReviewRequired) {
         public PreviewResponse { lines = List.copyOf(lines); }
     }
 
@@ -45,7 +49,8 @@ public class OrderDraftResolver {
                 .map(item -> new PricingModeResolver.LineSelection(item.catalogItemId(),
                         item.savedLineId(), item.catalogVersion(), item.quantity().value(),
                         item.unitPriceGross() == null ? null : item.unitPriceGross().value(),
-                        Boolean.TRUE.equals(item.refreshCatalog()))).toList();
+                        Boolean.TRUE.equals(item.refreshCatalog()),
+                        item.configuration())).toList();
         PricingModeResolver.Preview calculated = request.orderId() == null
                 ? pricing.forNewOrder(mode, request.discountPercent(), selections)
                 : pricing.forEligibleEdit(request.orderId(), request.orderVersion(), mode,
@@ -61,12 +66,16 @@ public class OrderDraftResolver {
                     money(line.catalogUnitGross()), money(line.appliedUnitGross()),
                     new QuantityAmount(line.quantity()), money(line.grossBeforeDiscount()),
                     money(line.discountAmount()), money(line.netAmount()),
-                    money(line.vatAmount()), money(line.grossAfterDiscount())));
+                    money(line.vatAmount()), money(line.grossAfterDiscount()),
+                    line.itemCount(), line.lengthCm(), line.widthCm(),
+                    line.lineDiscountPercent(), line.manualPriceUsed(),
+                    line.selectedOptionLabels()));
         }
         return new PreviewResponse(mode.name(), totals.discountPercent(), lines,
                 money(totals.totalBeforeDiscount()), money(totals.discountAmount()),
                 money(totals.netAmount()), money(totals.vatAmount()),
-                money(totals.grossTotal()));
+                money(totals.grossTotal()), totals.mode() == PricingMode.MANUAL
+                        || totals.lines().stream().anyMatch(PricedLine::manualPriceUsed));
     }
 
     private static MoneyAmount money(java.math.BigDecimal value) {

@@ -1,4 +1,8 @@
 spring:
+  session:
+    jdbc:
+      # Disposable test schemas can be dropped while cached contexts are still alive.
+      cleanup-cron: "-"
   datasource:
     hikari:
       maximum-pool-size: 3

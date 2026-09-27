@@ -13,8 +13,12 @@ type Props = { me: Me | null; onReady: () => void; onPoll: () => Promise<void>;
 /** One authenticated SSE connection per tab; the ID is delivery state, never a credential. */
 export function EventConnection({ me, onReady, onPoll, onGap, onBacklog, onNotice }: Props) {
   const userId = me?.id;
+  const permissionSignature = me?.permissions.join("|") ?? "";
+  const canReadEvents = Boolean(me?.permissions.some((permission) =>
+    permission === "orders.read.own" || permission === "orders.read.all"
+      || permission === "tasks.read.own" || permission === "tasks.read.all"));
   useEffect(() => {
-    if (!userId || me?.mustChangePassword) {
+    if (!userId || me?.mustChangePassword || !canReadEvents) {
       setEventTransport("inactive");
       return;
     }
@@ -153,6 +157,7 @@ export function EventConnection({ me, onReady, onPoll, onGap, onBacklog, onNotic
     document.addEventListener("visibilitychange", onVisible);
     connect();
     return () => { unregister(); stop(); };
-  }, [userId, me?.mustChangePassword, onReady, onPoll, onGap, onBacklog, onNotice]);
+  }, [userId, me?.mustChangePassword, permissionSignature, canReadEvents,
+    onReady, onPoll, onGap, onBacklog, onNotice]);
   return null;
 }

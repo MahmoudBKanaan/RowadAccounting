@@ -35,12 +35,14 @@ public class TaskDetailController {
     private final TaskQueryService tasks;
     private final TaskDraftService drafts;
     private final TaskExecutionService execution;
+    private final TaskOrderItemService orderItems;
 
     public TaskDetailController(TaskQueryService tasks, TaskDraftService drafts,
-            TaskExecutionService execution) {
+            TaskExecutionService execution, TaskOrderItemService orderItems) {
         this.tasks = tasks;
         this.drafts = drafts;
         this.execution = execution;
+        this.orderItems = orderItems;
     }
 
     @GetMapping
@@ -61,9 +63,29 @@ public class TaskDetailController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(tasks.detail(id));
     }
 
+    @GetMapping("/order-items")
+    public ResponseEntity<List<TaskOrderItemService.Item>> orderItems(@RequestParam UUID orderId) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(orderItems.availableForOrder(orderId));
+    }
+
+    @GetMapping("/eligible-orders")
+    public ResponseEntity<List<TaskOrderItemService.OrderChoice>> eligibleOrders(
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(orderItems.eligibleOrders(search));
+    }
+
     @PostMapping
     public ResponseEntity<String> create(@Valid @RequestBody TaskCreateRequestDto request,
             @RequestHeader(value = "Idempotency-Key", required = false) String key) {
+        if (request.orderId() == null || request.orderLineIds() == null
+                || request.orderLineIds().isEmpty()) {
+            throw ApiInputException.invalid("TASK_ORDER_ITEMS_REQUIRED",
+                    "اختر طلباً وبنداً محفوظاً واحداً على الأقل للمهمة.");
+        }
+        if (request.deliveryHours() == null) throw ApiInputException.invalid(
+                "TASK_DELIVERY_HOURS_REQUIRED", "أدخل مهلة التسليم بالساعات.");
         CommandResult result = drafts.create(draft(request), CommandHeaders.idempotencyKey(key));
         return ResponseEntity.status(result.statusCode()).header(HttpHeaders.LOCATION,
                 result.location()).contentType(MediaType.APPLICATION_JSON)
@@ -129,11 +151,17 @@ public class TaskDetailController {
                 .map(TaskDetailController::selection).toList();
         return new TaskDraftService.Draft(request.title(), request.description(),
                 request.conditions(), request.applicationOptions() == null
-                        ? List.of() : request.applicationOptions(), selections);
+                        ? List.of() : request.applicationOptions(), selections,
+                request.orderId(), request.orderLineIds() == null
+                        ? List.of() : request.orderLineIds(), request.deliveryHours(),
+                request.lineOptions() == null ? List.of() : request.lineOptions().stream()
+                        .map(line -> new TaskDraftService.LineOptions(line.orderLineId(),
+                                line.optionCodes())).toList());
     }
 
     private static TaskAttachmentService.Selection selection(TaskAttachmentRequestDto file) {
         return new TaskAttachmentService.Selection(file.uploadId(), file.retainedFileId(),
-                file.kind() == null ? null : AttachmentKind.valueOf(file.kind()), file.position());
+                file.kind() == null ? null : AttachmentKind.valueOf(file.kind()), file.position(),
+                file.orderLineId());
     }
 }

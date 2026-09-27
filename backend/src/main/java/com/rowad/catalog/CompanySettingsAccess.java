@@ -1,12 +1,18 @@
 package com.rowad.catalog;
 
-import org.springframework.security.access.AccessDeniedException;
+import com.rowad.identity.AuthorizationPolicy;
 import org.springframework.stereotype.Component;
 
-/** Fail closed until the owner settles 00.02 settings delegation. */
+/** Company settings and logo access follow the current account's explicit grant. */
 @Component
 public class CompanySettingsAccess {
+    private final AuthorizationPolicy authorization;
+
+    public CompanySettingsAccess(AuthorizationPolicy authorization) {
+        this.authorization = authorization;
+    }
+
     public void requireManage() {
-        throw new AccessDeniedException("إدارة إعدادات الشركة معطلة حتى اعتماد قاعدة الصلاحيات.");
+        authorization.requireGrant(authorization.currentActor(), "settings.manage");
     }
 }

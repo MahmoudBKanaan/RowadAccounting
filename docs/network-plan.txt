@@ -197,3 +197,10 @@ or independently verified. Production issuance and the Windows Firewall rule
 therefore remain gated on those facts. Current protected host directories are
 empty; no CA signing key or server certificate exists. The production proxy
 configuration and guarded issuance/firewall scripts target IP:192.168.1.3.
+
+2026-09-24 update: The owner confirmed that 192.168.1.3 is permanently reserved
+and conflict-free. The local production CA and IP:192.168.1.3 server certificate
+were issued under the protected host paths above. Only the public CA certificate
+was exported to operating-pc-certificate/rowad-local-ca.crt in the project.
+The production proxy is not yet serving this certificate on the LAN, and no
+operating PC has completed its trust and connectivity test.

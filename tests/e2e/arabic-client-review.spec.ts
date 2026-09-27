@@ -6,7 +6,7 @@ import { startRealServiceOrigin } from "./fixtures/real-service.mjs";
 const reports = ["order-register", "current-financial-position", "payment-refund-activity",
   "sales-by-employee", "products-services", "internal-vat", "task-overview",
   "technician-activity"];
-const pages = ["/", "/account", "/orders", "/orders/new", "/tasks", "/tasks/new",
+const pages = ["/", "/account", "/orders", "/orders/new", "/order-reviews", "/tasks", "/tasks/new",
   "/reports", "/catalog", "/admin/company", "/admin/operations", "/admin/users",
   "/admin/roles", "/this-page-does-not-exist", ...reports.map((type) => `/reports/${type}`)];
 const englishUi = /\b(?:Submit|Save|Cancel|Search|Clear|Loading|Next|Previous|Required|Export|Download|Print|Error|Forbidden|Not Found)\b/i;
@@ -71,10 +71,12 @@ test("Arabic custom pages and eight reports stay Arabic in English-locale client
           }
           if (path === "/reports/order-register") {
             expect(await page.locator('form.form-grid input[name="from"]').getAttribute("type"))
-              .toBe("text");
-            await page.locator('form.form-grid input[name="from"]').fill("2026-02-30");
+              .toBe("date");
+            await page.locator('form.form-grid input[name="from"]').fill("2026-02-28");
+            await expect(page.locator('form.form-grid input[name="from"]'))
+              .toHaveValue("2026-02-28");
             await page.getByRole("button", { name: "تطبيق عوامل التصفية" }).click();
-            await expect(page.getByRole("alert")).toContainText("تاريخاً صحيحاً");
+            await expect(page).toHaveURL(/from=2026-02-28/);
           }
           outcomes.push({ browser: channel, path, title: review.title,
             controls: review.controls.length });

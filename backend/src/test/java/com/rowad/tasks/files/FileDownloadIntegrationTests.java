@@ -2,6 +2,10 @@ package com.rowad.tasks.files;
 
 import com.rowad.identity.SessionActor;
 import com.rowad.identity.PasswordService;
+import com.rowad.orders.OrderService;
+import com.rowad.shared.api.OrderCreateRequestDto;
+import com.rowad.shared.api.OrderItemRequestDto;
+import com.rowad.shared.api.QuantityAmount;
 import com.rowad.operations.BusinessRuleException;
 import com.rowad.tasks.AttachmentKind;
 import com.rowad.tasks.TaskDraftService;
@@ -15,6 +19,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
@@ -127,11 +132,14 @@ class FileDownloadIntegrationTests {
     @Autowired private FileDownloadController controller;
     @Autowired private TemporaryUploadService uploads;
     @Autowired private TaskDraftService drafts;
+    @Autowired private OrderService orders;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private PasswordService passwords;
     @Autowired private ObjectMapper json;
     @LocalServerPort private int port;
     private UUID owner;
+    private UUID httpOrderId;
+    private UUID httpTaskLineId;
 
     @BeforeEach void owner() {
         DisposableDatabaseGuard.verifyEnvironmentAndServer();
@@ -280,7 +288,8 @@ class FileDownloadIntegrationTests {
         assertFalse(detailJson.contains("storageKey"));
         assertFalse(detailJson.contains("sha256"));
         assertFalse(detailJson.contains("grossTotal"));
-        assertFalse(detailJson.contains("orderId"));
+        assertTrue(json.readTree(taskDetail.body()).get("orderId").isNull());
+        assertTrue(json.readTree(taskDetail.body()).get("items").isEmpty());
         assertEquals(404, get(client, "/api/v1/files/" + UUID.randomUUID()
                 + "/download", session).statusCode());
         jdbc.update("UPDATE app_user SET active=false WHERE id=?", owner);
@@ -289,6 +298,20 @@ class FileDownloadIntegrationTests {
     }
 
     @Test void realHttpsStageTaskSaveUpdateAndProtectedDownload() throws Exception {
+        UUID catalog = UUID.randomUUID();
+        jdbc.update("INSERT INTO catalog_item(id,name_ar,category_id,kind,unit,gross_price,active) "
+                + "VALUES (?,'صنف ملفات',?,'PRODUCT','قطعة',115.00,true)", catalog,
+                UUID.fromString("00000000-0000-4000-8000-000000000001"));
+        httpOrderId = orders.create(new OrderCreateRequestDto("عميل ملفات", "0512345678",
+                null, null, "CATALOG", 0, List.of(
+                new OrderItemRequestDto(catalog, 0L,
+                        new QuantityAmount(new BigDecimal("1.000")), null, null),
+                new OrderItemRequestDto(catalog, 0L,
+                        new QuantityAmount(new BigDecimal("2.000")), null, null))),
+                UUID.randomUUID().toString()).resourceId();
+        List<UUID> taskLines = jdbc.query("SELECT id FROM order_line WHERE order_id=? "
+                + "ORDER BY position", (row, index) -> row.getObject(1, UUID.class), httpOrderId);
+        httpTaskLineId = taskLines.getFirst();
         String password = "Task-Upload-Test-2026!";
         String username = jdbc.queryForObject("SELECT username FROM app_user WHERE id=?",
                 String.class, owner);
@@ -328,6 +351,12 @@ class FileDownloadIntegrationTests {
         assertEquals(200, detail.statusCode());
         UUID firstFile = UUID.fromString(json.readTree(detail.body())
                 .get("attachments").get(0).get("id").asText());
+        assertEquals("صنف ملفات.pdf", json.readTree(detail.body()).get("attachments")
+                .get(0).get("downloadName").asText());
+        assertEquals("صنف ملفات.pdf", org.springframework.http.ContentDisposition.parse(
+                get(client, "/api/v1/files/" + firstFile + "/download", session)
+                        .headers().firstValue("Content-Disposition").orElseThrow())
+                .getFilename());
         assertArrayEquals(PDF, get(client, "/api/v1/files/" + firstFile + "/download",
                 session).body());
 
@@ -383,6 +412,7 @@ class FileDownloadIntegrationTests {
 
         UUID deletableUpload = uploadHttps(client, session, csrf, "draft-to-delete.pdf",
                 "application/pdf", PDF);
+        httpTaskLineId = taskLines.get(1);
         HttpResponse<byte[]> deletable = mutation(client, "POST", "/api/v1/tasks", session,
                 csrf, taskRequest("مسودة قابلة للحذف", java.util.Map.of(
                         "uploadId", deletableUpload, "kind", "DESIGN", "position", 1)),
@@ -402,8 +432,16 @@ class FileDownloadIntegrationTests {
     }
 
     private byte[] taskRequest(String title, java.util.Map<String, Object>... files) {
+        List<java.util.Map<String, Object>> itemFiles = java.util.Arrays.stream(files)
+                .map(file -> {
+                    java.util.Map<String, Object> linked = new java.util.LinkedHashMap<>(file);
+                    linked.put("orderLineId", httpTaskLineId);
+                    return linked;
+                }).toList();
         return json.writeValueAsBytes(java.util.Map.of("title", title,
-                "applicationOptions", List.of(), "attachments", List.of(files)));
+                "applicationOptions", List.of(), "attachments", itemFiles,
+                "orderId", httpOrderId, "orderLineIds", List.of(httpTaskLineId),
+                "deliveryHours", 24));
     }
 
     @Test void realHttpsStartUsesSessionIdentityCsrfAndStableReplay() throws Exception {
@@ -602,6 +640,8 @@ class FileDownloadIntegrationTests {
         assertNotNull(disposition);
         assertTrue(disposition.startsWith("attachment;"));
         assertTrue(disposition.contains("filename"));
+        assertEquals(name, org.springframework.http.ContentDisposition.parse(disposition)
+                .getFilename());
         assertFalse(disposition.contains("../"));
         assertFalse(disposition.contains("\\"));
         ByteArrayOutputStream output = new ByteArrayOutputStream();

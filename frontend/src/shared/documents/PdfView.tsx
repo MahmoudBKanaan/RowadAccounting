@@ -3,8 +3,8 @@ export function PdfView({ kind, documentId }: {
   kind: "invoices" | "receipts"; documentId: string;
 }) {
   const invoice = kind === "invoices";
-  return <p><a href={`/api/v1/${kind}/${encodeURIComponent(documentId)}/pdf`}
+  return <div className="document-print-link"><a href={`/api/v1/${kind}/${encodeURIComponent(documentId)}/pdf`}
     target="_blank" rel="noopener noreferrer">
-    {invoice ? "طباعة الفاتورة" : "طباعة سند القبض"}</a>
-    {" "}— يفتح ملف PDF المحفوظ؛ استخدم أمر الطباعة في المتصفح.</p>;
+    {invoice ? "طباعة الفاتورة" : "طباعة الفاتورة الضريبية"}</a>
+    <p>يفتح ملف PDF؛ استخدم أمر الطباعة في المتصفح. لا تغيّر الطباعة حالة الطلب أو السداد.</p></div>;
 }

@@ -98,6 +98,12 @@ The guarded one-time `scripts/backup.ps1 -ConfigPath <protected-config>
 -InitializeRepository` mode creates that path record only after local restic
 init/check and a separately protected recovery-secret copy. See
 `docs/backup-repository-ar.txt`; it does not enable daily backup.
+The manager backup page obtains partition capacity from a separate protected
+host measurement of that exact repository location. The approved schedule
+refreshes `rowad-backup-disk.properties` every 15 minutes; the page shows the
+partition's actual total/free space and new-backup headroom after reserve and
+shared-partition staging allowance. Without a fresh measurement, capacity is
+marked unavailable rather than inferred from the app upload volume.
 
 ## Report export files
 
@@ -116,14 +122,19 @@ Invoice and receipt PDF storage is independent and permanent.
 For this workspace, double-click `Start-Rowad.cmd`, or run
 `Start-Rowad.ps1` with PowerShell 7 from the repository root. The launcher checks/starts Docker
 Desktop's Linux engine, creates disposable dev credentials and a localhost
-certificate only on a genuinely fresh dev setup, builds missing local
-artifacts from the pinned offline caches, starts stopped `rowad-dev`
+certificate only on a genuinely fresh dev setup, rebuilds changed local
+backend and frontend sources from the pinned caches, starts stopped `rowad-dev`
 containers using pinned images, downloads missing images when needed, verifies
 HTTPS and the proxied backend,
 and opens `https://localhost:8443/`. `-NoBrowser` performs the same checks
 without opening a tab. It never starts production or exposes this dev stack
-to the LAN. An existing stable development JAR is reused, not silently
-replaced with untested source edits. Browser trust of the self-signed dev
+to the LAN. When backend source changes, the launcher builds the JAR, stages a
+verified copy outside OneDrive, restarts the app and web containers, and checks
+their health. Build or startup failures are written to
+`C:\RowadBuildCache\disposable\rowad-dev-runtime\last-startup-error.txt`.
+Launcher progress is saved in `last-startup-transcript.txt`, and native build
+and Compose output is saved in `last-startup-output.txt` in the same directory.
+Browser trust of the self-signed dev
 certificate is a separate, explicit user action.
 
 When starting it from a PowerShell prompt with the full path, use the call

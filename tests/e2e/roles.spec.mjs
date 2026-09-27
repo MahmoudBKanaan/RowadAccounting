@@ -17,9 +17,13 @@ test("Arabic manager role editor uses the fixed permission catalog and versioned
       const kind = extname(file);
       const type = kind === ".js" ? "text/javascript" : kind === ".css" ? "text/css"
         : kind === ".svg" ? "image/svg+xml" : kind === ".ttf" ? "font/ttf" : "text/html";
+      const content = await readFile(file);
       response.writeHead(200, { "content-type": `${type}; charset=utf-8` });
-      response.end(await readFile(file));
-    } catch { response.writeHead(404).end(); }
+      response.end(content);
+    } catch {
+      if (!response.destroyed && !response.headersSent) response.writeHead(404).end();
+      else if (!response.destroyed) response.destroy();
+    }
   });
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
   const origin = `http://127.0.0.1:${server.address().port}`;
@@ -47,6 +51,7 @@ test("Arabic manager role editor uses the fixed permission catalog and versioned
           permissions: ["roles.manage", "users.manage"] }); }
       if (path === "/api/v1/admin/permissions") return send(200, [
         { key: "tasks.start", nameAr: "بدء تنفيذ المهام", descriptionAr: "", protectedScope: false },
+        { key: "reports.read", nameAr: "عرض التقارير", descriptionAr: "", protectedScope: false },
         { key: "refunds.confirm", nameAr: "تأكيد الاسترداد", descriptionAr: "", protectedScope: true },
       ]);
       if (path === "/api/v1/admin/roles" && request.method() === "GET") return send(200, [
@@ -61,7 +66,7 @@ test("Arabic manager role editor uses the fixed permission catalog and versioned
       }
       if (path === "/api/v1/admin/roles/custom-role" && request.method() === "PUT") {
         putIfMatch = request.headers()["if-match"];
-        custom = { ...custom, ...request.postDataJSON(), version: 1 };
+        custom = { ...custom, ...request.postDataJSON(), version: custom.version + 1 };
         return send(200, custom);
       }
       if (path === "/api/v1/admin/roles/custom-role" && request.method() === "DELETE") {
@@ -92,17 +97,28 @@ test("Arabic manager role editor uses the fixed permission catalog and versioned
 
     await page.getByRole("article").filter({ hasText: "CUSTOM_DESIGN" })
       .getByRole("button", { name: "تعديل" }).click();
-    await page.getByRole("dialog").getByLabel("اسم الدور بالعربية").fill("مصمم أول");
-    await page.getByRole("dialog").getByRole("button", { name: "حفظ الدور" }).click();
+    const edit = page.getByRole("dialog");
+    await edit.getByLabel("اسم الدور بالعربية").fill("مصمم أول");
+    await edit.getByRole("checkbox", { name: /بدء تنفيذ المهام/ }).uncheck();
+    await edit.getByRole("checkbox", { name: /عرض التقارير/ }).check();
+    await edit.getByRole("button", { name: "حفظ الدور" }).click();
     await expect(page.getByRole("heading", { name: "مصمم أول" })).toBeVisible();
     expect(putIfMatch).toBe('"0"');
+    expect(custom.permissionKeys).toEqual(["reports.read"]);
+
+    await page.getByRole("article").filter({ hasText: "CUSTOM_DESIGN" })
+      .getByRole("button", { name: "تعديل" }).click();
+    await page.getByRole("dialog").getByRole("checkbox", { name: /عرض التقارير/ }).uncheck();
+    await page.getByRole("dialog").getByRole("button", { name: "حفظ الدور" }).click();
+    expect(putIfMatch).toBe('"1"');
+    expect(custom.permissionKeys).toEqual([]);
 
     await page.getByRole("article").filter({ hasText: "CUSTOM_DESIGN" })
       .getByRole("button", { name: "حذف" }).click();
     await expect(page.getByRole("heading", { name: "تأكيد حذف الدور" })).toBeVisible();
     await page.getByRole("button", { name: "تأكيد الحذف" }).click();
     await expect(page.getByRole("heading", { name: "مصمم أول" })).toHaveCount(0);
-    expect(deleteIfMatch).toBe('"1"');
+    expect(deleteIfMatch).toBe('"2"');
   } finally {
     await new Promise((done, reject) => server.close((error) => error ? reject(error) : done()));
   }

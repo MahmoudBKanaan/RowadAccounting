@@ -1,12 +1,16 @@
 .backend-status {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  min-height: 38px;
-  padding: 7px 11px;
+  width: 156px;
+  height: 40px;
+  flex: 0 0 156px;
+  padding: 0 10px;
   border: 1px solid #bec9da;
-  border-radius: 10px;
+  border-radius: 999px;
   background: #f7f9fc;
+  box-shadow: var(--md-elevation-2);
   color: #344660;
   font-size: 12px;
   font-weight: 700;

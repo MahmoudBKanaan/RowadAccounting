@@ -19,9 +19,9 @@ public final class OrderPricingService {
                 "اختر طريقة التسعير قبل حساب الطلب.");
         if (input.mode() == PricingMode.MANUAL && input.discountPercent() != 0
                 || input.mode() == PricingMode.CATALOG &&
-                !List.of(0, 5, 10, 20).contains(input.discountPercent())) {
+                !List.of(0, 5, 10).contains(input.discountPercent())) {
             throw invalid("PRICING_DISCOUNT_INVALID",
-                    "الخصم المسموح هو ٠ أو ٥ أو ١٠ أو ٢٠٪ في التسعير الأساسي، وصفر في التسعير اليدوي.");
+                    "الخصم المسموح هو ٠ أو ٥ أو ١٠٪ في التسعير الأساسي، وصفر في التسعير اليدوي.");
         }
         if (input.lines() == null || input.lines().isEmpty() || input.lines().size() > 100) {
             throw invalid("PRICING_LINE_COUNT", "يجب أن يحتوي الطلب على بند واحد إلى ١٠٠ بند.");
@@ -72,7 +72,9 @@ public final class OrderPricingService {
             BigDecimal vat = taxSplit.vat();
             lines.add(new PricedLine(source.position(), source.catalogItemId(),
                     source.catalogPrice(), source.appliedPrice(), source.quantity(), 15,
-                    source.gross(), allocated, net, vat, finalGross));
+                    source.gross(), allocated, net, vat, finalGross,
+                    1, null, null, ZERO_MONEY, 0,
+                    input.mode() == PricingMode.MANUAL, "", ""));
             discountTotal = discountTotal.add(allocated);
             netTotal = netTotal.add(net);
             vatTotal = vatTotal.add(vat);

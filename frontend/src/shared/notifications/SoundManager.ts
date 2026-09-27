@@ -5,9 +5,9 @@ type SoundKind = "newTask" | "completed" | "failed";
 const sources: Record<SoundKind, string> = {
   // Version the URLs so browsers discard the earlier cached HTML fallback
   // that was served when the WAV files did not exist yet.
-  newTask: "/assets/sounds/task-new.wav?v=3e4cbb81",
-  completed: "/assets/sounds/task-completed.wav?v=f699e156",
-  failed: "/assets/sounds/task-failed.wav?v=0803ef7c",
+  newTask: "/assets/sounds/task-new.wav?v=3c7c7030",
+  completed: "/assets/sounds/task-completed.wav?v=3c7c7030",
+  failed: "/assets/sounds/task-failed.wav?v=3c7c7030",
 };
 
 export type SoundState = { active: boolean; financialEnabled: boolean; message: string };
@@ -25,6 +25,7 @@ export class SoundManager {
   private readonly makeAudio: AudioFactory;
   private playing: HTMLAudioElement | null = null;
   private generation = 0;
+  private playbackToken = 0;
 
   constructor(makeAudio: AudioFactory = (source) => new Audio(source)) {
     this.makeAudio = makeAudio;
@@ -38,19 +39,33 @@ export class SoundManager {
 
   setIdentity(me: Me | null): void {
     if (this.identity?.id !== me?.id) this.reset();
+    else if (this.identity && me
+        && (this.identity.permissions.length !== me.permissions.length
+          || this.identity.permissions.some((grant) => !me.permissions.includes(grant)))) {
+      // A same-account grant change invalidates in-flight ownership checks and
+      // any sound that was started under the old authorization snapshot.
+      this.stopPlayback();
+      if (!this.canHearFinancial(me)) {
+        this.update({ ...this.state, financialEnabled: false });
+      }
+    }
     this.identity = me;
   }
 
   reset(): void {
-    this.generation += 1;
-    this.playing?.pause();
-    this.playing = null;
+    this.stopPlayback();
     for (const sound of this.audio.values()) sound.pause();
     this.audio.clear();
     this.seenEventIds.clear();
     this.seenSignals.clear();
     this.identity = null;
     this.update({ active: false, financialEnabled: false, message: "" });
+  }
+
+  deactivate(): void {
+    this.stopPlayback();
+    this.update({ active: false, financialEnabled: false,
+      message: "أُوقفت التنبيهات الصوتية في هذه الصفحة." });
   }
 
   async activate(): Promise<boolean> {
@@ -71,9 +86,8 @@ export class SoundManager {
   }
 
   setFinancialEnabled(enabled: boolean): void {
-    const permitted = this.identity?.permissions.includes("payments.confirm")
-      || this.identity?.permissions.includes("refunds.confirm");
-    this.update({ ...this.state, financialEnabled: Boolean(enabled && permitted) });
+    this.update({ ...this.state,
+      financialEnabled: Boolean(enabled && this.state.active && this.canHearFinancial(this.identity)) });
   }
 
   summarizeBacklog(): void {
@@ -110,9 +124,22 @@ export class SoundManager {
     }
     if ((notice.type === "ORDER_PAID" || notice.type === "ORDER_REFUNDED")
         && this.state.financialEnabled && activeOrderId === notice.entityId
-        && me.permissions.includes("orders.read.all")) {
+        && this.canHearFinancial(me)) {
       await this.play(notice.type === "ORDER_PAID" ? "completed" : "failed");
     }
+  }
+
+  private canHearFinancial(me: Me | null): boolean {
+    return Boolean(me?.permissions.includes("orders.read.all")
+      && (me.permissions.includes("payments.confirm")
+        || me.permissions.includes("refunds.confirm")));
+  }
+
+  private stopPlayback(): void {
+    this.generation += 1;
+    this.playbackToken += 1;
+    this.playing?.pause();
+    this.playing = null;
   }
 
   private sound(kind: SoundKind): HTMLAudioElement {
@@ -126,14 +153,22 @@ export class SoundManager {
   }
 
   private async play(kind: SoundKind): Promise<boolean> {
+    const generation = this.generation;
+    const token = ++this.playbackToken;
     try {
       const audio = this.sound(kind);
       this.playing?.pause();
       this.playing = audio;
       audio.currentTime = 0;
       await audio.play();
+      if (generation !== this.generation || token !== this.playbackToken) {
+        return false;
+      }
       return true;
     } catch (error) {
+      // A newer sound, logout, or deactivation can interrupt play(). Only the
+      // current attempt may turn an actual browser/media failure into an error.
+      if (generation !== this.generation || token !== this.playbackToken) return false;
       const reason = error instanceof DOMException ? error.name : "";
       const message = reason === "NotAllowedError"
         ? "حظر المتصفح تشغيل الصوت لهذا الموقع. اسمح بالصوت في إعدادات الموقع ثم حاول التفعيل مرة أخرى."

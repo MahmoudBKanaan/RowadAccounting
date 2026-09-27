@@ -117,7 +117,7 @@ class OrderConcurrencyITTests {
                 actor(creator);
                 editStarted.countDown();
                 try {
-                    orders.update(id, 0, new OrderUpdateRequest("تعديل متسابق", null, null, null,
+                    orders.update(id, 0, new OrderUpdateRequest("تعديل متسابق", "0512345678", null, null,
                             "CATALOG", 0, List.of(new OrderUpdateRequest.Line(line, item,
                             null, new QuantityAmount(new BigDecimal("2.000")), null, null, false))));
                     return 200;
@@ -163,7 +163,7 @@ class OrderConcurrencyITTests {
     }
 
     private OrderCreateRequestDto request() {
-        return new OrderCreateRequestDto("عميل تزامن", null, null, null, "CATALOG", 0,
+        return new OrderCreateRequestDto("عميل تزامن", "0512345678", null, null, "CATALOG", 0,
                 List.of(new OrderItemRequestDto(item, 0L,
                         new QuantityAmount(new BigDecimal("1.000")), null, null)));
     }

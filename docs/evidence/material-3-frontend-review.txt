@@ -1,0 +1,43 @@
+Material 3-inspired borderless frontend review
+Date: 2026-09-24 (Asia/Riyadh)
+
+Implementation:
+- frontend/src/shared/styles/material.css is imported after the route/feature
+  styles. It supplies local shape, tonal-surface and elevation tokens;
+  removes visual borders/outlines; and replaces hard keyboard outlines with
+  a visible diffuse focus glow.
+- All app buttons, including previously unstyled text actions, receive a
+  rounded/elevated treatment. Inputs, selects, file controls, checkboxes and
+  radio buttons receive filled borderless controls.
+- Structural cards, dialogs, notices, tables and status chips receive
+  explicit tonal/elevation treatment. Tables use tonal row separation.
+- Inline navigation/status icons and the bundled information icon now use
+  filled geometry rather than SVG strokes. The existing logo-derived sidebar
+  gradient and local Almarai font remain intact.
+- This is an app-specific Material 3-inspired treatment. The project-owner
+  requirement for elevation on every card/button and no strokes overrides
+  outlined/flat variants available in the design system. Native operating
+  system/browser dialogs are outside the application's styling control.
+
+Verification:
+- Frontend unit tests: 50 passed. TypeScript typecheck, production build and
+  bundled-asset verification passed.
+- Playwright material-surfaces.spec.ts: 2 passed against the compiled CSS and
+  disposable authenticated HTTPS application. It checked browser-computed
+  zero borders, nonzero radii/elevation for visible controls/surfaces, a
+  keyboard focus glow, checkbox rendering and nine authenticated routes.
+- Visual inspection: desktop and mobile login plus authenticated manager home
+  screenshots showed the intended borderless, raised treatment.
+- No stroke attributes remain in frontend TSX or bundled app SVG icons.
+- git diff --check: no whitespace errors (only Windows line-ending notices).
+
+Evidence:
+- tests/evidence/20260924-003930-1d79af78/summary.txt
+- tests/evidence/20260924-003930-1d79af78/browser-test.log
+- tests/evidence/material-login.png
+- tests/evidence/material-login-mobile.png
+- tests/evidence/material-manager.png
+
+This review verifies the implemented routes and representative states. It is
+not a certification of exact Google component specifications or native
+browser controls, and new frontend components must use the same shared theme.

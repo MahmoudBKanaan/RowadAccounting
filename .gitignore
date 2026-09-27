@@ -13,6 +13,7 @@
 *.keystore
 **/secrets/
 **/private/
+operating-pc-certificate/*.crt
 
 # Business records and runtime storage must never enter source control.
 **/uploads/

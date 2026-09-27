@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import type { ReportConfig } from "./reportSchema";
 
 function validDate(value: string): boolean {
@@ -10,7 +10,17 @@ function validDate(value: string): boolean {
 export function ReportFilters({ config, params, onApply }: {
   config: ReportConfig; params: URLSearchParams; onApply: (next: URLSearchParams) => void;
 }) {
+  const formId = useId();
+  const [expanded, setExpanded] = useState(false);
+  const [resetVersion, setResetVersion] = useState(0);
   const [error, setError] = useState("");
+  function resetFilters() {
+    const defaults = new URLSearchParams();
+    if (config.key !== "internal-vat") defaults.set("dateBasis", config.dateBases[0][0]);
+    setError("");
+    setResetVersion((version) => version + 1);
+    onApply(defaults);
+  }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
@@ -37,28 +47,39 @@ export function ReportFilters({ config, params, onApply }: {
   }
   const basis = params.get("dateBasis") ?? (config.key === "internal-vat"
     ? "" : config.dateBases[0][0]);
-  return <form key={`${config.key}:${params.toString()}`} className="form-grid" noValidate
-    onSubmit={submit}>
+  return <section className="report-filters" aria-labelledby={`${formId}-title`}>
+    <div className="report-filters__header">
+      <h2 id={`${formId}-title`}>عوامل التصفية</h2>
+      <button type="button" className="report-filters__toggle" aria-expanded={expanded}
+        aria-controls={formId} onClick={() => setExpanded((open) => !open)}>
+        {expanded ? "إخفاء عوامل التصفية" : "عرض عوامل التصفية"}
+      </button>
+    </div>
+    <form id={formId} key={`${config.key}:${params.toString()}:${resetVersion}`}
+      className="form-grid report-filters__form" noValidate hidden={!expanded}
+      onSubmit={submit}>
     <label>أساس التاريخ<select name="dateBasis" defaultValue={basis}>
       {config.key === "internal-vat" && <option value="">اختر أساس التاريخ</option>}
       {config.dateBases.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
     </select></label>
-    <label>من تاريخ<input name="from" type="text" inputMode="numeric" dir="ltr"
-      placeholder="2026-09-23" defaultValue={params.get("from") ?? ""} /></label>
-    <label>إلى تاريخ<input name="to" type="text" inputMode="numeric" dir="ltr"
-      placeholder="2026-09-23" defaultValue={params.get("to") ?? ""} /></label>
+    <label>من تاريخ<input name="from" type="date"
+      defaultValue={params.get("from") ?? ""} /></label>
+    <label>إلى تاريخ<input name="to" type="date"
+      defaultValue={params.get("to") ?? ""} /></label>
     {config.filters.map((filter) => <label key={filter.key}>{filter.label}
       {filter.type === "select" ? <select name={filter.key}
         defaultValue={params.get(filter.key) ?? ""}>
         <option value="">الكل</option>
         {filter.options?.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-      </select> : <input name={filter.key} type="text"
-        inputMode={filter.type === "date" ? "numeric" : undefined}
-        dir={filter.type === "date" ? "ltr" : undefined}
-        placeholder={filter.type === "date" ? "2026-09-23" : undefined}
+      </select> : <input name={filter.key} type={filter.type === "date" ? "date" : "text"}
         defaultValue={params.get(filter.key) ?? ""} />}
     </label>)}
     {error && <p className="form-grid__error" role="alert">{error}</p>}
-    <button type="submit">تطبيق عوامل التصفية</button>
-  </form>;
+    <div className="report-filters__actions">
+      <button type="submit">تطبيق عوامل التصفية</button>
+      <button type="button" className="report-filters__reset" onClick={resetFilters}>
+        إعادة تعيين عوامل التصفية</button>
+    </div>
+  </form>
+  </section>;
 }

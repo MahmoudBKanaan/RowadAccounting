@@ -67,6 +67,7 @@ public final class RoleAdminService {
         String description = description(input.descriptionAr());
         Set<String> grants = grants(input.permissionKeys());
         if (grants.contains("refunds.confirm")) throw refundManagerOnly();
+        if (grants.contains("orders.review")) throw reviewManagerOnly();
         try {
             return transactions.execute(status -> {
                 mutations.admit();
@@ -198,5 +199,10 @@ public final class RoleAdminService {
     private static BusinessRuleException refundManagerOnly() {
         return BusinessRuleException.conflict("REFUND_MANAGER_ONLY",
                 "صلاحية الاسترداد محصورة بدور مدير النظام المحمي.");
+    }
+
+    private static BusinessRuleException reviewManagerOnly() {
+        return BusinessRuleException.conflict("REVIEW_MANAGER_ONLY",
+                "صلاحية مراجعة الأسعار محصورة بدور مدير النظام المحمي.");
     }
 }

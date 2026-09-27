@@ -10,6 +10,14 @@ export type OrderLineInput = {
   note: string | null;
   unitPriceGross?: string;
   refreshCatalog?: boolean;
+  configuration?: {
+    itemCount: number;
+    lengthCm: string | null;
+    widthCm: string | null;
+    selectedOptionIds: string[];
+    discountPercent: 0 | 5 | 10;
+    manualUnitGross: string | null;
+  };
 };
 
 export type OrderInput = {
@@ -17,8 +25,17 @@ export type OrderInput = {
   customerPhone: string | null;
   buyerVatNumber: string | null;
   buyerAddress: string | null;
+  billingType?: "CUSTOMER" | "COMPANY";
+  buyerIdType?: string | null;
+  buyerIdNumber?: string | null;
+  buyerStreet?: string | null;
+  buyerBuildingNumber?: string | null;
+  buyerDistrict?: string | null;
+  buyerCity?: string | null;
+  buyerPostalCode?: string | null;
+  buyerCountryCode?: string | null;
   pricingMode: "CATALOG" | "MANUAL";
-  discountPercent: 0 | 5 | 10 | 20;
+  discountPercent: 0 | 5 | 10;
   items: OrderLineInput[];
 };
 
@@ -31,9 +48,20 @@ export type OrderDetail = {
   customerPhone: string | null;
   buyerVatNumber: string | null;
   buyerAddress: string | null;
+  billingType: "CUSTOMER" | "COMPANY";
+  buyerIdType: string | null;
+  buyerIdNumber: string | null;
+  buyerStreet: string | null;
+  buyerBuildingNumber: string | null;
+  buyerDistrict: string | null;
+  buyerCity: string | null;
+  buyerPostalCode: string | null;
+  buyerCountryCode: string | null;
   status: "PENDING_PAYMENT" | "PAID" | "REFUNDED";
   pricingMode: "CATALOG" | "MANUAL";
   discountPercent: number;
+  manualReviewRequired: boolean;
+  reviewStatus: "NONE" | "PENDING" | "INVESTIGATING" | "ACCEPTED";
   invoiceIssued: boolean;
   invoice: { id: string; number: string; issuedBy: string; issuedAt: string } | null;
   payment: { id: string; confirmedBy: string; confirmedByName: string; paidAt: string; netAmount: string;
@@ -54,8 +82,12 @@ export type OrderDetail = {
     categoryCode: string; categoryNameAr: string; kind: "PRODUCT" | "SERVICE";
     nameAr: string; unit: string; catalogUnitGross: string;
     appliedUnitGross: string; quantity: string; note: string | null;
+    itemCount: number; lengthCm: string | null; widthCm: string | null;
+    lineDiscountPercent: number; manualPriceUsed: boolean;
+    selectedOptionIds: string; selectedOptionLabels: string;
     vatRatePercent: number; grossBeforeDiscount: string; discountAmount: string;
     netAmount: string; vatAmount: string; grossAfterDiscount: string;
+    taskId: string | null; taskDisplayNumber: string | null; taskStatus: string | null;
   }[];
   availableActions: { name: string; permitted: boolean; reason: string | null }[];
 };
@@ -93,6 +125,9 @@ export type OrderSummary = {
   invoiceId: string | null; invoiceNumber: string | null; issuedAt: string | null;
   netAmount: string; vatAmount: string; grossTotal: string;
   createdAt: string; updatedAt: string; version: number;
+  manualReviewRequired: boolean;
+  reviewStatus: OrderDetail["reviewStatus"];
+  availableActions: OrderDetail["availableActions"];
 };
 
 export type OrderListFilters = {

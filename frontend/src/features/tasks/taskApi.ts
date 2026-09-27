@@ -2,6 +2,7 @@ import { apiRequest } from "../../shared/api/client.ts";
 import type { CommandSpec } from "../../shared/api/commands.ts";
 import { requirePageResult, type PageResult } from "../../shared/tables/page.ts";
 import type { TaskAttachmentView } from "./attachmentsApi.ts";
+import type { TaskOrderItem } from "./taskFiles.ts";
 
 export type TaskStatus = "CREATED" | "IN_PROGRESS" | "COMPLETED" | "FAILED";
 export type TaskAction = "UPDATE" | "DELETE" | "START" | "COMPLETE" | "FAIL";
@@ -10,11 +11,14 @@ export type TaskSummary = {
   id: string; displayNumber: string; createdBy: string; creatorName: string;
   title: string; status: TaskStatus; assignedTechnicianId: string | null;
   technicianName: string | null; createdAt: string; updatedAt: string;
-  startedAt: string | null; endedAt: string | null; version: number;
+  startedAt: string | null; endedAt: string | null;
+  deliveryHours: number | null; deliveryDeadlineAt: string | null; version: number;
 };
 export type TaskDetail = TaskSummary & {
   description: string | null; conditions: string | null; failureReason: string | null;
+  orderId: string | null; orderNumber: string | null; items: TaskOrderItem[];
   applicationOptions: { code: string; label: string }[];
+  lineOptions: { orderLineId: string; code: string; label: string }[];
   attachments: TaskAttachmentView[]; availableActions: TaskActionHint[];
 };
 export type TaskOutcome = {
@@ -23,7 +27,8 @@ export type TaskOutcome = {
   failureReason?: string | null; version: number;
 };
 export type TaskListFilters = { page: number; size: number; search?: string;
-  status?: TaskStatus; myInProgress?: boolean };
+  status?: TaskStatus | "NOT_COMPLETED"; myInProgress?: boolean;
+  deadlinePriority?: boolean; createdFrom?: string; createdTo?: string };
 
 export function listTasks(filters: TaskListFilters, signal?: AbortSignal): Promise<PageResult<TaskSummary>> {
   const query = new URLSearchParams({ page: String(filters.page), size: String(filters.size),
@@ -31,6 +36,9 @@ export function listTasks(filters: TaskListFilters, signal?: AbortSignal): Promi
   if (filters.search?.trim()) query.set("search", filters.search.trim());
   if (filters.status) query.set("status", filters.status);
   if (filters.myInProgress) query.set("myInProgress", "true");
+  if (filters.deadlinePriority) query.set("deadlinePriority", "true");
+  if (filters.createdFrom) query.set("createdFrom", filters.createdFrom);
+  if (filters.createdTo) query.set("createdTo", filters.createdTo);
   return apiRequest<PageResult<TaskSummary>>(`/api/v1/tasks?${query}`, { signal,
     activity: "background" }).then((page) => requirePageResult(page, filters.page, filters.size));
 }

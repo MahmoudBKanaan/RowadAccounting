@@ -51,6 +51,10 @@ td small { display: block; color: #535b6d; font-size: 7pt; line-height: 1.4; }
 .item-name { font-weight: 700; }
 .item-name small { font-weight: 400; margin-top: 1mm; }
 .final-summary { break-inside: avoid; page-break-inside: avoid; }
+.final-summary.with-qr { display: grid; grid-template-columns: 72mm 1fr; column-gap: 10mm; align-items: start; }
+.with-qr .summary-identity, .with-qr footer { grid-column: 1 / -1; }
+.with-qr .totals { grid-column: 1; grid-row: 2; }
+.with-qr .invoice-qr { grid-column: 2; grid-row: 2; }
 .summary-identity { padding-top: 3mm; color: #29225b; font-weight: 700; font-size: 8pt; }
 .summary-identity span { color: #7d8391; padding-inline: 2mm; }
 .totals { width: 72mm; margin: 5mm 0 0 auto; }
@@ -58,4 +62,7 @@ td small { display: block; color: #535b6d; font-size: 7pt; line-height: 1.4; }
 .totals b { white-space: nowrap; }
 .totals .grand { color: #29225b; font-size: 11pt; font-weight: 700; border-top: 1px solid #29225b; border-bottom: 2px solid #29225b; padding: 2mm 0; }
 footer { margin-top: 7mm; padding-top: 3mm; border-top: 1px solid #b9bbce; font-size: 8pt; color: #30384a; break-inside: avoid; }
+.invoice-qr { margin-top: 4mm; width: 60mm; text-align: center; break-inside: avoid; }
+.invoice-qr img { display: block; width: 56mm; height: 56mm; margin: 0 auto; image-rendering: pixelated; }
+.invoice-qr span { font-size: 7pt; color: #4c5363; }
 @media print { body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }

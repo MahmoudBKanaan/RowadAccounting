@@ -25,7 +25,8 @@ username
   Required; 3-64 code points after normalization.
   Normalize: trim Unicode whitespace; Arabic/Persian digits to ASCII; NFKC;
   lowercase using Locale.ROOT.
-  Allowed: Unicode letters/digits plus dot, underscore and hyphen.
+  Allowed: Unicode letters/digits plus dot, underscore and hyphen; one @ is
+  allowed in an email-shaped username with a dotted domain.
   First/last: letter or digit. Internal whitespace and format/control characters
   are rejected. normalized_username is unique.
 
@@ -35,11 +36,11 @@ displayName
 ORDER AND BUYER FIELDS
 ----------------------
 customerName
-  Optional; if present, 1-200 code points after trimming.
+  Required for order creation and draft updates; 1-200 code points after trimming.
 
 customerPhone
-  KB rule unchanged: optional; normalize supported digit shapes to ASCII; when
-  present it must match ^05[0-9]{8}$ exactly.
+  Required for order creation and draft updates; normalize supported digit
+  shapes to ASCII and match ^05[0-9]{8}$ exactly. Owner amendment 00.04.
 
 buyerVatNumber
   Optional; if present, 1-30 characters after digit normalization and trimming.

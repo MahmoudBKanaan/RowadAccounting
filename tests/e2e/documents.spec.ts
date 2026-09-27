@@ -25,7 +25,7 @@ test("issued invoice reads never create payment or receipt and document URLs rem
       const create = await fetch("/api/v1/orders", { method: "POST", credentials: "same-origin",
         headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token,
           "Idempotency-Key": crypto.randomUUID() },
-        body: JSON.stringify({ customerName: "اختبار مستندات", pricingMode: "CATALOG",
+        body: JSON.stringify({ customerName: "اختبار مستندات", customerPhone: "0512345678", pricingMode: "CATALOG",
           discountPercent: 0, items: [{ catalogItemId: "00000000-0000-4000-8700-000000000001",
             catalogVersion: 0, quantity: "1.000" }] }) });
       const order = await create.json();
@@ -60,7 +60,9 @@ test("issued invoice reads never create payment or receipt and document URLs rem
     expect(foreignStatus).toBe(403);
 
     await ownerPage.goto(`${service.origin}/orders/${orderId}`);
-    await expect(ownerPage.getByRole("link", { name: "طباعة سند القبض" }))
+    await expect(ownerPage.getByRole("link", { name: "طباعة عرض السعر" }))
+      .toHaveAttribute("href", `/api/v1/orders/${orderId}/quotation/pdf`);
+    await expect(ownerPage.getByRole("link", { name: "طباعة الفاتورة الضريبية" }))
       .toHaveCount(0);
     const after = await ownerPage.evaluate(async (id) =>
       (await fetch(`/api/v1/orders/${id}`, { credentials: "same-origin" })).json(), orderId);

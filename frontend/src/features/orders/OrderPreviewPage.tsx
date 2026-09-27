@@ -19,7 +19,7 @@ export function OrderPreviewPage() {
   const [itemId, setItemId] = useState("");
   const [quantity, setQuantity] = useState("1.000");
   const [mode, setMode] = useState<"CATALOG" | "MANUAL">("CATALOG");
-  const [discount, setDiscount] = useState<0 | 5 | 10 | 20>(0);
+  const [discount, setDiscount] = useState<0 | 5 | 10>(0);
   const [manualPrice, setManualPrice] = useState("");
   const selected = catalog.data?.items.find((item) => item.id === itemId);
   const quantityError = validateDecimalText(quantity, 3);
@@ -54,8 +54,8 @@ export function OrderPreviewPage() {
         setDiscount(0); setManualPrice("");
       }} />
       {mode === "CATALOG" ? <SelectField label="الخصم" value={String(discount)}
-        options={[0, 5, 10, 20].map((value) => ({ value: String(value), label: `${value}٪` }))}
-        onChange={(value) => setDiscount(Number(value) as 0 | 5 | 10 | 20)} />
+        options={[0, 5, 10].map((value) => ({ value: String(value), label: `${value}٪` }))}
+        onChange={(value) => setDiscount(Number(value) as 0 | 5 | 10)} />
         : <DecimalField label="سعر الوحدة اليدوي الشامل للضريبة (ر.س)"
           value={manualPrice} scale={2} error={manualError} onChange={setManualPrice} />}
       {selected && <p>سعر الكتالوج المرجعي: {selected.grossPrice} ر.س — نسخة {selected.version}</p>}

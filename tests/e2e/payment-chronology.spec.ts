@@ -21,7 +21,7 @@ async function create(page: Page, token: string, customerName: string) {
     const response = await fetch("/api/v1/orders", { method: "POST",
       credentials: "same-origin", headers: { "Content-Type": "application/json",
         "X-CSRF-TOKEN": csrfToken, "Idempotency-Key": crypto.randomUUID() },
-      body: JSON.stringify({ customerName: name, pricingMode: "CATALOG", discountPercent: 0,
+      body: JSON.stringify({ customerName: name, customerPhone: "0512345678", pricingMode: "CATALOG", discountPercent: 0,
         items: [{ catalogItemId: "00000000-0000-4000-8700-000000000001",
           catalogVersion: 0, quantity: "1.000" }] }) });
     return { status: response.status, body: await response.json() };

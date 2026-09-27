@@ -9,7 +9,7 @@ import { getDocumentRenderStatus, retryDocumentRender } from "./ordersApi";
 export function DocumentRenderStatus({ kind, documentId, writable }:
   { kind: "invoices" | "receipts"; documentId: string; writable: boolean }) {
   const invoice = kind === "invoices";
-  const label = invoice ? "الفاتورة" : "سند القبض";
+  const label = invoice ? "الفاتورة" : "الفاتورة الضريبية";
   const status = useQuery({ queryKey: ["document-render", kind, documentId],
     queryFn: ({ signal }) => getDocumentRenderStatus(kind, documentId, signal),
     retry: false,
@@ -32,26 +32,35 @@ export function DocumentRenderStatus({ kind, documentId, writable }:
     } finally { setBusy(false); }
   }
 
-  if (status.isPending) return <p role="status">جارٍ التحقق من تجهيز ملف {label}…</p>;
-  if (status.isError) return <p role="alert">
-    تعذر عرض حالة ملف {label}. <button type="button"
-      onClick={() => { void status.refetch(); }}>تحديث الحالة</button>
-  </p>;
-
   const current = status.data;
-  return <section aria-label={`حالة ملف ${label}`} aria-live="polite">
-    {current.renderState === "READY" && <p>ملف {label} جاهز للطباعة.</p>}
-    {current.renderState === "READY" && <PdfView kind={kind} documentId={documentId} />}
-    {current.renderState === "PENDING" && <p>جارٍ تجهيز ملف {label}.</p>}
-    {current.renderState === "FAILED" && <p role="alert">{current.message} فشل تجهيز ملف الطباعة لا يلغي إصدار المستند أو تأكيد السداد المسجل. تحقق من حالة الطلب قبل أي إجراء جديد.</p>}
-    {current.jobState === "RETRY" && current.nextAttemptAt && <p>
-      ستجري إعادة المحاولة تلقائياً بعد {formatRiyadhDateTime(current.nextAttemptAt)}.
-    </p>}
-    {current.canRetry && <button type="button" disabled={!writable || busy}
-      onClick={() => { void retry(); }}>
-      {busy ? "جارٍ طلب إعادة التجهيز…" : `إعادة تجهيز ملف ${label}`}
-    </button>}
-    {retryError && <p role="alert">{retryError}</p>}
-    <button type="button" onClick={() => { void status.refetch(); }}>تحديث حالة الملف</button>
+  return <section className="order-detail__document" aria-label={`حالة ملف ${label}`} aria-live="polite">
+    <div className="order-detail__action-heading">
+      <span className="order-detail__action-icon order-detail__action-icon--green" aria-hidden="true">▣</span>
+      <div><h2>ملف {label}</h2><p>حالة التجهيز والطباعة</p></div>
+    </div>
+    {status.isPending ? <p role="status">جارٍ التحقق من تجهيز ملف {label}…</p>
+      : status.isError ? <>
+          <p role="alert">تعذر عرض حالة ملف {label}.</p>
+          <div className="order-detail__document-actions">
+            <button type="button" onClick={() => { void status.refetch(); }}>تحديث الحالة</button>
+          </div>
+        </>
+        : current && <>
+          {current.renderState === "READY" && <p>ملف {label} جاهز للطباعة.</p>}
+          {current.renderState === "PENDING" && <p>جارٍ تجهيز ملف {label}.</p>}
+          {current.renderState === "FAILED" && <p role="alert">{current.message} فشل تجهيز ملف الطباعة لا يلغي إصدار المستند أو تأكيد السداد المسجل. تحقق من حالة الطلب قبل أي إجراء جديد.</p>}
+          {current.jobState === "RETRY" && current.nextAttemptAt && <p>
+            ستجري إعادة المحاولة تلقائياً بعد {formatRiyadhDateTime(current.nextAttemptAt)}.
+          </p>}
+          {retryError && <p role="alert">{retryError}</p>}
+          <div className="order-detail__document-actions">
+            {current.renderState === "READY" && <PdfView kind={kind} documentId={documentId} />}
+            {current.canRetry && <button type="button" disabled={!writable || busy}
+              onClick={() => { void retry(); }}>
+              {busy ? "جارٍ طلب إعادة التجهيز…" : `إعادة تجهيز ملف ${label}`}
+            </button>}
+            <button type="button" onClick={() => { void status.refetch(); }}>تحديث حالة الملف</button>
+          </div>
+        </>}
   </section>;
 }

@@ -250,6 +250,11 @@ $required = @(
     'deployment/scripts/scheduled-backup.ps1',
     'deployment/scripts/scheduled-restore-drill.ps1',
     'deployment/scripts/Register-BackupSchedule.ps1',
+    'deployment/scripts/Measure-BackupDisk.ps1',
+    'deployment/scripts/Backup-SnapshotHealth.ps1',
+    'deployment/scripts/Verify-BackupSnapshot.ps1',
+    'deployment/scripts/Process-BackupCommand.ps1',
+    'deployment/scripts/Backup-CommandContract.ps1',
     'deployment/scripts/common.ps1',
     'deployment/scripts/New-ProductionTls.ps1',
     'deployment/scripts/Set-ProductionFirewall.ps1',
@@ -277,6 +282,7 @@ $finalFiles = @('deployment/scripts/start.ps1','deployment/scripts/backup.ps1',
     'docs/evidence/19.01-package-verification.txt')
 $sounds = @(Get-ChildItem -LiteralPath (Join-Path $repo 'frontend/public/assets/sounds') -File |
     Where-Object Extension -in '.mp3','.wav','.ogg')
+$requiredSoundNames = @('task-new.wav', 'task-completed.wav', 'task-failed.wav')
 if ($Mode -eq 'Final') {
     $required += $finalFiles
     $required += @($sounds | ForEach-Object { Get-Relative $repo $_.FullName })
@@ -293,8 +299,24 @@ if (-not (Test-Path -LiteralPath $backupPath -PathType Leaf) -or
     (Get-Content -LiteralPath $backupPath -Raw) -match 'Production backup is not enabled') {
     $missingFinal.Add('deployment/scripts/backup.ps1 (production implementation)')
 }
-if ($sounds.Count -eq 0) {
-    $missingFinal.Add('approved local notification sound assets')
+foreach ($soundName in $requiredSoundNames) {
+    $soundPath = Join-Path $repo "frontend/public/assets/sounds/$soundName"
+    if (-not (Test-Path -LiteralPath $soundPath -PathType Leaf) -or
+        (Get-Item -LiteralPath $soundPath).Length -le 44) {
+        $missingFinal.Add("approved local notification sound asset: $soundName")
+        continue
+    }
+    $stream = [IO.File]::OpenRead($soundPath)
+    try {
+        $header = [byte[]]::new(12)
+        if ($stream.Read($header, 0, $header.Length) -ne $header.Length -or
+            [Text.Encoding]::ASCII.GetString($header, 0, 4) -ne 'RIFF' -or
+            [Text.Encoding]::ASCII.GetString($header, 8, 4) -ne 'WAVE') {
+            $missingFinal.Add("invalid local WAV notification sound: $soundName")
+        }
+    } finally {
+        $stream.Dispose()
+    }
 }
 if ($Mode -eq 'Final' -and $missingFinal.Count -ne 0) {
     throw ('Final release requirements missing: ' + ($missingFinal -join '; '))

@@ -19,6 +19,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Backup-Preflight.ps1')
 . (Join-Path $PSScriptRoot 'Backup-DumpStage.ps1')
 . (Join-Path $PSScriptRoot 'Backup-ResticStage.ps1')
+. (Join-Path $PSScriptRoot 'Backup-SnapshotHealth.ps1')
 . (Join-Path $PSScriptRoot 'Backup-LeaseSafety.ps1')
 $captureMode = $DumpOnly -or $RecoverySetOnly -or $SnapshotOnce
 if ($PreflightOnly -or $DisposablePreflightProbe -or
@@ -270,6 +271,11 @@ try {
                 $snapshotResult = Invoke-RowadResticStage -Generation $generation `
                     -GenerationDirectory $generationDirectory -RepositoryPath $runConfig.repositoryPath `
                     -ImageReference $maintenanceImage[0].pinnedReference -Run $script:rowadRun
+                [void](Invoke-RowadSnapshotHealth -SnapshotId $snapshotResult.snapshotId `
+                    -Generation $generation -RepositoryPath $runConfig.repositoryPath `
+                    -ImageReference $maintenanceImage[0].pinnedReference -Run $script:rowadRun)
+                Write-RowadRunState -Run $script:rowadRun -State RUNNING `
+                    -Step candidate-restored-and-hashed
             }
         }
     } else {
@@ -371,7 +377,8 @@ try {
             Write-RowadBackupSuccess -Root 'C:\RowadData' -Previous $priorStatus `
                 -AttemptAtUtc $attemptAt -CompletedAtUtc ([DateTimeOffset]::UtcNow.ToString('o')) `
                 -CutoffAtUtc $snapshotResult.sourceCutoffUtc `
-                -GenerationId $generation -SnapshotId $snapshotResult.snapshotId
+                -GenerationId $generation -SnapshotId $snapshotResult.snapshotId `
+                -HealthEvidencePath (Join-Path $script:rowadRun.RunDirectory 'snapshot-health.json')
         } catch {
             $originalFailure = $_
             try { Write-RowadBackupAttempt -Root 'C:\RowadData' -Previous $priorStatus `

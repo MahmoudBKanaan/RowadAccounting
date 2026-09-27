@@ -23,7 +23,9 @@ test("catalog requests carry server filters, exact decimal strings and entity ve
     return Response.json(item);
   };
   try {
-    assert.equal((await listCatalogItems(0, 25, "طباعة", "inactive")).totalElements, 1);
+    const listed = await listCatalogItems(0, 25, "طباعة", "inactive");
+    assert.equal(listed.totalElements, 1);
+    assert.deepEqual(listed.items[0].options, []);
     assert.equal((await listCatalogCategories())[0].nameAr, "الطباعة");
     const input = { nameAr: "طباعة", categoryId: "test-category", kind: "PRODUCT",
       unit: "قطعة", grossPrice: "12.50", active: true };

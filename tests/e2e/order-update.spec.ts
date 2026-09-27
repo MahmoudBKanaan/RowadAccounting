@@ -24,12 +24,13 @@ test("real HTTPS draft update needs creator, CSRF and current version", async ({
       const created = await fetch("/api/v1/orders", { method: "POST",
         credentials: "same-origin", headers: { "Content-Type": "application/json",
           "X-CSRF-TOKEN": token, "Idempotency-Key": crypto.randomUUID() },
-        body: JSON.stringify({ pricingMode: "CATALOG", discountPercent: 0,
+        body: JSON.stringify({ customerName: "عميل أصلي", customerPhone: "0512345678",
+          pricingMode: "CATALOG", discountPercent: 0,
           items: [{ catalogItemId: "00000000-0000-4000-8700-000000000001",
             catalogVersion: 0, quantity: "1.000" }] }) });
       const order = await created.json();
       const detail = await (await fetch(`/api/v1/orders/${order.id}`)).json();
-      const body = { customerName: "عميل معدل", pricingMode: "CATALOG",
+      const body = { customerName: "عميل معدل", customerPhone: "0512345678", pricingMode: "CATALOG",
         discountPercent: 0, items: [{ savedLineId: detail.lines[0].id,
           catalogItemId: detail.lines[0].catalogItemId, quantity: "2.000",
           note: "ملاحظة جديدة", refreshCatalog: false }] };
@@ -68,7 +69,8 @@ test("real HTTPS draft update needs creator, CSRF and current version", async ({
       return (await fetch(`/api/v1/orders/${id}`, { method: "PUT",
         credentials: "same-origin", headers: { "Content-Type": "application/json",
           "X-CSRF-TOKEN": token, "If-Match": '"1"' },
-        body: JSON.stringify({ pricingMode: "CATALOG", discountPercent: 0,
+        body: JSON.stringify({ customerName: "تعديل مدير مرفوض", customerPhone: "0512345678",
+          pricingMode: "CATALOG", discountPercent: 0,
           items: [{ savedLineId: lineId, catalogItemId, quantity: "1.000",
             refreshCatalog: false }] }) })).status;
     }, { id: result.id, lineId: result.lineId, catalogItemId: result.catalogItemId });

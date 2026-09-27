@@ -7,7 +7,7 @@ import type { OrderDetail } from "./ordersApi";
 type ConfirmedPayment = { id: string; orderId: string; receiptId: string;
   receiptNumber: string; grossAmount: string; orderVersion: number };
 
-/** The server supplies the amount and creates the receipt in the payment transaction. */
+/** The server supplies the amount and retains a payment-time print document. */
 export function PaymentActions({ order, writable, onRefresh }: {
   order: OrderDetail; writable: boolean; onRefresh: () => Promise<void>;
 }) {
@@ -29,7 +29,11 @@ export function PaymentActions({ order, writable, onRefresh }: {
     } finally { setBusy(false); }
   }
 
-  return <section aria-label="تأكيد السداد" className="order-actions__payment">
+  return <section id="order-payment-action" aria-label="تأكيد السداد" className="order-actions__payment">
+    <div className="order-detail__action-heading">
+      <span className="order-detail__action-icon order-detail__action-icon--green" aria-hidden="true">✓</span>
+      <div><h2>تأكيد السداد</h2><p>تسجيل المبلغ المستلم وتجهيز الفاتورة الضريبية</p></div>
+    </div>
     {order.status === "PENDING_PAYMENT" && state.kind !== "uncertain"
       && state.kind !== "confirmed" && <button type="button" disabled={!writable || busy
         || state.kind === "conflict" || state.kind === "rejected"}
@@ -52,7 +56,7 @@ export function PaymentActions({ order, writable, onRefresh }: {
       <p>طلب رقم <OrderNumber value={order.number} />. المبلغ الكامل المحفوظ في الخادم:
         {" "}<strong><SarAmount value={order.grossTotal} /></strong>.</p>
       <p>يسجل هذا الإجراء سداداً كاملاً تم استلامه خارج النظام؛ لا ينقل النظام أموالاً.
-        سيُنشأ سند قبض لهذا المبلغ، ولا يمكن إلغاء تأكيد السداد من هذه الشاشة.</p>
+        سيُجهز ملف الفاتورة الضريبية لهذا المبلغ، ولا يمكن إلغاء تأكيد السداد من هذه الشاشة.</p>
     </ConfirmationDialog>}
   </section>;
 }

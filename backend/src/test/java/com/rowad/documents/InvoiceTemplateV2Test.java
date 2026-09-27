@@ -61,6 +61,40 @@ class InvoiceTemplateV2Test {
         assertTrue(InvoiceTemplateV2.lowInkCss().contains("owner-approved monochrome"));
     }
 
+    @Test void anonymousCustomerInvoiceOmitsEmptyBuyerRows() throws Exception {
+        OrderDocumentInput saved = fixtureOrder(1);
+        OrderDocumentInput anonymous = new OrderDocumentInput(saved.orderId(),
+                saved.orderNumber(), saved.creatorDisplayName(), saved.createdAt(),
+                null, null, null, null, saved.lines(), saved.totalBeforeDiscount(),
+                saved.discountAmount(), saved.netAmount(), saved.vatAmount(),
+                saved.grossTotal());
+        LogoSnapshotInput logo = syntheticTestLogo();
+        CompanySnapshotInput company = new CompanySnapshotInput("شركة رواد للطباعة",
+                "1009047542", "312329387200003", "الرياض", null, null, null,
+                "SAR", "Asia/Riyadh", logo.id(), logo.version(), 1);
+        String html = InvoiceTemplateV2.render(company, anonymous, logo,
+                "I-00000043", ISSUE, "أمين الاختبار");
+        assertTrue(html.contains("<b>نوع المشتري</b><span>عميل"));
+        assertFalse(html.contains("<b>الاسم</b>"));
+        assertFalse(html.contains("<b>الجوال</b>"));
+        assertFalse(html.contains("<b>الرقم الضريبي</b>"));
+    }
+
+    @Test void quotationUsesSavedOrderNumberAndNeverMentionsPaymentStatus() throws Exception {
+        LogoSnapshotInput logo = syntheticTestLogo();
+        CompanySnapshotInput company = new CompanySnapshotInput("شركة رواد للطباعة",
+                "1009047542", "312329387200003", "الرياض", null, null, null,
+                "SAR", "Asia/Riyadh", logo.id(), logo.version(), 1);
+        String html = InvoiceTemplateV2.renderQuotation(company, fixtureOrder(2), logo);
+        assertTrue(html.contains("<h1>عرض سعر</h1>"));
+        assertTrue(html.contains("Q-00000042"));
+        assertTrue(html.contains("عرض سعر غير ضريبي"));
+        assertEquals(2, html.split("<tr><td class=\"item-name\">", -1).length - 1);
+        assertFalse(html.contains("<h1>فاتورة</h1>"));
+        assertFalse(html.contains("حالة السداد"));
+        assertFalse(html.contains("مدفوع"));
+    }
+
     static OrderDocumentInput fixtureOrder(int count) {
         var gross = money("115.00");
         var zero = money("0.00");

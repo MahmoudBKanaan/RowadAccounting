@@ -134,7 +134,8 @@ class PaymentIntegrationTests {
         assertEquals("115.00", json.readTree(snapshot).get("paidGross").asText());
         String html = jdbc.queryForObject("SELECT snapshot_html FROM receipt WHERE id=?",
                 String.class, receiptId);
-        assertTrue(html.contains("تم تسجيل تأكيد السداد في النظام."));
+        assertTrue(html.contains("<h1>فاتورة ضريبية مبسطة</h1>"));
+        assertTrue(html.contains("data:image/png;base64,"));
     }
 
     @Test void paymentAfterInvoiceFreezesThatInvoiceReferenceInReceipt() {
@@ -174,12 +175,13 @@ class PaymentIntegrationTests {
         assertNull(jdbc.queryForObject("SELECT invoice_id FROM receipt WHERE id=?",
                 UUID.class, receiptId));
 
-        UUID laterInvoice = invoices.issue(orderId,
-                "invoice-after-payment-" + UUID.randomUUID()).resourceId();
+        BusinessRuleException rejected = assertThrows(BusinessRuleException.class,
+                () -> invoices.issue(orderId, "invoice-after-payment-" + UUID.randomUUID()));
+        assertEquals("INVOICE_ORDER_STATE", rejected.code());
 
         assertEquals("PAID", jdbc.queryForObject(
                 "SELECT status FROM sales_order WHERE id=?", String.class, orderId));
-        assertEquals(laterInvoice, jdbc.queryForObject(
+        assertNull(jdbc.queryForObject(
                 "SELECT invoice_id FROM sales_order WHERE id=?", UUID.class, orderId));
         assertNull(jdbc.queryForObject("SELECT invoice_id FROM receipt WHERE id=?",
                 UUID.class, receiptId));
@@ -189,15 +191,15 @@ class PaymentIntegrationTests {
         assertTrue(retained.get("invoiceIdAtPayment").isNull());
         assertTrue(retained.get("invoiceNumberAtPayment").isNull());
         assertThrows(DataAccessException.class, () -> jdbc.update(
-                "UPDATE receipt SET invoice_id=? WHERE id=?", laterInvoice, receiptId));
+                "UPDATE receipt SET invoice_id=? WHERE id=?", UUID.randomUUID(), receiptId));
 
         OrderQueryService.Detail detail = queries.detail(orderId);
         assertEquals("PAID", detail.status());
-        assertEquals(laterInvoice, detail.invoice().id());
+        assertNull(detail.invoice());
         assertEquals(receiptId, detail.payment().receiptId());
         assertNull(jdbc.queryForObject("SELECT invoice_id FROM receipt WHERE id=?",
                 UUID.class, receiptId));
-        assertEquals(2L, detail.version());
+        assertEquals(1L, detail.version());
     }
 
     @Test void grantAndPendingStateAreRecheckedWithoutDuplicateEffects() {
@@ -271,7 +273,7 @@ class PaymentIntegrationTests {
 
     private UUID newOrder() {
         actor(creator);
-        return orders.create(new OrderCreateRequestDto(null, null, null, null,
+        return orders.create(new OrderCreateRequestDto("عميل دفع", "0512345678", null, null,
                 "CATALOG", 0, List.of(new OrderItemRequestDto(item, 0L,
                 new QuantityAmount(new BigDecimal("1.000")), null, null))),
                 "order-for-payment-" + UUID.randomUUID()).resourceId();

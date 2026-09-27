@@ -73,12 +73,15 @@ export function navigationFor(me: Me): NavItem[] {
     items.push({ key: "orders", label: hasGrant(me, "orders.read.all") ? ar.navigation.orders : ar.navigation.myOrders,
       to: readable ? "/orders" : "/orders/new", available: true });
   }
+  if (me.protectedManager && hasAnyGrant(me.permissions, routeGrants.orderReviews)) {
+    items.push({ key: "review", label: ar.navigation.orderReviews,
+      to: "/order-reviews", available: true });
+  }
   if (hasAnyGrant(me.permissions, [...routeGrants.tasksRead, ...routeGrants.tasksCreate])) {
     const readable = hasAnyGrant(me.permissions, routeGrants.tasksRead);
     items.push({ key: "tasks", label: hasGrant(me, "tasks.read.all") ? ar.navigation.tasks : ar.navigation.myTasks,
       to: readable ? "/tasks" : "/tasks/new", available: true });
   }
-  const awaitingDecision = "بانتظار اعتماد قاعدة الصلاحيات";
   if (hasAnyGrant(me.permissions, routeGrants.reports)) items.push({ key: "reports",
     label: ar.navigation.reports, to: "/reports", available: true });
   if (hasAnyGrant(me.permissions, routeGrants.catalog)) items.push({ key: "catalog",

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { ApiError } from "../api/client";
 import { pageCount, type PageResult } from "./page";
 import { PAGE_SIZE_OPTIONS } from "../filters/listFilters";
@@ -64,6 +64,10 @@ export function PaginatedTable<T>({ caption, columns, pageData, page, size, pend
     }
   }, [pageData, pending, error]);
   const rows = !pending && !error ? pageData?.items ?? [] : [];
+  const renderedRows = useMemo(() => rows.map((item) =>
+    <tr key={rowKey(item)}>{columns.map((column) =>
+      <td key={column.key} className={column.className}>{column.render(item)}</td>)}</tr>),
+  [rows, columns, rowKey]);
   return <div className="paginated-table" ref={rootRef} tabIndex={-1} aria-label={caption}>
     <ListFeedback pending={pending} error={error} empty={!rows.length} onRetry={onRetry}
       emptyMessage={emptyMessage} />
@@ -72,8 +76,7 @@ export function PaginatedTable<T>({ caption, columns, pageData, page, size, pend
       <table className={className}><caption className="visually-hidden">{caption}</caption>
         <thead><tr>{columns.map((column) => <th key={column.key} scope="col"
           className={column.className}>{column.heading}</th>)}</tr></thead>
-        <tbody>{rows.map((item) => <tr key={rowKey(item)}>{columns.map((column) =>
-          <td key={column.key} className={column.className}>{column.render(item)}</td>)}</tr>)}</tbody>
+        <tbody>{renderedRows}</tbody>
       </table>
     </div>}
     <Pagination page={page} size={size} totalElements={pageData?.totalElements ?? 0}

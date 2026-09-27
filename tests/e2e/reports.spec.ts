@@ -178,6 +178,7 @@ test("eight live Arabic reports reconcile charts, tables and URL filters over HT
           .toBe(403);
       } finally { await technician.close(); }
       await page.goto(`${service.origin}/reports/order-register?dateBasis=creation`);
+      await page.getByRole("button", { name: "عرض عوامل التصفية" }).click();
       await page.getByLabel("من تاريخ").fill("2099-02-01");
       await page.getByLabel("إلى تاريخ").fill("2099-02-01");
       await page.getByRole("button", { name: "تطبيق عوامل التصفية" }).click();

@@ -8,6 +8,7 @@ import com.rowad.operations.BusinessMutationInterceptor;
 import com.rowad.operations.BusinessRuleException;
 import com.rowad.orders.OrderLineSnapshotService;
 import com.rowad.orders.OrderPolicy;
+import com.rowad.orders.OrderLineConfiguration;
 import com.rowad.orders.PricingMode;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -30,22 +31,32 @@ public class PricingModeResolver {
     private final BusinessMutationInterceptor mutations;
     private final JdbcTemplate jdbc;
     private final OrderPricingService pricing = new OrderPricingService();
+    private final ConfiguredOrderPricing configuredPricing;
 
     public PricingModeResolver(CatalogRepository catalog, OrderLineSnapshotService snapshots,
             AuthorizationPolicy authorization, PolicyCommandGuard commands,
-            BusinessMutationInterceptor mutations, JdbcTemplate jdbc) {
+            BusinessMutationInterceptor mutations, JdbcTemplate jdbc,
+            ConfiguredOrderPricing configuredPricing) {
         this.catalog = catalog;
         this.snapshots = snapshots;
         this.authorization = authorization;
         this.commands = commands;
         this.mutations = mutations;
         this.jdbc = jdbc;
+        this.configuredPricing = configuredPricing;
     }
 
     /** A saved line is never silently refreshed; only refreshCatalog requests current catalog data. */
     public record LineSelection(UUID catalogItemId, UUID savedLineId,
             Long expectedCatalogVersion, BigDecimal quantity, BigDecimal unitPriceGross,
-            boolean refreshCatalog) {}
+            boolean refreshCatalog, OrderLineConfiguration configuration) {
+        public LineSelection(UUID catalogItemId, UUID savedLineId,
+                Long expectedCatalogVersion, BigDecimal quantity, BigDecimal unitPriceGross,
+                boolean refreshCatalog) {
+            this(catalogItemId, savedLineId, expectedCatalogVersion, quantity,
+                    unitPriceGross, refreshCatalog, null);
+        }
+    }
 
     public record CatalogSnapshot(UUID catalogItemId, Long catalogVersion, UUID categoryId,
             String categoryCode, String categoryNameAr, CatalogKind kind, String nameAr,
@@ -81,7 +92,7 @@ public class PricingModeResolver {
                 : new LineSelection(line.catalogItemId(), line.savedLineId(),
                         line.expectedCatalogVersion(), line.quantity(),
                         target == PricingMode.CATALOG ? null : line.unitPriceGross(),
-                        line.refreshCatalog())).toList();
+                        line.refreshCatalog(), line.configuration())).toList();
         return forEligibleEdit(orderId, expectedOrderVersion, target,
                 target == PricingMode.MANUAL ? 0 : catalogDiscountPercent, normalized);
     }
@@ -94,9 +105,17 @@ public class PricingModeResolver {
         }
         if (mode == PricingMode.MANUAL && discountPercent != 0
                 || mode == PricingMode.CATALOG
-                && !List.of(0, 5, 10, 20).contains(discountPercent)) {
+                && !List.of(0, 5, 10).contains(discountPercent)) {
             throw BusinessRuleException.invalidInput("PRICING_DISCOUNT_INVALID",
-                    "لا يجتمع التسعير اليدوي مع الخصم؛ خصم الكتالوج المسموح ٠ أو ٥ أو ١٠ أو ٢٠٪.");
+                    "لا يجتمع التسعير اليدوي مع الخصم؛ خصم الكتالوج المسموح ٠ أو ٥ أو ١٠٪.");
+        }
+        boolean configured = lines.stream().anyMatch(line -> line != null
+                && line.configuration() != null);
+        if (configured && (mode != PricingMode.CATALOG
+                || lines.stream().anyMatch(line -> line == null
+                        || line.configuration() == null || line.unitPriceGross() != null))) {
+            throw BusinessRuleException.invalidInput("CONFIGURED_ORDER_INVALID",
+                    "استخدم مواصفات كل بند في وضع الكتالوج.");
         }
         List<CatalogSnapshot> selected = new ArrayList<>(lines.size());
         List<PricingInput.Line> inputs = new ArrayList<>(lines.size());
@@ -148,8 +167,19 @@ public class PricingModeResolver {
                     snapshot.catalogPriceGross(), line.unitPriceGross(), line.quantity()));
         }
         try {
-            return new Preview(pricing.price(new PricingInput(mode, discountPercent, inputs)),
-                    selected);
+            if (configured) {
+                List<ConfiguredOrderPricing.Selection> configuredLines = new ArrayList<>();
+                for (int index = 0; index < lines.size(); index++) {
+                    var snapshot = selected.get(index);
+                    var line = lines.get(index);
+                    configuredLines.add(new ConfiguredOrderPricing.Selection(
+                            snapshot.catalogItemId(), snapshot.unit(),
+                            snapshot.catalogPriceGross(), line.quantity(),
+                            line.configuration()));
+                }
+                return new Preview(configuredPricing.price(configuredLines, discountPercent), selected);
+            }
+            return new Preview(pricing.price(new PricingInput(mode, discountPercent, inputs)), selected);
         } catch (PricingException failure) {
             throw BusinessRuleException.invalidInput(failure.code(), failure.getMessage());
         }

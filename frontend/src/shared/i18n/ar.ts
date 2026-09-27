@@ -10,6 +10,7 @@ export const ar = {
   navigation: {
     home: "الرئيسية",
     orders: "الطلبات",
+    orderReviews: "مراجعة الطلبات",
     myOrders: "طلباتي",
     tasks: "المهام",
     myTasks: "مهامي",
@@ -36,7 +37,7 @@ export const ar = {
   actions: {
     issueInvoice: "إصدار الفاتورة",
     printInvoice: "طباعة الفاتورة",
-    printReceipt: "طباعة سند القبض",
+    printReceipt: "طباعة الإيصال",
     confirmPayment: "تأكيد السداد",
     confirmRefund: "تأكيد الاسترداد",
     startTask: "بدء التنفيذ",

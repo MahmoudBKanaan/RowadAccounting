@@ -9,12 +9,16 @@ import com.rowad.identity.AuthController;
 import com.rowad.identity.RoleAdminService;
 import com.rowad.identity.UserAdminService;
 import com.rowad.orders.OrderNumber;
+import com.rowad.orders.OrderLineConfiguration;
 import com.rowad.orders.OrderDraftResolver;
 import com.rowad.orders.OrderPreviewRequest;
 import com.rowad.orders.OrderService;
 import com.rowad.orders.OrderQueryService;
+import com.rowad.orders.OrderReviewService;
 import com.rowad.orders.OrderUpdateRequest;
 import com.rowad.operations.BackupStatusManifest;
+import com.rowad.operations.BackupDiskStatusReader;
+import com.rowad.operations.BackupCommandService;
 import com.rowad.operations.ClockMonitor;
 import com.rowad.operations.HostStatusReader;
 import com.rowad.operations.OperationsStatusService;
@@ -27,9 +31,11 @@ import com.rowad.reporting.ReportJobService;
 import com.rowad.tasks.TaskDetailService;
 import com.rowad.tasks.TaskDraftService;
 import com.rowad.tasks.TaskExecutionService;
+import com.rowad.tasks.TaskOrderItemService;
 import com.rowad.tasks.TaskQueryService;
 import com.rowad.tasks.files.TemporaryUploadService;
 import java.lang.reflect.RecordComponent;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -56,10 +62,6 @@ public final class OpenApiCatalog {
         return new Route(method, path, guard, success, response, "implemented");
     }
 
-    private static Route blocked(String method, String path, String guard, int success, String response) {
-        return new Route(method, path, guard, success, response, "blocked-owner-decision");
-    }
-
     public static List<Route> routes() {
         return List.of(
                 implemented("GET", "/auth/csrf", "anonymous", 200, "csrf"),
@@ -67,8 +69,10 @@ public final class OpenApiCatalog {
                 implemented("POST", "/auth/logout", "authenticated; CSRF required", 204, "none"),
                 implemented("GET", "/auth/me", "authenticated", 200, "me"),
                 implemented("POST", "/auth/change-password", "authenticated; CSRF required", 204, "none"),
+                implemented("GET", "/dashboard", "authenticated; current order/task read grants; SQL-scoped", 200, "dashboardView"),
+                implemented("PUT", "/dashboard/preferences", "authenticated; CSRF and If-Match; exactly six allowed distinct metrics", 200, "dashboardView"),
                 implemented("GET", "/catalog/items",
-                        "orders.create, catalog.manage or protected manager; inactive/all blocked under 00.02",
+                        "active: orders.create or catalog.manage; inactive/all: catalog.manage",
                         200, "catalogPage"),
                 implemented("GET", "/catalog/categories",
                         "orders.create, catalog.manage or protected manager; active category names only",
@@ -80,6 +84,9 @@ public final class OpenApiCatalog {
                 implemented("GET", "/orders/{id}", "orders.read.own or orders.read.all; inaccessible ID is 404", 200, "orderDetail"),
                 implemented("PUT", "/orders/{id}", "creator and orders.update.own; pending, unissued, current version", 200, "updatedOrder"),
                 implemented("DELETE", "/orders/{id}", "creator and orders.delete.own; pending, unissued, current version", 204, "none"),
+                implemented("GET", "/order-reviews", "protected SYSTEM_MANAGER membership and orders.review; flagged orders only", 200, "reviewPage"),
+                implemented("GET", "/order-reviews/{id}", "protected SYSTEM_MANAGER membership and orders.review; flagged order only", 200, "reviewDetail"),
+                implemented("POST", "/order-reviews/{id}/decision", "protected SYSTEM_MANAGER membership and orders.review; CSRF and If-Match reviewVersion; ACCEPT or INVESTIGATE", 200, "reviewDetail"),
                 implemented("POST", "/orders/{id}/invoice",
                         "invoices.issue.own or invoices.issue.all; CSRF and Idempotency-Key; one invoice per order",
                         201, "issuedInvoice"),
@@ -89,10 +96,13 @@ public final class OpenApiCatalog {
                 implemented("POST", "/orders/{id}/refund",
                         "protected SYSTEM_MANAGER membership and refunds.confirm; CSRF and Idempotency-Key; optional note only; full original payment",
                         200, "confirmedRefund"),
+                implemented("GET", "/orders/{id}/quotation/pdf",
+                        "documents.print.own or .all; saved pending order only; read-only quotation with no payment state",
+                        200, "pdf"),
                 implemented("GET", "/invoices/{id}/pdf",
                         "documents.print.own or .all; current session and original order creator rechecked; no issuance", 200, "pdf"),
                 implemented("GET", "/receipts/{id}/pdf",
-                        "documents.print.own or .all; current session and original order creator rechecked; no payment", 200, "pdf"),
+                        "documents.print.own or .all; paid tax-invoice preview with current payment status; no payment mutation", 200, "pdf"),
                 implemented("GET", "/invoices/{id}/render",
                         "documents.print.own or .all; SQL-scoped to original order creator", 200, "renderStatus"),
                 implemented("POST", "/invoices/{id}/render-retry",
@@ -103,7 +113,9 @@ public final class OpenApiCatalog {
                         "documents.print.own or .all; CSRF; existing receipt/job only; repeat while queued is no-op", 200, "renderStatus"),
                 implemented("GET", "/tasks", "tasks.read.own or tasks.read.all; SQL-scoped distinct tasks", 200, "taskPage"),
                 implemented("GET", "/tasks/options", "tasks.create or tasks.update.own; current active labels; saved task labels remain snapshotted", 200, "taskOptions"),
-                implemented("POST", "/tasks", "tasks.create; CSRF and Idempotency-Key; STAGED uploads finalized and consumed atomically", 201, "savedTask"),
+                implemented("GET", "/tasks/eligible-orders", "tasks.create; only own non-refunded orders with unclaimed lines", 200, "taskOrderChoices"),
+                implemented("GET", "/tasks/order-items", "tasks.create; only saved lines from own non-refunded order; commercial amount requires order-read grant", 200, "taskOrderItems"),
+                implemented("POST", "/tasks", "tasks.create; one or more unclaimed saved lines from one own order; CSRF and Idempotency-Key; STAGED uploads finalized atomically", 201, "savedTask"),
                 implemented("GET", "/tasks/{id}", "current tasks.read.own/all scope; no storage paths", 200, "taskDetail"),
                 implemented("PUT", "/tasks/{id}", "tasks.update.own; creator, Created and If-Match version; uploads finalized then task rechecked", 200, "savedTask"),
                 implemented("DELETE", "/tasks/{id}", "tasks.delete.own; creator, Created and If-Match version; queued file cleanup", 204, "none"),
@@ -132,17 +144,23 @@ public final class OpenApiCatalog {
                 implemented("POST", "/admin/roles", "SYSTEM_MANAGER and roles.manage", 201, "roleView"),
                 implemented("PUT", "/admin/roles/{id}", "SYSTEM_MANAGER and roles.manage; If-Match", 200, "roleView"),
                 implemented("DELETE", "/admin/roles/{id}", "SYSTEM_MANAGER and roles.manage; If-Match", 204, "none"),
-                implemented("GET", "/admin/permissions", "SYSTEM_MANAGER and roles.manage; 26 implemented keys", 200, "permissionViews"),
-                blocked("POST", "/admin/catalog/items", "00.02 catalog delegation undecided", 201, "object"),
-                blocked("PUT", "/admin/catalog/items/{id}", "00.02 catalog delegation undecided", 200, "object"),
-                blocked("DELETE", "/admin/catalog/items/{id}", "00.02 catalog delegation undecided", 204, "none"),
-                blocked("GET", "/admin/company", "00.02 settings delegation undecided", 200, "companySettings"),
-                blocked("PUT", "/admin/company", "00.02 settings delegation undecided; If-Match", 200, "companySettings"),
-                blocked("POST", "/admin/brand-assets", "00.02 settings delegation undecided; approved PNG checksum and If-Match", 201, "brandAsset"),
-                blocked("GET", "/admin/brand-assets/{id}", "00.02 settings delegation undecided; active image only", 200, "png"),
+                implemented("GET", "/admin/permissions", "SYSTEM_MANAGER and roles.manage; 27 implemented keys", 200, "permissionViews"),
+                implemented("POST", "/admin/catalog/items", "catalog.manage; CSRF", 201, "object"),
+                implemented("PUT", "/admin/catalog/items/{id}", "catalog.manage; CSRF and If-Match", 200, "object"),
+                implemented("DELETE", "/admin/catalog/items/{id}", "catalog.manage; CSRF and If-Match", 204, "none"),
+                implemented("GET", "/admin/company", "settings.manage", 200, "companySettings"),
+                implemented("PUT", "/admin/company", "settings.manage; CSRF and If-Match", 200, "companySettings"),
+                implemented("POST", "/admin/brand-assets", "settings.manage; CSRF, approved PNG checksum and If-Match", 201, "brandAsset"),
+                implemented("GET", "/admin/brand-assets/{id}", "settings.manage; active image only", 200, "png"),
                 implemented("GET", "/admin/operations",
-                        "protected SYSTEM_MANAGER membership and operations.read; read-only sanitized status",
+                        "protected SYSTEM_MANAGER membership and operations.read; sanitized status",
                         200, "operationsStatus"),
+                implemented("POST", "/admin/operations/backup",
+                        "protected SYSTEM_MANAGER membership and operations.read; CSRF; queue one verified backup",
+                        202, "backupCommand"),
+                implemented("POST", "/admin/operations/restore-verify",
+                        "protected SYSTEM_MANAGER membership and operations.read; CSRF; isolated restore verification only",
+                        202, "backupCommand"),
                 implemented("GET", "/system/notices",
                         "authenticated session; no-store sanitized workstation notices; read-only",
                         200, "systemNotice")
@@ -165,6 +183,8 @@ public final class OpenApiCatalog {
         if (type == int.class || type == Integer.class) return map("type", "integer", "format", "int32");
         if (type == long.class || type == Long.class)
             return map("type", "integer", "format", "int64");
+        if (type == BigDecimal.class) return map("type", "string",
+                "description", "قيمة عشرية دقيقة؛ تُرسل كسلسلة نصية.");
         if (type == UUID.class) return map("type", "string", "format", "uuid");
         if (type == Instant.class) return ref("UtcTimestamp");
         if (type == UserAdminService.UserView.class) return ref("UserView");
@@ -173,13 +193,17 @@ public final class OpenApiCatalog {
         if (type == QuantityAmount.class) return ref("QuantityAmount");
         if (type == UtcTimestamp.class) return ref("UtcTimestamp");
         if (type == OrderNumber.class) return ref("OrderNumber");
+        if (type == OrderLineConfiguration.class) return ref("OrderLineConfiguration");
         if (type == OrderQueryService.InvoiceInfo.class) return ref("OrderInvoiceInfo");
         if (type == OrderQueryService.PaymentInfo.class) return ref("OrderPaymentInfo");
         if (type == OrderQueryService.RefundInfo.class) return ref("OrderRefundInfo");
+        if (type == OrderReviewService.Summary.class) return ref("OrderReviewSummary");
         if (type == ClockMonitor.Observation.class) return ref("ClockObservation");
         if (type == HostStatusReader.Status.class) return ref("HostStatus");
         if (type == OperationsStatusService.Disk.class) return ref("OperationsDisk");
         if (type == BackupStatusManifest.Status.class) return ref("BackupStatus");
+        if (type == BackupDiskStatusReader.Status.class) return ref("BackupDiskStatus");
+        if (type == BackupCommandService.Status.class) return ref("BackupCommandStatus");
         if (Map.class.isAssignableFrom(type)) return map("type", "object",
                 "additionalProperties", map("type", "string"));
         if (List.class.isAssignableFrom(type)) return map("type", "array", "items", map("type", "object"));
@@ -199,6 +223,7 @@ public final class OpenApiCatalog {
         return switch (kind) {
             case "csrf" -> map("application/json", map("schema", ref("CsrfResponse")));
             case "me" -> map("application/json", map("schema", ref("MeResponse")));
+            case "dashboardView" -> map("application/json", map("schema", ref("DashboardView")));
             case "userPage" -> map("application/json", map("schema", ref("UserPage")));
             case "catalogPage" -> map("application/json", map("schema", ref("CatalogPage")));
             case "catalogCategories" -> map("application/json", map("schema", map("type", "array",
@@ -214,15 +239,23 @@ public final class OpenApiCatalog {
                     "items", ref("PermissionView"))));
             case "operationsStatus" -> map("application/json",
                     map("schema", ref("OperationsStatus")));
+            case "backupCommand" -> map("application/json",
+                    map("schema", ref("BackupCommandStatus")));
             case "systemNotice" -> map("application/json",
                     map("schema", ref("SystemNotice")));
             case "resetCredential" -> map("application/json", map("schema", ref("ResetCredential")));
             case "order" -> map("application/json", map("schema", ref("OrderSummaryDto")));
             case "orderDetail" -> map("application/json", map("schema", ref("OrderDetail")));
+            case "reviewPage" -> map("application/json", map("schema", ref("OrderReviewPage")));
+            case "reviewDetail" -> map("application/json", map("schema", ref("OrderReviewDetail")));
             case "taskDetail" -> map("application/json", map("schema", ref("TaskDetail")));
             case "taskPage" -> map("application/json", map("schema", ref("TaskPage")));
             case "taskOptions" -> map("application/json", map("schema", map("type", "array",
                     "items", ref("TaskOptionView"))));
+            case "taskOrderChoices" -> map("application/json", map("schema", map("type", "array",
+                    "items", ref("TaskOrderChoice"))));
+            case "taskOrderItems" -> map("application/json", map("schema", map("type", "array",
+                    "items", ref("TaskOrderItem"))));
             case "savedTask" -> map("application/json", map("schema", ref("SavedTask")));
             case "startedTask" -> map("application/json", map("schema", ref("StartedTask")));
             case "terminalTask" -> map("application/json", map("schema", ref("TerminalTask")));
@@ -257,7 +290,7 @@ public final class OpenApiCatalog {
         if (route.response().equals("pdf") && route.state().equals("implemented")) {
             success.put("headers", map("Cache-Control", map("description", "no-store",
                     "schema", map("type", "string")), "Content-Disposition",
-                    map("description", "inline; filename uses the immutable document number",
+                    map("description", "inline; filename uses the order or document number",
                             "schema", map("type", "string"))));
         }
         result.put(Integer.toString(route.success()), success);
@@ -285,6 +318,8 @@ public final class OpenApiCatalog {
 
     private static boolean needsVersion(Route route) {
         return (route.method().equals("POST") && route.path().equals("/admin/brand-assets"))
+                || (route.method().equals("POST") && route.path().equals("/order-reviews/{id}/decision"))
+                || route.path().equals("/dashboard/preferences")
                 || (route.method().equals("PUT") || route.method().equals("DELETE")
                 || route.method().equals("PATCH"))
                 && (route.path().startsWith("/orders/") || route.path().startsWith("/tasks/")
@@ -296,6 +331,8 @@ public final class OpenApiCatalog {
             return "LoginRequest";
         if (route.method().equals("POST") && route.path().equals("/auth/change-password"))
             return "ChangePasswordRequest";
+        if (route.method().equals("PUT") && route.path().equals("/dashboard/preferences"))
+            return "DashboardSelection";
         if (route.method().equals("POST") && route.path().equals("/admin/users"))
             return "CreateUser";
         if (route.method().equals("PATCH") && route.path().equals("/admin/users/{id}"))
@@ -312,6 +349,8 @@ public final class OpenApiCatalog {
             return "CatalogItemRequest";
         if (route.method().equals("POST") && route.path().equals("/orders/preview"))
             return "OrderPreviewRequest";
+        if (route.method().equals("POST") && route.path().equals("/order-reviews/{id}/decision"))
+            return "OrderReviewDecision";
         if (route.method().equals("POST") && route.path().equals("/orders")) {
             return "OrderCreateRequestDto";
         }
@@ -354,6 +393,7 @@ public final class OpenApiCatalog {
                     "required", true, "schema", map("type", "string",
                             "pattern", "^\"(0|[1-9][0-9]{0,18})\"$")));
             if (route.method().equals("GET") && (route.path().equals("/orders")
+                    || route.path().equals("/order-reviews")
                     || route.path().equals("/tasks") || route.path().equals("/catalog/items")
                     || route.path().equals("/reports/{type}")
                     || route.path().equals("/admin/users"))) {
@@ -382,6 +422,11 @@ public final class OpenApiCatalog {
                                 "format", "date-time", "description", name.equals("createdTo")
                                         ? "حد نهاية مستبعد بتوقيت UTC" : "حد بداية مشمول بتوقيت UTC")));
             }
+            if (route.method().equals("GET") && route.path().equals("/order-reviews")) {
+                parameters.add(map("name", "state", "in", "query", "schema", map(
+                        "type", "string", "enum", List.of("OPEN", "PENDING", "INVESTIGATING", "ACCEPTED", "ALL"),
+                        "default", "OPEN")));
+            }
             if (route.method().equals("GET") && route.path().equals("/tasks")) {
                 parameters.add(map("name", "sort", "in", "query", "schema",
                         map("type", "string", "default", "createdAt:desc")));
@@ -389,7 +434,9 @@ public final class OpenApiCatalog {
                         map("type", "string", "maxLength", 200)));
                 parameters.add(map("name", "status", "in", "query", "schema",
                         map("type", "string", "enum", List.of(
-                                "CREATED", "IN_PROGRESS", "COMPLETED", "FAILED"))));
+                                "CREATED", "IN_PROGRESS", "COMPLETED", "FAILED",
+                                "NOT_COMPLETED"), "description",
+                                "NOT_COMPLETED يعرض كل الحالات باستثناء المكتملة")));
                 for (String name : List.of("creatorId", "technicianId")) parameters.add(map(
                         "name", name, "in", "query", "schema",
                         map("type", "string", "format", "uuid")));
@@ -403,16 +450,19 @@ public final class OpenApiCatalog {
                 parameters.add(map("name", "myInProgress", "in", "query", "schema",
                         map("type", "boolean", "default", false,
                                 "description", "مهامي قيد التنفيذ؛ المسندة إلى الحساب الحالي فقط")));
+                parameters.add(map("name", "deadlinePriority", "in", "query", "schema",
+                        map("type", "boolean", "default", false,
+                                "description", "ترتيب المهام حسب أقرب مهلة تسليم أولاً")));
             }
             if (route.method().equals("GET") && route.path().equals("/catalog/items")) {
                 parameters.add(map("name", "search", "in", "query", "schema",
                         map("type", "string", "maxLength", 200)));
                 parameters.add(map("name", "includeInactive", "in", "query", "schema",
                         map("type", "boolean", "default", false,
-                                "description", "محظور حتى اعتماد قاعدة إدارة الكتالوج")));
+                                "description", "يتطلب صلاحية catalog.manage عند إظهار غير النشط")));
                 parameters.add(map("name", "status", "in", "query", "schema",
                         map("type", "string", "enum", List.of("active", "inactive", "all"),
-                                "description", "غير النشط والكل محظوران حتى اعتماد قاعدة إدارة الكتالوج")));
+                                "description", "غير النشط والكل يتطلبان صلاحية catalog.manage")));
             }
             if (route.method().equals("GET") && route.path().equals("/admin/users")) {
                 parameters.add(map("name", "search", "in", "query", "schema",
@@ -464,7 +514,14 @@ public final class OpenApiCatalog {
                         + "ومطالبة قابلة للاسترداد بعد 180 ثانية. إعادة المحاولة الصريحة "
                         + "تعيد جدولة المهمة نفسها ولا تنشئ مستنداً أو رقماً جديداً.");
             }
-            if (route.path().endsWith("/pdf") && route.state().equals("implemented")) {
+            if (route.path().equals("/orders/{id}/quotation/pdf")) {
+                operation.put("description", "عرض سعر PDF من بيانات الطلب المحفوظ غير المسدد. "
+                        + "لا يعرض حالة السداد ولا يصدر فاتورة أو يغير الطلب. يتأكد من بقاء "
+                        + "الطلب غير مسدد وبنفس النسخة بعد تجهيز الملف.");
+            } else if (route.path().equals("/receipts/{id}/pdf")) {
+                operation.put("description", "نسخة PDF لفاتورة ضريبية داخلية بعد تأكيد السداد، "
+                        + "مع حالة السداد الحالية عند كل طباعة. لا يوجد ربط أو تخليص من منصة فاتورة.");
+            } else if (route.path().endsWith("/pdf") && route.state().equals("implemented")) {
                 operation.put("description", "قراءة فقط لملف PDF المحفوظ. لا إصدار أو سداد أو "
                         + "تخصيص رقم. غير الموجود أو غير المصرح به يعيد 404؛ "
                         + "الملف قيد التجهيز يعيد 409 DOCUMENT_PDF_PENDING؛ فشل التجهيز "
@@ -521,6 +578,8 @@ public final class OpenApiCatalog {
         schemas.put("HostStatus", recordSchema(HostStatusReader.Status.class));
         schemas.put("OperationsDisk", recordSchema(OperationsStatusService.Disk.class));
         schemas.put("BackupStatus", recordSchema(BackupStatusManifest.Status.class));
+        schemas.put("BackupDiskStatus", recordSchema(BackupDiskStatusReader.Status.class));
+        schemas.put("BackupCommandStatus", recordSchema(BackupCommandService.Status.class));
         schemas.put("OperationsStatus", recordSchema(OperationsStatusService.Status.class));
         schemas.put("SystemNotice", recordSchema(SystemNoticeController.Notice.class));
         Map<String, Object> catalogItem = recordSchema(CatalogService.ItemView.class);
@@ -589,6 +648,21 @@ public final class OpenApiCatalog {
                         "expiresAt", ref("UtcTimestamp"))));
         schemas.put("MoneyAmount", map("type", "string", "pattern", "^(0|[1-9][0-9]*)\\.[0-9]{2}$",
                 "example", "207.00"));
+        schemas.put("DashboardMetric", map("type", "object", "additionalProperties", false,
+                "required", List.of("key", "label", "description", "unit", "scope", "value"),
+                "properties", map("key", map("type", "string"), "label", map("type", "string"),
+                        "description", map("type", "string"), "unit", map("type", "string",
+                                "enum", List.of("COUNT", "SAR")), "scope", map("type", "string",
+                                "enum", List.of("OWN", "ALL")), "value", map("type", "string"))));
+        schemas.put("DashboardView", map("type", "object", "additionalProperties", false,
+                "required", List.of("availableMetrics", "selectedKeys", "preferencesVersion"),
+                "properties", map("availableMetrics", map("type", "array", "items", ref("DashboardMetric")),
+                        "selectedKeys", map("type", "array", "items", map("type", "string")),
+                        "preferencesVersion", map("type", "integer", "format", "int64"))));
+        schemas.put("DashboardSelection", map("type", "object", "additionalProperties", false,
+                "required", List.of("metricKeys"), "properties", map("metricKeys", map("type", "array",
+                        "minItems", 6, "maxItems", 6, "uniqueItems", true,
+                        "items", map("type", "string")))));
         schemas.put("QuantityAmount", map("type", "string", "pattern", "^(0|[1-9][0-9]*)\\.[0-9]{3}$",
                 "description", "أكبر من الصفر وحتى 100000.000", "example", "2.000"));
         schemas.put("OrderNumber", map("type", "string", "pattern", "^[0-9]{8}$", "example", "00000000"));
@@ -601,6 +675,8 @@ public final class OpenApiCatalog {
         listFields.put("invoiceId", map("type", List.of("string", "null"), "format", "uuid"));
         listFields.put("invoiceNumber", map("type", List.of("string", "null")));
         listFields.put("issuedAt", map("anyOf", List.of(ref("UtcTimestamp"), map("type", "null"))));
+        listFields.put("availableActions", map("type", "array",
+                "items", ref("OrderActionHint")));
         schemas.put("OrderListItem", orderListItem);
         Map<String, Object> orderDetail = recordSchema(OrderQueryService.Detail.class);
         @SuppressWarnings("unchecked") Map<String, Object> detailFields =
@@ -613,10 +689,39 @@ public final class OpenApiCatalog {
                     map("type", "null"))));
         }
         schemas.put("OrderDetail", orderDetail);
+        Map<String, Object> reviewSummary = recordSchema(OrderReviewService.Summary.class);
+        @SuppressWarnings("unchecked") Map<String, Object> reviewSummaryFields =
+                (Map<String, Object>) reviewSummary.get("properties");
+        reviewSummaryFields.put("reviewVersion", map("type", "integer", "format", "int64",
+                "description", "Increments on commercial order edits and review decisions; unaffected by payment, invoice, or refund updates."));
+        schemas.put("OrderReviewSummary", reviewSummary);
+        schemas.put("OrderReviewManualLine", recordSchema(OrderReviewService.ManualLine.class));
+        schemas.put("OrderReviewHistory", recordSchema(OrderReviewService.History.class));
+        Map<String, Object> reviewDetail = recordSchema(OrderReviewService.Detail.class);
+        @SuppressWarnings("unchecked") Map<String, Object> reviewDetailFields =
+                (Map<String, Object>) reviewDetail.get("properties");
+        reviewDetailFields.put("order", ref("OrderReviewSummary"));
+        reviewDetailFields.put("manualLines", map("type", "array", "items", ref("OrderReviewManualLine")));
+        reviewDetailFields.put("history", map("type", "array", "items", ref("OrderReviewHistory")));
+        schemas.put("OrderReviewDetail", reviewDetail);
+        schemas.put("OrderReviewDecision", map("type", "object", "additionalProperties", false,
+                "required", List.of("action"), "properties", map(
+                        "action", map("type", "string", "enum", List.of("ACCEPT", "INVESTIGATE")),
+                        "note", map("type", List.of("string", "null"), "maxLength", 2000,
+                                "description", "Required for INVESTIGATE"))));
+        Map<String, Object> reviewPage = recordSchema(ApiPage.class);
+        @SuppressWarnings("unchecked") Map<String, Object> reviewPageFields =
+                (Map<String, Object>) reviewPage.get("properties");
+        reviewPageFields.put("items", map("type", "array", "items", ref("OrderReviewSummary")));
+        schemas.put("OrderReviewPage", reviewPage);
         Map<String, Object> savedLine = recordSchema(OrderQueryService.SavedLine.class);
         @SuppressWarnings("unchecked") Map<String, Object> lineFields =
                 (Map<String, Object>) savedLine.get("properties");
         lineFields.put("catalogVersion", map("type", List.of("integer", "null"), "format", "int64"));
+        lineFields.put("lengthCm", map("type", List.of("string", "null"), "description",
+                "الطول المحفوظ بالسنتيمتر (cm)، حتى ثلاث منازل عشرية."));
+        lineFields.put("widthCm", map("type", List.of("string", "null"), "description",
+                "العرض المحفوظ بالسنتيمتر (cm)، حتى ثلاث منازل عشرية."));
         schemas.put("OrderSavedLine", savedLine);
         schemas.put("OrderInvoiceInfo", recordSchema(OrderQueryService.InvoiceInfo.class));
         Map<String, Object> paymentInfo = recordSchema(OrderQueryService.PaymentInfo.class);
@@ -627,16 +732,41 @@ public final class OpenApiCatalog {
         schemas.put("OrderPaymentInfo", paymentInfo);
         schemas.put("OrderRefundInfo", recordSchema(OrderQueryService.RefundInfo.class));
         schemas.put("OrderLineDto", recordSchema(OrderLineDto.class));
+        Map<String, Object> lineConfiguration = recordSchema(OrderLineConfiguration.class);
+        @SuppressWarnings("unchecked") Map<String, Object> configurationFields =
+                (Map<String, Object>) lineConfiguration.get("properties");
+        configurationFields.put("lengthCm", map("$ref", "#/components/schemas/QuantityAmount",
+                "description", "أدخل الطول بالسنتيمتر (cm)؛ يحوّله الخادم إلى أمتار للتسعير."));
+        configurationFields.put("widthCm", map("$ref", "#/components/schemas/QuantityAmount",
+                "description", "أدخل العرض بالسنتيمتر (cm)؛ يُستخدم مع الطول لحساب المساحة بالمتر المربع."));
+        configurationFields.put("selectedOptionIds", map("type", "array",
+                "items", map("type", "string", "format", "uuid")));
+        schemas.put("OrderLineConfiguration", lineConfiguration);
         Map<String, Object> orderCreate = recordSchema(OrderCreateRequestDto.class);
         @SuppressWarnings("unchecked")
         Map<String, Object> orderCreateProperties = (Map<String, Object>) orderCreate.get("properties");
         orderCreateProperties.put("items", map("type", "array", "minItems", 1, "maxItems", 100,
                 "items", ref("OrderItemRequestDto")));
         orderCreateProperties.put("pricingMode", map("type", "string", "enum", List.of("CATALOG", "MANUAL")));
-        orderCreateProperties.put("discountPercent", map("type", "integer", "enum", List.of(0, 5, 10, 20)));
-        orderCreateProperties.put("customerPhone", map("type", "string",
-                "description", "تقبل الأرقام العربية والفارسية؛ تخزن بصيغة 05########"));
-        orderCreate.put("required", List.of("pricingMode", "discountPercent", "items"));
+        orderCreateProperties.put("billingType", map("type", "string", "enum",
+                List.of("CUSTOMER", "COMPANY"), "description",
+                "الشركة تتطلب تعريف المشتري وعنواناً سعودياً مفصلاً."));
+        orderCreateProperties.put("buyerIdType", map("anyOf", List.of(
+                map("type", "string", "enum", List.of("VAT", "TIN", "CRN", "MOM",
+                        "MLS", "700", "SAG", "NAT", "GCC", "IQA", "PAS", "OTH")),
+                map("type", "null"))));
+        orderCreateProperties.put("discountPercent", map("type", "integer", "enum", List.of(0, 5, 10)));
+        orderCreateProperties.put("customerName", map("type", "string", "minLength", 1,
+                "description", "مطلوب لجميع أنواع الفواتير؛ اسم الشركة القانوني عند اختيار COMPANY."));
+        orderCreateProperties.put("customerPhone", map("type", "string", "minLength", 1,
+                "description", "مطلوب لجميع أنواع الفواتير؛ تقبل الأرقام العربية والفارسية وتخزن بصيغة 05########."));
+        for (String field : List.of("buyerVatNumber", "buyerAddress", "buyerIdNumber",
+                "buyerStreet", "buyerBuildingNumber", "buyerDistrict", "buyerCity",
+                "buyerPostalCode", "buyerCountryCode")) {
+            orderCreateProperties.put(field, map("type", List.of("string", "null")));
+        }
+        orderCreate.put("required", List.of("customerName", "customerPhone", "pricingMode",
+                "discountPercent", "items"));
         schemas.put("OrderCreateRequestDto", orderCreate);
         Map<String, Object> orderItem = recordSchema(OrderItemRequestDto.class);
         orderItem.put("required", List.of("catalogItemId", "catalogVersion", "quantity"));
@@ -647,8 +777,18 @@ public final class OpenApiCatalog {
         updateFields.put("items", map("type", "array", "minItems", 1, "maxItems", 100,
                 "items", ref("OrderUpdateLine")));
         updateFields.put("pricingMode", map("type", "string", "enum", List.of("CATALOG", "MANUAL")));
-        updateFields.put("discountPercent", map("type", "integer", "enum", List.of(0, 5, 10, 20)));
-        orderUpdate.put("required", List.of("pricingMode", "discountPercent", "items"));
+        updateFields.put("billingType", orderCreateProperties.get("billingType"));
+        updateFields.put("buyerIdType", orderCreateProperties.get("buyerIdType"));
+        updateFields.put("discountPercent", map("type", "integer", "enum", List.of(0, 5, 10)));
+        updateFields.put("customerName", orderCreateProperties.get("customerName"));
+        updateFields.put("customerPhone", orderCreateProperties.get("customerPhone"));
+        for (String field : List.of("buyerVatNumber", "buyerAddress", "buyerIdNumber",
+                "buyerStreet", "buyerBuildingNumber", "buyerDistrict", "buyerCity",
+                "buyerPostalCode", "buyerCountryCode")) {
+            updateFields.put(field, orderCreateProperties.get(field));
+        }
+        orderUpdate.put("required", List.of("customerName", "customerPhone", "pricingMode",
+                "discountPercent", "items"));
         schemas.put("OrderUpdateRequest", orderUpdate);
         Map<String, Object> updateLine = recordSchema(OrderUpdateRequest.Line.class);
         @SuppressWarnings("unchecked") Map<String, Object> updateLineFields =
@@ -719,7 +859,7 @@ public final class OpenApiCatalog {
         @SuppressWarnings("unchecked") Map<String, Object> previewRequestFields =
                 (Map<String, Object>) previewRequest.get("properties");
         previewRequestFields.put("pricingMode", map("type", "string", "enum", List.of("CATALOG", "MANUAL")));
-        previewRequestFields.put("discountPercent", map("type", "integer", "enum", List.of(0, 5, 10, 20)));
+        previewRequestFields.put("discountPercent", map("type", "integer", "enum", List.of(0, 5, 10)));
         previewRequestFields.put("orderId", map("type", "string", "format", "uuid",
                 "description", "اختياري لمعاينة تعديل مسودة؛ يُرسل مع orderVersion."));
         previewRequestFields.put("orderVersion", map("type", "integer", "format", "int64",
@@ -745,14 +885,28 @@ public final class OpenApiCatalog {
         previewResponseFields.put("lines", map("type", "array", "items", ref("OrderPreviewLine")));
         previewResponseFields.put("pricingMode", map("type", "string", "enum", List.of("CATALOG", "MANUAL")));
         schemas.put("OrderPreviewResponse", previewResponse);
-        schemas.put("OrderPreviewLine", recordSchema(OrderDraftResolver.PreviewLine.class));
+        Map<String, Object> previewLine = recordSchema(OrderDraftResolver.PreviewLine.class);
+        @SuppressWarnings("unchecked") Map<String, Object> previewLineFields =
+                (Map<String, Object>) previewLine.get("properties");
+        previewLineFields.put("lengthCm", map("type", List.of("string", "null"),
+                "description", "الطول بالسنتيمتر (cm)، بعد التحقق من التسعير."));
+        previewLineFields.put("widthCm", map("type", List.of("string", "null"),
+                "description", "العرض بالسنتيمتر (cm)، بعد التحقق من التسعير."));
+        schemas.put("OrderPreviewLine", previewLine);
         Map<String, Object> taskCreate = recordSchema(TaskCreateRequestDto.class);
         @SuppressWarnings("unchecked")
         Map<String, Object> taskCreateProperties = (Map<String, Object>) taskCreate.get("properties");
         taskCreateProperties.put("applicationOptions", map("type", "array", "items", map("type", "string")));
+        taskCreateProperties.put("lineOptions", map("type", "array",
+                "items", ref("TaskLineOptionRequestDto")));
         taskCreateProperties.put("attachments", map("type", "array", "minItems", 1,
                 "items", ref("TaskAttachmentRequestDto")));
-        taskCreate.put("required", List.of("title", "attachments"));
+        taskCreateProperties.put("orderLineIds", map("type", "array", "minItems", 1,
+                "uniqueItems", true, "items", map("type", "string", "format", "uuid")));
+        taskCreateProperties.put("deliveryHours", map("type", "integer", "minimum", 1,
+                "maximum", 8760, "description", "عدد الساعات من وقت إنشاء المهمة حتى التسليم"));
+        taskCreate.put("required", List.of("title", "attachments", "orderId", "orderLineIds",
+                "deliveryHours"));
         schemas.put("TaskCreateRequestDto", taskCreate);
         Map<String, Object> taskAttachmentInput = recordSchema(TaskAttachmentRequestDto.class);
         @SuppressWarnings("unchecked") Map<String, Object> taskAttachmentInputFields =
@@ -764,10 +918,19 @@ public final class OpenApiCatalog {
         taskAttachmentInputFields.put("kind", map("type", "string", "enum", List.of("DESIGN", "MOCKUP")));
         taskAttachmentInputFields.put("position", map("type", "integer", "minimum", 1,
                 "maximum", 10));
+        taskAttachmentInputFields.put("orderLineId", map("type", List.of("string", "null"),
+                "format", "uuid", "description", "بند الطلب الذي يخصه الملف"));
         taskAttachmentInput.put("required", List.of("kind", "position"));
         taskAttachmentInput.put("description", "يجب تقديم uploadId أو retainedFileId فقط؛ "
                 + "المرجع المحفوظ مسموح في تعديل المهمة نفسها فقط.");
         schemas.put("TaskAttachmentRequestDto", taskAttachmentInput);
+        Map<String, Object> taskLineOptionInput = recordSchema(TaskLineOptionRequestDto.class);
+        @SuppressWarnings("unchecked") Map<String, Object> taskLineOptionFields =
+                (Map<String, Object>) taskLineOptionInput.get("properties");
+        taskLineOptionFields.put("optionCodes", map("type", "array", "uniqueItems", true,
+                "items", map("type", "string")));
+        taskLineOptionInput.put("required", List.of("orderLineId", "optionCodes"));
+        schemas.put("TaskLineOptionRequestDto", taskLineOptionInput);
         schemas.put("SavedTask", recordSchema(TaskDraftService.Saved.class));
         schemas.put("StartedTask", recordSchema(TaskExecutionService.Started.class));
         Map<String, Object> terminalTask = recordSchema(TaskExecutionService.Terminal.class);
@@ -784,8 +947,10 @@ public final class OpenApiCatalog {
                 (Map<String, Object>) taskDetail.get("properties");
         taskDetailFields.put("attachments", map("type", "array", "items", ref("TaskAttachmentView")));
         taskDetailFields.put("applicationOptions", map("type", "array", "items", ref("TaskOptionView")));
+        taskDetailFields.put("lineOptions", map("type", "array", "items", ref("TaskLineOptionView")));
         taskDetailFields.put("availableActions", map("type", "array",
                 "items", ref("TaskActionHint")));
+        taskDetailFields.put("items", map("type", "array", "items", ref("TaskOrderItem")));
         taskDetailFields.put("status", map("type", "string", "enum",
                 List.of("CREATED", "IN_PROGRESS", "COMPLETED", "FAILED")));
         for (String field : List.of("description", "conditions", "failureReason")) {
@@ -794,20 +959,34 @@ public final class OpenApiCatalog {
         taskDetailFields.put("assignedTechnicianId", map("anyOf", List.of(
                 map("type", "string", "format", "uuid"), map("type", "null"))));
         taskDetailFields.put("technicianName", map("type", List.of("string", "null")));
+        taskDetailFields.put("deliveryHours", map("type", List.of("integer", "null"),
+                "minimum", 1, "maximum", 8760));
+        taskDetailFields.put("deliveryDeadlineAt", map("anyOf", List.of(
+                ref("UtcTimestamp"), map("type", "null"))));
         for (String field : List.of("startedAt", "endedAt")) {
             taskDetailFields.put(field, map("anyOf", List.of(ref("UtcTimestamp"), map("type", "null"))));
         }
         schemas.put("TaskDetail", taskDetail);
+        schemas.put("TaskOrderChoice", recordSchema(TaskOrderItemService.OrderChoice.class));
+        Map<String, Object> taskOrderItem = recordSchema(TaskOrderItemService.Item.class);
+        @SuppressWarnings("unchecked") Map<String, Object> taskOrderItemFields =
+                (Map<String, Object>) taskOrderItem.get("properties");
+        taskOrderItemFields.put("grossAmount", map("type", List.of("string", "null"),
+                "pattern", "^(0|[1-9][0-9]*)\\.[0-9]{2}$"));
+        schemas.put("TaskOrderItem", taskOrderItem);
         Map<String, Object> taskActionHint = recordSchema(TaskDetailService.ActionHint.class);
         @SuppressWarnings("unchecked") Map<String, Object> taskActionFields =
                 (Map<String, Object>) taskActionHint.get("properties");
         taskActionFields.put("reason", map("type", List.of("string", "null")));
         schemas.put("TaskActionHint", taskActionHint);
         schemas.put("TaskOptionView", recordSchema(TaskDetailService.Option.class));
+        schemas.put("TaskLineOptionView", recordSchema(TaskDetailService.LineOption.class));
         Map<String, Object> taskAttachmentView = recordSchema(TaskDetailService.Attachment.class);
         @SuppressWarnings("unchecked") Map<String, Object> taskAttachmentFields =
                 (Map<String, Object>) taskAttachmentView.get("properties");
         taskAttachmentFields.put("kind", map("type", "string", "enum", List.of("DESIGN", "MOCKUP")));
+        taskAttachmentFields.put("orderLineId", map("type", List.of("string", "null"),
+                "format", "uuid"));
         schemas.put("TaskAttachmentView", taskAttachmentView);
         Map<String, Object> taskSummary = recordSchema(TaskQueryService.Summary.class);
         @SuppressWarnings("unchecked") Map<String, Object> taskSummaryFields =
@@ -817,6 +996,10 @@ public final class OpenApiCatalog {
         taskSummaryFields.put("assignedTechnicianId", map("anyOf", List.of(
                 map("type", "string", "format", "uuid"), map("type", "null"))));
         taskSummaryFields.put("technicianName", map("type", List.of("string", "null")));
+        taskSummaryFields.put("deliveryHours", map("type", List.of("integer", "null"),
+                "minimum", 1, "maximum", 8760));
+        taskSummaryFields.put("deliveryDeadlineAt", map("anyOf", List.of(
+                ref("UtcTimestamp"), map("type", "null"))));
         for (String field : List.of("startedAt", "endedAt")) {
             taskSummaryFields.put(field, map("anyOf", List.of(
                     ref("UtcTimestamp"), map("type", "null"))));
@@ -860,7 +1043,7 @@ public final class OpenApiCatalog {
         }
         Map<String, Object> doc = map("openapi", "3.1.0",
                 "info", map("title", "رواد — عقد واجهة البرمجة", "version", "0.7.1",
-                        "description", "الكتالوج الانتقائي ومسارات الهوية والإدارة منشورة؛ إدارة الكتالوج محظورة حتى قرار 00.02."),
+                        "description", "إدارة الكتالوج تتطلب صلاحية catalog.manage، وإعدادات الشركة ما زالت محجوبة."),
                 "servers", List.of(map("url", "/")),
                 "paths", paths,
                 "components", map("securitySchemes", map("sessionCookie", map("type", "apiKey",

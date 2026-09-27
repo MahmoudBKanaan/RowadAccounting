@@ -36,6 +36,7 @@ public class OrderService {
     private final PricingModeResolver pricing;
     private final OrderNumberService numbers;
     private final OrderRepository orders;
+    private final OrderCatalogUsageRepository catalogUsage;
     private final OrderPolicy policy;
     private final DomainEventWriter events;
     private final PolicyCommandGuard guard;
@@ -44,6 +45,7 @@ public class OrderService {
 
     public OrderService(IdempotencyService commands, AuthorizationPolicy authorization,
             PricingModeResolver pricing, OrderNumberService numbers, OrderRepository orders,
+            OrderCatalogUsageRepository catalogUsage,
             OrderPolicy policy, DomainEventWriter events, PolicyCommandGuard guard,
             BusinessMutationInterceptor mutations, ObjectMapper json) {
         this.commands = commands;
@@ -51,6 +53,7 @@ public class OrderService {
         this.pricing = pricing;
         this.numbers = numbers;
         this.orders = orders;
+        this.catalogUsage = catalogUsage;
         this.policy = policy;
         this.events = events;
         this.guard = guard;
@@ -109,6 +112,13 @@ public class OrderService {
             throw BusinessRuleException.invalidInput("ORDER_INPUT_INVALID",
                     "أكمل بيانات الطلب وأضف بنداً واحداً إلى ١٠٠ بند.");
         }
+        BuyerBilling buyer = BuyerBilling.normalize(request.billingType(),
+                request.buyerVatNumber(), request.buyerAddress(), request.buyerIdType(),
+                request.buyerIdNumber(), request.buyerStreet(), request.buyerBuildingNumber(),
+                request.buyerDistrict(), request.buyerCity(), request.buyerPostalCode(),
+                request.buyerCountryCode());
+        String customerName = requiredCustomerName(request.customerName(), buyer.billingType());
+        String phone = requiredCustomerPhone(request.customerPhone());
         // This lock serializes edits with issue/payment commands and remains held to commit.
         guard.requireOrder(id, OrderPolicy.Action.UPDATE, expectedVersion);
         PricingMode mode;
@@ -130,15 +140,14 @@ public class OrderService {
             selections.add(new PricingModeResolver.LineSelection(item.catalogItemId(),
                     item.savedLineId(), item.catalogVersion(), item.quantity().value(),
                     item.unitPriceGross() == null ? null : item.unitPriceGross().value(),
-                    item.refreshCatalog()));
+                    item.refreshCatalog(), item.configuration()));
         }
         PricingModeResolver.Preview calculated = pricing.forEligibleEdit(id,
                 expectedVersion, mode, request.discountPercent(), selections);
         var actor = authorization.currentActor();
         PricedOrder totals = calculated.totals();
-        OrderRepository.Updated saved = orders.replaceDraft(id, expectedVersion,
-                optional(request.customerName()), PhoneNormalizer.normalize(request.customerPhone()),
-                optional(request.buyerVatNumber()), optional(request.buyerAddress()),
+        OrderRepository.Updated saved = orders.replaceDraft(id, expectedVersion, actor.id(),
+                customerName, phone, buyer,
                 totals, calculated.snapshots(), notes, retainedIds);
         events.write(DomainEventWriter.Type.ORDER_UPDATED, id, saved.version(),
                 actor.id(), EventEnvelope.RecipientScope.OWNER, null, null);
@@ -158,10 +167,15 @@ public class OrderService {
             throw BusinessRuleException.invalidInput("ORDER_INPUT_INVALID",
                     "أكمل بيانات الطلب وأضف بنداً واحداً إلى ١٠٠ بند.");
         }
-        String customerName = optional(request.customerName());
-        String phone = PhoneNormalizer.normalize(request.customerPhone());
-        String buyerVat = optional(request.buyerVatNumber());
-        String buyerAddress = optional(request.buyerAddress());
+        BuyerBilling buyer = BuyerBilling.normalize(request.billingType(),
+                request.buyerVatNumber(), request.buyerAddress(), request.buyerIdType(),
+                request.buyerIdNumber(), request.buyerStreet(), request.buyerBuildingNumber(),
+                request.buyerDistrict(), request.buyerCity(), request.buyerPostalCode(),
+                request.buyerCountryCode());
+        String customerName = requiredCustomerName(request.customerName(), buyer.billingType());
+        String phone = requiredCustomerPhone(request.customerPhone());
+        String buyerVat = buyer.vatNumber();
+        String buyerAddress = buyer.address();
         List<String> notes = new ArrayList<>(request.items().size());
         List<Map<String, Object>> hashedLines = new ArrayList<>(request.items().size());
         List<PricingModeResolver.LineSelection> selections = new ArrayList<>(request.items().size());
@@ -180,16 +194,27 @@ public class OrderService {
             line.put("unitPriceGross", item.unitPriceGross() == null
                     ? null : item.unitPriceGross().value());
             line.put("note", note);
+            line.put("configuration", configurationHash(item.configuration()));
             hashedLines.add(line);
             selections.add(new PricingModeResolver.LineSelection(item.catalogItemId(), null,
                     item.catalogVersion(), item.quantity().value(),
-                    item.unitPriceGross() == null ? null : item.unitPriceGross().value(), false));
+                    item.unitPriceGross() == null ? null : item.unitPriceGross().value(),
+                    false, item.configuration()));
         }
         Map<String, Object> normalized = new LinkedHashMap<>();
         normalized.put("customerName", customerName);
         normalized.put("customerPhone", phone);
         normalized.put("buyerVatNumber", buyerVat);
         normalized.put("buyerAddress", buyerAddress);
+        normalized.put("billingType", buyer.billingType());
+        normalized.put("buyerIdType", buyer.idType());
+        normalized.put("buyerIdNumber", buyer.idNumber());
+        normalized.put("buyerStreet", buyer.street());
+        normalized.put("buyerBuildingNumber", buyer.buildingNumber());
+        normalized.put("buyerDistrict", buyer.district());
+        normalized.put("buyerCity", buyer.city());
+        normalized.put("buyerPostalCode", buyer.postalCode());
+        normalized.put("buyerCountryCode", buyer.countryCode());
         normalized.put("pricingMode", request.pricingMode());
         normalized.put("discountPercent", request.discountPercent());
         normalized.put("items", hashedLines);
@@ -208,8 +233,9 @@ public class OrderService {
                     UUID id = UUID.randomUUID();
                     PricedOrder totals = calculated.totals();
                     OrderRepository.Created saved = orders.insert(id, number, actor.id(),
-                            customerName, phone, buyerVat, buyerAddress, totals);
+                            customerName, phone, buyer, totals);
                     orders.insertLines(id, totals.lines(), calculated.snapshots(), notes);
+                    catalogUsage.recordCreatedOrder(id);
                     events.write(DomainEventWriter.Type.ORDER_CREATED, id, saved.version(),
                             actor.id(), EventEnvelope.RecipientScope.OWNER, null, null);
                     List<Line> responseLines = new ArrayList<>(totals.lines().size());
@@ -242,10 +268,45 @@ public class OrderService {
                 });
     }
 
+    private static String requiredCustomerName(String value, String billingType) {
+        String name = optional(value);
+        if (name == null) {
+            throw BusinessRuleException.invalidInput("BUYER_NAME_REQUIRED",
+                    "COMPANY".equals(billingType) ? "اسم الشركة القانوني مطلوب." : "اسم العميل مطلوب.");
+        }
+        return name;
+    }
+
+    private static String requiredCustomerPhone(String value) {
+        if (value == null || value.isBlank()) {
+            throw BusinessRuleException.invalidInput("CUSTOMER_PHONE_REQUIRED", "رقم جوال العميل مطلوب.");
+        }
+        if (!PhoneNormalizer.isValid(value)) {
+            throw BusinessRuleException.invalidInput("CUSTOMER_PHONE_INVALID",
+                    "رقم الجوال يجب أن يتكون من ١٠ أرقام ويبدأ بـ 05.");
+        }
+        return PhoneNormalizer.normalize(value);
+    }
+
     private static String optional(String value) {
         if (value == null) return null;
         String trimmed = value.strip();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private static Map<String, Object> configurationHash(OrderLineConfiguration input) {
+        if (input == null) return null;
+        Map<String, Object> values = new LinkedHashMap<>();
+        values.put("itemCount", input.itemCount());
+        values.put("lengthCm", input.lengthCm() == null
+                ? null : input.lengthCm().value());
+        values.put("widthCm", input.widthCm() == null
+                ? null : input.widthCm().value());
+        values.put("selectedOptionIds", input.selectedOptionIds());
+        values.put("discountPercent", input.discountPercent());
+        values.put("manualUnitGross", input.manualUnitGross() == null
+                ? null : input.manualUnitGross().value());
+        return values;
     }
 
     private static MoneyAmount money(java.math.BigDecimal value) { return new MoneyAmount(value); }

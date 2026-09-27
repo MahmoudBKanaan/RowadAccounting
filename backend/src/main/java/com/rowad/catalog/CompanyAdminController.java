@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Versioned routes remain 403 until decision 00.02 authorizes settings management. */
+/** Versioned company settings routes; the service checks the live management grant. */
 @RestController
 @RequestMapping("/api/v1/admin/company")
 public class CompanyAdminController {

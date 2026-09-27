@@ -6,11 +6,34 @@ import { safeReturnPath } from "../../app/routePolicy";
 import { BrandLogo } from "../../shared/assets/BrandLogo";
 import "./auth.css";
 
+const rememberedUsernameKey = "rowad:lastUsername";
+
+function readRememberedUsername(): string {
+  try { return window.localStorage.getItem(rememberedUsernameKey) ?? ""; }
+  catch { return ""; }
+}
+
+function rememberUsername(username: string): void {
+  try { window.localStorage.setItem(rememberedUsernameKey, username); }
+  catch { /* Login still succeeds if local browser storage is unavailable. */ }
+}
+
+function offerBrowserPasswordSave(username: string, password: string): void {
+  const PasswordCredential = (window as Window & {
+    PasswordCredential?: new (data: { id: string; password: string }) => Credential;
+  }).PasswordCredential;
+  if (!PasswordCredential || !navigator.credentials?.store) return;
+  try {
+    void navigator.credentials.store(new PasswordCredential({ id: username, password }))
+      .catch(() => { /* Browser settings may decline saving; login still succeeds. */ });
+  } catch { /* Password saving is optional and must not interrupt login. */ }
+}
+
 export function LoginPage() {
   const { logIn } = useSession();
   const navigate = useNavigate();
   const location = useLocation();
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(readRememberedUsername);
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -23,8 +46,10 @@ export function LoginPage() {
     }
     setBusy(true);
     try {
-      await logIn(username, password);
-      setPassword("");
+      await logIn(username, password, (authenticatedUsername) => {
+        rememberUsername(authenticatedUsername);
+        offerBrowserPasswordSave(authenticatedUsername, password);
+      });
       const desired = (location.state as { from?: string } | null)?.from;
       navigate(safeReturnPath(desired), { replace: true });
     } catch (failure) {
@@ -42,14 +67,16 @@ export function LoginPage() {
     <BrandLogo className="auth-card__logo" />
     <p className="eyebrow">دخول محلي آمن</p>
     <h1 id="login-title">تسجيل الدخول</h1>
-    <p>استخدم حسابك الشخصي. لا تُحفظ كلمة المرور في هذا المتصفح.</p>
+    <p>استخدم حسابك الشخصي. يمكنك حفظ كلمة المرور في مدير كلمات المرور بالمتصفح.</p>
     <form className="auth-form" noValidate onSubmit={submit}>
-      <label>اسم المستخدم<input autoComplete="username" value={username} required
+      <label htmlFor="login-username">اسم المستخدم<input id="login-username" name="username"
+        autoComplete="username" value={username} required
         onChange={(event) => setUsername(event.target.value)} /></label>
-      <label>كلمة المرور<input type="password" autoComplete="current-password" value={password}
-        required onChange={(event) => setPassword(event.target.value)} /></label>
+      <label htmlFor="login-password">كلمة المرور<input id="login-password" name="password"
+        type="password" autoComplete="current-password" value={password} required
+        onChange={(event) => setPassword(event.target.value)} /></label>
       {error && <p className="auth-error" role="alert">{error}</p>}
-      <button disabled={busy}>{busy ? "جارٍ الدخول…" : "تسجيل الدخول"}</button>
+      <button type="submit" disabled={busy}>{busy ? "جارٍ الدخول…" : "تسجيل الدخول"}</button>
     </form>
     </section>
   </main>;

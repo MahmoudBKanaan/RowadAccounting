@@ -55,7 +55,7 @@ class CatalogHistoryITTests {
                 UsernamePasswordAuthenticationToken.authenticated(
                         new SessionActor(actorId, 0), null, List.of()));
         testCatalogCommands = new CatalogService(catalog, authorization,
-                new CatalogManageAccess() { @Override public void requireManage() {} },
+                new CatalogManageAccess(authorization) { @Override public void requireManage() {} },
                 mutations, transactionManager);
     }
 

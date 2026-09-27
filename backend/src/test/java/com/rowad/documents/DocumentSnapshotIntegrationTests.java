@@ -11,6 +11,7 @@ import com.rowad.operations.MaintenancePhase;
 import com.rowad.documents.render.LocalPdfRenderer;
 import com.rowad.orders.OrderQueryService;
 import com.rowad.orders.OrderService;
+import com.rowad.payments.PaymentService;
 import com.rowad.shared.api.OrderCreateRequestDto;
 import com.rowad.shared.api.OrderItemRequestDto;
 import com.rowad.shared.api.QuantityAmount;
@@ -30,6 +31,7 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -104,10 +106,12 @@ class DocumentSnapshotIntegrationTests {
     @Autowired private ReceiptSnapshotFactory receipts;
     @Autowired private DocumentSnapshotStore snapshots;
     @Autowired private InvoiceService invoiceService;
+    @Autowired private PaymentService payments;
     @Autowired private DocumentRepository documentRepository;
     @Autowired private DocumentRenderService renderService;
     @Autowired private DocumentQueryService documentQueries;
     @Autowired private DocumentPdfController pdfController;
+    @Autowired private OrderQuotationService quotations;
     @Autowired private LocalWorkRegistry localWork;
     @Autowired private MaintenanceService maintenance;
     @Autowired private TransactionTemplate transactions;
@@ -115,6 +119,28 @@ class DocumentSnapshotIntegrationTests {
     private UUID creator;
     private UUID cashier;
     private UUID item;
+
+    @Test void unpaidOrderPreparesQuotationWithoutInvoiceOrPaymentAndPaidOrderRejectsIt() {
+        UUID orderId = newOrder();
+        var prepared = quotations.prepare(orderId);
+        assertEquals(orderId, prepared.orderId());
+        assertTrue(prepared.number().matches("Q-[0-9]{8}"));
+        assertTrue(prepared.html().contains("<h1>عرض سعر</h1>"));
+        assertFalse(prepared.html().contains("حالة السداد"));
+        assertEquals(0L, jdbc.queryForObject("SELECT count(*) FROM invoice WHERE order_id=?",
+                Long.class, orderId));
+        assertEquals(0L, jdbc.queryForObject("SELECT count(*) FROM order_payment WHERE order_id=?",
+                Long.class, orderId));
+        UUID anotherEmployee = user("EMPLOYEE", "موظف بلا حق طباعة هذا الطلب");
+        actor(anotherEmployee);
+        assertEquals("NOT_FOUND", assertThrows(BusinessRuleException.class,
+                () -> quotations.prepare(orderId)).code());
+        actor(cashier);
+        payments.confirm(orderId, "quote-paid-" + UUID.randomUUID());
+        actor(creator);
+        assertEquals("QUOTATION_ORDER_STATE", assertThrows(BusinessRuleException.class,
+                () -> quotations.prepare(orderId)).code());
+    }
 
     @BeforeEach void setup() {
         DisposableDatabaseGuard.verifyEnvironmentAndServer();
@@ -239,7 +265,7 @@ class DocumentSnapshotIntegrationTests {
         DocumentRepository.Claim reclaimed = documentRepository.claimNext("test-renderer");
         assertEquals(originalJob, reclaimed.jobId());
         assertNotEquals(abandoned.token(), reclaimed.token());
-        byte[] fixturePdf = "%PDF-1.4\n%%EOF".getBytes(StandardCharsets.US_ASCII);
+        byte[] fixturePdf = CurrentPaymentStatusPdfTest.blankPdf(1);
         String checksum = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(fixturePdf));
         assertFalse(documentRepository.complete(abandoned, fixturePdf, checksum));
@@ -289,11 +315,13 @@ class DocumentSnapshotIntegrationTests {
                 String.class, invoiceId));
         assertArrayEquals(fixturePdf, documentQueries.invoice(invoiceId).bytes());
         assertArrayEquals(fixturePdf, documentQueries.invoice(invoiceId).bytes());
+        assertEquals("PENDING_PAYMENT", documentQueries.invoice(invoiceId).paymentStatus());
         var httpPdf = pdfController.invoice(invoiceId);
         assertEquals("application/pdf", httpPdf.getHeaders().getContentType().toString());
         assertEquals("no-store", httpPdf.getHeaders().getCacheControl());
         assertTrue(httpPdf.getHeaders().getFirst("Content-Disposition").contains(number + ".pdf"));
-        assertArrayEquals(fixturePdf, httpPdf.getBody());
+        assertFalse(Arrays.equals(fixturePdf, httpPdf.getBody()));
+        assertEquals(httpPdf.getBody().length, httpPdf.getHeaders().getContentLength());
         assertEquals(number, jdbc.queryForObject("SELECT number FROM invoice WHERE id=?",
                 String.class, invoiceId));
         assertEquals(originalHtml, snapshots.loadInvoice(invoiceId).html());
@@ -321,6 +349,11 @@ class DocumentSnapshotIntegrationTests {
         actor(cashier);
         assertThrows(BusinessRuleException.class,
                 () -> renderService.retry(DocumentRepository.Kind.INVOICE, invoiceId));
+        payments.confirm(orderId, "print-status-" + UUID.randomUUID());
+        assertEquals("PAID", documentQueries.invoice(invoiceId).paymentStatus());
+        assertFalse(Arrays.equals(httpPdf.getBody(), pdfController.invoice(invoiceId).getBody()));
+        assertArrayEquals(fixturePdf, jdbc.queryForObject("SELECT pdf_bytes FROM invoice WHERE id=?",
+                byte[].class, invoiceId));
     }
 
     @Test void receiptRenderCachePersistsWithoutChangingPaymentOrSnapshot() throws Exception {
@@ -359,15 +392,20 @@ class DocumentSnapshotIntegrationTests {
         assertEquals(receiptId, claim.documentId());
         assertEquals("DOCUMENT_PDF_PENDING", assertThrows(BusinessRuleException.class,
                 () -> documentQueries.receipt(receiptId)).code());
-        byte[] pdf = "%PDF-1.4\n%%EOF".getBytes(StandardCharsets.US_ASCII);
+        byte[] pdf = CurrentPaymentStatusPdfTest.blankPdf(1);
         String checksum = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(pdf));
         assertTrue(documentRepository.complete(claim, pdf, checksum));
         actor(creator);
         assertEquals("READY", renderService.status(DocumentRepository.Kind.RECEIPT,
                 receiptId).renderState());
+        long versionBeforePrint = jdbc.queryForObject(
+                "SELECT version FROM sales_order WHERE id=?", Long.class, orderId);
         assertArrayEquals(pdf, documentQueries.receipt(receiptId).bytes());
-        assertArrayEquals(pdf, pdfController.receipt(receiptId).getBody());
+        assertEquals("PAID", documentQueries.receipt(receiptId).paymentStatus());
+        byte[] paidPrint = pdfController.receipt(receiptId).getBody();
+        assertFalse(Arrays.equals(pdf, paidPrint));
+        assertFalse(Arrays.equals(pdf, pdfController.receipt(receiptId).getBody()));
         UUID other = user("EMPLOYEE", "موظف مختلف");
         actor(other);
         assertThrows(BusinessRuleException.class,
@@ -385,8 +423,26 @@ class DocumentSnapshotIntegrationTests {
                 Long.class, paymentId));
         assertEquals("PAID", jdbc.queryForObject("SELECT status FROM sales_order WHERE id=?",
                 String.class, orderId));
+        assertEquals(versionBeforePrint, jdbc.queryForObject(
+                "SELECT version FROM sales_order WHERE id=?", Long.class, orderId));
+        assertEquals(1L, jdbc.queryForObject("SELECT count(*) FROM receipt WHERE order_id=?",
+                Long.class, orderId));
         assertEquals(saved.grossTotal().value(), jdbc.queryForObject(
                 "SELECT gross_amount FROM order_payment WHERE id=?", BigDecimal.class, paymentId));
+        transactions.executeWithoutResult(ignored -> {
+            jdbc.update("INSERT INTO order_refund(id,order_id,payment_id,confirmed_by,"
+                    + "refunded_at,net_amount,vat_amount,gross_amount) VALUES (?,?,?,?,?,?,?,?)",
+                    UUID.randomUUID(), orderId, paymentId, cashier,
+                    java.sql.Timestamp.from(Instant.now()), saved.netAmount().value(),
+                    saved.vatAmount().value(), saved.grossTotal().value());
+            jdbc.update("UPDATE sales_order SET status='REFUNDED',version=version+1 WHERE id=?",
+                    orderId);
+        });
+        actor(creator);
+        assertEquals("REFUNDED", documentQueries.receipt(receiptId).paymentStatus());
+        assertFalse(Arrays.equals(paidPrint, pdfController.receipt(receiptId).getBody()));
+        assertArrayEquals(pdf, jdbc.queryForObject("SELECT pdf_bytes FROM receipt WHERE id=?",
+                byte[].class, receiptId));
     }
 
     @Test void workerUsesRetainedSnapshotAndPersistsOneCache() throws Exception {
@@ -484,7 +540,7 @@ class DocumentSnapshotIntegrationTests {
                 "cashier-" + UUID.randomUUID()).statusCode());
     }
 
-    @Test void paidOrderCanBeIssuedButRefundedOrderCannotBeIssuedAgain() {
+    @Test void paidOrRefundedOrderCannotReceiveANewInvoice() {
         UUID orderId = newOrder();
         OrderDocumentInput saved = orderInput(queries.detail(orderId));
         UUID paymentId = UUID.randomUUID();
@@ -509,8 +565,9 @@ class DocumentSnapshotIntegrationTests {
                     cashier, paidAt, receipt);
         });
         actor(cashier);
-        var issued = invoiceService.issue(orderId, "paid-" + UUID.randomUUID());
-        assertEquals(201, issued.statusCode());
+        BusinessRuleException paidRejected = assertThrows(BusinessRuleException.class,
+                () -> invoiceService.issue(orderId, "paid-" + UUID.randomUUID()));
+        assertEquals("INVOICE_ORDER_STATE", paidRejected.code());
         assertEquals("PAID", jdbc.queryForObject("SELECT status FROM sales_order WHERE id=?",
                 String.class, orderId));
         assertNull(snapshots.loadReceipt(receiptId).payload().get("invoiceIdAtPayment"));
@@ -526,7 +583,7 @@ class DocumentSnapshotIntegrationTests {
         BusinessRuleException rejected = assertThrows(BusinessRuleException.class,
                 () -> invoiceService.issue(orderId, "refunded-" + UUID.randomUUID()));
         assertEquals("INVOICE_REFUNDED_ORDER", rejected.code());
-        assertEquals(1L, jdbc.queryForObject("SELECT count(*) FROM invoice WHERE order_id=?",
+        assertEquals(0L, jdbc.queryForObject("SELECT count(*) FROM invoice WHERE order_id=?",
                 Long.class, orderId));
     }
 
@@ -539,7 +596,7 @@ class DocumentSnapshotIntegrationTests {
 
     private UUID newOrder() {
         actor(creator);
-        return orders.create(new OrderCreateRequestDto(null, null, null, null,
+        return orders.create(new OrderCreateRequestDto("عميل مستندات", "0512345678", null, null,
                 "CATALOG", 0, List.of(new OrderItemRequestDto(item, 0L,
                 new QuantityAmount(new BigDecimal("1.000")), null, null))),
                 "order-for-invoice-" + UUID.randomUUID()).resourceId();
@@ -554,7 +611,7 @@ class DocumentSnapshotIntegrationTests {
         selectCompany("شركة قبل الإصدار", oldLogo.id(), oldLogo.version());
 
         UUID orderId = orders.create(new OrderCreateRequestDto("عميل <script>alert(1)</script>",
-                null, null, null, "CATALOG", 0,
+                "0512345678", null, null, "CATALOG", 0,
                 List.of(new OrderItemRequestDto(item, 0L,
                         new QuantityAmount(new BigDecimal("1.000")), "ملاحظة <img>", null))),
                 "document-" + UUID.randomUUID()).resourceId();
@@ -623,7 +680,7 @@ class DocumentSnapshotIntegrationTests {
             snapshots.insertReceipt(receiptId, paymentId, orderId, invoiceId,
                     value, cashier, paidAt, snapshot);
         });
-        assertEquals("receipt-v2", receiptCopy.get().templateVersion());
+        assertEquals("tax-invoice-preview-v2", receiptCopy.get().templateVersion());
         selectCompany("شركة بعد السداد", oldLogo.id(), oldLogo.version());
         jdbc.update("UPDATE app_user SET display_name='أمين أحدث' WHERE id=?", cashier);
         jdbc.update("UPDATE invoice SET render_state='FAILED',render_error_code='TEST',"

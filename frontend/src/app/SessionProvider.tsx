@@ -12,13 +12,16 @@ type SessionStatus = "loading" | "guest" | "authenticated" | "unavailable";
 type SessionContextValue = {
   status: SessionStatus;
   me: Me | null;
-  logIn: (username: string, password: string) => Promise<void>;
+  logIn: (username: string, password: string,
+    onVerified?: (authenticatedUsername: string) => void) => Promise<void>;
   logOut: () => Promise<void>;
   changePassword: (current: string, replacement: string) => Promise<void>;
   refresh: () => Promise<void>;
 };
 
 const SessionContext = createContext<SessionContextValue | null>(null);
+const accessSignature = (identity: Me) =>
+  `${identity.protectedManager}:${[...identity.permissions].sort().join("|")}`;
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
@@ -26,10 +29,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const generation = useRef(0);
   const currentIdentity = useRef<string | null>(null);
+  const currentAccess = useRef<string | null>(null);
 
   const clear = useCallback(() => {
     generation.current += 1;
     currentIdentity.current = null;
+    currentAccess.current = null;
     setMe(null);
     setStatus("guest");
     queryClient.clear();
@@ -43,9 +48,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     try {
       const identity = await apiRequest<Me>("/api/v1/auth/me", { activity: "background" });
       if (started === generation.current) {
-        if (currentIdentity.current !== null && currentIdentity.current !== identity.id) {
-          // Another tab may have rotated the same-origin session to a
-          // different account. Old cached rows and event position cannot stay.
+        const access = accessSignature(identity);
+        if (currentIdentity.current !== null && (currentIdentity.current !== identity.id
+            || currentAccess.current !== access)) {
+          // Identity or effective grants changed. Cached scoped records and
+          // dashboard values must be discarded before the next render.
           generation.current += 1;
           queryClient.clear();
           clearCommandIntents();
@@ -53,6 +60,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           soundManager.reset();
         }
         currentIdentity.current = identity.id;
+        currentAccess.current = access;
         setMe(identity);
         setStatus("authenticated");
       }
@@ -80,14 +88,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
   }, [clear, refresh]);
 
-  const logIn = useCallback(async (username: string, password: string) => {
+  const logIn = useCallback(async (username: string, password: string,
+      onVerified?: (authenticatedUsername: string) => void) => {
     const identity = await loginApi(username, password);
+    // Browser-only login conveniences run while the successful form is still mounted.
+    // Browser storage refusal must never turn a valid server login into an app error.
+    try { onVerified?.(identity.username); }
+    catch { /* Browser storage is optional. */ }
     generation.current += 1;
     queryClient.clear();
     clearCommandIntents();
     clearSensitiveSessionState();
     soundManager.reset();
     currentIdentity.current = identity.id;
+    currentAccess.current = accessSignature(identity);
     setMe(identity);
     setStatus("authenticated");
   }, [queryClient]);

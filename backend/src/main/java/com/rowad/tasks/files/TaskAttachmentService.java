@@ -18,7 +18,11 @@ import org.springframework.transaction.annotation.Transactional;
 /** Binds only completed, owner-scoped uploads within a locked task command transaction. */
 @Service
 public class TaskAttachmentService {
-    public record Selection(UUID uploadId, UUID retainedFileId, AttachmentKind kind, int position) {
+    public record Selection(UUID uploadId, UUID retainedFileId, AttachmentKind kind,
+            int position, UUID orderLineId) {
+        public Selection(UUID uploadId, UUID retainedFileId, AttachmentKind kind, int position) {
+            this(uploadId, retainedFileId, kind, position, null);
+        }
         public Selection {
             if ((uploadId == null) == (retainedFileId == null)) {
                 throw invalid("حدد ملفاً جديداً أو ملفاً مرتبطاً واحداً لكل مرفق.");
@@ -29,7 +33,7 @@ public class TaskAttachmentService {
     private record Existing(UUID fileId, java.sql.Timestamp attachedAt) {}
     private record Upload(UUID fileId, String state, java.time.Instant expiresAt) {}
     private record Binding(UUID fileId, AttachmentKind kind, int position,
-            java.sql.Timestamp attachedAt, UUID uploadId) {}
+            java.sql.Timestamp attachedAt, UUID uploadId, UUID orderLineId) {}
 
     private final JdbcTemplate jdbc;
     private final Clock clock;
@@ -65,7 +69,7 @@ public class TaskAttachmentService {
                 if (saved == null) throw BusinessRuleException.conflict("ATTACHMENT_NOT_RETAINED",
                         "الملف المحدد ليس مرتبطاً بهذه المهمة. حدّث الصفحة.");
                 bindings.add(new Binding(saved.fileId(), choice.kind(), choice.position(),
-                        saved.attachedAt(), null));
+                        saved.attachedAt(), null, choice.orderLineId()));
                 continue;
             }
             List<Upload> found = jdbc.query("SELECT t.file_id,t.state,t.expires_at "
@@ -97,7 +101,8 @@ public class TaskAttachmentService {
                     "مرجع الملف غير مكتمل. أعد رفع الملف.");
             files.verifyFinal(object.blob());
             bindings.add(new Binding(upload.fileId(), choice.kind(), choice.position(),
-                    java.sql.Timestamp.from(clock.instant()), choice.uploadId()));
+                    java.sql.Timestamp.from(clock.instant()), choice.uploadId(),
+                    choice.orderLineId()));
         }
         Set<UUID> files = new HashSet<>();
         for (Binding binding : bindings) {
@@ -107,9 +112,10 @@ public class TaskAttachmentService {
         // Reinsert as one transaction so position swaps are legal; retain provenance timestamps.
         jdbc.update("DELETE FROM task_attachment WHERE task_id=?", taskId);
         for (Binding binding : bindings) {
-            jdbc.update("INSERT INTO task_attachment(task_id,file_id,attached_by,kind,position,attached_at) "
-                    + "VALUES (?,?,?,?,?,?)", taskId, binding.fileId(), actorId,
-                    binding.kind().name(), binding.position(), binding.attachedAt());
+            jdbc.update("INSERT INTO task_attachment(task_id,file_id,attached_by,kind,position,attached_at,order_line_id) "
+                    + "VALUES (?,?,?,?,?,?,?)", taskId, binding.fileId(), actorId,
+                    binding.kind().name(), binding.position(), binding.attachedAt(),
+                    binding.orderLineId());
             if (binding.uploadId() != null) {
                 int consumed = jdbc.update("UPDATE temporary_upload SET state='CONSUMED' "
                         + "WHERE id=? AND uploader_id=? AND state='VERIFIED'",

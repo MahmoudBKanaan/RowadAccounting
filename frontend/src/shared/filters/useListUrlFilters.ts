@@ -47,22 +47,35 @@ export function useListUrlFilters(allowedFilters: readonly string[] = NO_EXTRA_F
   }, [searchInput, filters.search, update]);
 
   const submitSearch = useCallback(() => update({ search: searchInput }, true), [searchInput, update]);
-  const setFilter = useCallback((key: string, value: string) => {
-    if (![...allowedFilters].includes(key) || ["page", "size", "search"].includes(key)) {
+  const setFilter = useCallback((key: string, value: string,
+      clearKeys: readonly string[] = []) => {
+    if ([key, ...clearKeys].some((candidate) =>
+      !allowedFilters.includes(candidate) || ["page", "size", "search"].includes(candidate))) {
       throw new Error("مرشح قائمة غير صالح");
     }
     setParams((current) => {
       const next = new URLSearchParams(current);
       if (value.trim()) next.set(key, value.trim());
       else next.delete(key);
+      for (const clearKey of clearKeys) next.delete(clearKey);
       next.delete("page");
+      return next;
+    }, { replace: true, preventScrollReset: true });
+  }, [allowedFilters, setParams]);
+  const resetFilters = useCallback(() => {
+    setSearchInput("");
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete("search");
+      next.delete("page");
+      for (const key of allowedFilters) next.delete(key);
       return next;
     }, { replace: true, preventScrollReset: true });
   }, [allowedFilters, setParams]);
   return {
     ...filters, searchInput, setSearchInput, submitSearch,
     extra: Object.fromEntries(allowedFilters.map((key) => [key, params.get(key) ?? ""])),
-    setFilter,
+    setFilter, resetFilters,
     setPage: (page: number) => update({ page }),
     setSize: (size: number) => update({ size }),
     clearSearch: () => { setSearchInput(""); update({ search: "" }, true); },

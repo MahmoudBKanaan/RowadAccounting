@@ -34,7 +34,7 @@ test("cashier confirms one whole-order payment and receipt over real HTTPS", asy
       const response = await fetch("/api/v1/orders", { method: "POST",
         credentials: "same-origin", headers: { "Content-Type": "application/json",
           "X-CSRF-TOKEN": token, "Idempotency-Key": crypto.randomUUID() },
-        body: JSON.stringify({ customerName: "عميل دفع تجريبي", pricingMode: "CATALOG",
+        body: JSON.stringify({ customerName: "عميل دفع تجريبي", customerPhone: "0512345678", pricingMode: "CATALOG",
           discountPercent: 0, items: [{
             catalogItemId: "00000000-0000-4000-8700-000000000001",
             catalogVersion: 0, quantity: "1.000" }] }) });

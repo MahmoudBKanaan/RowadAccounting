@@ -9,6 +9,12 @@ import type { CatalogCategory, CatalogInput, CatalogItem } from "./catalogApi";
 
 export type CatalogDraft = CatalogInput & { original: CatalogItem | null };
 
+const PRICING_UNITS = [
+  { value: "المتر الطولي", label: "متر طولي — السعر حسب الطول" },
+  { value: "المتر المربع", label: "متر مربع — السعر حسب الطول × العرض" },
+  { value: "القطعة", label: "قطعة — سعر ثابت لكل قطعة" },
+] as const;
+
 export function draftFromItem(item: CatalogItem | null): CatalogDraft {
   return item ? { original: item, nameAr: item.nameAr, categoryId: item.categoryId,
     kind: item.kind, unit: item.unit, grossPrice: item.grossPrice, active: item.active }
@@ -25,7 +31,12 @@ export function CatalogEditor({ draft, categories, busy, writable, error, needsR
   const fields = error instanceof ApiError ? error.detail.fieldErrors : {};
   const price = draft.grossPrice ?? "";
   const priceError = validateDecimalText(price, 2, draft.active, true);
-  const valid = Boolean(draft.nameAr.trim() && draft.categoryId && draft.unit.trim()
+  const legacyUnit = draft.original?.unit && !PRICING_UNITS.some((unit) =>
+    unit.value === draft.original?.unit) ? draft.original.unit : null;
+  const unitOptions = legacyUnit
+    ? [...PRICING_UNITS, { value: legacyUnit, label: `الوحدة الحالية: ${legacyUnit}` }]
+    : PRICING_UNITS;
+  const valid = Boolean(draft.nameAr.trim() && draft.categoryId && draft.unit
     && !priceError && (!draft.active || price));
   return <ManagedDialog titleId="catalog-editor-title" onEscape={onClose} busy={busy}
     className="catalog-dialog">
@@ -46,13 +57,16 @@ export function CatalogEditor({ draft, categories, busy, writable, error, needsR
       <SelectField label="التصنيف" value={draft.kind} options={[
         { value: "PRODUCT", label: "منتج" }, { value: "SERVICE", label: "خدمة" },
       ]} onChange={(kind) => onChange({ ...draft, kind: kind as CatalogInput["kind"] })} />
-      <TextField label="الوحدة" value={draft.unit} maxLength={50}
-        error={fields.unit ?? (submitted && !draft.unit.trim() ? "الوحدة مطلوبة" : null)}
+      <SelectField label="وحدة التسعير" value={draft.unit} options={unitOptions}
+        placeholder="اختر وحدة التسعير"
+        error={fields.unit ?? (submitted && !draft.unit ? "اختر وحدة التسعير" : null)}
         onChange={(unit) => onChange({ ...draft, unit })} />
       <DecimalField label="السعر الشامل لضريبة القيمة المضافة (ر.س)" optional={!draft.active}
         value={price} scale={2} error={fields.grossPrice ?? (submitted ? priceError : null)}
         onChange={(grossPrice) => onChange({ ...draft, grossPrice: grossPrice || null })} />
-      <p className="catalog-hint">يمكن حفظ الصنف دون سعر وهو غير نشط. يلزم سعر أكبر من صفر لتفعيله.</p>
+      <p className="catalog-hint">هذا سعر المتر الطولي أو المتر المربع أو القطعة الواحدة حسب الاختيار.
+        تُدخل الأبعاد عند إضافة الصنف إلى الطلب. يمكن حفظ الصنف دون سعر وهو غير نشط؛
+        يلزم سعر أكبر من صفر لتفعيله.</p>
       <label className="catalog-toggle"><input type="checkbox" checked={draft.active}
         onChange={(event) => onChange({ ...draft, active: event.target.checked })} />
         نشط ومتاح للاختيار في الطلبات</label>

@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Catalog query and validated, versioned commands. Management stays closed under 00.02. */
+/** Catalog query and validated, versioned commands. */
 @Service
 public class CatalogService {
     private final CatalogRepository repository;
@@ -34,14 +34,26 @@ public class CatalogService {
 
     public record ItemView(UUID id, String nameAr, UUID categoryId, String categoryCode,
             String categoryNameAr, String kind, String unit, String grossPrice,
-            boolean active, long version) {
-        static ItemView from(CatalogRepository.Item item) {
+            boolean active, long version, String sourceCode, String descriptionAr,
+            String materialAr, Integer deliveryHours, String warrantyAr,
+            long usageCount, long categoryUsageCount,
+            List<OptionView> options) {
+        static ItemView from(CatalogRepository.Item item, List<CatalogRepository.Option> options) {
             return new ItemView(item.id(), item.nameAr(), item.categoryId(),
                     item.categoryCode(), item.categoryNameAr(), item.kind().name(),
                     item.unit(), item.grossPrice() == null ? null
-                            : item.grossPrice().toPlainString(), item.active(), item.version());
+                            : item.grossPrice().toPlainString(), item.active(), item.version(),
+                    item.sourceCode(), item.descriptionAr(), item.materialAr(),
+                    item.deliveryHours(), item.warrantyAr(), item.usageCount(),
+                    item.categoryUsageCount(),
+                    options.stream().map(option -> new OptionView(option.id(), option.labelAr(),
+                            option.priceRule(), option.priceValue().toPlainString(),
+                            option.groupKey())).toList());
         }
     }
+
+    public record OptionView(UUID id, String labelAr, String priceRule,
+            String priceValue, String groupKey) {}
 
     public record ItemInput(String nameAr, UUID categoryId, String kind,
             String unit, BigDecimal grossPrice, Boolean active) {}
@@ -85,7 +97,8 @@ public class CatalogService {
             case "inactive" -> repository.inactiveCount(needle);
             default -> repository.selectableCount(needle);
         };
-        return new ApiPage<>(rows.stream().map(ItemView::from).toList(), page, size, count);
+        return new ApiPage<>(rows.stream().map(item -> ItemView.from(item,
+                repository.options(item.id()))).toList(), page, size, count);
     }
 
     public ItemView create(ItemInput input) {
@@ -97,7 +110,7 @@ public class CatalogService {
             UUID id = UUID.randomUUID();
             repository.insert(id, values.name(), values.categoryId(), values.kind(),
                     values.unit(), values.price(), values.active());
-            return ItemView.from(repository.find(id, false));
+            return view(repository.find(id, false));
         });
     }
 
@@ -111,7 +124,7 @@ public class CatalogService {
             requireCategory(values.categoryId());
             if (repository.update(id, expectedVersion, values.name(), values.categoryId(),
                     values.kind(), values.unit(), values.price(), values.active()) != 1) throw stale();
-            return ItemView.from(repository.find(id, false));
+            return view(repository.find(id, false));
         });
     }
 
@@ -131,6 +144,10 @@ public class CatalogService {
     private void requireManage() {
         authorization.currentActor();
         manageAccess.requireManage();
+    }
+
+    private ItemView view(CatalogRepository.Item item) {
+        return ItemView.from(item, repository.options(item.id()));
     }
 
     private CatalogRepository.Item required(UUID id, boolean lock) {

@@ -29,6 +29,7 @@ test("cashier and manager complete the financial order actions with same-key rec
         credentials: "same-origin", headers: { "Content-Type": "application/json",
           "X-CSRF-TOKEN": token, "Idempotency-Key": crypto.randomUUID() },
         body: JSON.stringify({ customerName: "عميل إجراء مالي تجريبي",
+          customerPhone: "0512345678",
           pricingMode: "CATALOG", discountPercent: 0, items: [{
             catalogItemId: "00000000-0000-4000-8700-000000000001",
             catalogVersion: 0, quantity: "1.000" }] }) });
@@ -40,7 +41,7 @@ test("cashier and manager complete the financial order actions with same-key rec
     await manager.goto(`${service.origin}/orders/${order.id}`);
     await expect(cashier.getByRole("button", { name: "تأكيد السداد", exact: true })).toBeVisible();
     await expect(manager.getByRole("button", { name: "تأكيد السداد", exact: true })).toHaveCount(0);
-    await expect(cashier.getByRole("link", { name: "طباعة سند القبض" })).toHaveCount(0);
+    await expect(cashier.getByRole("link", { name: "طباعة الفاتورة الضريبية" })).toHaveCount(0);
     await cashier.getByRole("button", { name: "تأكيد السداد", exact: true }).click();
     const paymentDialog = cashier.getByRole("dialog", { name: "تأكيد السداد" });
     await expect(paymentDialog).toContainText("115.00");
@@ -65,7 +66,7 @@ test("cashier and manager complete the financial order actions with same-key rec
     expect(keys).toHaveLength(2);
     expect(keys[1]).toBe(keys[0]);
     await expect(cashier.getByRole("button", { name: "تأكيد السداد", exact: true })).toHaveCount(0);
-    await expect(cashier.getByText("سند قبض رقم", { exact: false })).toBeVisible();
+    await expect(cashier.getByText("الفاتورة الضريبية رقم", { exact: false })).toBeVisible();
     const paid = await cashier.evaluate(async (id) =>
       (await (await fetch(`/api/v1/orders/${id}`, { credentials: "same-origin" })).json()), order.id);
     const receiptId = paid.payment.receiptId as string;
@@ -76,7 +77,7 @@ test("cashier and manager complete the financial order actions with same-key rec
         maxAutomaticAttempts: 5, nextAttemptAt: null, message: "", canRetry: false }) });
     });
     await cashier.reload();
-    await expect(cashier.getByRole("link", { name: "طباعة سند القبض" }))
+    await expect(cashier.getByRole("link", { name: "طباعة الفاتورة الضريبية" }))
       .toHaveAttribute("href", `/api/v1/receipts/${receiptId}/pdf`);
 
     await manager.reload();
@@ -92,7 +93,7 @@ test("cashier and manager complete the financial order actions with same-key rec
     await expect(manager.getByRole("button", { name: "تأكيد الاسترداد", exact: true })).toHaveCount(0);
     await cashier.reload();
     await expect(cashier.locator(".order-detail__facts .status-badge")).toContainText("مسترد");
-    await expect(cashier.getByText("سند قبض رقم", { exact: false })).toBeVisible();
+    await expect(cashier.getByText("الفاتورة الضريبية رقم", { exact: false })).toBeVisible();
   } finally {
     await Promise.all([employeeContext.close(), cashierContext.close(), managerContext.close()]);
     await service.close();

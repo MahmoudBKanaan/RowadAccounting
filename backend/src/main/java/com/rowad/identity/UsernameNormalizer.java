@@ -30,9 +30,16 @@ public final class UsernameNormalizer {
         }
         for (int point : points) {
             if (!Character.isLetter(point) && !Character.isDigit(point)
-                    && point != '.' && point != '_' && point != '-') {
+                    && point != '.' && point != '_' && point != '-' && point != '@') {
                 throw new IllegalArgumentException("اسم المستخدم يحتوي على رموز غير مسموحة");
             }
+        }
+        int at = result.indexOf('@');
+        if (at >= 0 && (at != result.lastIndexOf('@') || at == 0
+                || at == result.length() - 1 || result.charAt(at - 1) == '.'
+                || result.charAt(at + 1) == '.' || result.contains("..")
+                || !result.substring(at + 1).contains("."))) {
+            throw new IllegalArgumentException("صيغة البريد الإلكتروني لاسم المستخدم غير صالحة");
         }
         return result;
     }

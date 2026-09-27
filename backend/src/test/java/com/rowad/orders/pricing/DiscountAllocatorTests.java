@@ -12,8 +12,8 @@ class DiscountAllocatorTests {
     @Test
     void eachAllowedRateReturnsExactWholeDiscountAndUnchangedTwoDecimalStrings() {
         List<BigDecimal> lines = List.of(money("115.00"));
-        List<Integer> rates = List.of(0, 5, 10, 20);
-        List<String> expected = List.of("0.00", "5.75", "11.50", "23.00");
+        List<Integer> rates = List.of(0, 5, 10);
+        List<String> expected = List.of("0.00", "5.75", "11.50");
         for (int index = 0; index < rates.size(); index++) {
             var result = allocator.allocate(lines, rates.get(index));
             assertEquals(expected.get(index), result.total().toPlainString());
@@ -29,7 +29,7 @@ class DiscountAllocatorTests {
             assertThrows(IllegalArgumentException.class,
                     () -> allocator.allocate(List.of(gross), 10));
         }
-        for (int rate : List.of(-1, 7, 25)) {
+        for (int rate : List.of(-1, 7, 20, 25)) {
             assertThrows(IllegalArgumentException.class,
                     () -> allocator.allocate(List.of(money("1.00")), rate));
         }

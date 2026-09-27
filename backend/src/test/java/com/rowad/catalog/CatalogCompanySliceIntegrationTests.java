@@ -31,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Test-only admin gate; this fixture does not settle owner decision 00.02. */
+/** Catalog and company settings remain independently authorized. */
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
@@ -60,12 +60,10 @@ class CatalogCompanySliceIntegrationTests {
         DisposableDatabaseGuard.verifyEnvironmentAndServer();
         managerId = user("TEST-ONLY مدير", "SYSTEM_MANAGER");
         employeeId = user("TEST-ONLY موظف", "EMPLOYEE");
-        CatalogManageAccess catalogGate = new CatalogManageAccess() {
+        CatalogManageAccess catalogGate = new CatalogManageAccess(authorization) {
             @Override public void requireManage() { requireTestManager("catalog.manage"); }
         };
-        CompanySettingsAccess companyGate = new CompanySettingsAccess() {
-            @Override public void requireManage() { requireTestManager("settings.manage"); }
-        };
+        CompanySettingsAccess companyGate = new CompanySettingsAccess(authorization);
         testCatalog = new CatalogService(catalogRepo, authorization, catalogGate,
                 mutations, transactionManager);
         testCompany = new CompanySettingsService(companyRepo, authorization, companyGate,
@@ -84,9 +82,8 @@ class CatalogCompanySliceIntegrationTests {
 
     @Test
     void testOnlyManagerConfiguresCompanyAndItemForEmployeeThenRetiresIt() throws Exception {
-        assertThrows(AccessDeniedException.class, productionCompany::read);
-        assertThrows(AccessDeniedException.class,
-                () -> productionCatalog.list(0, 25, null, "all"));
+        assertNotNull(productionCompany.read());
+        assertNotNull(productionCatalog.list(0, 25, null, "all"));
         CompanySnapshotInput originalCompany = testCompany.snapshotForIssue();
         var initial = testCompany.read();
         var configured = testCompany.update(initial.version(), new CompanySettingsService.SettingsInput(

@@ -59,6 +59,10 @@ public final class AdministrationSafetyService {
             throw BusinessRuleException.conflict("REFUND_MANAGER_ONLY",
                     "صلاحية الاسترداد محصورة بدور مدير النظام المحمي.");
         }
+        if (!managerRole.equals(roleId) && requested.contains("orders.review")) {
+            throw BusinessRuleException.conflict("REVIEW_MANAGER_ONLY",
+                    "صلاحية مراجعة الأسعار محصورة بدور مدير النظام المحمي.");
+        }
         if (managerRole.equals(roleId) && (!requested.contains("users.manage")
                 || !requested.contains("roles.manage"))) {
             throw lastManager();

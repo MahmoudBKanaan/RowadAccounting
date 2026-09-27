@@ -11,6 +11,9 @@ rowad:
     status-manifest: ${ROWAD_HOST_STATUS_MANIFEST:}
   backup:
     status-manifest: ${ROWAD_BACKUP_STATUS_MANIFEST:}
+    disk-status-manifest: ${ROWAD_BACKUP_DISK_STATUS_MANIFEST:}
+    command-root: ${ROWAD_BACKUP_COMMAND_ROOT:}
+    command-status-manifest: ${ROWAD_BACKUP_COMMAND_STATUS_MANIFEST:}
   brand:
     approval-manifest: ${ROWAD_LOGO_APPROVAL_MANIFEST:}
   upload:

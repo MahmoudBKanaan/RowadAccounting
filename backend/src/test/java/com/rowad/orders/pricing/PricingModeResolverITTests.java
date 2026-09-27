@@ -100,7 +100,7 @@ class PricingModeResolverITTests {
                 BigDecimal.ONE, null, false);
         assertEquals(new BigDecimal("115.00"), resolver.forEligibleEdit(orderId, 0,
                 PricingMode.CATALOG, 0, List.of(saved)).totals().grossTotal());
-        var manual = resolver.switchModeForEligibleEdit(orderId, 0, PricingMode.MANUAL, 20,
+        var manual = resolver.switchModeForEligibleEdit(orderId, 0, PricingMode.MANUAL, 10,
                 List.of(new PricingModeResolver.LineSelection(itemId, lineId, null,
                         BigDecimal.ONE, new BigDecimal("150.00"), false)));
         assertEquals(0, manual.totals().discountPercent());

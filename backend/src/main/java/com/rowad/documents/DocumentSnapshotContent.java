@@ -50,6 +50,9 @@ final class DocumentSnapshotContent {
         value.put("phone", order.customerPhone());
         value.put("vatNumber", order.buyerVatNumber());
         value.put("address", order.buyerAddress());
+        value.put("billingType", order.billingType());
+        value.put("idType", order.buyerIdType());
+        value.put("idNumber", order.buyerIdNumber());
         return value;
     }
 
@@ -106,16 +109,16 @@ final class DocumentSnapshotContent {
                 .append("</div><div><span class=\"label\">")
                 .append(DocumentTemplateV1.escape(actorLabel)).append(":</span> ")
                 .append(DocumentTemplateV1.escape(actorName)).append("</div></div>");
-        html.append("<h2>بيانات العميل</h2><div class=\"parties\">")
-                .append("<div><span class=\"label\">الاسم:</span> ")
-                .append(DocumentTemplateV1.escape(order.customerName())).append("</div>")
-                .append("<div><span class=\"label\">الجوال:</span> ")
-                .append(DocumentTemplateV1.ltr(order.customerPhone())).append("</div>")
-                .append("<div><span class=\"label\">الرقم الضريبي:</span> ")
-                .append(DocumentTemplateV1.ltr(order.buyerVatNumber())).append("</div>")
-                .append("<div><span class=\"label\">العنوان:</span> ")
-                .append(DocumentTemplateV1.escape(order.buyerAddress()))
-                .append("</div></div>");
+        html.append("<h2>بيانات العميل</h2><div class=\"parties\">");
+        if (order.customerName() != null) html.append("<div><span class=\"label\">الاسم:</span> ")
+                .append(DocumentTemplateV1.escape(order.customerName())).append("</div>");
+        if (order.customerPhone() != null) html.append("<div><span class=\"label\">الجوال:</span> ")
+                .append(DocumentTemplateV1.ltr(order.customerPhone())).append("</div>");
+        if (order.buyerVatNumber() != null) html.append("<div><span class=\"label\">الرقم الضريبي:</span> ")
+                .append(DocumentTemplateV1.ltr(order.buyerVatNumber())).append("</div>");
+        if (order.buyerAddress() != null) html.append("<div><span class=\"label\">العنوان:</span> ")
+                .append(DocumentTemplateV1.escape(order.buyerAddress())).append("</div>");
+        html.append("</div>");
         return html.toString();
     }
 

@@ -46,7 +46,10 @@ public final class TrustedSnapshotHtmlPolicy {
                 && number.matches("I-[0-9]{8}")
                 || "RECEIPT".equals(type)
                     && ("receipt-v1".equals(snapshot.templateVersion())
-                        || "receipt-v2".equals(snapshot.templateVersion()))
+                        || "receipt-v2".equals(snapshot.templateVersion())
+                        || "receipt-v3".equals(snapshot.templateVersion())
+                        || "tax-invoice-preview-v1".equals(snapshot.templateVersion())
+                        || "tax-invoice-preview-v2".equals(snapshot.templateVersion()))
                 && number.matches("R-[0-9]{8}");
         if (!versionMatches) throw new IllegalArgumentException("Unsupported document snapshot version");
         validateHtml(snapshot.html());

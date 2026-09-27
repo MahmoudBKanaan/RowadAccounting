@@ -15,29 +15,43 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1")
 public class DocumentPdfController {
     private final DocumentQueryService documents;
+    private final CurrentPaymentStatusPdf statusPdf;
+    private final TaxInvoicePreviewService taxInvoices;
 
-    public DocumentPdfController(DocumentQueryService documents) { this.documents = documents; }
+    public DocumentPdfController(DocumentQueryService documents, CurrentPaymentStatusPdf statusPdf,
+            TaxInvoicePreviewService taxInvoices) {
+        this.documents = documents;
+        this.statusPdf = statusPdf;
+        this.taxInvoices = taxInvoices;
+    }
 
     @GetMapping(value = "/invoices/{id}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
     public ResponseEntity<byte[]> invoice(@PathVariable UUID id) {
-        return pdf(documents.invoice(id));
+        var file = documents.invoice(id);
+        return pdf(file, file.bytes(), file.number());
     }
 
     @GetMapping(value = "/receipts/{id}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
     public ResponseEntity<byte[]> receipt(@PathVariable UUID id) {
-        return pdf(documents.receipt(id));
+        var file = documents.receipt(id);
+        byte[] pdf = (TaxInvoicePreviewTemplateV1.VERSION.equals(file.templateVersion())
+                || TaxInvoicePreviewTemplateV2.VERSION.equals(file.templateVersion()))
+                ? file.bytes() : taxInvoices.renderLegacy(id);
+        return pdf(file, pdf, "TI-" + file.orderNumber());
     }
 
-    private static ResponseEntity<byte[]> pdf(DocumentQueryService.PdfFile file) {
-        if (!file.number().matches("[IR]-[0-9]{8}")) {
+    private ResponseEntity<byte[]> pdf(DocumentQueryService.PdfFile file,
+            byte[] storedOrRendered, String filename) {
+        if (!file.number().matches("[IR]-[0-9]{8}")
+                || !filename.matches("(?:[IR]|TI)-[0-9]{8}")) {
             throw new IllegalStateException("Invalid persisted document number");
         }
-        byte[] bytes = file.bytes();
+        byte[] bytes = statusPdf.stamp(storedOrRendered, file.paymentStatus());
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .contentType(MediaType.APPLICATION_PDF)
                 .contentLength(bytes.length)
                 .header(HttpHeaders.CONTENT_DISPOSITION,
-                        "inline; filename=\"" + file.number() + ".pdf\"")
+                        "inline; filename=\"" + filename + ".pdf\"")
                 .header("X-Content-Type-Options", "nosniff")
                 .header("Cross-Origin-Resource-Policy", "same-origin")
                 .header("Referrer-Policy", "no-referrer")

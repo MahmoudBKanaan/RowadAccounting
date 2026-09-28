@@ -7,8 +7,7 @@ ALTER TABLE complaint
     ADD COLUMN version BIGINT NOT NULL DEFAULT 0,
     ADD CONSTRAINT complaint_decision_complete CHECK (
         (status = 'PENDING' AND decision_reply IS NULL AND decided_by IS NULL AND decided_at IS NULL)
-        OR (status IN ('ACCEPTED','REJECTED') AND decision_reply IS NOT NULL
-            AND btrim(decision_reply) <> ''
+        OR (status IN ('ACCEPTED','REJECTED') AND btrim(decision_reply) <> ''
             AND decided_by IS NOT NULL AND decided_at IS NOT NULL));
 
 CREATE INDEX complaint_status_created_idx ON complaint(status,created_at DESC,id DESC);

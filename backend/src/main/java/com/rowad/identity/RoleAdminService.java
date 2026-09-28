@@ -68,6 +68,8 @@ public final class RoleAdminService {
         Set<String> grants = grants(input.permissionKeys());
         if (grants.contains("refunds.confirm")) throw refundManagerOnly();
         if (grants.contains("orders.review")) throw reviewManagerOnly();
+        if (grants.contains("complaints.read")) throw BusinessRuleException.conflict(
+                "COMPLAINT_MANAGER_ONLY", "صلاحية عرض الشكاوى محصورة بدور مدير النظام المحمي.");
         try {
             return transactions.execute(status -> {
                 mutations.admit();

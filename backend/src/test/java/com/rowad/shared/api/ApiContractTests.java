@@ -244,7 +244,7 @@ class ApiContractTests {
         assertEquals(OpenApiCatalog.routes().stream().map(r -> "/api/v1" + r.path()).distinct().count(),
                 paths.size());
         // Appendix C inventory plus thumbnail, uploader capacity, and manager review routes.
-        assertEquals(70, OpenApiCatalog.routes().size());
+        assertEquals(77, OpenApiCatalog.routes().size());
         for (OpenApiCatalog.Route route : OpenApiCatalog.routes()) {
             @SuppressWarnings("unchecked")
             Map<String, Object> methods = (Map<String, Object>) paths.get("/api/v1" + route.path());

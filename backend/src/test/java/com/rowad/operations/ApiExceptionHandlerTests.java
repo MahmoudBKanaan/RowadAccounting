@@ -18,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ApiExceptionHandlerTests {
     private final ApiExceptionHandler handler = new ApiExceptionHandler();
@@ -80,8 +81,9 @@ class ApiExceptionHandlerTests {
     @Test
     void uploadAndMediaErrorsAre413And415() {
         var request = new MockHttpServletRequest();
-        assertEquals(HttpStatus.CONTENT_TOO_LARGE,
-                handler.oversized(new MaxUploadSizeExceededException(100_000_000L), request).getStatusCode());
+        var oversized = handler.oversized(new MaxUploadSizeExceededException(20_000_000L), request);
+        assertEquals(HttpStatus.CONTENT_TOO_LARGE, oversized.getStatusCode());
+        assertTrue(oversized.getBody().message().contains("٢٠٬٠٠٠٬٠٠٠ بايت"));
         assertEquals(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
                 handler.unsupported(new HttpMediaTypeNotSupportedException("text/plain"), request).getStatusCode());
     }

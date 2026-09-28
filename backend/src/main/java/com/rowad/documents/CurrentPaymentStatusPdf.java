@@ -58,6 +58,7 @@ public final class CurrentPaymentStatusPdf {
     static String label(String status) {
         return "حالة السداد الحالية: " + switch (status) {
             case "PENDING_PAYMENT" -> "بانتظار السداد";
+            case "PARTIALLY_PAID" -> "مدفوع جزئياً";
             case "PAID" -> "مدفوع";
             case "REFUNDED" -> "مسترد";
             default -> throw new IllegalArgumentException("Unknown order payment status");
@@ -75,6 +76,7 @@ public final class CurrentPaymentStatusPdf {
                     RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             graphics.setColor(switch (status) {
                 case "PENDING_PAYMENT" -> new Color(255, 244, 206);
+                case "PARTIALLY_PAID" -> new Color(231, 240, 255);
                 case "PAID" -> new Color(230, 246, 239);
                 case "REFUNDED" -> new Color(255, 243, 244);
                 default -> throw new IllegalArgumentException("Unknown order payment status");
@@ -82,6 +84,7 @@ public final class CurrentPaymentStatusPdf {
             graphics.fillRoundRect(0, 0, IMAGE_WIDTH, IMAGE_HEIGHT, 80, 80);
             graphics.setColor(switch (status) {
                 case "PENDING_PAYMENT" -> new Color(119, 84, 13);
+                case "PARTIALLY_PAID" -> new Color(30, 74, 130);
                 case "PAID" -> new Color(23, 106, 74);
                 case "REFUNDED" -> new Color(141, 38, 54);
                 default -> throw new IllegalArgumentException("Unknown order payment status");

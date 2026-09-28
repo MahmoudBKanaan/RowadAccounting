@@ -11,16 +11,18 @@ async function login(context: BrowserContext, origin: string, username: string) 
   return page;
 }
 
-test("order-list printing and cashier payment stay on the list", async ({ browser }) => {
+test("order-list printing, payment, and refund stay on the list", async ({ browser }) => {
   test.setTimeout(120_000);
   test.skip(!process.env.ROWAD_REAL_AUTH_ORIGIN || !process.env.ROWAD_REAL_AUTH_PFX,
     "Requires the marked disposable PostgreSQL/HTTPS service");
   const service = await startRealServiceOrigin();
   const employeeContext = await browser.newContext({ ignoreHTTPSErrors: true });
   const cashierContext = await browser.newContext({ ignoreHTTPSErrors: true });
+  const managerContext = await browser.newContext({ ignoreHTTPSErrors: true });
   try {
     const employee = await login(employeeContext, service.origin, "e2e_employee");
     const cashier = await login(cashierContext, service.origin, "e2e_cashier");
+    const manager = await login(managerContext, service.origin, "e2e_manager");
     const created = await employee.evaluate(async () => {
       const { token } = await (await fetch("/api/v1/auth/csrf",
         { credentials: "same-origin" })).json();
@@ -103,8 +105,33 @@ test("order-list printing and cashier payment stay on the list", async ({ browse
     expect(afterPrint.version).toBe(paid.version);
     expect(afterPrint.status).toBe("PAID");
     expect(afterPrint.payment.receiptId).toBe(receiptId);
+
+    await expect(cashierActions.getByRole("button", { name: "تأكيد الاسترداد" }))
+      .toHaveCount(0);
+    await manager.goto(listUrl);
+    const managerActions = manager.getByRole("group", { name: `إجراءات الطلب ${number}` });
+    let refundPosts = 0;
+    await manager.route(`**/api/v1/orders/${orderId}/refund`, async (route) => {
+      refundPosts += 1;
+      await route.continue();
+    });
+    await managerActions.getByRole("button", { name: "تأكيد الاسترداد" }).click();
+    await expect(manager).toHaveURL(listUrl);
+    const refundDialog = manager.getByRole("dialog", { name: "تأكيد الاسترداد الكامل" });
+    await expect(refundDialog).toContainText("115.00");
+    await refundDialog.getByLabel("ملاحظة الاسترداد").fill("استرداد من قائمة الطلبات");
+    await refundDialog.getByRole("button", { name: "نعم، أكد الاسترداد" }).click();
+    await expect(refundDialog).toHaveCount(0);
+    await expect(manager).toHaveURL(listUrl);
+    await expect(managerActions.getByRole("button", { name: "تأكيد الاسترداد" }))
+      .toHaveCount(0);
+    expect(refundPosts).toBe(1);
+    const refunded = await manager.evaluate(async (id) =>
+      (await fetch(`/api/v1/orders/${id}`, { credentials: "same-origin" })).json(), orderId);
+    expect(refunded.status).toBe("REFUNDED");
+    expect(refunded.refund.note).toBe("استرداد من قائمة الطلبات");
   } finally {
-    await Promise.all([employeeContext.close(), cashierContext.close()]);
+    await Promise.all([employeeContext.close(), cashierContext.close(), managerContext.close()]);
     await service.close();
   }
 });

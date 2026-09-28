@@ -23,6 +23,18 @@ public class PaymentRepository {
     record LockedOrder(UUID id, UUID creatorId, String status, UUID invoiceId,
             String invoiceNumber, long version, OrderDocumentInput document) {}
 
+    record Collected(MoneyAmount net, MoneyAmount vat, MoneyAmount gross) {}
+
+    Collected collected(UUID orderId) {
+        return jdbc.queryForObject("SELECT coalesce(sum(net_amount),0)::numeric(16,2) AS net,"
+                + "coalesce(sum(vat_amount),0)::numeric(16,2) AS vat,"
+                + "coalesce(sum(gross_amount),0)::numeric(16,2) AS gross "
+                + "FROM order_payment WHERE order_id=?", (rs, ignored) ->
+                new Collected(new MoneyAmount(rs.getBigDecimal("net")),
+                        new MoneyAmount(rs.getBigDecimal("vat")),
+                        new MoneyAmount(rs.getBigDecimal("gross"))), orderId);
+    }
+
     LockedOrder lock(UUID orderId) {
         List<LockedHeader> rows = jdbc.query("SELECT o.id,o.number_value,o.created_by,"
                 + "creator.display_name AS creator_name,o.created_at,o.customer_name,"
@@ -64,18 +76,19 @@ public class PaymentRepository {
                 String.class, actorId);
     }
 
-    void insertPayment(UUID paymentId, LockedOrder order, UUID actorId, Instant paidAt) {
+    void insertPayment(UUID paymentId, LockedOrder order, UUID actorId, Instant paidAt,
+            PaymentAllocation.Split amount) {
         jdbc.update("INSERT INTO order_payment(id,order_id,confirmed_by,paid_at,"
                 + "net_amount,vat_amount,gross_amount) VALUES (?,?,?,?,?,?,?)",
                 paymentId, order.id(), actorId, java.sql.Timestamp.from(paidAt),
-                order.document().netAmount().value(), order.document().vatAmount().value(),
-                order.document().grossTotal().value());
+                amount.net().value(), amount.vat().value(), amount.gross().value());
     }
 
-    void markPaid(UUID orderId, long expectedVersion) {
-        int changed = jdbc.update("UPDATE sales_order SET status='PAID',version=version+1,"
+    void markPayment(UUID orderId, long expectedVersion, boolean complete) {
+        int changed = jdbc.update("UPDATE sales_order SET status=?,version=version+1,"
                 + "updated_at=GREATEST(updated_at,clock_timestamp()) WHERE id=? AND version=? "
-                + "AND status='PENDING_PAYMENT'", orderId, expectedVersion);
+                + "AND status IN ('PENDING_PAYMENT','PARTIALLY_PAID')",
+                complete ? "PAID" : "PARTIALLY_PAID", orderId, expectedVersion);
         if (changed != 1) throw BusinessRuleException.conflict("PAYMENT_CONFIRM_CONFLICT",
                 "تغير الطلب قبل تأكيد السداد. حدّث الصفحة وحاول مجدداً.");
     }

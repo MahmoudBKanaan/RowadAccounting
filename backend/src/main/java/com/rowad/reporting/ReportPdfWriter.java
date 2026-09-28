@@ -433,6 +433,7 @@ public final class ReportPdfWriter {
     private static String arabicState(String raw) {
         return switch (raw) {
             case "PENDING_PAYMENT" -> "بانتظار السداد";
+            case "PARTIALLY_PAID" -> "مدفوع جزئياً";
             case "PAID" -> "مدفوع";
             case "REFUNDED" -> "مسترد";
             case "CREATED" -> "جديدة";

@@ -3,6 +3,7 @@ package com.rowad.shared.api;
 import com.rowad.catalog.CatalogService;
 import com.rowad.catalog.CompanySettingsService;
 import com.rowad.catalog.BrandAssetService;
+import com.rowad.complaints.ComplaintService;
 import com.rowad.documents.InvoiceService;
 import com.rowad.documents.DocumentRenderService;
 import com.rowad.identity.AuthController;
@@ -24,6 +25,7 @@ import com.rowad.operations.HostStatusReader;
 import com.rowad.operations.OperationsStatusService;
 import com.rowad.operations.SystemNoticeController;
 import com.rowad.payments.PaymentService;
+import com.rowad.payments.PaymentController;
 import com.rowad.payments.RefundRequest;
 import com.rowad.payments.RefundService;
 import com.rowad.reporting.ReportExportService;
@@ -71,6 +73,13 @@ public final class OpenApiCatalog {
                 implemented("POST", "/auth/change-password", "authenticated; CSRF required", 204, "none"),
                 implemented("GET", "/dashboard", "authenticated; current order/task read grants; SQL-scoped", 200, "dashboardView"),
                 implemented("PUT", "/dashboard/preferences", "authenticated; CSRF and If-Match; exactly six allowed distinct metrics", 200, "dashboardView"),
+                implemented("GET", "/complaints/types", "authenticated; ten fixed Arabic categories", 200, "complaintTypes"),
+                implemented("POST", "/complaints", "authenticated; CSRF; optional zero to ten verified uploads; anonymous display choice", 201, "complaintCreated"),
+                implemented("GET", "/complaints", "protected SYSTEM_MANAGER membership and complaints.read; server-side filters", 200, "complaintPage"),
+                implemented("GET", "/complaints/mine", "authenticated; submitted_by is current account", 200, "complaintPage"),
+                implemented("GET", "/complaints/{id}", "creator or protected SYSTEM_MANAGER with complaints.read", 200, "complaintDetail"),
+                implemented("POST", "/complaints/{id}/decision", "protected SYSTEM_MANAGER and complaints.read; CSRF; pending only; reply required; version checked", 200, "complaintDetail"),
+                implemented("GET", "/complaints/{id}/files/{fileId}", "creator or protected SYSTEM_MANAGER with complaints.read; attached file only", 200, "binary"),
                 implemented("GET", "/catalog/items",
                         "active: orders.create or catalog.manage; inactive/all: catalog.manage",
                         200, "catalogPage"),
@@ -91,7 +100,7 @@ public final class OpenApiCatalog {
                         "invoices.issue.own or invoices.issue.all; CSRF and Idempotency-Key; one invoice per order",
                         201, "issuedInvoice"),
                 implemented("POST", "/orders/{id}/payment",
-                        "payments.confirm; CSRF and Idempotency-Key; no request body; whole saved total only",
+                        "payments.confirm; CSRF and Idempotency-Key; optional exact amount; omitted body pays remaining balance",
                         200, "confirmedPayment"),
                 implemented("POST", "/orders/{id}/refund",
                         "protected SYSTEM_MANAGER membership and refunds.confirm; CSRF and Idempotency-Key; optional note only; full original payment",
@@ -113,18 +122,18 @@ public final class OpenApiCatalog {
                         "documents.print.own or .all; CSRF; existing receipt/job only; repeat while queued is no-op", 200, "renderStatus"),
                 implemented("GET", "/tasks", "tasks.read.own or tasks.read.all; SQL-scoped distinct tasks", 200, "taskPage"),
                 implemented("GET", "/tasks/options", "tasks.create or tasks.update.own; current active labels; saved task labels remain snapshotted", 200, "taskOptions"),
-                implemented("GET", "/tasks/eligible-orders", "tasks.create; only own non-refunded orders with unclaimed lines", 200, "taskOrderChoices"),
-                implemented("GET", "/tasks/order-items", "tasks.create; only saved lines from own non-refunded order; commercial amount requires order-read grant", 200, "taskOrderItems"),
-                implemented("POST", "/tasks", "tasks.create; one or more unclaimed saved lines from one own order; CSRF and Idempotency-Key; STAGED uploads finalized atomically", 201, "savedTask"),
+                implemented("GET", "/tasks/eligible-orders", "tasks.create; only own partially or fully paid orders with unclaimed lines", 200, "taskOrderChoices"),
+                implemented("GET", "/tasks/order-items", "tasks.create; only saved lines from own partially or fully paid order; commercial amount requires order-read grant", 200, "taskOrderItems"),
+                implemented("POST", "/tasks", "tasks.create; one or more unclaimed saved lines from one own partially or fully paid order; CSRF and Idempotency-Key; STAGED uploads finalized atomically", 201, "savedTask"),
                 implemented("GET", "/tasks/{id}", "current tasks.read.own/all scope; no storage paths", 200, "taskDetail"),
                 implemented("PUT", "/tasks/{id}", "tasks.update.own; creator, Created and If-Match version; uploads finalized then task rechecked", 200, "savedTask"),
                 implemented("DELETE", "/tasks/{id}", "tasks.delete.own; creator, Created and If-Match version; queued file cleanup", 204, "none"),
                 implemented("POST", "/tasks/{id}/start", "tasks.start; CSRF and Idempotency-Key; atomic self claim from session; 409 TASK_ALREADY_STARTED on lost race", 200, "startedTask"),
                 implemented("POST", "/tasks/{id}/complete", "tasks.complete.assigned; exact assignee, InProgress, CSRF and Idempotency-Key; no request body", 200, "terminalTask"),
                 implemented("POST", "/tasks/{id}/fail", "tasks.fail.assigned; exact assignee, InProgress, CSRF and Idempotency-Key; meaningful failure reason", 200, "terminalTask"),
-                implemented("POST", "/uploads", "tasks.create; authenticated; CSRF; one file up to 100000000 actual bytes; two concurrent streams", 201, "stagedUpload"),
-                implemented("GET", "/uploads/capacity", "tasks.create; Arabic storage warning and reserve admission status", 200, "uploadCapacity"),
-                implemented("DELETE", "/uploads/{id}", "tasks.create and uploader owner; unconsumed staged/failed upload; CSRF", 204, "none"),
+                implemented("POST", "/uploads", "authenticated; CSRF; one file up to 20000000 actual bytes; two concurrent streams", 201, "stagedUpload"),
+                implemented("GET", "/uploads/capacity", "authenticated; Arabic storage warning and reserve admission status", 200, "uploadCapacity"),
+                implemented("DELETE", "/uploads/{id}", "authenticated uploader owner; unconsumed staged/failed upload; CSRF", 204, "none"),
                 implemented("GET", "/files/{id}/download",
                         "authenticated; current parent-task read scope; attachment and nosniff", 200, "binary"),
                 implemented("GET", "/files/{id}/thumbnail",
@@ -144,7 +153,7 @@ public final class OpenApiCatalog {
                 implemented("POST", "/admin/roles", "SYSTEM_MANAGER and roles.manage", 201, "roleView"),
                 implemented("PUT", "/admin/roles/{id}", "SYSTEM_MANAGER and roles.manage; If-Match", 200, "roleView"),
                 implemented("DELETE", "/admin/roles/{id}", "SYSTEM_MANAGER and roles.manage; If-Match", 204, "none"),
-                implemented("GET", "/admin/permissions", "SYSTEM_MANAGER and roles.manage; 27 implemented keys", 200, "permissionViews"),
+                implemented("GET", "/admin/permissions", "SYSTEM_MANAGER and roles.manage; 28 implemented keys", 200, "permissionViews"),
                 implemented("POST", "/admin/catalog/items", "catalog.manage; CSRF", 201, "object"),
                 implemented("PUT", "/admin/catalog/items/{id}", "catalog.manage; CSRF and If-Match", 200, "object"),
                 implemented("DELETE", "/admin/catalog/items/{id}", "catalog.manage; CSRF and If-Match", 204, "none"),
@@ -198,6 +207,7 @@ public final class OpenApiCatalog {
         if (type == OrderQueryService.PaymentInfo.class) return ref("OrderPaymentInfo");
         if (type == OrderQueryService.RefundInfo.class) return ref("OrderRefundInfo");
         if (type == OrderReviewService.Summary.class) return ref("OrderReviewSummary");
+        if (type == ComplaintService.Summary.class) return ref("ComplaintSummary");
         if (type == ClockMonitor.Observation.class) return ref("ClockObservation");
         if (type == HostStatusReader.Status.class) return ref("HostStatus");
         if (type == OperationsStatusService.Disk.class) return ref("OperationsDisk");
@@ -224,6 +234,11 @@ public final class OpenApiCatalog {
             case "csrf" -> map("application/json", map("schema", ref("CsrfResponse")));
             case "me" -> map("application/json", map("schema", ref("MeResponse")));
             case "dashboardView" -> map("application/json", map("schema", ref("DashboardView")));
+            case "complaintTypes" -> map("application/json", map("schema", map("type", "array",
+                    "items", ref("ComplaintType"))));
+            case "complaintCreated" -> map("application/json", map("schema", ref("ComplaintCreated")));
+            case "complaintPage" -> map("application/json", map("schema", ref("ComplaintPage")));
+            case "complaintDetail" -> map("application/json", map("schema", ref("ComplaintDetail")));
             case "userPage" -> map("application/json", map("schema", ref("UserPage")));
             case "catalogPage" -> map("application/json", map("schema", ref("CatalogPage")));
             case "catalogCategories" -> map("application/json", map("schema", map("type", "array",
@@ -333,6 +348,10 @@ public final class OpenApiCatalog {
             return "ChangePasswordRequest";
         if (route.method().equals("PUT") && route.path().equals("/dashboard/preferences"))
             return "DashboardSelection";
+        if (route.method().equals("POST") && route.path().equals("/complaints"))
+            return "ComplaintCreateRequest";
+        if (route.method().equals("POST") && route.path().equals("/complaints/{id}/decision"))
+            return "ComplaintDecision";
         if (route.method().equals("POST") && route.path().equals("/admin/users"))
             return "CreateUser";
         if (route.method().equals("PATCH") && route.path().equals("/admin/users/{id}"))
@@ -358,6 +377,8 @@ public final class OpenApiCatalog {
             return "OrderUpdateRequest";
         if (route.method().equals("POST") && route.path().equals("/orders/{id}/refund"))
             return "RefundRequest";
+        if (route.method().equals("POST") && route.path().equals("/orders/{id}/payment"))
+            return "PaymentRequest";
         if ((route.method().equals("POST") && route.path().equals("/tasks"))
                 || (route.method().equals("PUT") && route.path().equals("/tasks/{id}"))) {
             return "TaskCreateRequestDto";
@@ -384,6 +405,8 @@ public final class OpenApiCatalog {
             List<Object> parameters = new java.util.ArrayList<>();
             if (path.contains("{id}")) parameters.add(map("name", "id", "in", "path",
                     "required", true, "schema", map("type", "string", "format", "uuid")));
+            if (path.contains("{fileId}")) parameters.add(map("name", "fileId", "in", "path",
+                    "required", true, "schema", map("type", "string", "format", "uuid")));
             if (path.contains("{type}")) parameters.add(map("name", "type", "in", "path",
                     "required", true, "schema", map("type", "string")));
             if (needsIdempotency(route)) parameters.add(map("name", "Idempotency-Key", "in", "header",
@@ -393,6 +416,7 @@ public final class OpenApiCatalog {
                     "required", true, "schema", map("type", "string",
                             "pattern", "^\"(0|[1-9][0-9]{0,18})\"$")));
             if (route.method().equals("GET") && (route.path().equals("/orders")
+                    || route.path().equals("/complaints") || route.path().equals("/complaints/mine")
                     || route.path().equals("/order-reviews")
                     || route.path().equals("/tasks") || route.path().equals("/catalog/items")
                     || route.path().equals("/reports/{type}")
@@ -400,7 +424,22 @@ public final class OpenApiCatalog {
                 parameters.add(map("name", "page", "in", "query", "schema",
                         map("type", "integer", "minimum", 0, "default", 0)));
                 parameters.add(map("name", "size", "in", "query", "schema",
-                        map("type", "integer", "minimum", 1, "maximum", 100, "default", 25)));
+                        map("type", "integer", "minimum", 1, "maximum", 100,
+                                "default", route.path().startsWith("/complaints") ? 20 : 25)));
+            }
+            if (route.method().equals("GET") && (route.path().equals("/complaints")
+                    || route.path().equals("/complaints/mine"))) {
+                parameters.add(map("name", "status", "in", "query", "schema",
+                        route.path().equals("/complaints")
+                                ? map("type", "string", "default", "PENDING", "enum",
+                                        List.of("ALL", "PENDING", "ACCEPTED", "REJECTED"))
+                                : map("type", "string", "enum",
+                                        List.of("ALL", "PENDING", "ACCEPTED", "REJECTED"))));
+                if (route.path().equals("/complaints")) {
+                    for (String name : List.of("typeCode", "search", "anonymous", "from", "to"))
+                        parameters.add(map("name", name, "in", "query", "schema",
+                                map("type", "string")));
+                }
             }
             if (route.method().equals("GET") && route.path().equals("/orders")) {
                 parameters.add(map("name", "sort", "in", "query", "schema",
@@ -408,7 +447,7 @@ public final class OpenApiCatalog {
                 parameters.add(map("name", "search", "in", "query", "schema",
                         map("type", "string", "maxLength", 200)));
                 parameters.add(map("name", "status", "in", "query", "schema",
-                        map("type", "string", "enum", List.of("PENDING_PAYMENT", "PAID", "REFUNDED"))));
+                        map("type", "string", "enum", List.of("PENDING_PAYMENT", "PARTIALLY_PAID", "PAID", "REFUNDED"))));
                 parameters.add(map("name", "customerPhone", "in", "query", "schema",
                         map("type", "string", "description", "تقبل الأرقام العربية والفارسية؛ تخزن بصيغة 05########")));
                 for (String name : List.of("creatorId", "itemId")) parameters.add(map(
@@ -493,14 +532,15 @@ public final class OpenApiCatalog {
                         "multipart/form-data", map("schema", map("type", "object",
                                 "required", List.of("file"), "additionalProperties", false,
                                 "properties", map("file", map("type", "string", "format", "binary")))))));
-                operation.put("description", "يخزن ملفاً واحداً مؤقتاً على القرص مع حد فعلي 100000000 بايت. "
+                operation.put("description", "يخزن ملفاً واحداً مؤقتاً على القرص مع حد فعلي 20000000 بايت. "
                         + "لا يربطه بمهمة ولا يتحقق منه نهائياً؛ تنتهي المرحلة بعد 24 ساعة. "
                         + "عند امتلاء مساري الرفع يرجع 429 UPLOAD_BUSY برسالة عربية.");
             }
             if (!parameters.isEmpty()) operation.put("parameters", parameters);
             String requestSchema = requestSchema(route);
             if (requestSchema != null) operation.put("requestBody", map("required",
-                    !route.path().equals("/orders/{id}/refund"),
+                    !route.path().equals("/orders/{id}/refund")
+                            && !route.path().equals("/orders/{id}/payment"),
                     "content", map("application/json", map("schema", ref(requestSchema)))));
             if (route.method().equals("POST") && route.path().equals("/admin/brand-assets")) {
                 operation.put("requestBody", map("required", true, "content", map("image/png",
@@ -544,7 +584,14 @@ public final class OpenApiCatalog {
         schemas.put("ApiError", recordSchema(ApiError.class));
         schemas.put("CsrfResponse", recordSchema(AuthController.CsrfResponse.class));
         schemas.put("LoginRequest", recordSchema(AuthController.LoginRequest.class));
-        schemas.put("ChangePasswordRequest", recordSchema(AuthController.ChangePasswordRequest.class));
+        Map<String, Object> changePassword = recordSchema(AuthController.ChangePasswordRequest.class);
+        @SuppressWarnings("unchecked")
+        Map<String, Object> changePasswordProperties =
+                (Map<String, Object>) changePassword.get("properties");
+        changePasswordProperties.put("newPassword", map("type", "string", "minLength", 8,
+                "maxLength", 128, "description",
+                "At least one lowercase letter, one uppercase letter, and one digit; symbols are optional."));
+        schemas.put("ChangePasswordRequest", changePassword);
         Map<String, Object> me = recordSchema(AuthController.MeResponse.class);
         @SuppressWarnings("unchecked")
         Map<String, Object> meProperties = (Map<String, Object>) me.get("properties");
@@ -663,6 +710,45 @@ public final class OpenApiCatalog {
                 "required", List.of("metricKeys"), "properties", map("metricKeys", map("type", "array",
                         "minItems", 6, "maxItems", 6, "uniqueItems", true,
                         "items", map("type", "string")))));
+        schemas.put("ComplaintType", recordSchema(ComplaintService.TypeView.class));
+        Map<String, Object> complaintInput = recordSchema(ComplaintService.CreateRequest.class);
+        @SuppressWarnings("unchecked") Map<String, Object> complaintInputFields =
+                (Map<String, Object>) complaintInput.get("properties");
+        complaintInputFields.put("uploadIds", map("type", "array", "maxItems", 10,
+                "uniqueItems", true, "items", map("type", "string", "format", "uuid")));
+        complaintInputFields.put("typeCode", map("type", "string", "enum",
+                java.util.Arrays.stream(ComplaintService.Type.values()).map(Enum::name).toList()));
+        complaintInputFields.put("title", map("type", "string", "minLength", 1, "maxLength", 200));
+        complaintInputFields.put("body", map("type", "string", "minLength", 1, "maxLength", 5000));
+        schemas.put("ComplaintCreateRequest", complaintInput);
+        schemas.put("ComplaintCreated", recordSchema(ComplaintService.Created.class));
+        Map<String, Object> complaintDecision = recordSchema(ComplaintService.Decision.class);
+        @SuppressWarnings("unchecked") Map<String, Object> complaintDecisionFields =
+                (Map<String, Object>) complaintDecision.get("properties");
+        complaintDecisionFields.put("status", map("type", "string", "enum", List.of("ACCEPTED", "REJECTED")));
+        complaintDecisionFields.put("reply", map("type", "string", "minLength", 1, "maxLength", 2000));
+        schemas.put("ComplaintDecision", complaintDecision);
+        Map<String, Object> complaintSummary = recordSchema(ComplaintService.Summary.class);
+        @SuppressWarnings("unchecked") Map<String, Object> complaintSummaryFields =
+                (Map<String, Object>) complaintSummary.get("properties");
+        complaintSummaryFields.put("creatorName", map("type", List.of("string", "null")));
+        complaintSummaryFields.put("decisionReply", map("type", List.of("string", "null")));
+        complaintSummaryFields.put("decidedAt", map("type", List.of("string", "null"), "format", "date-time"));
+        complaintSummaryFields.put("status", map("type", "string", "enum", List.of("PENDING", "ACCEPTED", "REJECTED")));
+        schemas.put("ComplaintSummary", complaintSummary);
+        schemas.put("ComplaintAttachment", recordSchema(ComplaintService.Attachment.class));
+        Map<String, Object> complaintDetail = recordSchema(ComplaintService.Detail.class);
+        @SuppressWarnings("unchecked") Map<String, Object> complaintDetailFields =
+                (Map<String, Object>) complaintDetail.get("properties");
+        complaintDetailFields.put("complaint", ref("ComplaintSummary"));
+        complaintDetailFields.put("attachments", map("type", "array",
+                "items", ref("ComplaintAttachment")));
+        schemas.put("ComplaintDetail", complaintDetail);
+        Map<String, Object> complaintPage = recordSchema(ApiPage.class);
+        @SuppressWarnings("unchecked") Map<String, Object> complaintPageFields =
+                (Map<String, Object>) complaintPage.get("properties");
+        complaintPageFields.put("items", map("type", "array", "items", ref("ComplaintSummary")));
+        schemas.put("ComplaintPage", complaintPage);
         schemas.put("QuantityAmount", map("type", "string", "pattern", "^(0|[1-9][0-9]*)\\.[0-9]{3}$",
                 "description", "أكبر من الصفر وحتى 100000.000", "example", "2.000"));
         schemas.put("OrderNumber", map("type", "string", "pattern", "^[0-9]{8}$", "example", "00000000"));
@@ -682,6 +768,7 @@ public final class OpenApiCatalog {
         @SuppressWarnings("unchecked") Map<String, Object> detailFields =
                 (Map<String, Object>) orderDetail.get("properties");
         detailFields.put("lines", map("type", "array", "items", ref("OrderSavedLine")));
+        detailFields.put("payments", map("type", "array", "items", ref("OrderPaymentInfo")));
         detailFields.put("availableActions", map("type", "array", "items", ref("OrderActionHint")));
         for (String name : List.of("invoice", "payment", "refund")) {
             detailFields.put(name, map("anyOf", List.of(ref("Order" +
@@ -818,6 +905,9 @@ public final class OpenApiCatalog {
         schemas.put("OrderCreated", createdOrder);
         schemas.put("IssuedInvoice", recordSchema(InvoiceService.IssuedInvoice.class));
         schemas.put("ConfirmedPayment", recordSchema(PaymentService.ConfirmedPayment.class));
+        Map<String, Object> paymentRequest = recordSchema(PaymentController.PaymentRequest.class);
+        paymentRequest.put("required", List.of("amount"));
+        schemas.put("PaymentRequest", paymentRequest);
         Map<String, Object> refundRequest = recordSchema(RefundRequest.class);
         @SuppressWarnings("unchecked") Map<String, Object> refundRequestFields =
                 (Map<String, Object>) refundRequest.get("properties");
@@ -846,7 +936,7 @@ public final class OpenApiCatalog {
                 (Map<String, Object>) stagedUpload.get("properties");
         stagedFields.put("status", map("type", "string", "const", "STAGED"));
         stagedFields.put("byteSize", map("type", "integer", "format", "int64",
-                "minimum", 1, "maximum", 100000000));
+                "minimum", 1, "maximum", 20000000));
         schemas.put("StagedUpload", stagedUpload);
         schemas.put("UploadCapacity", map("type", "object", "required",
                 List.of("level", "messageAr"), "properties", map(

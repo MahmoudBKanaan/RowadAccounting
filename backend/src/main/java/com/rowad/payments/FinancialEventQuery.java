@@ -42,10 +42,15 @@ public class FinancialEventQuery {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public CurrentPosition currentPosition() {
         BigDecimal[] state = jdbc.queryForObject("SELECT "
-                + "COALESCE(sum(gross_total) FILTER (WHERE status='PENDING_PAYMENT'),0), "
-                + "COALESCE(sum(gross_total) FILTER (WHERE status='PAID'),0), "
-                + "COALESCE(sum(gross_total) FILTER (WHERE status='REFUNDED'),0) "
-                + "FROM sales_order", (rs, ignored) -> new BigDecimal[] {
+                + "COALESCE(sum(CASE WHEN o.status='PENDING_PAYMENT' THEN o.gross_total "
+                + "WHEN o.status='PARTIALLY_PAID' THEN o.gross_total-p.gross "
+                + "ELSE 0 END),0), "
+                + "COALESCE(sum(CASE WHEN o.status='PAID' THEN o.gross_total "
+                + "WHEN o.status='PARTIALLY_PAID' THEN p.gross ELSE 0 END),0), "
+                + "COALESCE(sum(o.gross_total) FILTER (WHERE o.status='REFUNDED'),0) "
+                + "FROM sales_order o LEFT JOIN LATERAL (SELECT COALESCE(sum(gross_amount),0) "
+                + "AS gross FROM order_payment WHERE order_id=o.id) p ON true",
+                (rs, ignored) -> new BigDecimal[] {
                     rs.getBigDecimal(1).setScale(2), rs.getBigDecimal(2).setScale(2),
                     rs.getBigDecimal(3).setScale(2)
                 });

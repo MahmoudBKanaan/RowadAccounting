@@ -76,6 +76,7 @@ export function OrderListActionDialog({ action, orderId, onClose, onPaid }: {
           : print
             ? <DocumentRenderStatus key={`${print.kind}:${print.documentId}`}
                 kind={print.kind} documentId={print.documentId}
+                documentLabel={order.status === "PARTIALLY_PAID" ? "إيصال الدفعة الجزئية" : undefined}
                 writable={connection === "online"} />
             : <p role="status">المستند غير متاح حالياً. حدّث الطلب وتحقق من حالة السداد.</p>)}
         {action === "payment" && <>

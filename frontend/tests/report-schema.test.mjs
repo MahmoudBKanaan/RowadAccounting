@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { navigationFilters, reportConfig, reportConfigs } from "../src/features/reports/reportSchema.ts";
+import { navigationFilters, reportConfig, reportConfigs, reportInitialFilters } from
+  "../src/features/reports/reportSchema.ts";
 import { exportFilters, reportJobCommand } from "../src/features/reports/reportJobsApi.ts";
 
 test("unified analytics offers every implemented report with supported date bases", () => {
@@ -23,6 +24,30 @@ test("changing report types retains only dates with matching meaning", () => {
   assert.equal(event.toString(), "from=2026-09-01&to=2026-09-30");
   const product = navigationFilters(source, reportConfig("products-services"));
   assert.equal(product.toString(), "from=2026-09-01&to=2026-09-30&dateBasis=issue");
+});
+
+test("payment activity defaults to today's Riyadh date without replacing chosen dates", () => {
+  const config = reportConfig("payment-refund-activity");
+  const beforeRiyadhMidnight = new Date("2026-09-27T20:59:59Z");
+  const afterRiyadhMidnight = new Date("2026-09-27T21:00:00Z");
+  assert.equal(reportInitialFilters(config, new URLSearchParams(), beforeRiyadhMidnight).toString(),
+    "dateBasis=event&from=2026-09-27&to=2026-09-27");
+  assert.equal(reportInitialFilters(config, new URLSearchParams(), afterRiyadhMidnight).toString(),
+    "dateBasis=event&from=2026-09-28&to=2026-09-28");
+  const chosen = new URLSearchParams("dateBasis=event&from=2026-09-01&to=2026-09-30");
+  assert.equal(reportInitialFilters(config, chosen, afterRiyadhMidnight).toString(),
+    chosen.toString());
+  assert.equal(reportInitialFilters(config, new URLSearchParams("dateBasis=event&from=2026-09-01"),
+    afterRiyadhMidnight).toString(), "dateBasis=event&from=2026-09-01");
+  assert.equal(reportInitialFilters(reportConfig("order-register"), new URLSearchParams(),
+    afterRiyadhMidnight).toString(), "dateBasis=creation");
+});
+
+test("order reports can filter the partially paid state", () => {
+  for (const key of ["order-register", "sales-by-employee", "products-services"]) {
+    const status = reportConfig(key).filters.find((filter) => filter.key === "status");
+    assert.ok(status?.options?.some(([value]) => value === "PARTIALLY_PAID"), key);
+  }
 });
 
 test("export captures the current semantic filters and omits visible pagination", () => {

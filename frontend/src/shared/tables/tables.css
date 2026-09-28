@@ -7,6 +7,7 @@
 .paginated-table th { padding: 15px; background: #f7f6fb; color: #565a70;
   white-space: nowrap; }
 .paginated-table td { padding: 15px; border-top: 1px solid #ececf2; vertical-align: middle; }
+.paginated-table__cell-label { display: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .list-feedback { display: grid; gap: 8px; margin-top: 16px; padding: 24px;
@@ -31,4 +32,62 @@
 @media (max-width: 760px) {
   .paginated-table table { min-width: 680px; }
   .table-pagination { align-items: stretch; flex-direction: column; }
+}
+@media (max-width: 640px) {
+  :is(.orders-page, .task-queue) .paginated-table { width: 100%; max-width: 100%; }
+  :is(.orders-page, .task-queue) .paginated-table .paginated-table__scroll {
+    width: 100%; max-width: 100%; padding: 0; overflow-x: visible;
+    background: transparent; box-shadow: none !important;
+  }
+  :is(.orders-page, .task-queue) .paginated-table .paginated-table__scroll table {
+    display: block; width: 100% !important; max-width: 100%; min-width: 0 !important;
+    margin: 0; border-spacing: 0;
+  }
+  :is(.orders-page, .task-queue) .paginated-table thead {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  :is(.orders-page, .task-queue) .paginated-table tbody {
+    display: grid; gap: .85rem; width: 100%;
+  }
+  :is(.orders-page, .task-queue) .paginated-table tbody tr {
+    display: grid; min-width: 0; padding: .75rem;
+    border-radius: var(--md-radius-card, 24px);
+    background: var(--md-surface, #fff);
+    box-shadow: var(--md-elevation-2) !important;
+  }
+  :is(.orders-page, .task-queue) .paginated-table tbody td {
+    display: grid; grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+    align-items: center; gap: .6rem; width: 100%; min-width: 0;
+    box-sizing: border-box; padding: .55rem .45rem;
+    border-radius: 0 !important; background: transparent !important;
+    white-space: normal; overflow-wrap: anywhere;
+  }
+  :is(.orders-page, .task-queue) .paginated-table__cell-label {
+    display: block; color: var(--ui-muted); font-size: .78rem;
+    font-weight: 700; line-height: 1.5;
+  }
+  :is(.orders-page, .task-queue) .paginated-table__value { min-width: 0; }
+  :is(.orders-page, .task-queue) .paginated-table tbody td:last-child {
+    display: block; padding-top: .85rem;
+  }
+  :is(.orders-page, .task-queue) .paginated-table tbody td:last-child .paginated-table__cell-label {
+    display: block; margin-bottom: .55rem;
+  }
+  :is(.orders-page, .task-queue) .table-pagination__controls {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%;
+  }
+  :is(.orders-page, .task-queue) .table-pagination__controls label {
+    grid-column: 1 / -1; grid-row: 1;
+  }
+  :is(.orders-page, .task-queue) .table-pagination__controls > span {
+    grid-column: 1 / -1; grid-row: 2; text-align: center;
+  }
+  :is(.orders-page, .task-queue) .table-pagination__controls button:first-of-type {
+    grid-column: 1; grid-row: 3;
+  }
+  :is(.orders-page, .task-queue) .table-pagination__controls button:last-of-type {
+    grid-column: 2; grid-row: 3;
+  }
+  :is(.orders-page, .task-queue) .table-pagination__controls button { min-height: 44px; }
 }

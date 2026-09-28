@@ -182,9 +182,10 @@ public class FileCleanupWorker {
     }
 
     private boolean hasAttachment(UUID fileId) {
-        Long count = jdbc.queryForObject("SELECT count(*) FROM task_attachment WHERE file_id=?",
-                Long.class, fileId);
-        return count != null && count > 0;
+        Boolean attached = jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM task_attachment "
+                + "WHERE file_id=?) OR EXISTS (SELECT 1 FROM complaint_attachment WHERE file_id=?)",
+                Boolean.class, fileId, fileId);
+        return Boolean.TRUE.equals(attached);
     }
 
     private void enqueue(String kind, UUID key) {

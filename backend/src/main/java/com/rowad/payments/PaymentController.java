@@ -1,6 +1,7 @@
 package com.rowad.payments;
 
 import com.rowad.shared.commands.CommandResult;
+import com.rowad.shared.api.MoneyAmount;
 import com.rowad.shared.validation.ApiInputException;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
@@ -21,15 +22,17 @@ public final class PaymentController {
 
     public PaymentController(PaymentService payments) { this.payments = payments; }
 
+    public record PaymentRequest(MoneyAmount amount) {}
+
     @PostMapping("/{id}/payment")
     public ResponseEntity<String> confirm(@PathVariable UUID id,
             @RequestHeader(value = "Idempotency-Key", required = false) String key,
-            @RequestBody(required = false) byte[] body) {
-        if (body != null && body.length > 0) {
-            throw ApiInputException.malformed("PAYMENT_BODY_NOT_ALLOWED",
-                    "تأكيد السداد لا يقبل مبلغاً أو طريقة دفع أو أي بيانات إضافية.");
+            @RequestBody(required = false) PaymentRequest body) {
+        if (body != null && body.amount() == null) {
+            throw ApiInputException.invalid("PAYMENT_AMOUNT_REQUIRED",
+                    "أدخل المبلغ المستلم لتسجيل دفعة جزئية.");
         }
-        CommandResult result = payments.confirm(id, key);
+        CommandResult result = payments.confirm(id, body == null ? null : body.amount(), key);
         return ResponseEntity.status(result.statusCode())
                 .header(HttpHeaders.LOCATION, result.location())
                 .contentType(MediaType.APPLICATION_JSON)

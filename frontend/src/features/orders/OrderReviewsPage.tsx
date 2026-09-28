@@ -169,7 +169,9 @@ export function OrderReviewsPage() {
             <div><span>الطلب</span><strong><OrderNumber value={detail.data.order.number} /></strong></div>
             <div><span>الحالة</span><strong>{statusLabel[detail.data.order.reviewStatus]}</strong></div>
             <div><span>حالة السداد</span><strong>{detail.data.order.financialStatus === "PAID" ? "مدفوع"
-              : detail.data.order.financialStatus === "REFUNDED" ? "مسترد" : "بانتظار السداد"}</strong></div>
+              : detail.data.order.financialStatus === "REFUNDED" ? "مسترد"
+                : detail.data.order.financialStatus === "PARTIALLY_PAID" ? "مدفوع جزئياً"
+                  : "بانتظار السداد"}</strong></div>
             <div><span>الفاتورة</span><strong>{detail.data.order.invoiceIssued ? "صدرت" : "لم تصدر"}</strong></div>
           </div>
           <Link className="order-reviews__order-link" to={`/orders/${encodeURIComponent(selectedId)}`}>

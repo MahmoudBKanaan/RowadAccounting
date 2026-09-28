@@ -53,7 +53,8 @@ public class TaskOrderItemService {
                 + "string_agg(l.name_snapshot, '، ' ORDER BY l.position) "
                 + "FROM sales_order o JOIN order_line l ON l.order_id=o.id "
                 + "LEFT JOIN task_order_line_claim claim ON claim.order_line_id=l.id "
-                + "WHERE o.created_by=? AND o.status<>'REFUNDED' AND claim.first_task_id IS NULL "
+                + "WHERE o.created_by=? AND o.status IN ('PARTIALLY_PAID','PAID') "
+                + "AND claim.first_task_id IS NULL "
                 + "AND (lpad(o.number_value::text,8,'0') LIKE ? ESCAPE '\\' "
                 + "OR o.customer_name ILIKE ? ESCAPE '\\') "
                 + "GROUP BY o.id ORDER BY o.created_at DESC,o.id DESC",
@@ -71,8 +72,7 @@ public class TaskOrderItemService {
                 + "AND created_by=?", (row, index) -> row.getString(1), orderId, actor.id());
         if (orders.isEmpty()) throw BusinessRuleException.notFound("TASK_ORDER_NOT_FOUND",
                 "الطلب غير متاح لهذا المستخدم.");
-        if (orders.getFirst().equals("REFUNDED")) throw BusinessRuleException.conflict(
-                "TASK_ORDER_REFUNDED", "لا يمكن إنشاء مهمة لطلب مسترد.");
+        TaskOrderPaymentPolicy.requireEligible(orders.getFirst());
         boolean financial = actor.has("orders.read.all") || actor.has("orders.read.own");
         return jdbc.query(FIELDS + "WHERE o.id=? AND o.created_by=? ORDER BY l.position",
                 (row, index) -> item(row, financial), orderId, actor.id());

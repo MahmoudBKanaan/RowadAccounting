@@ -6,10 +6,11 @@ import { PdfView } from "../../shared/documents/PdfView";
 import { getDocumentRenderStatus, retryDocumentRender } from "./ordersApi";
 
 /** Progress and printing for one existing document; never calls issuance/payment. */
-export function DocumentRenderStatus({ kind, documentId, writable }:
-  { kind: "invoices" | "receipts"; documentId: string; writable: boolean }) {
+export function DocumentRenderStatus({ kind, documentId, writable, documentLabel }:
+  { kind: "invoices" | "receipts"; documentId: string; writable: boolean;
+    documentLabel?: string }) {
   const invoice = kind === "invoices";
-  const label = invoice ? "الفاتورة" : "الفاتورة الضريبية";
+  const label = documentLabel ?? (invoice ? "الفاتورة" : "الفاتورة الضريبية");
   const status = useQuery({ queryKey: ["document-render", kind, documentId],
     queryFn: ({ signal }) => getDocumentRenderStatus(kind, documentId, signal),
     retry: false,
@@ -54,7 +55,8 @@ export function DocumentRenderStatus({ kind, documentId, writable }:
           </p>}
           {retryError && <p role="alert">{retryError}</p>}
           <div className="order-detail__document-actions">
-            {current.renderState === "READY" && <PdfView kind={kind} documentId={documentId} />}
+            {current.renderState === "READY" && <PdfView kind={kind} documentId={documentId}
+              label={label} />}
             {current.canRetry && <button type="button" disabled={!writable || busy}
               onClick={() => { void retry(); }}>
               {busy ? "جارٍ طلب إعادة التجهيز…" : `إعادة تجهيز ملف ${label}`}

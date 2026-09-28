@@ -1,12 +1,13 @@
 import { ar } from "../i18n/ar";
 import "./components.css";
 
-type Status = "pending_payment" | "paid" | "refunded" | "created" | "in_progress" |
+type Status = "pending_payment" | "partially_paid" | "paid" | "refunded" | "created" | "in_progress" |
   "completed" | "failed" | "active" | "inactive";
 
 const statusMeta: Record<Status, { label: string; tone: string; icon: "clock" | "check" |
   "return" | "play" | "alert" | "pause" }> = {
   pending_payment: { label: ar.orderStatus.pendingPayment, tone: "warning", icon: "clock" },
+  partially_paid: { label: ar.orderStatus.partiallyPaid, tone: "info", icon: "clock" },
   paid: { label: ar.orderStatus.paid, tone: "success", icon: "check" },
   refunded: { label: ar.orderStatus.refunded, tone: "neutral", icon: "return" },
   created: { label: ar.taskStatus.created, tone: "neutral", icon: "clock" },

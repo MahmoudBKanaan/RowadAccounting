@@ -30,6 +30,10 @@ test("financial changes refresh only eligible order lists and scoped details", (
     event("ORDER_PAID")), false);
   assert.equal(shouldRefetchForEvent(["orders", "technician", {}], technician,
     event("ORDER_PAID")), false);
+  assert.equal(shouldRefetchForEvent(["payment-tracking", "cashier", {}], cashier,
+    event("ORDER_PAID")), true);
+  assert.equal(shouldRefetchForEvent(["payment-tracking", "employee", {}], employee,
+    event("ORDER_PAID")), false);
   assert.equal(shouldRefetchForEvent(["order-detail", "order-1"], technician,
     event("ORDER_PAID")), false);
 });
@@ -42,6 +46,24 @@ test("a saved order refreshes catalog usage choices for permitted editors", () =
     event("ORDER_UPDATED")), false);
   assert.equal(shouldRefetchForEvent(["order-editor-catalog"], employee,
     event("ORDER_CREATED")), false);
+});
+
+test("payment, refund and task creation refresh permitted task order choices", () => {
+  const creator = { ...employee, permissions: [...employee.permissions, "tasks.create"] };
+  assert.equal(shouldRefetchForEvent(["task-eligible-orders"], creator,
+    event("ORDER_PAID")), true);
+  assert.equal(shouldRefetchForEvent(["task-eligible-orders"], creator,
+    event("ORDER_REFUNDED")), true);
+  assert.equal(shouldRefetchForEvent(["task-order-items", "order-1"], creator,
+    event("ORDER_REFUNDED")), true);
+  assert.equal(shouldRefetchForEvent(["task-order-items", "order-2"], creator,
+    event("ORDER_REFUNDED")), false);
+  assert.equal(shouldRefetchForEvent(["task-eligible-orders"], creator,
+    event("TASK_CREATED", "task-1")), true);
+  assert.equal(shouldRefetchForEvent(["task-order-items", "order-1"], creator,
+    event("TASK_CREATED", "task-1")), true);
+  assert.equal(shouldRefetchForEvent(["task-eligible-orders"], employee,
+    event("ORDER_PAID")), false);
 });
 
 test("task changes refresh task queue and matching detail, never financial views", () => {

@@ -57,15 +57,17 @@ public class InternalVatQuery {
                     + paymentBounds + ") OR EXISTS (SELECT 1 FROM order_refund r "
                     + "WHERE r.order_id=o.id " + refundBounds + "))";
         String scoped = " WITH scoped AS (SELECT o.id,o.status,o.net_amount,o.vat_amount,"
-                + "o.gross_total FROM sales_order o JOIN invoice i ON i.order_id=o.id "
+                + "o.gross_total,i.id IS NOT NULL AS has_invoice "
+                + "FROM sales_order o LEFT JOIN invoice i ON i.order_id=o.id "
                 + "WHERE " + cohort + ") ";
         Amount issued = jdbc.queryForObject(scoped + "SELECT count(*) AS record_count,"
                 + "coalesce(sum(net_amount),0) AS net,coalesce(sum(vat_amount),0) AS vat,"
-                + "coalesce(sum(gross_total),0) AS gross FROM scoped", p, this::amount);
+                + "coalesce(sum(gross_total),0) AS gross FROM scoped WHERE has_invoice",
+                p, this::amount);
         Amount current = jdbc.queryForObject(scoped + "SELECT count(*) AS record_count,"
                 + "coalesce(sum(net_amount),0) AS net,coalesce(sum(vat_amount),0) AS vat,"
                 + "coalesce(sum(gross_total),0) AS gross FROM scoped "
-                + "WHERE status <> 'REFUNDED'", p, this::amount);
+                + "WHERE has_invoice AND status <> 'REFUNDED'", p, this::amount);
         String eventScope = period.basis() == DateBasis.EVENT
                 ? bounds("e.occurred_at", period) : "";
         String events = scoped + "SELECT e.kind,count(*) AS record_count,"
@@ -104,11 +106,13 @@ public class InternalVatQuery {
         description.put("نطاق الفواتير", period.basis() == DateBasis.ISSUE
                 ? "الفواتير التي صدرت خلال الفترة؛ تبقى قيمها الأصلية بعد الاسترداد."
                 : "القيم الأصلية للفواتير التي حدث لها سداد أو استرداد خلال الفترة، "
-                    + "ولو صدرت خارج الفترة؛ تُحسب الفاتورة مرة واحدة.");
+                    + "ولو صدرت خارج الفترة؛ تُحسب الفاتورة مرة واحدة. "
+                    + "الدفعات الجزئية دون فاتورة لا تدخل قيمة الفواتير.");
         description.put("نطاق التخصيص", period.basis() == DateBasis.ISSUE
                 ? "السداد والاسترداد المسجلان لهذه الفواتير حتى وقت القراءة، "
                     + "بصرف النظر عن تاريخ الحركة."
-                : "السداد والاسترداد بتاريخ حدوثهما الفعلي خلال الفترة فقط.");
+                : "كل دفعة، بما فيها الجزئية قبل إصدار الفاتورة، والاسترداد بتاريخ "
+                    + "حدوثهما الفعلي خلال الفترة فقط.");
         description.put("القيمة الحالية", "قيمة الفواتير المختارة التي لم تُسترد حالياً؛ "
                 + "لا يُطرح الاسترداد منها مرة ثانية.");
         return new ReportResult(definition.key(), definition.label(), definition.columns(),

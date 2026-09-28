@@ -190,7 +190,7 @@ class FinancialMigrationTests {
             expectSqlState(connection, sql, "INSERT INTO order_payment (id, order_id, confirmed_by, paid_at, "
                     + "net_amount, vat_amount, gross_amount) VALUES ('" + UUID.randomUUID() + "', '"
                     + fixture.orderId() + "', '" + fixture.cashierId()
-                    + "', CURRENT_TIMESTAMP, 100.00, 15.00, 115.00)", "23505");
+                    + "', CURRENT_TIMESTAMP, 100.00, 15.00, 115.00)", "23514");
             expectSqlState(connection, sql, "INSERT INTO receipt (id, payment_id, order_id, invoice_id, "
                     + "number_value, issued_by, issued_at, snapshot_json, snapshot_html, template_version) "
                     + "VALUES ('" + UUID.randomUUID() + "', '" + payment.paymentId() + "', '"

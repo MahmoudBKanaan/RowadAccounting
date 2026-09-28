@@ -31,10 +31,17 @@ public class RefundRepository {
         LockedOrder order = rows.getFirst();
         // A locking SELECT may wait for payment and see its updated order row
         // while a payment joined in that statement's old snapshot is absent.
-        List<OriginalPayment> payments = jdbc.query("SELECT id,net_amount,vat_amount,gross_amount "
-                + "FROM order_payment WHERE order_id=?", (rs, ignored) -> new OriginalPayment(
-                rs.getObject("id", UUID.class), money(rs, "net_amount"),
-                money(rs, "vat_amount"), money(rs, "gross_amount")), orderId);
+        List<OriginalPayment> payments = jdbc.query("SELECT "
+                + "(SELECT p.id FROM order_payment p WHERE p.order_id=? "
+                + "ORDER BY p.paid_at DESC,p.id DESC LIMIT 1) AS id,"
+                + "coalesce(sum(net_amount),0)::numeric(16,2) AS net_amount,"
+                + "coalesce(sum(vat_amount),0)::numeric(16,2) AS vat_amount,"
+                + "coalesce(sum(gross_amount),0)::numeric(16,2) AS gross_amount "
+                + "FROM order_payment WHERE order_id=?",
+                (rs, ignored) -> rs.getObject("id", UUID.class) == null ? null
+                        : new OriginalPayment(rs.getObject("id", UUID.class),
+                                money(rs, "net_amount"), money(rs, "vat_amount"),
+                                money(rs, "gross_amount")), orderId, orderId);
         return new LockedOrder(order.id(), order.creatorId(), order.status(), order.version(),
                 payments.isEmpty() ? null : payments.getFirst());
     }

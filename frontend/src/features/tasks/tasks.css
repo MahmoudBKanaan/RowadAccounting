@@ -424,3 +424,22 @@
   .task-detail .task-detail__facts { grid-template-columns: minmax(0, 1fr); }
   .task-detail__actions > :is(a, button) { flex: 1 1 150px; }
 }
+
+@media (max-width: 640px) {
+  .task-queue { box-sizing: border-box; width: 100%; }
+  .task-queue__heading { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .task-queue__actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .task-queue__create, .task-queue__filter-toggle {
+    width: 100%; min-height: 48px; white-space: normal;
+  }
+  .task-queue__filter-card { min-width: 0; padding: 1rem; }
+  .task-queue__filter-reset { width: 100%; min-height: 44px; }
+  .task-queue__filter-layout .list-search,
+  .task-queue__status-filter, .task-queue__date-filter { min-width: 0; padding: .85rem; }
+  .task-queue__tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .task-queue__tabs button { min-width: 0; min-height: 44px; white-space: normal; }
+  .task-queue .paginated-table,
+  .task-queue .paginated-table__scroll { width: 100%; max-width: 100%; }
+  .task-queue .task-table__actions-cell { width: 100%; white-space: normal; }
+  .task-queue .task-queue__view-link { width: 100%; min-height: 44px; }
+}

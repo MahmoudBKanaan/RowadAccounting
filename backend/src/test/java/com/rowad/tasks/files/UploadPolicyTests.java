@@ -15,21 +15,21 @@ class UploadPolicyTests {
     private final UploadPolicy policy = new UploadPolicy("");
 
     @Test void exactFileLimitAndSeparateMultipartOverhead() {
-        assertDoesNotThrow(() -> policy.requireFileSize(100_000_000L));
+        assertDoesNotThrow(() -> policy.requireFileSize(20_000_000L));
         assertEquals("FILE_TOO_LARGE", assertThrows(BusinessRuleException.class,
-                () -> policy.requireFileSize(100_000_001L)).code());
-        assertDoesNotThrow(() -> policy.requireRequestSize(100_000_800L));
+                () -> policy.requireFileSize(20_000_001L)).code());
+        assertDoesNotThrow(() -> policy.requireRequestSize(20_000_800L));
         assertEquals("UPLOAD_REQUEST_TOO_LARGE", assertThrows(BusinessRuleException.class,
-                () -> policy.requireRequestSize(101_000_001L)).code());
-        assertEquals(100_000_000L, UploadPolicy.MAX_FILE_BYTES);
-        assertEquals(101_000_000L, UploadPolicy.MAX_MULTIPART_REQUEST_BYTES);
+                () -> policy.requireRequestSize(21_000_001L)).code());
+        assertEquals(20_000_000L, UploadPolicy.MAX_FILE_BYTES);
+        assertEquals(21_000_000L, UploadPolicy.MAX_MULTIPART_REQUEST_BYTES);
     }
 
     @Test void boundedStreamCopiesExactLimitAndRejectsTheNextByte() throws Exception {
-        assertEquals(100_000_000L, policy.copyBounded(
-                new RepeatingInputStream(100_000_000L), OutputStream.nullOutputStream()));
+        assertEquals(20_000_000L, policy.copyBounded(
+                new RepeatingInputStream(20_000_000L), OutputStream.nullOutputStream()));
         assertEquals("FILE_TOO_LARGE", assertThrows(BusinessRuleException.class,
-                () -> policy.copyBounded(new RepeatingInputStream(100_000_001L),
+                () -> policy.copyBounded(new RepeatingInputStream(20_000_001L),
                         OutputStream.nullOutputStream())).code());
     }
 

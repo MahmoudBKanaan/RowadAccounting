@@ -396,6 +396,510 @@
         } ]
       }
     },
+    "/api/v1/complaints/types" : {
+      "get" : {
+        "operationId" : "get__complaints_types",
+        "x-rowad-authorization" : "authenticated; ten fixed Arabic categories",
+        "x-rowad-implementation" : "implemented",
+        "responses" : {
+          "200" : {
+            "description" : "الاستجابة الناجحة.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ComplaintType"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/Error400"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Error401"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Error403"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/Error404"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/Error409"
+          },
+          "413" : {
+            "$ref" : "#/components/responses/Error413"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/Error415"
+          },
+          "422" : {
+            "$ref" : "#/components/responses/Error422"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/Error429"
+          },
+          "503" : {
+            "$ref" : "#/components/responses/Error503"
+          }
+        },
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ]
+      }
+    },
+    "/api/v1/complaints" : {
+      "post" : {
+        "operationId" : "post__complaints",
+        "x-rowad-authorization" : "authenticated; CSRF; optional zero to ten verified uploads; anonymous display choice",
+        "x-rowad-implementation" : "implemented",
+        "responses" : {
+          "201" : {
+            "description" : "الاستجابة الناجحة.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ComplaintCreated"
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/Error400"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Error401"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Error403"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/Error404"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/Error409"
+          },
+          "413" : {
+            "$ref" : "#/components/responses/Error413"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/Error415"
+          },
+          "422" : {
+            "$ref" : "#/components/responses/Error422"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/Error429"
+          },
+          "503" : {
+            "$ref" : "#/components/responses/Error503"
+          }
+        },
+        "requestBody" : {
+          "required" : true,
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ComplaintCreateRequest"
+              }
+            }
+          }
+        },
+        "x-rowad-csrf-required" : true,
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ]
+      },
+      "get" : {
+        "operationId" : "get__complaints",
+        "x-rowad-authorization" : "protected SYSTEM_MANAGER membership and complaints.read; server-side filters",
+        "x-rowad-implementation" : "implemented",
+        "responses" : {
+          "200" : {
+            "description" : "الاستجابة الناجحة.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ComplaintPage"
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/Error400"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Error401"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Error403"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/Error404"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/Error409"
+          },
+          "413" : {
+            "$ref" : "#/components/responses/Error413"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/Error415"
+          },
+          "422" : {
+            "$ref" : "#/components/responses/Error422"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/Error429"
+          },
+          "503" : {
+            "$ref" : "#/components/responses/Error503"
+          }
+        },
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "minimum" : 0,
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "minimum" : 1,
+            "maximum" : 100,
+            "default" : 20
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "default" : "PENDING",
+            "enum" : [ "ALL", "PENDING", "ACCEPTED", "REJECTED" ]
+          }
+        }, {
+          "name" : "typeCode",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "search",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "anonymous",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ]
+      }
+    },
+    "/api/v1/complaints/mine" : {
+      "get" : {
+        "operationId" : "get__complaints_mine",
+        "x-rowad-authorization" : "authenticated; submitted_by is current account",
+        "x-rowad-implementation" : "implemented",
+        "responses" : {
+          "200" : {
+            "description" : "الاستجابة الناجحة.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ComplaintPage"
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/Error400"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Error401"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Error403"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/Error404"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/Error409"
+          },
+          "413" : {
+            "$ref" : "#/components/responses/Error413"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/Error415"
+          },
+          "422" : {
+            "$ref" : "#/components/responses/Error422"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/Error429"
+          },
+          "503" : {
+            "$ref" : "#/components/responses/Error503"
+          }
+        },
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "minimum" : 0,
+            "default" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "minimum" : 1,
+            "maximum" : 100,
+            "default" : 20
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ALL", "PENDING", "ACCEPTED", "REJECTED" ]
+          }
+        } ],
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ]
+      }
+    },
+    "/api/v1/complaints/{id}" : {
+      "get" : {
+        "operationId" : "get__complaints_id_",
+        "x-rowad-authorization" : "creator or protected SYSTEM_MANAGER with complaints.read",
+        "x-rowad-implementation" : "implemented",
+        "responses" : {
+          "200" : {
+            "description" : "الاستجابة الناجحة.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ComplaintDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/Error400"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Error401"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Error403"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/Error404"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/Error409"
+          },
+          "413" : {
+            "$ref" : "#/components/responses/Error413"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/Error415"
+          },
+          "422" : {
+            "$ref" : "#/components/responses/Error422"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/Error429"
+          },
+          "503" : {
+            "$ref" : "#/components/responses/Error503"
+          }
+        },
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ]
+      }
+    },
+    "/api/v1/complaints/{id}/decision" : {
+      "post" : {
+        "operationId" : "post__complaints_id_decision",
+        "x-rowad-authorization" : "protected SYSTEM_MANAGER and complaints.read; CSRF; pending only; reply required; version checked",
+        "x-rowad-implementation" : "implemented",
+        "responses" : {
+          "200" : {
+            "description" : "الاستجابة الناجحة.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ComplaintDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/Error400"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Error401"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Error403"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/Error404"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/Error409"
+          },
+          "413" : {
+            "$ref" : "#/components/responses/Error413"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/Error415"
+          },
+          "422" : {
+            "$ref" : "#/components/responses/Error422"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/Error429"
+          },
+          "503" : {
+            "$ref" : "#/components/responses/Error503"
+          }
+        },
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "required" : true,
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ComplaintDecision"
+              }
+            }
+          }
+        },
+        "x-rowad-csrf-required" : true,
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ]
+      }
+    },
+    "/api/v1/complaints/{id}/files/{fileId}" : {
+      "get" : {
+        "operationId" : "get__complaints_id_files_fileId_",
+        "x-rowad-authorization" : "creator or protected SYSTEM_MANAGER with complaints.read; attached file only",
+        "x-rowad-implementation" : "implemented",
+        "responses" : {
+          "200" : {
+            "description" : "الاستجابة الناجحة.",
+            "content" : {
+              "application/octet-stream" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/Error400"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Error401"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Error403"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/Error404"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/Error409"
+          },
+          "413" : {
+            "$ref" : "#/components/responses/Error413"
+          },
+          "415" : {
+            "$ref" : "#/components/responses/Error415"
+          },
+          "422" : {
+            "$ref" : "#/components/responses/Error422"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/Error429"
+          },
+          "503" : {
+            "$ref" : "#/components/responses/Error503"
+          }
+        },
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "fileId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "security" : [ {
+          "sessionCookie" : [ ]
+        } ]
+      }
+    },
     "/api/v1/catalog/items" : {
       "get" : {
         "operationId" : "get__catalog_items",
@@ -690,7 +1194,7 @@
           "in" : "query",
           "schema" : {
             "type" : "string",
-            "enum" : [ "PENDING_PAYMENT", "PAID", "REFUNDED" ]
+            "enum" : [ "PENDING_PAYMENT", "PARTIALLY_PAID", "PAID", "REFUNDED" ]
           }
         }, {
           "name" : "customerPhone",
@@ -1319,7 +1823,7 @@
     "/api/v1/orders/{id}/payment" : {
       "post" : {
         "operationId" : "post__orders_id_payment",
-        "x-rowad-authorization" : "payments.confirm; CSRF and Idempotency-Key; no request body; whole saved total only",
+        "x-rowad-authorization" : "payments.confirm; CSRF and Idempotency-Key; optional exact amount; omitted body pays remaining balance",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "200" : {
@@ -1382,6 +1886,16 @@
             "pattern" : "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
           }
         } ],
+        "requestBody" : {
+          "required" : false,
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaymentRequest"
+              }
+            }
+          }
+        },
         "x-rowad-csrf-required" : true,
         "security" : [ {
           "sessionCookie" : [ ]
@@ -2097,7 +2611,7 @@
       },
       "post" : {
         "operationId" : "post__tasks",
-        "x-rowad-authorization" : "tasks.create; one or more unclaimed saved lines from one own order; CSRF and Idempotency-Key; STAGED uploads finalized atomically",
+        "x-rowad-authorization" : "tasks.create; one or more unclaimed saved lines from one own partially or fully paid order; CSRF and Idempotency-Key; STAGED uploads finalized atomically",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "201" : {
@@ -2226,7 +2740,7 @@
     "/api/v1/tasks/eligible-orders" : {
       "get" : {
         "operationId" : "get__tasks_eligible_orders",
-        "x-rowad-authorization" : "tasks.create; only own non-refunded orders with unclaimed lines",
+        "x-rowad-authorization" : "tasks.create; only own partially or fully paid orders with unclaimed lines",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "200" : {
@@ -2281,7 +2795,7 @@
     "/api/v1/tasks/order-items" : {
       "get" : {
         "operationId" : "get__tasks_order_items",
-        "x-rowad-authorization" : "tasks.create; only saved lines from own non-refunded order; commercial amount requires order-read grant",
+        "x-rowad-authorization" : "tasks.create; only saved lines from own partially or fully paid order; commercial amount requires order-read grant",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "200" : {
@@ -2762,7 +3276,7 @@
     "/api/v1/uploads" : {
       "post" : {
         "operationId" : "post__uploads",
-        "x-rowad-authorization" : "tasks.create; authenticated; CSRF; one file up to 100000000 actual bytes; two concurrent streams",
+        "x-rowad-authorization" : "authenticated; CSRF; one file up to 20000000 actual bytes; two concurrent streams",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "201" : {
@@ -2824,7 +3338,7 @@
             }
           }
         },
-        "description" : "يخزن ملفاً واحداً مؤقتاً على القرص مع حد فعلي 100000000 بايت. لا يربطه بمهمة ولا يتحقق منه نهائياً؛ تنتهي المرحلة بعد 24 ساعة. عند امتلاء مساري الرفع يرجع 429 UPLOAD_BUSY برسالة عربية.",
+        "description" : "يخزن ملفاً واحداً مؤقتاً على القرص مع حد فعلي 20000000 بايت. لا يربطه بمهمة ولا يتحقق منه نهائياً؛ تنتهي المرحلة بعد 24 ساعة. عند امتلاء مساري الرفع يرجع 429 UPLOAD_BUSY برسالة عربية.",
         "x-rowad-csrf-required" : true,
         "security" : [ {
           "sessionCookie" : [ ]
@@ -2834,7 +3348,7 @@
     "/api/v1/uploads/capacity" : {
       "get" : {
         "operationId" : "get__uploads_capacity",
-        "x-rowad-authorization" : "tasks.create; Arabic storage warning and reserve admission status",
+        "x-rowad-authorization" : "authenticated; Arabic storage warning and reserve admission status",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "200" : {
@@ -2886,7 +3400,7 @@
     "/api/v1/uploads/{id}" : {
       "delete" : {
         "operationId" : "delete__uploads_id_",
-        "x-rowad-authorization" : "tasks.create and uploader owner; unconsumed staged/failed upload; CSRF",
+        "x-rowad-authorization" : "authenticated uploader owner; unconsumed staged/failed upload; CSRF",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "204" : {
@@ -4022,7 +4536,7 @@
     "/api/v1/admin/permissions" : {
       "get" : {
         "operationId" : "get__admin_permissions",
-        "x-rowad-authorization" : "SYSTEM_MANAGER and roles.manage; 27 implemented keys",
+        "x-rowad-authorization" : "SYSTEM_MANAGER and roles.manage; 28 implemented keys",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "200" : {
@@ -4838,7 +5352,10 @@
             "type" : "string"
           },
           "newPassword" : {
-            "type" : "string"
+            "type" : "string",
+            "minLength" : 8,
+            "maxLength" : 128,
+            "description" : "At least one lowercase letter, one uppercase letter, and one digit; symbols are optional."
           }
         },
         "additionalProperties" : false
@@ -5720,6 +6237,193 @@
           }
         }
       },
+      "ComplaintType" : {
+        "type" : "object",
+        "required" : [ "code", "labelAr" ],
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "labelAr" : {
+            "type" : "string"
+          }
+        },
+        "additionalProperties" : false
+      },
+      "ComplaintCreateRequest" : {
+        "type" : "object",
+        "required" : [ "anonymous", "typeCode", "title", "body", "uploadIds" ],
+        "properties" : {
+          "anonymous" : {
+            "type" : "boolean"
+          },
+          "typeCode" : {
+            "type" : "string",
+            "enum" : [ "ORDER_SERVICE", "PRINT_QUALITY", "DESIGN", "DELAY", "BILLING", "PAYMENT", "DELIVERY_INSTALLATION", "STAFF_CONDUCT", "SYSTEM", "OTHER" ]
+          },
+          "title" : {
+            "type" : "string",
+            "minLength" : 1,
+            "maxLength" : 200
+          },
+          "body" : {
+            "type" : "string",
+            "minLength" : 1,
+            "maxLength" : 5000
+          },
+          "uploadIds" : {
+            "type" : "array",
+            "maxItems" : 10,
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        },
+        "additionalProperties" : false
+      },
+      "ComplaintCreated" : {
+        "type" : "object",
+        "required" : [ "id", "createdAt" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "$ref" : "#/components/schemas/UtcTimestamp"
+          }
+        },
+        "additionalProperties" : false
+      },
+      "ComplaintDecision" : {
+        "type" : "object",
+        "required" : [ "status", "reply", "version" ],
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACCEPTED", "REJECTED" ]
+          },
+          "reply" : {
+            "type" : "string",
+            "minLength" : 1,
+            "maxLength" : 2000
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "additionalProperties" : false
+      },
+      "ComplaintSummary" : {
+        "type" : "object",
+        "required" : [ "id", "typeCode", "title", "anonymous", "creatorName", "createdAt", "attachmentCount", "status", "decisionReply", "decidedAt", "version" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeCode" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "anonymous" : {
+            "type" : "boolean"
+          },
+          "creatorName" : {
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "$ref" : "#/components/schemas/UtcTimestamp"
+          },
+          "attachmentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "ACCEPTED", "REJECTED" ]
+          },
+          "decisionReply" : {
+            "type" : [ "string", "null" ]
+          },
+          "decidedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "additionalProperties" : false
+      },
+      "ComplaintAttachment" : {
+        "type" : "object",
+        "required" : [ "id", "name", "byteSize" ],
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "byteSize" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "additionalProperties" : false
+      },
+      "ComplaintDetail" : {
+        "type" : "object",
+        "required" : [ "complaint", "body", "attachments" ],
+        "properties" : {
+          "complaint" : {
+            "$ref" : "#/components/schemas/ComplaintSummary"
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "attachments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ComplaintAttachment"
+            }
+          }
+        },
+        "additionalProperties" : false
+      },
+      "ComplaintPage" : {
+        "type" : "object",
+        "required" : [ "items", "page", "size", "totalElements" ],
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ComplaintSummary"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "additionalProperties" : false
+      },
       "QuantityAmount" : {
         "type" : "string",
         "pattern" : "^(0|[1-9][0-9]*)\\.[0-9]{3}$",
@@ -5761,7 +6465,7 @@
       },
       "OrderListItem" : {
         "type" : "object",
-        "required" : [ "id", "number", "createdBy", "creatorName", "customerName", "customerPhone", "status", "invoiceIssued", "invoiceId", "invoiceNumber", "issuedAt", "netAmount", "vatAmount", "grossTotal", "createdAt", "updatedAt", "version", "manualReviewRequired", "reviewStatus", "availableActions" ],
+        "required" : [ "id", "number", "createdBy", "creatorName", "customerName", "customerPhone", "status", "invoiceIssued", "invoiceId", "invoiceNumber", "issuedAt", "netAmount", "vatAmount", "grossTotal", "paidTotal", "remainingBalance", "createdAt", "updatedAt", "version", "manualReviewRequired", "reviewStatus", "availableActions" ],
         "properties" : {
           "id" : {
             "type" : "string",
@@ -5812,6 +6516,12 @@
           "grossTotal" : {
             "$ref" : "#/components/schemas/MoneyAmount"
           },
+          "paidTotal" : {
+            "$ref" : "#/components/schemas/MoneyAmount"
+          },
+          "remainingBalance" : {
+            "$ref" : "#/components/schemas/MoneyAmount"
+          },
           "createdAt" : {
             "$ref" : "#/components/schemas/UtcTimestamp"
           },
@@ -5839,7 +6549,7 @@
       },
       "OrderDetail" : {
         "type" : "object",
-        "required" : [ "id", "number", "createdBy", "creatorName", "customerName", "customerPhone", "buyerVatNumber", "buyerAddress", "billingType", "buyerIdType", "buyerIdNumber", "buyerStreet", "buyerBuildingNumber", "buyerDistrict", "buyerCity", "buyerPostalCode", "buyerCountryCode", "status", "pricingMode", "discountPercent", "manualReviewRequired", "reviewStatus", "invoiceIssued", "invoice", "payment", "refund", "lines", "totalBeforeDiscount", "discountAmount", "netAmount", "vatAmount", "grossTotal", "createdAt", "updatedAt", "version", "availableActions" ],
+        "required" : [ "id", "number", "createdBy", "creatorName", "customerName", "customerPhone", "buyerVatNumber", "buyerAddress", "billingType", "buyerIdType", "buyerIdNumber", "buyerStreet", "buyerBuildingNumber", "buyerDistrict", "buyerCity", "buyerPostalCode", "buyerCountryCode", "status", "pricingMode", "discountPercent", "manualReviewRequired", "reviewStatus", "invoiceIssued", "invoice", "payment", "payments", "paidTotal", "remainingBalance", "refund", "lines", "totalBeforeDiscount", "discountAmount", "netAmount", "vatAmount", "grossTotal", "createdAt", "updatedAt", "version", "availableActions" ],
         "properties" : {
           "id" : {
             "type" : "string",
@@ -5926,6 +6636,18 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "payments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OrderPaymentInfo"
+            }
+          },
+          "paidTotal" : {
+            "$ref" : "#/components/schemas/MoneyAmount"
+          },
+          "remainingBalance" : {
+            "$ref" : "#/components/schemas/MoneyAmount"
           },
           "refund" : {
             "anyOf" : [ {
@@ -6769,7 +7491,7 @@
       },
       "ConfirmedPayment" : {
         "type" : "object",
-        "required" : [ "id", "orderId", "confirmedBy", "paidAt", "netAmount", "vatAmount", "grossAmount", "receiptId", "receiptNumber", "receiptRenderState", "orderVersion" ],
+        "required" : [ "id", "orderId", "confirmedBy", "paidAt", "netAmount", "vatAmount", "grossAmount", "receiptId", "receiptNumber", "receiptRenderState", "orderVersion", "orderStatus", "totalPaid", "remainingBalance" ],
         "properties" : {
           "id" : {
             "type" : "string",
@@ -6808,6 +7530,25 @@
           "orderVersion" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "orderStatus" : {
+            "type" : "string"
+          },
+          "totalPaid" : {
+            "$ref" : "#/components/schemas/MoneyAmount"
+          },
+          "remainingBalance" : {
+            "$ref" : "#/components/schemas/MoneyAmount"
+          }
+        },
+        "additionalProperties" : false
+      },
+      "PaymentRequest" : {
+        "type" : "object",
+        "required" : [ "amount" ],
+        "properties" : {
+          "amount" : {
+            "$ref" : "#/components/schemas/MoneyAmount"
           }
         },
         "additionalProperties" : false
@@ -6931,7 +7672,7 @@
             "type" : "integer",
             "format" : "int64",
             "minimum" : 1,
-            "maximum" : 100000000
+            "maximum" : 20000000
           },
           "expiresAt" : {
             "$ref" : "#/components/schemas/UtcTimestamp"

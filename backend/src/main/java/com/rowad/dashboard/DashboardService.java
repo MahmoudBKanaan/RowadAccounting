@@ -185,7 +185,7 @@ public class DashboardService {
     private OrderValues orders(Actor actor, Instant monthStart, Instant now) {
         String where = actor.has("orders.read.all") ? "" : " WHERE o.created_by=?";
         String sql = "SELECT count(*),"
-                + "count(*) FILTER (WHERE o.status='PENDING_PAYMENT'),"
+                + "count(*) FILTER (WHERE o.status IN ('PENDING_PAYMENT','PARTIALLY_PAID')) ,"
                 + "count(*) FILTER (WHERE o.status='PAID'),"
                 + "count(*) FILTER (WHERE o.status='REFUNDED'),"
                 + "count(*) FILTER (WHERE o.created_at>=? AND o.created_at<=?),"
@@ -194,7 +194,8 @@ public class DashboardService {
                 + "coalesce(sum(o.gross_total) FILTER (WHERE o.status='PAID' "
                 + "AND o.created_at>=? AND o.created_at<=? AND p.paid_at>=? "
                 + "AND p.paid_at<=?),0) "
-                + "FROM sales_order o LEFT JOIN order_payment p ON p.order_id=o.id" + where;
+                + "FROM sales_order o LEFT JOIN LATERAL (SELECT max(paid_at) AS paid_at "
+                + "FROM order_payment WHERE order_id=o.id) p ON true" + where;
         List<Object> args = new ArrayList<>(List.of(Timestamp.from(monthStart), Timestamp.from(now),
                 Timestamp.from(monthStart), Timestamp.from(now), Timestamp.from(monthStart),
                 Timestamp.from(now), Timestamp.from(monthStart), Timestamp.from(now),

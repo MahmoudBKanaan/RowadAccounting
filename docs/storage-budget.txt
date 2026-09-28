@@ -130,7 +130,7 @@ Operational reserve
   interrupted backup and operator recovery; it is not normal upload capacity.
 
   Upload admission must stop earlier if the proposed write plus the latest measured
-  backup-staging/database forecast would cross this floor. A single 100 MB upload
+  backup-staging/database forecast would cross this floor. A single 20 MB upload
   being below the floor is not sufficient if a scheduled dump or restore cannot fit.
 
 Seven-day conservative envelope

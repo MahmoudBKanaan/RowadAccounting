@@ -1,10 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getTaskOptions, retainedFiles, taskDraft } from "../src/features/tasks/taskFiles.ts";
+import { getTaskOptions, MAX_TASK_FILE_BYTES, retainedFiles, stageTaskFile,
+  taskDraft } from "../src/features/tasks/taskFiles.ts";
 
 const staged = (id, kind = "DESIGN") => ({ localId: id, kind, name: `${id}.pdf`,
   byteSize: 100, mimeClassification: "application/pdf", state: "staged",
   progress: 100, uploadId: id });
+
+test("task upload rejects files over the 20 MB byte limit before sending", () => {
+  assert.equal(MAX_TASK_FILE_BYTES, 20_000_000);
+  assert.throws(() => stageTaskFile({ size: 20_000_001 }, () => {},
+    new AbortController().signal), /٢٠٬٠٠٠٬٠٠٠ بايت/);
+});
 
 test("task request distinguishes temporary upload IDs from saved attachment IDs", () => {
   const retained = retainedFiles([{ id: "saved", kind: "DESIGN", position: 1,

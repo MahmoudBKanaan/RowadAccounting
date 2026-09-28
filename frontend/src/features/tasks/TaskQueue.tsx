@@ -138,6 +138,7 @@ export function TaskQueue() {
       pending={tasks.isPending} error={tasks.error}
       onRetry={() => { void tasks.refetch(); }} onPageChange={filters.setPage}
       onSizeChange={filters.setSize} rowKey={(task) => task.id}
-      emptyMessage="لا توجد مهام مطابقة لهذه الحالة أو الفلاتر." className="task-table" />
+      emptyMessage="لا توجد مهام مطابقة لهذه الحالة أو الفلاتر." className="task-table"
+      mobileCards />
   </section>;
 }

@@ -205,9 +205,9 @@ public class TemporaryUploadService {
     }
 
     private UUID creator() {
-        AuthorizationPolicy.Actor actor = authorization.currentActor();
-        authorization.requireGrant(actor, "tasks.create");
-        return actor.id();
+        // Staging also serves complaints, which every signed-in user may submit.
+        // The parent task or complaint command authorizes the final binding.
+        return authorization.currentActor().id();
     }
 
     private static BusinessRuleException maintenance() {

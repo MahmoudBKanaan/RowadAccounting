@@ -235,8 +235,7 @@ public class TaskDraftService {
                 draft.orderId(), actorId);
         if (orders.isEmpty()) throw BusinessRuleException.notFound("TASK_ORDER_NOT_FOUND",
                 "الطلب غير متاح لهذا المستخدم.");
-        if (orders.getFirst().equals("REFUNDED")) throw BusinessRuleException.conflict(
-                "TASK_ORDER_REFUNDED", "لا يمكن إنشاء مهمة لطلب مسترد.");
+        TaskOrderPaymentPolicy.requireEligible(orders.getFirst());
         for (UUID lineId : draft.orderLineIds()) {
             Integer available = jdbc.queryForObject("SELECT count(*) FROM order_line l "
                     + "WHERE l.id=? AND l.order_id=? AND NOT EXISTS "

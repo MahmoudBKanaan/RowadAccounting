@@ -53,7 +53,7 @@ A. Idle Windows/design baseline, then idle healthy ROWAD stack.
 B. Ordinary work: ten authenticated clients with representative order,
    catalog, task, upload and report reads/writes against realistic history.
 C. PDF peak: one serialized Arabic document render, then the largest permitted
-   realistic report export and a 100 MB streamed upload; record each separately.
+   realistic report export and a 20 MB streamed upload; record each separately.
 D. Backup peak: consistent DB dump plus task-file/recovery-config snapshot under
    the future one-shot maintenance process, including retention/cleanup work.
 E. Combined peak: ordinary clients + PDF or backup + representative Illustrator

@@ -33,13 +33,19 @@ public class OrderRegisterQuery {
         if (!definition.key().equals("order-register")) throw new IllegalArgumentException("Report type");
         Instant asOf = clock.queryForObject("SELECT transaction_timestamp()", Timestamp.class).toInstant();
         OrderReportPredicate scope = new OrderReportPredicate(period, filter, true);
-        String from = " FROM sales_order o ";
+        String from = " FROM sales_order o LEFT JOIN LATERAL (SELECT "
+                + "coalesce(sum(p.gross_amount),0) AS paid_total FROM order_payment p "
+                + "WHERE p.order_id=o.id) payments ON true ";
         String where = scope.sql();
         Map<String, Object> totals = jdbc.queryForObject("SELECT count(*) AS order_count,"
                 + "coalesce(sum(o.discount_amount),0) AS discount,"
                 + "coalesce(sum(o.net_amount),0) AS net,"
                 + "coalesce(sum(o.vat_amount),0) AS vat,"
-                + "coalesce(sum(o.gross_total),0) AS gross" + from + where,
+                + "coalesce(sum(o.gross_total),0) AS gross,"
+                + "coalesce(sum(payments.paid_total),0) AS paid_total,"
+                + "coalesce(sum(CASE WHEN o.status='REFUNDED' THEN 0 "
+                + "ELSE o.gross_total-payments.paid_total END),0) AS remaining_balance"
+                + from + where,
                 scope.parameters(), (rs, index) -> {
                     Map<String, Object> values = new LinkedHashMap<>();
                     values.put("orderCount", rs.getLong("order_count"));
@@ -47,6 +53,8 @@ public class OrderRegisterQuery {
                     values.put("net", money(rs.getBigDecimal("net")));
                     values.put("vat", money(rs.getBigDecimal("vat")));
                     values.put("gross", money(rs.getBigDecimal("gross")));
+                    values.put("paidTotal", money(rs.getBigDecimal("paid_total")));
+                    values.put("remainingBalance", money(rs.getBigDecimal("remaining_balance")));
                     return values;
                 });
         long count = (Long) totals.get("orderCount");
@@ -55,6 +63,8 @@ public class OrderRegisterQuery {
         List<Map<String, Object>> rows = jdbc.query("SELECT o.id,o.number_value,"
                 + "u.display_name AS creator,o.customer_name,o.customer_phone,o.status,"
                 + "o.invoice_id,o.discount_amount,o.net_amount,o.vat_amount,o.gross_total,"
+                + "payments.paid_total,CASE WHEN o.status='REFUNDED' THEN 0 "
+                + "ELSE o.gross_total-payments.paid_total END AS remaining_balance,"
                 + "o.created_at,i.issued_at,o.updated_at"
                 + from + "JOIN app_user u ON u.id=o.created_by "
                 + "LEFT JOIN invoice i ON i.id=o.invoice_id " + where
@@ -72,13 +82,18 @@ public class OrderRegisterQuery {
                     row.put("net", money(rs.getBigDecimal("net_amount")));
                     row.put("vat", money(rs.getBigDecimal("vat_amount")));
                     row.put("gross", money(rs.getBigDecimal("gross_total")));
+                    row.put("paidTotal", money(rs.getBigDecimal("paid_total")));
+                    row.put("remainingBalance", money(rs.getBigDecimal("remaining_balance")));
                     row.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
                     row.put("issuedAt", timestamp(rs.getTimestamp("issued_at")));
                     row.put("updatedAt", rs.getTimestamp("updated_at").toInstant().toString());
                     return row;
                 });
+        Map<String, String> description = description(definition, filter, asOf);
+        description.put("معنى السداد", "السداد المسجل مجموع الدفعات التاريخية، بما فيها الطلبات "
+                + "المستردة؛ المتبقي صفر بعد الاسترداد. استخدم المركز المالي للمدفوع الحالي.");
         return new ReportResult(definition.key(), definition.label(), definition.columns(),
-                definition.summaries(), rows, totals, description(definition, filter, asOf),
+                definition.summaries(), rows, totals, description,
                 filter.dateBasis(), definition.dateBases().get(filter.dateBasis()),
                 filter.page(), filter.size(), count);
     }

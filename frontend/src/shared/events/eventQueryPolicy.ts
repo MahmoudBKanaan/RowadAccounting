@@ -32,6 +32,7 @@ export function mayRefetchQuery(key: readonly unknown[], viewer: EventViewer,
     case "dashboard": return key[1] === viewer.id
       && (mayReadOrders(viewer) || mayReadTasks(viewer));
     case "orders": return key[1] === viewer.id && mayReadOrders(viewer);
+    case "payment-tracking": return key[1] === viewer.id && has(viewer, "orders.read.all");
     case "order-reviews": return key[1] === viewer.id
       && viewer.protectedManager && has(viewer, "orders.review");
     case "order-review-detail": return key[1] === viewer.id
@@ -45,6 +46,8 @@ export function mayRefetchQuery(key: readonly unknown[], viewer: EventViewer,
     case "order-preview-catalog":
     case "order-editor-catalog": return has(viewer, "orders.create");
     case "task-options": return has(viewer, "tasks.create", "tasks.update.own");
+    case "task-eligible-orders":
+    case "task-order-items": return has(viewer, "tasks.create");
     case "catalog-manage-access":
     case "catalog-items":
     case "catalog-categories": return key[1] === viewer.id && has(viewer, "catalog.manage");
@@ -69,10 +72,15 @@ export function shouldRefetchForEvent(key: readonly unknown[], viewer: EventView
     notice: EventNotice, cachedData?: unknown): boolean {
   if (!mayRefetchQuery(key, viewer, cachedData)) return false;
   if (orderEvents.has(notice.type)) {
+    if (key[0] === "task-eligible-orders") return notice.type === "ORDER_PAID"
+      || notice.type === "ORDER_REFUNDED";
+    if (key[0] === "task-order-items") return key[1] === notice.entityId
+      && (notice.type === "ORDER_PAID" || notice.type === "ORDER_REFUNDED");
     if (key[0] === "order-editor-catalog") return notice.type === "ORDER_CREATED";
     if (key[0] === "dashboard") return mayReadOrders(viewer);
     if (key[0] === "reports") return true;
     if (key[0] === "orders") return true;
+    if (key[0] === "payment-tracking") return true;
     if (key[0] === "order-reviews") return true;
     if (key[0] === "order-review-detail") return key[2] === notice.entityId;
     if (key[0] === "order-detail") {
@@ -83,6 +91,8 @@ export function shouldRefetchForEvent(key: readonly unknown[], viewer: EventView
     return key[0] === "document-render" && financialEvents.has(notice.type);
   }
   if (taskEvents.has(notice.type)) {
+    if (notice.type === "TASK_CREATED" && (key[0] === "task-eligible-orders"
+      || key[0] === "task-order-items")) return true;
     if (key[0] === "dashboard") return mayReadTasks(viewer);
     if (key[0] === "reports") return true;
     return key[0] === "tasks" || (key[0] === "task-detail" && key[1] === notice.entityId);

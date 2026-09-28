@@ -15,7 +15,7 @@ public record OrderListQuery(PageQuery page, String status, String customerPhone
             "status", "customerPhone", "createdFrom", "createdTo", "creatorId",
             "itemId", "issueState");
     private static final Set<String> PAGE_KEYS = Set.of("page", "size", "sort", "search");
-    private static final Set<String> STATUSES = Set.of("PENDING_PAYMENT", "PAID", "REFUNDED");
+    private static final Set<String> STATUSES = Set.of("PENDING_PAYMENT", "PARTIALLY_PAID", "PAID", "REFUNDED");
 
     public static OrderListQuery parse(Map<String, String> raw) {
         for (String key : raw.keySet()) {

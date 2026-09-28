@@ -122,7 +122,7 @@ public final class AuthController {
             try { passwords.validate(replacement); }
             catch (IllegalArgumentException invalid) {
                 throw ApiInputException.invalid("PASSWORD_INVALID",
-                        "كلمة المرور الجديدة يجب أن تتكون من ١٢ إلى ١٢٨ حرفاً وألا تكون فارغة.");
+                        "كلمة المرور الجديدة يجب أن تتكون من ٨ إلى ١٢٨ حرفاً وتحتوي حرفاً صغيراً وحرفاً كبيراً ورقماً. الرموز اختيارية.");
             }
             credentials.changeCredential(actor.userId(), current, replacement);
         } catch (IllegalArgumentException failure) {

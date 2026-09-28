@@ -464,9 +464,16 @@ class AuthHttpIntegrationTests {
         assertTrue(login.body().contains("\"permissions\":[]"));
         String cookie = sessionCookie(login);
         String csrfToken = token(get("/api/v1/auth/csrf", cookie));
+        HttpResponse<String> weak = post("/api/v1/auth/change-password", cookie,
+                csrfToken, "application/json", "{\"currentPassword\":\"Initial-Pass-2026!\","
+                + "\"newPassword\":\"abcdefgh1\"}");
+        assertEquals(422, weak.statusCode(), weak.body());
+        assertTrue(weak.body().contains("PASSWORD_INVALID"), weak.body());
+        assertTrue(Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT must_change_password FROM app_user WHERE id=?", Boolean.class, user)));
         HttpResponse<String> change = post("/api/v1/auth/change-password", cookie,
                 csrfToken, "application/json", "{\"currentPassword\":\"Initial-Pass-2026!\","
-                + "\"newPassword\":\"Changed-Initial-2026!\"}");
+                + "\"newPassword\":\"Abcdefg1\"}");
         assertEquals(204, change.statusCode(), change.body());
         assertEquals(401, get("/api/v1/auth/me", cookie).statusCode());
         assertFalse(Boolean.TRUE.equals(jdbc.queryForObject(
@@ -792,7 +799,7 @@ class AuthHttpIntegrationTests {
             @SuppressWarnings("unchecked") java.util.List<Map<String, Object>> catalog =
                     mapper.readValue(get("/api/v1/admin/permissions", managerCookie).body(),
                             java.util.List.class);
-            assertEquals(27, catalog.size());
+            assertEquals(28, catalog.size());
             assertFalse(catalog.stream().anyMatch(item -> "orders.update.all".equals(item.get("key"))));
             String code = "CUSTOM_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12)
                     .toUpperCase(java.util.Locale.ROOT);

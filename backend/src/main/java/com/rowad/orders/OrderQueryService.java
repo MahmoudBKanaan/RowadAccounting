@@ -9,6 +9,7 @@ import com.rowad.shared.api.MoneyAmount;
 import com.rowad.shared.api.QuantityAmount;
 import com.rowad.shared.api.UtcTimestamp;
 import com.rowad.shared.validation.OrderListQuery;
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -28,7 +29,10 @@ public class OrderQueryService {
             + "creator.display_name AS creator_name,o.customer_name,o.customer_phone,"
             + "o.status,o.invoice_id,inv.number AS invoice_number,inv.issued_at,"
             + "o.net_amount,o.vat_amount,o.gross_total,o.created_at,o.updated_at,o.version,"
-            + "o.manual_review_required,o.review_status,EXISTS (SELECT 1 FROM task_order_line_claim claim "
+            + "o.manual_review_required,o.review_status,"
+            + "coalesce((SELECT sum(p.gross_amount) FROM order_payment p "
+            + "WHERE p.order_id=o.id),0)::numeric(16,2) AS paid_total,"
+            + "EXISTS (SELECT 1 FROM task_order_line_claim claim "
             + "JOIN order_line line ON line.id=claim.order_line_id "
             + "WHERE line.order_id=o.id) AS has_claims,"
             + "EXISTS (SELECT 1 FROM order_review_event review "
@@ -59,7 +63,8 @@ public class OrderQueryService {
             String creatorName, String customerName, String customerPhone,
             String status, boolean invoiceIssued, UUID invoiceId,
             String invoiceNumber, UtcTimestamp issuedAt, MoneyAmount netAmount,
-            MoneyAmount vatAmount, MoneyAmount grossTotal,
+            MoneyAmount vatAmount, MoneyAmount grossTotal, MoneyAmount paidTotal,
+            MoneyAmount remainingBalance,
             UtcTimestamp createdAt, UtcTimestamp updatedAt, long version,
             boolean manualReviewRequired, String reviewStatus,
             List<OrderService.ActionHint> availableActions) {
@@ -99,13 +104,15 @@ public class OrderQueryService {
             String pricingMode, int discountPercent, boolean manualReviewRequired,
             String reviewStatus,
             boolean invoiceIssued,
-            InvoiceInfo invoice, PaymentInfo payment, RefundInfo refund,
+            InvoiceInfo invoice, PaymentInfo payment, List<PaymentInfo> payments,
+            MoneyAmount paidTotal, MoneyAmount remainingBalance, RefundInfo refund,
             List<SavedLine> lines, MoneyAmount totalBeforeDiscount,
             MoneyAmount discountAmount, MoneyAmount netAmount, MoneyAmount vatAmount,
             MoneyAmount grossTotal, UtcTimestamp createdAt, UtcTimestamp updatedAt,
             long version, List<OrderService.ActionHint> availableActions) {
         public Detail {
             lines = List.copyOf(lines);
+            payments = List.copyOf(payments);
             availableActions = List.copyOf(availableActions);
         }
     }
@@ -160,7 +167,7 @@ public class OrderQueryService {
                 + "JOIN sales_order o ON o.id=p.order_id "
                 + "JOIN app_user payment_actor ON payment_actor.id=p.confirmed_by "
                 + "LEFT JOIN receipt ON receipt.payment_id=p.id WHERE o.id=:id"
-                + ownScope(scope), params, (rs, index) -> new PaymentInfo(
+                + ownScope(scope) + " ORDER BY receipt.number_value,p.id", params, (rs, index) -> new PaymentInfo(
                         rs.getObject("id", UUID.class), rs.getObject("confirmed_by", UUID.class),
                         rs.getString("confirmed_by_name"),
                         new UtcTimestamp(rs.getTimestamp("paid_at").toInstant()),
@@ -188,7 +195,14 @@ public class OrderQueryService {
                 row.buyerCity(), row.buyerPostalCode(), row.buyerCountryCode(),
                 row.status(), row.pricingMode(), row.discountPercent(),
                 row.manualReviewRequired(), row.reviewStatus(),
-                row.invoice() != null, row.invoice(), optional(payments), optional(refunds),
+                row.invoice() != null, row.invoice(),
+                payments.isEmpty() ? null : payments.getLast(), payments,
+                new MoneyAmount(payments.stream().map(p -> p.grossAmount().value())
+                        .reduce(new BigDecimal("0.00"), BigDecimal::add)),
+                new MoneyAmount(row.grossTotal().value().subtract(payments.stream()
+                        .map(p -> p.grossAmount().value())
+                        .reduce(new BigDecimal("0.00"), BigDecimal::add))),
+                optional(refunds),
                 lines, row.totalBeforeDiscount(), row.discountAmount(), row.netAmount(),
                 row.vatAmount(), row.grossTotal(), row.createdAt(), row.updatedAt(),
                 row.version(), policy.availableActions(actor, facts).stream()
@@ -235,6 +249,8 @@ public class OrderQueryService {
                 status, invoiceId != null, invoiceId, rs.getString("invoice_number"),
                 timestamp(rs, "issued_at"), money(rs, "net_amount"),
                 money(rs, "vat_amount"), money(rs, "gross_total"),
+                money(rs, "paid_total"), new MoneyAmount(
+                        rs.getBigDecimal("gross_total").subtract(rs.getBigDecimal("paid_total"))),
                 timestamp(rs, "created_at"), timestamp(rs, "updated_at"),
                 version, rs.getBoolean("manual_review_required"),
                 rs.getString("review_status"),

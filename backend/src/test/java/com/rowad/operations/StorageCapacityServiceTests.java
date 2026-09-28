@@ -37,7 +37,7 @@ class StorageCapacityServiceTests {
     }
 
     @Test void stopsBeforeHostFloorAndDoesNotDeleteOrChangeMeasurements() {
-        measured.set(measurement(71_600_000_000L, 1_000_000_000L));
+        measured.set(measurement(71_500_000_000L, 1_000_000_000L));
         var state = capacity.snapshot();
         assertEquals(StorageCapacityService.Level.BLOCKED, state.level());
         assertEquals("STORAGE_RESERVE", assertThrows(BusinessRuleException.class,

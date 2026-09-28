@@ -30,14 +30,63 @@
   font-size: 12px; white-space: nowrap; }
 .reports-page .table-wrap td { font-size: 12px; }
 .report-export { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--ui-muted); }
-.report-job-status { flex-basis: 100%; display: grid; gap: 8px; padding: 16px;
-  border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-surface); }
-.report-job-status h2, .report-job-status p { margin: 0; }
-.report-job-status h2 { color: var(--ui-indigo); font-size: 16px; }
-.report-job-status dl { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
-.report-job-status dl div { padding: 5px 9px; border: 1px solid var(--ui-border); border-radius: 7px; }
-.report-job-status dt { font-size: 11px; }
-.report-job-status dd { margin: 0; color: var(--ui-indigo); }
+.report-job-status { flex-basis: 100%; min-width: 0; display: grid; gap: 1.25rem;
+  padding: clamp(1.2rem, 2.5vw, 1.8rem); border: 1px solid var(--ui-border);
+  border-radius: 26px; background: var(--ui-surface); }
+.report-job-status h2, .report-job-status h3, .report-job-status p { margin: 0; }
+.report-job-status__header { display: flex; align-items: flex-start;
+  justify-content: space-between; flex-wrap: wrap; gap: .8rem 1.5rem; }
+.report-job-status__header > div { min-width: 0; }
+.report-job-status__eyebrow { color: #176f5a; font-size: .78rem; font-weight: 800; }
+.report-job-status__header h2 { margin: .3rem 0; color: var(--ui-indigo);
+  font-size: clamp(1.1rem, 2vw, 1.4rem); line-height: 1.5; }
+.report-job-status__header p { color: var(--ui-muted); font-size: .85rem; }
+.report-job-status__badge { display: inline-flex; align-items: center;
+  min-height: 36px; padding: .4rem .85rem; border-radius: 999px;
+  background: #eae9f5; color: #4d4774; font-size: .8rem; font-weight: 800; }
+.report-job-status__badge[data-state="READY"] { background: #dff4e8; color: #17664d; }
+.report-job-status__badge:is([data-state="FAILED"], [data-state="EXPIRED"]) {
+  background: #fde9e9; color: #9a3546; }
+.report-job-status__overview { display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 0; }
+.reports-page .report-job-status .report-job-status__overview > div {
+  min-width: 0; padding: .95rem 1rem; border-radius: 18px !important;
+  background: #f2f3f8; box-shadow: none !important; }
+.report-job-status dt { color: #656e7b; font-size: .78rem; }
+.report-job-status dd { margin: .35rem 0 0; color: #333b54; font-weight: 800;
+  overflow-wrap: anywhere; }
+.report-job-status__filters { display: grid; gap: .65rem; min-width: 0; }
+.report-job-status__filters h3 { color: #3f306b; font-size: .9rem; }
+.report-job-status__filters dl { display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: .6rem; margin: 0; }
+.reports-page .report-job-status .report-job-status__filters dl > div {
+  min-width: 0; padding: .7rem .85rem; border-radius: 15px !important;
+  background: #f7f5fa; box-shadow: none !important; }
+.report-job-status__progress { display: grid; gap: .65rem; padding: 1rem 1.1rem;
+  border-radius: 18px; background: #edf7f1; color: #1b644e; }
+.report-job-status__progress-heading { display: flex; justify-content: space-between;
+  align-items: center; gap: .75rem; }
+.report-job-status__progress progress { width: 100%; height: .6rem;
+  overflow: hidden; border: 0; border-radius: 999px; accent-color: #218269; }
+.report-job-status__progress progress::-webkit-progress-bar { background: #d4e7dc;
+  border-radius: 999px; }
+.report-job-status__progress progress::-webkit-progress-value { background: #218269;
+  border-radius: 999px; }
+.report-job-status__detail { color: var(--ui-muted); font-size: .85rem; }
+.report-job-status__detail strong { color: #364651; }
+.report-job-status__download { display: flex; justify-content: space-between;
+  align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1.1rem 1.2rem;
+  border-radius: 20px; background: #e9f5ed; }
+.report-job-status__download > div { display: grid; gap: .35rem; min-width: 0; }
+.report-job-status__download p { color: #17664d; font-weight: 800; }
+.report-job-status__download span { color: #50685b; font-size: .82rem; line-height: 1.6; }
+.report-job-status__download button { min-height: 46px; padding-inline: 1.3rem;
+  background: #176f5a; color: #fff; }
+.report-job-status__message { display: flex; align-items: center;
+  flex-wrap: wrap; gap: .8rem; padding: .85rem 1rem;
+  border-radius: 16px; background: #f1f2f8; color: #414968; line-height: 1.6; }
+.report-job-status__message--error { background: #fff0f0; color: #96384b; }
 .report-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
 .report-summary__card { padding: 16px; border: 1px solid var(--ui-border); border-radius: 9px;
   background: var(--ui-surface); }
@@ -182,11 +231,7 @@ section.reports-page .report-groups section {
 .reports-page .table-wrap { overflow-x: auto; }
 .reports-page .table-wrap th { background: #eeedf6; }
 .reports-page .table-wrap tbody tr:nth-child(even) td { background: #f8f7fb; }
-.reports-page .report-job-status { gap: .85rem; padding: 1.2rem 1.4rem; }
-.reports-page .report-job-status h2 { font-size: 1.05rem; }
-.reports-page .report-job-status dl div { padding: .65rem .85rem;
-  border-radius: 16px !important; background: #f3f2f8;
-  box-shadow: var(--md-elevation-1) !important; }
+.reports-page .report-job-status { box-shadow: var(--md-elevation-2) !important; }
 .reports-page .report-empty { padding: 1.25rem; background: #f5f4f9; }
 .reports-page .report-groups { gap: .9rem; }
 .reports-page .report-groups section { min-width: 0; padding: 1.15rem 1.25rem; }
@@ -200,6 +245,10 @@ section.reports-page .report-groups section {
   .reports-page .report-family-list { grid-template-columns: minmax(0, 1fr); }
   .reports-page .report-summary { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   .reports-page .report-chart li { grid-template-columns: minmax(0, 1fr) auto; }
+  .report-job-status__overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-job-status__overview > div:last-child { grid-column: 1 / -1; }
+  .report-job-status__download { align-items: stretch; }
+  .report-job-status__download button { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reports-page .report-family-list a,

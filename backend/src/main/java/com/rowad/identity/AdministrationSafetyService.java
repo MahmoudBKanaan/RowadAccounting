@@ -63,6 +63,10 @@ public final class AdministrationSafetyService {
             throw BusinessRuleException.conflict("REVIEW_MANAGER_ONLY",
                     "صلاحية مراجعة الأسعار محصورة بدور مدير النظام المحمي.");
         }
+        if (!managerRole.equals(roleId) && requested.contains("complaints.read")) {
+            throw BusinessRuleException.conflict("COMPLAINT_MANAGER_ONLY",
+                    "صلاحية عرض الشكاوى محصورة بدور مدير النظام المحمي.");
+        }
         if (managerRole.equals(roleId) && (!requested.contains("users.manage")
                 || !requested.contains("roles.manage"))) {
             throw lastManager();

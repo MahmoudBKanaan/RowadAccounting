@@ -18,13 +18,13 @@ export type ReportResult<Row> = {
 
 export type OrderRegisterRow = {
   id: string; number: string; creator: string; customer: string | null;
-  customerPhone: string | null; status: "PENDING_PAYMENT" | "PAID" | "REFUNDED";
+  customerPhone: string | null; status: "PENDING_PAYMENT" | "PARTIALLY_PAID" | "PAID" | "REFUNDED";
   issued: boolean; discount: string; net: string; vat: string; gross: string;
   createdAt: string; issuedAt: string | null; updatedAt: string;
 };
 
 export type CurrentPositionRow = {
-  status: "PENDING_PAYMENT" | "PAID" | "REFUNDED";
+  status: "PENDING_PAYMENT" | "PARTIALLY_PAID" | "PAID" | "REFUNDED";
   label: string; orderCount: number; gross: string;
 };
 

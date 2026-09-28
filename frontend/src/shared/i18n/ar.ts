@@ -9,7 +9,9 @@ export const ar = {
   },
   navigation: {
     home: "الرئيسية",
+    complaints: "الشكاوى",
     orders: "الطلبات",
+    paymentTracking: "متابعة المدفوعات",
     orderReviews: "مراجعة الطلبات",
     myOrders: "طلباتي",
     tasks: "المهام",
@@ -26,6 +28,7 @@ export const ar = {
     pendingPayment: "بانتظار السداد",
     paid: "مدفوع",
     refunded: "مسترد",
+    partiallyPaid: "مدفوع جزئياً",
   },
   taskStatus: {
     created: "جديدة",

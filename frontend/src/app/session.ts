@@ -68,10 +68,16 @@ export type NavItem = { key: string; label: string; to?: string;
 /** Presentation only. Each backend route still checks session, grants and record scope. */
 export function navigationFor(me: Me): NavItem[] {
   const items: NavItem[] = [{ key: "home", label: ar.navigation.home, to: "/", available: true }];
+  items.push({ key: "complaints", label: ar.navigation.complaints,
+    to: "/complaints", available: true });
   if (hasAnyGrant(me.permissions, [...routeGrants.ordersRead, ...routeGrants.ordersCreate])) {
     const readable = hasAnyGrant(me.permissions, routeGrants.ordersRead);
     items.push({ key: "orders", label: hasGrant(me, "orders.read.all") ? ar.navigation.orders : ar.navigation.myOrders,
       to: readable ? "/orders" : "/orders/new", available: true });
+  }
+  if (hasAnyGrant(me.permissions, routeGrants.paymentTracking)) {
+    items.push({ key: "paymentTracking", label: ar.navigation.paymentTracking,
+      to: "/payment-tracking", available: true });
   }
   if (me.protectedManager && hasAnyGrant(me.permissions, routeGrants.orderReviews)) {
     items.push({ key: "review", label: ar.navigation.orderReviews,

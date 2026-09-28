@@ -1,6 +1,7 @@
 /** Presentation gate only. Each future API must apply its own grant and object scope. */
 export const routeGrants = {
   ordersRead: ["orders.read.own", "orders.read.all"],
+  paymentTracking: ["orders.read.all"],
   ordersCreate: ["orders.create"],
   ordersEdit: ["orders.update.own"],
   orderReviews: ["orders.review"],
@@ -21,7 +22,7 @@ export function hasAnyGrant(permissions: readonly string[], required: readonly s
 export function safeReturnPath(candidate: string | undefined): string {
   if (!candidate) return "/";
   if (candidate === "/orders/reviews") return "/order-reviews";
-  if (["/", "/account", "/order-reviews", "/reports", "/catalog", "/admin/users", "/admin/roles",
+  if (["/", "/account", "/complaints", "/order-reviews", "/payment-tracking", "/reports", "/catalog", "/admin/users", "/admin/roles",
     "/admin/company", "/admin/operations"].includes(candidate)) return candidate;
   if (/^\/reports\/(order-register|current-financial-position|payment-refund-activity|sales-by-employee|products-services|internal-vat|task-overview|technician-activity)$/.test(candidate)) return candidate;
   if (/^\/(orders|tasks)(\/(new|[^/]+(\/edit)?))?$/.test(candidate)) return candidate;

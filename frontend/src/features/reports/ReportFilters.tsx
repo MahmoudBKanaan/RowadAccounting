@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
-import type { ReportConfig } from "./reportSchema";
+import { reportInitialFilters, type ReportConfig } from "./reportSchema";
 
 function validDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -15,8 +15,7 @@ export function ReportFilters({ config, params, onApply }: {
   const [resetVersion, setResetVersion] = useState(0);
   const [error, setError] = useState("");
   function resetFilters() {
-    const defaults = new URLSearchParams();
-    if (config.key !== "internal-vat") defaults.set("dateBasis", config.dateBases[0][0]);
+    const defaults = reportInitialFilters(config, new URLSearchParams());
     setError("");
     setResetVersion((version) => version + 1);
     onApply(defaults);

@@ -33,8 +33,8 @@ spring:
     multipart:
       enabled: true
       file-size-threshold: 0B
-      max-file-size: 100000000B
-      max-request-size: 101000000B
+      max-file-size: 20000000B
+      max-request-size: 21000000B
   profiles:
     default: dev
   datasource:

@@ -94,10 +94,13 @@ export function OrderDetailPage() {
   async function refreshAfterPayment() {
     await order.refetch();
     await cache.invalidateQueries({ queryKey: ["orders"] });
+    await cache.invalidateQueries({ queryKey: ["payment-tracking"] });
+    await cache.invalidateQueries({ queryKey: ["task-eligible-orders"] });
+    await cache.invalidateQueries({ queryKey: ["task-order-items", detail.id] });
   }
 
   const canConfirmPayment = Boolean(me?.permissions.includes("payments.confirm")
-    && detail.status === "PENDING_PAYMENT");
+    && (detail.status === "PENDING_PAYMENT" || detail.status === "PARTIALLY_PAID"));
   const canConfirmRefund = Boolean(me?.protectedManager
     && me.permissions.includes("refunds.confirm") && detail.status === "PAID");
 
@@ -108,16 +111,32 @@ export function OrderDetailPage() {
       <button type="button" onClick={() => { void order.refetch(); }}>تحديث</button>
     </div>}
     <OrderDetail detail={detail} />
-    {canConfirmPayment && <PaymentActions key={`payment:${detail.id}`} order={detail}
+    {canConfirmPayment && <PaymentActions key={`payment:${detail.id}:${detail.version}`} order={detail}
       writable={connection === "online" && !order.isError} onRefresh={refreshAfterPayment} />}
     {canConfirmRefund && <RefundDialog key={`refund:${detail.id}`} order={detail}
       writable={connection === "online" && !order.isError} onRefresh={refreshAfterPayment} />}
-    {printDocument && <div id="order-document-action" className="order-detail__document-card">
+    {printDocument && <div id="order-document-action"
+      className={`order-detail__document-card${printDocument.kind === "quotation"
+        ? " order-detail__document-card--quotation" : ""}`}>
       {printDocument.kind === "quotation"
-        ? <QuotationPrintLink orderId={printDocument.orderId} />
+        ? <>
+          <div className="order-detail__action-heading">
+            <span className="order-detail__action-icon order-detail__action-icon--green"
+              aria-hidden="true">▣</span>
+            <div><h2>عرض السعر</h2><p>نسخة قابلة للطباعة من بيانات الطلب المحفوظة</p></div>
+          </div>
+          <QuotationPrintLink orderId={printDocument.orderId} />
+        </>
         : <DocumentRenderStatus key={`${printDocument.kind}:${printDocument.documentId}`}
             kind={printDocument.kind} documentId={printDocument.documentId}
+            documentLabel={detail.status === "PARTIALLY_PAID" ? "إيصال الدفعة الجزئية" : undefined}
             writable={connection === "online" && !order.isError} />}</div>}
+    {canPrint && detail.payments.length > 1 && detail.payments.slice(0, -1).map((payment) =>
+      payment.receiptId && <div className="order-detail__document-card" key={payment.id}>
+        <DocumentRenderStatus kind="receipts" documentId={payment.receiptId}
+          documentLabel={`إيصال الدفعة ${payment.receiptNumber ?? "الجزئية"}`}
+          writable={connection === "online" && !order.isError} />
+      </div>)}
     <OrderActionBar order={detail} writable={connection === "online" && !order.isError}
       uncertainDelete={uncertain} onDelete={() => setConfirming(true)}
       onRefresh={() => { void refresh(); }} />

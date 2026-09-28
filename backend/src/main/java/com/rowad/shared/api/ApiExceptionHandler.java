@@ -94,7 +94,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ApiError> oversized(Exception ex, HttpServletRequest request) {
         return error(HttpStatus.CONTENT_TOO_LARGE, "FILE_TOO_LARGE",
-                "حجم الملف يتجاوز الحد المسموح.", Map.of(), request);
+                "حجم الملف يتجاوز ٢٠ ميجابايت (٢٠٬٠٠٠٬٠٠٠ بايت).", Map.of(), request);
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)

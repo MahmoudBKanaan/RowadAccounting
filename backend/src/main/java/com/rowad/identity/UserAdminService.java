@@ -83,7 +83,7 @@ public final class UserAdminService {
             safety.lockAndAuthorize("users.manage", "roles.manage");
             if (usernameExists(normalized, null)) throw usernameTaken();
             UUID id = UUID.randomUUID();
-            String placeholderHash = passwords.hash(UUID.randomUUID().toString().toCharArray());
+            String placeholderHash = passwords.hash(("Aa1" + UUID.randomUUID()).toCharArray());
             jdbc.update("INSERT INTO app_user(id,username,normalized_username,display_name,"
                     + "password_hash,active,must_change_password) VALUES (?,?,?,?,?,true,true)",
                     id, UsernameNormalizer.trimEdges(input.username()), normalized, display,

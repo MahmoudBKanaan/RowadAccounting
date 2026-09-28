@@ -1,5 +1,5 @@
 package com.rowad.orders;
 
 public enum OrderStatus {
-    PENDING_PAYMENT, PAID, REFUNDED
+    PENDING_PAYMENT, PARTIALLY_PAID, PAID, REFUNDED
 }

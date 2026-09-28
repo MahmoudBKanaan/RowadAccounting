@@ -185,6 +185,57 @@ class OrderCreationIntegrationTests {
                 usage("catalog_category_usage", "category_id", PRINTING));
     }
 
+    @Test void acrylicThicknessOptionsAreExclusiveAuthenticatedAndPricedFromSavedCatalog() {
+        actor(employee);
+        CatalogService.ItemView acrylic = catalog.list(0, 100, "اكريليك", false)
+                .items().stream().filter(candidate -> "AA37".equals(candidate.sourceCode()))
+                .findFirst().orElseThrow();
+        assertEquals("اكريليك", acrylic.nameAr());
+        assertEquals("600.00", acrylic.grossPrice());
+        assertEquals(1L, acrylic.version());
+        assertEquals(5, acrylic.options().size());
+        var thicknesses = acrylic.options().stream()
+                .filter(option -> "ACRYLIC_THICKNESS".equals(option.groupKey())).toList();
+        assertEquals(List.of("هل السماكة 6مم", "هل السماكة 8مم", "هل السماكة 10مم"),
+                thicknesses.stream().map(CatalogService.OptionView::labelAr).toList());
+        assertEquals(List.of("100.00", "170.00", "200.00"), thicknesses.stream()
+                .map(CatalogService.OptionView::priceValue).toList());
+        assertTrue(thicknesses.stream().allMatch(option -> "PERCENT".equals(option.priceRule())));
+
+        String[] expected = {"1200.00", "1620.00", "1800.00"};
+        for (int index = 0; index < thicknesses.size(); index++) {
+            UUID optionId = thicknesses.get(index).id();
+            CommandResult created = orders.create(acrylicRequest(acrylic, List.of(optionId)),
+                    "acrylic-" + UUID.randomUUID());
+            JsonNode line = json.readTree(created.bodyJson()).get("lines").get(0);
+            assertEquals(expected[index], line.get("appliedUnitGross").asText());
+            assertEquals(expected[index], line.get("grossAfterDiscount").asText());
+            assertEquals(thicknesses.get(index).labelAr(), jdbc.queryForObject(
+                    "SELECT selected_option_labels FROM order_line WHERE order_id=?",
+                    String.class, created.resourceId()));
+            assertEquals(expected[index], jdbc.queryForObject(
+                    "SELECT gross_after_discount FROM order_line WHERE order_id=?",
+                    BigDecimal.class, created.resourceId()).toPlainString());
+            assertEquals(optionId.toString(), jdbc.queryForObject(
+                    "SELECT selected_option_ids FROM order_line WHERE order_id=?",
+                    String.class, created.resourceId()));
+        }
+        assertEquals("OPTION_GROUP_INVALID", assertThrows(BusinessRuleException.class,
+                () -> orders.create(acrylicRequest(acrylic,
+                        List.of(thicknesses.get(0).id(), thicknesses.get(1).id())),
+                        "acrylic-multiple-" + UUID.randomUUID())).code());
+        assertEquals("OPTION_INVALID", assertThrows(BusinessRuleException.class,
+                () -> orders.create(acrylicRequest(acrylic, List.of(UUID.randomUUID())),
+                        "acrylic-foreign-" + UUID.randomUUID())).code());
+        actor(technician);
+        assertThrows(AccessDeniedException.class,
+                () -> catalog.list(0, 100, "اكريليك", false));
+        assertThrows(AccessDeniedException.class,
+                () -> orders.create(acrylicRequest(acrylic,
+                        List.of(thicknesses.get(0).id())),
+                        "acrylic-technician-" + UUID.randomUUID()));
+    }
+
     @Test void staleCatalogAndInvalidModeDoNotCommitOrderOrEvent() {
         actor(employee);
         long before = count("sales_order", "created_by", employee);
@@ -227,6 +278,15 @@ class OrderCreationIntegrationTests {
         return new OrderItemRequestDto(item, 0L,
                 new QuantityAmount(new BigDecimal("1.000")), null, null,
                 new OrderLineConfiguration(1, null, null, List.of(), discount, null));
+    }
+
+    private OrderCreateRequestDto acrylicRequest(CatalogService.ItemView acrylic,
+            List<UUID> optionIds) {
+        return new OrderCreateRequestDto("عميل أكريليك", "0512345678", null, null,
+                "CATALOG", 0, List.of(new OrderItemRequestDto(acrylic.id(), acrylic.version(),
+                new QuantityAmount(new BigDecimal("1.000")), null, null,
+                new OrderLineConfiguration(1, new QuantityAmount(new BigDecimal("100.000")),
+                        null, optionIds, 0, null))));
     }
 
     private long count(String table, String field, UUID id) {

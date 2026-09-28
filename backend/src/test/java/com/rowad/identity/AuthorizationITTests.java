@@ -47,7 +47,8 @@ class AuthorizationITTests {
     private static final Set<String> MANAGER = Set.of(
             "orders.read.all", "documents.print.all", "refunds.confirm", "tasks.read.all",
             "reports.read", "reports.export", "users.manage", "roles.manage",
-            "catalog.manage", "settings.manage", "operations.read", "orders.review");
+            "catalog.manage", "settings.manage", "operations.read", "orders.review",
+            "complaints.read");
     private static final Set<String> TECHNICIAN = Set.of(
             "tasks.read.all", "tasks.start", "tasks.complete.assigned", "tasks.fail.assigned");
 
@@ -160,7 +161,7 @@ class AuthorizationITTests {
     void allSeededGrantsAndRoleUnionsMatchTheKbExactly() {
         Set<String> seededKeys = Set.copyOf(jdbc.query("SELECT permission_key FROM permission",
                 (row, index) -> row.getString(1)));
-        assertEquals(27, seededKeys.size());
+        assertEquals(28, seededKeys.size());
         assertEquals(ImplementedPermissions.KEYS, seededKeys);
         assertGrants(employee, EMPLOYEE, false);
         assertGrants(cashier, CASHIER, false);

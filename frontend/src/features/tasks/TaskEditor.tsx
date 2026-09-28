@@ -36,13 +36,13 @@ export function TaskEditor() {
     queryFn: ({ signal }) => getTaskOptions(signal) });
   const [orderId, setOrderId] = useState<string | null>(
     editing ? null : searchParams.get("orderId"));
-  const [selectedOrder, setSelectedOrder] = useState<EligibleOrder | null>(null);
   const [orderLineIds, setOrderLineIds] = useState<string[]>([]);
   const eligibleOrders = useQuery({ queryKey: ["task-eligible-orders"],
     enabled: !editing, retry: false,
     queryFn: ({ signal }) => getEligibleOrders("", signal) });
   const availableItems = useQuery({ queryKey: ["task-order-items", orderId],
-    enabled: !editing && Boolean(orderId), retry: false,
+    enabled: !editing && Boolean(orderId) && eligibleOrders.data?.some(
+      (order) => order.id === orderId) === true, retry: false,
     queryFn: ({ signal }) => getOrderItems(orderId!, signal) });
   const [loadedId, setLoadedId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
@@ -98,14 +98,9 @@ export function TaskEditor() {
     }
   }
   const orderItems = editing ? saved.data?.items ?? [] : availableItems.data ?? [];
-  const orderChoices = [...(eligibleOrders.data ?? [])];
-  if (selectedOrder && !orderChoices.some((item) => item.id === selectedOrder.id)) {
-    orderChoices.push(selectedOrder);
-  }
-  if (orderId && !orderChoices.some((item) => item.id === orderId)) {
-    orderChoices.push({ id: orderId, number: orderId, customerName: "الطلب المحدد",
-      availableItems: 0, itemNames: "" });
-  }
+  const orderChoices: EligibleOrder[] = eligibleOrders.data ?? [];
+  const unavailableOrder = !editing && Boolean(orderId) && eligibleOrders.isSuccess
+    && !orderChoices.some((order) => order.id === orderId);
   const selectedItems = orderItems.filter((item) => orderLineIds.includes(item.orderLineId));
   const totalFiles = files.length + selectedItems.reduce((count, item) =>
     count + (lineFiles[item.orderLineId]?.length ?? 0), 0);
@@ -128,6 +123,10 @@ export function TaskEditor() {
     event.preventDefault();
     if (locked || connection !== "online") return;
     setError("");
+    if (unavailableOrder) {
+      setError("الطلب غير متاح للمهمة. اختر طلباً مسدداً جزئياً أو بالكامل وله بنود متاحة.");
+      return;
+    }
     let request;
     try { request = taskDraft(title, description, conditions, options,
       [...files, ...selectedItems.flatMap((item) => (lineFiles[item.orderLineId] ?? [])
@@ -159,6 +158,8 @@ export function TaskEditor() {
     if (!current) return;
     const result = reconcile ? await current.reconcile() : await current.submit();
     if (result.kind === "confirmed") {
+      await cache.invalidateQueries({ queryKey: ["task-eligible-orders"] });
+      await cache.invalidateQueries({ queryKey: ["task-order-items", orderId] });
       void navigate(`/tasks/${result.result.id}`);
     } else {
       setError("message" in result ? result.message : "الحفظ جارٍ؛ انتظر نتيجة الخادم.");
@@ -232,15 +233,14 @@ export function TaskEditor() {
         <div className="task-editor__card-heading">
           <span className="task-editor__step" aria-hidden="true">٢</span>
           <div><h2 id="task-editor-order-title">الطلب وبنوده</h2>
-            <p>اختر طلباً أنشأته لتحديد البنود التي ستُنفذ في هذه المهمة.</p></div>
+            <p>اختر طلباً مسدداً جزئياً أو بالكامل أنشأته لتحديد بنود المهمة.</p></div>
         </div>
         <div className="task-editor__order-fields">
           <label className="task-editor__field">الطلب
-            <select required value={orderId ?? ""} onChange={(event) => {
+            <select required value={unavailableOrder ? "" : orderId ?? ""} onChange={(event) => {
               const nextId = event.target.value || null;
               discardLineFiles(Object.keys(lineFiles));
               setOrderId(nextId); setOrderLineIds([]);
-              setSelectedOrder(orderChoices.find((order) => order.id === nextId) ?? null);
             }}>
               <option value="">اختر طلباً أنشأته</option>
               {orderChoices.map((order) => <option key={order.id} value={order.id}>
@@ -253,7 +253,10 @@ export function TaskEditor() {
         {eligibleOrders.isError && <p className="task-editor__error" role="alert">
           تعذر تحميل الطلبات المتاحة.</p>}
         {eligibleOrders.data?.length === 0 && <p className="task-editor__empty">
-          لا توجد طلبات ببنود متاحة. أنشئ طلباً أولاً.</p>}
+          لا توجد طلبات مسددة جزئياً أو بالكامل ولها بنود متاحة.</p>}
+        {unavailableOrder && <p className="task-editor__error" role="alert">
+          الطلب المحدد غير مؤهل لإنشاء مهمة. اختر طلباً مسدداً جزئياً أو بالكامل وله بنود متاحة.
+        </p>}
       </fieldset>}
       <fieldset className="task-editor__card task-editor__items"
         disabled={locked || editing || availableItems.isPending}

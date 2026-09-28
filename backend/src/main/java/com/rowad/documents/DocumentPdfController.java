@@ -35,9 +35,12 @@ public class DocumentPdfController {
     public ResponseEntity<byte[]> receipt(@PathVariable UUID id) {
         var file = documents.receipt(id);
         byte[] pdf = (TaxInvoicePreviewTemplateV1.VERSION.equals(file.templateVersion())
-                || TaxInvoicePreviewTemplateV2.VERSION.equals(file.templateVersion()))
+                || TaxInvoicePreviewTemplateV2.VERSION.equals(file.templateVersion())
+                || "tax-invoice-preview-v3".equals(file.templateVersion())
+                || "installment-receipt-v1".equals(file.templateVersion()))
                 ? file.bytes() : taxInvoices.renderLegacy(id);
-        return pdf(file, pdf, "TI-" + file.orderNumber());
+        return pdf(file, pdf, "installment-receipt-v1".equals(file.templateVersion())
+                ? file.number() : "TI-" + file.orderNumber());
     }
 
     private ResponseEntity<byte[]> pdf(DocumentQueryService.PdfFile file,

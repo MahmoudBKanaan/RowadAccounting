@@ -10,6 +10,12 @@ This document is the implementation baseline for the MVP. The application is Ara
 
 **26 September 2026 amendment — order-linked tasks:** The later user requirement supersedes every statement below that describes tasks as independent of orders. A new task must select one or more saved, unclaimed items from one order created by the task creator. The task reads the item's identity, quantity, specifications and amount from the saved order line; users cannot enter or alter separate task-item values. An order item may be claimed for task creation only once, even if a draft task is later deleted. Linked order contents cannot be edited or deleted. A technician may see production specifications but not commercial amounts without order-read permission. Existing historical tasks without an order link remain readable.
 
+**27 September 2026 amendment — acrylic catalogue pricing:** The `اكريليك` catalogue item (`AA37`) offers three mutually exclusive thickness conditions: `هل السماكة 6مم` prices its unit at 2× the catalogue price, `هل السماكة 8مم` at 2.7×, and `هل السماكة 10مم` at 3×. The server verifies each selected option and saves its applied price and specification on the order line. Previously saved order prices remain unchanged.
+
+**27 September 2026 amendment — complaints:** Any signed-in user may submit a complaint with a type, title, body, and zero to ten optional files. The user may choose whether the complaint is anonymous in the manager-facing application; anonymous submissions omit the creator name from manager responses, while the server retains the authenticated account for upload ownership and abuse investigation. Only a protected system manager with `complaints.read` may list complaints, read details, or download their files. The ten fixed Arabic categories cover orders/customer service, print quality, design, delays, billing, payment/refund, delivery/installation, staff conduct, the system/files, and other issues.
+
+**28 September 2026 amendment — complaint lifecycle:** This supersedes the manager-only read rule above for a complaint's own creator. A complaint starts pending. A protected system manager with `complaints.read` may accept or reject a pending complaint exactly once, with a required written reply; the decision, reply, actor, and time are saved together. Its creator can list and read their own complaints, including anonymously submitted ones, view the decision and manager reply, and download their own attachments. Other users cannot access those complaints. The manager list supports server-side status, type, anonymous/named, title/body search, and creation-date filters and defaults to pending complaints; its filter card starts collapsed.
+
 ## Contents
 
 1. Authority, scope and confirmed requirements
@@ -50,7 +56,7 @@ In particular, the manager is no longer completely read-only: the manager has ad
 
 ## 1.2 Purpose
 
-Provide one shared local application in which employees create orders and production tasks, cashiers confirm whole-order payment, technicians process a shared task queue, and managers review activity and administer the system.
+Provide one shared local application in which employees create orders and production tasks, cashiers record full or partial order payments, technicians process a shared task queue, and managers review activity and administer the system.
 
 This is an **order and financial-status management system**, not a general ledger or full accounting package. Payment takes place outside this system. The current paid printout is a ZATCA-style tax-invoice preview generated locally; it is not cleared, reported, or integrated with Fatoora. The owner plans to add ZATCA API integration later.
 
@@ -61,9 +67,9 @@ This is an **order and financial-status management system**, not a general ledge
 | Interface | Arabic only, right-to-left; accessible from authenticated LAN browsers. |
 | Orders | Multiple catalog lines, quantity, VAT-inclusive prices, optional customer name and mobile number. |
 | Pricing | Catalog prices; 0%, 5% or 10% order discount; alternatively manual pricing. |
-| Order statuses | Pending payment, paid, refunded; exactly these three financial statuses. |
-| Printable order documents | A saved unpaid order prints a non-tax quotation without payment status. After payment the primary printout is an itemized tax-invoice preview with the current payment status. |
-| Payments | Cashier confirmation button; no gateway, payment method, deposit or partial payment. |
+| Order statuses | Pending payment, partially paid, paid, refunded. |
+| Printable order documents | A saved unpaid order prints a non-tax quotation. Each partial payment has its own receipt; full payment makes the full-order tax-invoice preview available. |
+| Payments | Cashiers record an exact positive amount up to the remaining balance against the same order number; no gateway or payment method is stored. |
 | Refunds | Manager-only full refund marking. Preserve the order, exclude it from current net totals. |
 | Tasks | Independent of orders; description, production condition, design and finished-product mockup attachments, application options. |
 | Production | Shared queue; Created → InProgress → Completed or Failed. Only the claiming technician closes the task. |
@@ -76,7 +82,7 @@ This is an **order and financial-status management system**, not a general ledge
 
 ## 1.4 Excluded functionality
 
-No expenses, purchases, supplier balances, inventory, accounting journals, profit calculation, bank reconciliation, electronic payments, payment methods, partial payments, partial refunds, official electronic-invoice transmission, ZATCA clearance/reporting, email/SMS/WhatsApp, cloud storage, customer portal, delivery/order-fulfilment statuses, technician reassignment, reopened tasks, task cancellation state, recycle bin, or comprehensive edit-history module.
+No expenses, purchases, supplier balances, inventory, accounting journals, profit calculation, bank reconciliation, electronic payments, payment methods, partial refunds, official electronic-invoice transmission, ZATCA clearance/reporting, email/SMS/WhatsApp, cloud storage, customer portal, delivery/order-fulfilment statuses, technician reassignment, reopened tasks, task cancellation state, recycle bin, or comprehensive edit-history module.
 
 Do not introduce these as hidden dependencies. A later feature request requires a revised scope and database migration.
 
@@ -95,7 +101,7 @@ These defaults make the specification executable without another discovery round
 | D07 | The mockup is a reference showing the expected finished product, uploaded while the task is Created. It is not a post-completion proof upload. | The wording describes the appearance after completion; locking rules prevent employee uploads later. |
 | D08 | At least one design attachment is required. Mockups, description, production condition and application options are optional. | Keeps creation practical while ensuring there is production material. |
 | D09 | Application options are multi-select. Their values are copied into the task; they do not change any order price. | Orders and tasks are entirely separate. |
-| D10 | Maximum attachment size is exactly 100,000,000 bytes per file; maximum 10 files per task, uploaded separately. | Makes “100 MB” and request limits unambiguous. |
+| D10 | Maximum attachment size is exactly 20,000,000 bytes per file; maximum 10 files per task, uploaded separately. | Makes “20 MB” and request limits unambiguous. |
 | D11 | A4 portrait and the normal browser print dialog for quotation and tax-invoice preview. | No special printer integration. |
 | D12 | User deletion becomes deactivation when records reference that user. Referenced catalog items are retired, not removed from history. | Prevents broken attribution and historical records. Unused records may be hard-deleted. |
 | D13 | Normal business deletion is permanent in the live application; no restore button or generic audit-history screen. | Reflects the user's rejection of recoverable deletion. Existing backup snapshots follow their retention policy. |
@@ -137,7 +143,7 @@ Company name, registration values, address and logo are snapshotted into each is
 | Manager | مدير |
 | Print technician | فني طباعة |
 | Orders / tasks | الطلبات / المهام |
-| Pending payment / paid / refunded | بانتظار السداد / مدفوع / مسترد |
+| Pending payment / partially paid / paid / refunded | بانتظار السداد / مدفوع جزئياً / مدفوع / مسترد |
 | Created / In progress / Completed / Failed | جديدة / قيد التنفيذ / مكتملة / فاشلة |
 | Issue invoice / print invoice | إصدار الفاتورة / طباعة الفاتورة |
 | Print receipt | طباعة الإيصال |
@@ -202,7 +208,7 @@ Playwright provides Chromium PDF generation; Arabic layout correctness is an acc
 
 ## 4.3 Backend modules
 
-`identity` manages authentication, roles and sessions. `catalog` owns products/services and prices. `orders` owns line snapshots and order rules. `documents` owns immutable invoice/receipt snapshots and PDF jobs. `payments` owns the single payment and optional full refund. `tasks` owns technician claims and attachments. `reporting` provides manager-only read models. `notifications` owns event delivery. `operations` exposes local health and backup status.
+`identity` manages authentication, roles and sessions. `catalog` owns products/services and prices. `orders` owns line snapshots and order rules. `documents` owns immutable invoice/receipt snapshots and PDF jobs. `payments` owns installment events and refunds. `tasks` owns technician claims and attachments. `reporting` provides manager-only read models. `notifications` owns event delivery. `operations` exposes local health and backup status.
 
 Modules share one database but mutate their data through application services. Controllers never contain financial rules. React never decides permissions or authoritative totals. Avoid generic entity-save endpoints that can bypass state transitions.
 
@@ -216,11 +222,12 @@ Modules share one database but mutate their data through application services. C
 | --- | --- | --- | --- | --- |
 | Create an order | Yes | Yes | No | No |
 | Read orders | Own | All | All | No |
+| Track partially paid orders and customer balances | No | All | All | No |
 | Review manually priced orders | No | No | All | No |
 | Edit/delete an eligible order | Own | Own | No | No |
 | Issue invoice | Own | All | No | No |
 | Print invoice or existing receipt | Own | All | All | No |
-| Confirm full payment | No | All | No | No |
+| Record a full or partial payment | No | All | No | No |
 | Mark paid order refunded | No | No | All | No |
 | Create a task | Yes | Yes | No | No |
 | Read tasks and attachments | Own | All | All | All |
@@ -293,10 +300,11 @@ Each line stores catalog reference, copied Arabic item name, copied unit, copied
 ## 6.2 Financial state machine
 
 ```text
-PENDING_PAYMENT  ->  PAID  ->  REFUNDED
+PENDING_PAYMENT  ->  PARTIALLY_PAID  ->  PAID  ->  REFUNDED
+        \___________________________->  PAID
 ```
 
-Display these as بانتظار السداد, مدفوع and مسترد. Creation sets pending payment. Only a cashier-capable account confirms payment. Only a manager confirms the full refund. No transition reverses, and no fourth order financial status is introduced.
+Display these as بانتظار السداد, مدفوع جزئياً, مدفوع and مسترد. Creation sets pending payment. A cashier-capable account may record one or more positive installments against the existing order, up to its remaining balance. Each installment advances the version; the final one marks the order paid. Commercial lines freeze after the first installment. Only a manager confirms the full refund. No transition reverses.
 
 Invoice issuance is separate metadata: `invoice_id == null` versus an existing issued document. It is not a fourth order status.
 
@@ -338,7 +346,7 @@ Review state is independent of financial status: `PENDING`, `INVESTIGATING` or `
 
 **Manual mode:** The creator can edit each line's VAT-inclusive unit price. The discount is forced to 0%; switching modes clears the preset discount and recalculates the preview. Catalog values remain visible as reference where available. The creator can use the same value as the catalog price or a different positive value.
 
-No arbitrary discount percent, post-payment discount, price editing by a cashier on somebody else's order, per-payment amount, or automatic material/dimension calculator is included.
+No arbitrary discount percent, post-payment discount, price editing by a cashier on somebody else's order, or automatic material/dimension calculator is included.
 
 Catalog changes affect newly added lines only. Existing saved lines retain their snapshot unless the eligible order's creator explicitly refreshes the line price. The server verifies catalog price/version when a line is first added to prevent stale-page pricing surprises.
 
@@ -388,7 +396,7 @@ If PDF rendering fails after payment, keep the payment and snapshot, show a retr
 
 Printing is a read action. It must never alter an order, confirm a payment or allocate another document number.
 
-The order list and detail page offer the quotation while pending payment. After payment, including after a later refund, the primary Print action offers the tax-invoice preview. The internal receipt and any earlier invoice remain retained records. Legacy paid receipts are converted to the current tax-invoice print layout from their retained payment snapshots without rewriting those snapshots.
+The order list and detail page offer the quotation while pending payment. After a partial payment, the primary Print action offers that installment's receipt; earlier installment receipts remain available from the order detail. After full payment, including after a later refund, the primary Print action offers the full-order tax-invoice preview. Any earlier invoice and payment receipts remain retained records. Legacy paid receipts are converted to the current tax-invoice print layout from their retained payment snapshots without rewriting those snapshots.
 
 New paid PDFs are generated and cached from the immutable payment snapshot. Return a print copy through an authenticated endpoint, marked with the current payment status on every page. Reprints keep the same document number, but the printed status changes after payment or refund. Browser cancellation, printer failure and multiple copies have no financial effects.
 
@@ -396,17 +404,17 @@ Default print layout: A4 portrait, white background, Arabic RTL, black body text
 
 ## 8.4 Receipt
 
-When payment is confirmed, retain one immutable internal payment record for the full amount, identifying order, customer when supplied, amount, confirmation time, cashier and internal receipt number. It acknowledges a manual confirmation, not processing by a payment gateway; show **تم تسجيل تأكيد السداد في النظام.** The same payment-time snapshot generates the new tax-invoice preview.
+For each confirmed installment, retain one immutable payment event and receipt snapshot identifying the original order, amount, time and cashier. A partial receipt is labelled **إيصال دفعة جزئية** and shows order total, installment, cumulative paid and remaining balance. It is not a tax invoice. The final installment creates a full-order tax-invoice preview from the original saved order lines and full totals, independent of the last installment amount.
 
 An internal receipt may exist without an older invoice. Reference the order always, and an older invoice only if it existed at payment confirmation. No unpaid receipt is generated. Retain the original payment snapshot after a refund; printed tax-invoice previews show the current status, including مسترد after a refund.
 
 # 9. Payment confirmation and refunds
 
-The cashier selects **تأكيد السداد** on a pending order. The dialog shows the order number and exact total; there is no amount or payment-method input. After confirmation, the backend locks the order, rechecks pending status, records the entire current gross/net/VAT snapshot, cashier and server time, changes status to paid, creates the receipt snapshot and emits a change event in the same transaction.
+The cashier selects **تسجيل السداد** on an order with a remaining balance and enters the received amount. The backend locks the original order, rechecks the balance, allocates exact cents between net and VAT, records the payment and immutable receipt, and changes the status to partially paid or paid in the same transaction. The New Order page offers **استكمال سداد طلب سابق** to select an existing partially paid order; this creates no new order or lines. The amount may be no greater than the remaining balance. Omitting the API request body records the full remaining amount for older clients.
 
 The manager selects **تأكيد الاسترداد** only on a paid order. Confirm the full amount and optionally enter a note. The backend records the refund, manager and time, changes status to refunded and preserves the order, payment and documents. No money is transferred by either button; both record actions completed outside the application.
 
-Allow exactly one payment and at most one refund per order, enforced with unique constraints. A refund references the original payment and equals its full amounts. Duplicate clicks or retries cannot create additional events. Concurrent payment/refund/edit/issue attempts lock and recheck the same order row.
+Allow multiple immutable payment events and one immutable receipt for each event on the same order. Their net, VAT and gross sums cannot exceed the order totals and must exactly match them when paid. Duplicate clicks or retries with the same idempotency key cannot create additional events. Concurrent payment/refund/edit/issue attempts lock and recheck the same order row.
 
 There is no payment-unconfirm action, paid-to-pending reversal, refund reversal or partial refund. A mistaken confirmation therefore needs an operational resolution outside the ordinary UI. Do not silently let an administrator mutate event records through a generic edit screen.
 
@@ -465,7 +473,7 @@ Scripts, executable installers and macros are not design-file support: deny exec
 
 ## 11.2 Upload protocol
 
-Upload one file per request, maximum 100,000,000 bytes. Stream to disk, not base64/JSON or a Java heap buffer. Maximum 10 attached files per task. Track temporary uploads by uploader and opaque UUID; a task save can attach only that user's verified temporary files.
+Upload one file per request, maximum 20,000,000 bytes. Stream to disk, not base64/JSON or a Java heap buffer. Maximum 10 attached files per task. Track temporary uploads by uploader and opaque UUID; a task save can attach only that user's verified temporary files.
 
 At least one attachment has kind `DESIGN`; zero or more have kind `MOCKUP`. Default preview supports safe raster thumbnails such as PNG/JPEG; all other formats use a format icon and download. Apply a decoded-pixel limit (default 20 megapixels), processing timeout and memory limit to thumbnail creation. Larger raster files remain downloadable without a generated preview. In particular, do not render untrusted SVG/HTML or load a native project file into the page. PDF downloading is supported; a controlled preview can be added only after security testing.
 
@@ -479,7 +487,7 @@ Write to a staging file, validate size/type/checksum, flush, then atomically mov
 
 Replacement creates a new key rather than overwriting a blob. On an eligible task deletion or attachment removal, delete database references transactionally and schedule unreferenced-file cleanup. Abandoned temporary uploads expire after 24 hours. Cleanup observes active backup locks and ignores blobs still referenced by another retained object. There is no live restore UI.
 
-The 100 MB limit is per file, not a quota for the full task or database. Upload concurrency defaults to two active streams globally, with progress and retry feedback. Final task save rechecks Created state, ownership and version; a technician claim that happened during upload must prevent attachment mutation.
+The 20 MB (20,000,000-byte) limit is per file, not a quota for the full task or database. Upload concurrency defaults to two active streams globally, with progress and retry feedback. Final task save rechecks Created state, ownership and version; a technician claim that happened during upload must prevent attachment mutation.
 
 # 12. Screens, interactions and visual identity
 
@@ -490,6 +498,7 @@ The 100 MB limit is per file, not a quota for the full task or database. Upload 
 | تسجيل الدخول | Username/password, Arabic errors, no online authentication, optional sound-activation step after login. |
 | الرئيسية | Role-specific totals/queues; no financial widgets for technicians. |
 | الطلبات | Search number/name/mobile, status/creator/date filters, server pagination. Scope enforced per user. |
+| متابعة المدفوعات | Partially paid orders with customer phone, paid and remaining amounts, and a link to order payment history; manager and cashier accounts have all-order read access. |
 | إنشاء طلب / تعديل الطلب | Optional customer fields; catalog line picker, quantity, price mode, permitted discount and calculated VAT summary. |
 | تفاصيل الطلب | Frozen or editable content, independent invoice/payment controls, issued/paid/refunded attribution and authorized document actions. |
 | المهام | Shared or own-scoped list/board with status, creator, technician, date and application-option filters. |
@@ -539,9 +548,9 @@ Every type has an Arabic PDF export, including active filters, date basis, gener
 
 Let an order's gross total be its frozen or current saved total after discount, including VAT.
 
-- **Pending balance:** sum gross for pending-payment orders. Issued/unissued are separate optional filters, not separate financial statuses.
-- **Currently paid:** sum gross for orders currently paid; refunded orders contribute zero.
-- **Current non-refunded order value:** pending gross + currently paid gross. Do not label this “cash received” or “profit.”
+- **Pending balance:** sum gross for pending-payment orders plus the unpaid remainder of partially paid orders. Issued/unissued are separate optional filters, not separate financial statuses.
+- **Currently paid:** sum gross for fully paid orders plus collected installments on partially paid orders; refunded orders contribute zero.
+- **Current non-refunded order value:** pending balance + currently paid amount. Do not label this “cash received” or “profit.”
 - **Recorded refunds:** sum full refund events, displayed separately, never subtracted again from a total already excluding refunded orders.
 - **Period gross collections:** sum payment events whose `paid_at` lies within the period, even if later refunded.
 - **Period refund outflow:** sum refund events whose `refunded_at` lies within the period.
@@ -611,7 +620,7 @@ Enforce status vocabularies; positive quantities/prices; permitted discount valu
 
 Created tasks require null assignee/start/end/failure fields. InProgress tasks require assignee and start, but no end/failure. Completed tasks require assignee/start/end and no failure reason. Failed tasks require assignee/start/end and a nonblank reason. Ending time cannot precede start time.
 
-Order status pending must have no payment/refund; paid must have one payment and no refund; refunded must have one payment and one refund. Cross-table invariants are enforced by service transactions and deferred database constraint triggers. Restrict direct writes to document snapshots and payment/refund rows; allow only authorized initial insert and permitted renderer-cache updates.
+Pending orders have no payments/refunds; partially paid orders have payments below the order total; paid orders have installment sums exactly equal to the order totals and no refund. Each payment has one receipt. Cross-table invariants are enforced by service transactions and deferred database constraint triggers. Restrict direct writes to document snapshots and payment/refund rows; allow only authorized initial insert and permitted renderer-cache updates.
 
 Use a database guard on commercial order fields so issued or non-pending orders cannot be modified/deleted by an overlooked endpoint. Task guards similarly prohibit content edits/deletion after Created. Migration/recovery credentials are not application credentials and are kept outside the web UI.
 
@@ -654,7 +663,7 @@ Use `Idempotency-Key` for create/issue/payment/refund/start/close commands. A re
 | `POST /orders/{id}/payment` | Full confirmation; pending only; cashier permission. |
 | `POST /orders/{id}/refund` | Full refund; paid only; manager membership and grant. |
 | `GET /invoices/{id}/pdf` | Existing authorized PDF; no issuance side effect. |
-| `GET /receipts/{id}/pdf` | Authorized tax-invoice preview from a retained payment snapshot, with current payment status; no payment side effect. |
+| `GET /receipts/{id}/pdf` | Authorized partial-payment receipt or final full-order tax-invoice preview from a retained payment snapshot, with current payment status; no payment side effect. |
 | `GET /tasks` | All or own scope based on permissions. |
 | `POST /tasks` | Create with verified temporary attachment IDs. |
 | `GET /tasks/{id}` | Authorized details/attachments. |
@@ -787,7 +796,7 @@ processors=2
 swap=1GB
 ```
 
-Proposed container memory ceilings: app 1,792 MiB including PDF worker, database 768 MiB, web 128 MiB; maintenance process about 256 MiB while running. Leave WSL/kernel/filesystem-cache headroom. Start Java heap at `-Xms128m -Xmx512m`; its native memory and Chromium are additional. Stream files; never load a 100 MB upload into a heap byte array.
+Proposed container memory ceilings: app 1,792 MiB including PDF worker, database 768 MiB, web 128 MiB; maintenance process about 256 MiB while running. Leave WSL/kernel/filesystem-cache headroom. Start Java heap at `-Xms128m -Xmx512m`; its native memory and Chromium are additional. Stream files; never load a 20 MB upload into a heap byte array.
 
 Start PostgreSQL with a small connection pool (application maximum 10), `max_connections=40`, `shared_buffers=128MB`, conservative `work_mem` and a bounded maintenance budget. These are tuning starting points to load-test, not universal performance claims. Keep `fsync`, `synchronous_commit` and `full_page_writes` enabled.
 
@@ -867,7 +876,7 @@ Only after checks pass, reopen LAN access and test a new order, invoice, payment
 
 ## 19.6 Storage growth
 
-At 50 tasks/day and two 100 MB files per task, the illustrative upper-bound intake is **10 GB/day**, about **300 GB per 30 days** before backups. Ten maximum-size files per task would be 50 GB/day. These are capacity scenarios, not predictions of actual file sizes.
+At 50 tasks/day and two 20 MB files per task, the illustrative upper-bound intake is **2 GB/day**, about **60 GB per 30 days** before backups. Ten maximum-size files per task would be 10 GB/day. These are capacity scenarios, not predictions of actual file sizes.
 
 Deduplication helps only when content repeats; compressed Adobe files can remain large. Do not promise indefinite retention on an unknown disk. Track storage usage and warn at 80%/90%. Refuse new uploads before exhausting the host or database reserve, without deleting existing business records. The user did not approve automatic deletion of historical production files; retain referenced files until an explicit retention policy is adopted.
 
@@ -880,7 +889,7 @@ Deduplication helps only when content repeats; compressed Adobe files can remain
 | NFR03 | Test 10 simultaneous authenticated users against at least 36,500 orders and 18,250 tasks. |
 | NFR04 | Ordinary list/detail operations target p95 below 1 second; ordinary mutations below 2 seconds on the measured host, excluding file transfer/PDF jobs. |
 | NFR05 | New events become visible within 2 seconds under normal LAN load; sound follows after browser activation. |
-| NFR06 | A 100 MB file succeeds; 100,000,001 bytes is rejected cleanly without heap growth proportional to all concurrent uploads. |
+| NFR06 | A 20 MB file succeeds; 20,000,001 bytes is rejected cleanly without heap growth proportional to all concurrent uploads. |
 | NFR07 | Small invoice PDF target below 10 seconds with one renderer; large reports queued with progress. |
 | NFR08 | Issued/paid order content, closed task content and payment/refund events cannot be changed through UI or API. |
 | NFR09 | Repeated/concurrent commands cannot double-pay, double-refund, double-issue or assign two technicians. |
@@ -909,10 +918,11 @@ Performance failures trigger profiling and agreed tuning, not silent weakening o
 | AT08 | Exercise rounding-cent allocation across many lines; allocated discounts and VAT totals reconcile exactly. |
 | AT09 | Creator can edit/delete pending unissued order; another employee and cashier cannot edit/delete it. |
 | AT10 | Save an unpaid order and print its quotation immediately: no invoice/payment is created, no status appears, and printing does not lock the order. |
-| AT11 | Confirm payment before issuance: order locks, one receipt exists, and later invoice issuance is rejected. |
+| AT11 | Confirm payment before issuance: order locks, each installment has a receipt, and later legacy invoice issuance is rejected. |
 | AT12 | Print/cancel/reprint repeatedly: document number and financial totals remain unchanged; paid tax-invoice previews show the current paid or refunded status. |
 | AT13 | Two issue clicks/network retry create exactly one invoice. Renderer failure leaves the issued snapshot locked and retryable. |
-| AT14 | Confirm payment twice/concurrently: exactly one payment and one receipt. |
+| AT14 | Confirm the same installment twice with one key: exactly one payment and receipt. Different concurrent keys cannot overpay the balance. |
+| AT14a | Record multiple installments on one order number without creating lines; each payment has a receipt, the intermediate state is partially paid, and final payment produces a full-order tax-invoice preview. |
 | AT15 | Non-manager refund attempt fails, even when calling the endpoint directly. |
 | AT16 | Manager full refund preserves all records; current paid amount becomes zero; repeat refund fails/no-ops safely. |
 | AT17 | September payment and October refund preserve +115 and −115 in their respective period reports. |
@@ -941,7 +951,7 @@ Performance failures trigger profiling and agreed tuning, not silent weakening o
 
 | ID | Test and required outcome |
 | --- | --- |
-| AT33 | Upload agreed Adobe sample formats at/below 100 MB; download checksums match originals. |
+| AT33 | Upload agreed Adobe sample formats at/below 20 MB; download checksums match originals. |
 | AT34 | Oversized, traversal, disguised executable and forbidden active-content upload attempts are rejected safely. |
 | AT35 | Interrupted upload never appears as a valid design; abandoned staging file is eventually cleaned. |
 | AT36 | Unauthorized user cannot download a guessed file/document/report UUID. |
@@ -970,7 +980,7 @@ Never perform destructive storage or power-loss tests on the sole production cop
 
 **Stage 2 — Orders and catalog:** seed inactive catalog; implement pricing service and deterministic tests; order editing guards, sequences, list filters and role-scoped access.
 
-**Stage 3 — Documents and financial state:** immutable snapshots, separate issue/print, full payment and full refund transactions, receipts, renderer retries and period-event reporting tests.
+**Stage 3 — Documents and financial state:** immutable snapshots, separate issue/print, installment and full-payment transactions, full refund transactions, receipts, renderer retries and period-event reporting tests.
 
 **Stage 4 — Tasks and files:** secure streamed uploads, shared queue, atomic technician claim, terminal outcomes, mockups, conditions/options and access tests.
 
@@ -1085,7 +1095,7 @@ Keep the last known-good release locally. A Docker image export does not contain
 | ADR05 | Financial state separate from invoice-issued flag | Extra order status for invoice issuance |
 | ADR06 | Immutable invoice/payment snapshots | Recomputing historical documents from live settings |
 | ADR07 | Role grants plus mandatory ownership/state guards | UI-only authorization or universal manager bypass |
-| ADR08 | Whole-order manual payment/refund marking | Gateways, methods, deposits and partials |
+| ADR08 | Manual payment/refund marking; installment payments added by amendment 00.15 | Gateways, payment methods and partial refunds |
 | ADR09 | SSE with local sounds and polling fallback | Cloud push, email or message broker |
 | ADR10 | Local daily consistent dump/file snapshots | Live DB folder copy or container-only backup |
 | ADR11 | Approximate bounded resource budget with load test | Promise of exact 20% resource use |
@@ -1143,5 +1153,13 @@ The backup page identifies the actual local Windows partition containing the app
 ### 25.6 Manager backup and isolated restore amendment (owner direction, 27 September 2026)
 
 The manager backup page has Backup and Restore buttons. Backup requests the approved Windows host to create a new snapshot. The new snapshot becomes the current good copy only after it finishes and passes repository, complete isolated file/hash checks, and a temporary network-isolated PostgreSQL restore with schema and core count checks; failure preserves the previous good copy. Retention preserves at least the two latest production snapshots. Restore first restores and verifies the latest published backup in an isolated protected directory and temporary database while live application data remains in place. Any live cutover requires its separate recovery procedure. Decision 00.10 in `docs/implementation-decisions.md` records this change to the earlier no-restore-button decision.
+
+### 25.7 Paid-order task eligibility amendment (owner direction, 27 September 2026)
+
+New tasks may select saved items only from the creator's orders in `PARTIALLY_PAID` or `PAID` status. `PENDING_PAYMENT` and `REFUNDED` orders are excluded from the task order picker and item endpoint and rejected again under the order lock when the task is saved. A database trigger prevents a direct task-line link that bypasses the API. A later refund does not erase an existing task or its historical order-item link. Decision 00.14 records this change to the earlier task-link rule.
+
+### 25.8 Password complexity amendment (owner direction, 27 September 2026)
+
+On first-use setup and later password changes, a new password must contain 8–128 characters, including at least one lowercase letter, one uppercase letter and one digit. Symbols are optional. Apply the same rule on the server and in the password form. Generated temporary credentials used for account creation and resets must also satisfy the rule. Existing passwords continue to authenticate until changed or reset. Decision 00.18 supersedes the earlier 12-character implementation default.
 
 **End of specification.** Changes to business rules should update this document, related migrations/API schemas and acceptance tests together.

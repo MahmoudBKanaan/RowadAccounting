@@ -15,7 +15,7 @@ const labels: Record<Field, string> = {
   number: "رقم الطلب", itemId: "معرّف الصنف", issueState: "حالة إصدار الفاتورة",
 };
 const statusLabels: Record<OrderRegisterRow["status"], string> = {
-  PENDING_PAYMENT: "بانتظار السداد", PAID: "مدفوع", REFUNDED: "مسترد",
+  PENDING_PAYMENT: "بانتظار السداد", PARTIALLY_PAID: "مدفوع جزئياً", PAID: "مدفوع", REFUNDED: "مسترد",
 };
 
 export function OrderRegisterPage() {
@@ -56,6 +56,7 @@ export function OrderRegisterPage() {
         {field === "status" ? <select value={draft.status} onChange={(event) =>
           setDraft({ ...draft, status: event.target.value })}>
           <option value="">الكل</option><option value="PENDING_PAYMENT">بانتظار السداد</option>
+          <option value="PARTIALLY_PAID">مدفوع جزئياً</option>
           <option value="PAID">مدفوع</option><option value="REFUNDED">مسترد</option>
         </select> : field === "issueState" ? <select value={draft.issueState} onChange={(event) =>
           setDraft({ ...draft, issueState: event.target.value })}>

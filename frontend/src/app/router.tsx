@@ -7,8 +7,10 @@ import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { CatalogList } from "../features/catalog/CatalogList";
 import { OrderPreviewPage } from "../features/orders/OrderPreviewPage";
 import { OrderEditor } from "../features/orders/OrderEditor";
+import { NewOrderPage } from "../features/orders/NewOrderPage";
 import { OrderDetailPage } from "../features/orders/OrderDetailPage";
 import { OrdersPage } from "../features/orders/OrdersPage";
+import { PaymentTrackingPage } from "../features/orders/PaymentTrackingPage";
 import { OrderReviewsPage } from "../features/orders/OrderReviewsPage";
 import { CompanyPage } from "../features/company/CompanyPage";
 import { OperationsPage } from "../features/operations/OperationsPage";
@@ -18,6 +20,7 @@ import { TaskDetailPage } from "../features/tasks/TaskDetailPage";
 import { TaskEditor } from "../features/tasks/TaskEditor";
 import { TasksPage } from "../features/tasks/TasksPage";
 import { Layout } from "./Layout";
+import { ComplaintsPage } from "../features/complaints/ComplaintsPage";
 import { routeGrants } from "./routePolicy";
 import { ForcedPasswordRoute, GuestRoute, RequireSession } from "./routeGuards";
 
@@ -37,16 +40,20 @@ export function App() {
     <Route element={<RequireSession><Layout /></RequireSession>}>
       <Route index element={<DashboardPage />} />
       <Route path="account" element={<AccountPage />} />
+      <Route path="complaints" element={<ComplaintsPage />} />
 
       <Route path="orders" element={<RequireSession anyGrant={routeGrants.ordersRead}>
         <OrdersPage />
+      </RequireSession>} />
+      <Route path="payment-tracking" element={<RequireSession grant="orders.read.all">
+        <PaymentTrackingPage />
       </RequireSession>} />
       <Route path="order-reviews" element={<RequireSession anyGrant={routeGrants.orderReviews} protectedManager>
         <OrderReviewsPage />
       </RequireSession>} />
       <Route path="orders/reviews" element={<Navigate to="/order-reviews" replace />} />
-      <Route path="orders/new" element={<RequireSession anyGrant={routeGrants.ordersCreate}>
-        <OrderEditor />
+      <Route path="orders/new" element={<RequireSession anyGrant={[...routeGrants.ordersCreate, "payments.confirm"]}>
+        <NewOrderPage />
       </RequireSession>} />
       <Route path="orders/preview" element={<RequireSession anyGrant={routeGrants.ordersCreate}>
         <OrderPreviewPage />

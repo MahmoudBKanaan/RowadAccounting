@@ -6,6 +6,7 @@ import { useSession } from "../../app/SessionProvider";
 import { BrandLogo } from "../../shared/assets/BrandLogo";
 import { SoundActivation } from "../../shared/notifications/SoundActivation";
 import { dashboardQueryKey, getDashboard, saveDashboardSelection } from "../dashboard/dashboardApi";
+import { validNewPassword } from "./passwordPolicy";
 import "./auth.css";
 
 function PasswordForm({ forced }: { forced: boolean }) {
@@ -19,8 +20,8 @@ function PasswordForm({ forced }: { forced: boolean }) {
   async function submit(event: FormEvent) {
     event.preventDefault(); setError("");
     if (!current) { setError("كلمة المرور الحالية مطلوبة."); return; }
-    if (Array.from(replacement).length < 12 || Array.from(replacement).length > 128) {
-      setError("كلمة المرور الجديدة يجب أن تتكون من ١٢ إلى ١٢٨ حرفاً.");
+    if (!validNewPassword(replacement)) {
+      setError("كلمة المرور الجديدة يجب أن تتكون من ٨ إلى ١٢٨ حرفاً وتحتوي حرفاً صغيراً وحرفاً كبيراً ورقماً. الرموز اختيارية.");
       return;
     }
     setBusy(true);
@@ -42,8 +43,9 @@ function PasswordForm({ forced }: { forced: boolean }) {
     <label>كلمة المرور الحالية<input type="password" autoComplete="current-password"
       value={current} required onChange={(event) => setCurrent(event.target.value)} /></label>
     <label>كلمة المرور الجديدة<input type="password" autoComplete="new-password"
-      minLength={12} maxLength={128} value={replacement} required
+      minLength={8} maxLength={128} value={replacement} required
       onChange={(event) => setReplacement(event.target.value)} /></label>
+    <small>٨ أحرف على الأقل، بينها حرف صغير وحرف كبير ورقم. الرموز اختيارية.</small>
     {error && <p className="auth-error" role="alert">{error}</p>}
     <button disabled={busy}>{busy ? "جارٍ الحفظ…" : forced
       ? "تغيير كلمة المرور ومتابعة الدخول" : "تغيير كلمة المرور"}</button>

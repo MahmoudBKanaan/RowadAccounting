@@ -48,6 +48,7 @@ Set-StrictMode -Version Latest
 # scripts after its host, backup, authorization and release gates are approved.
 $repo = $PSScriptRoot
 $compose = Join-Path $repo 'deployment\compose.dev.yaml'
+$lanCompose = Join-Path $repo 'deployment\compose.lan-dev.yaml'
 $envFile = 'C:\RowadBuildCache\disposable\rowad-dev.env'
 $certDirectory = 'C:\RowadBuildCache\disposable\rowad-dev-certs'
 $override = 'C:\RowadBuildCache\disposable\rowad-dev-runtime\stable-jar.override.yaml'
@@ -289,14 +290,32 @@ try {
     }
 
     $settings = Get-DevSettings $envFile
+    $lanIp = if ($settings.ContainsKey('ROWAD_DEV_LAN_IP')) {
+        $settings.ROWAD_DEV_LAN_IP.Trim()
+    } else { '' }
+    if ($lanIp) {
+        if ($lanIp -ne '192.168.1.3') { Fail 'Configured development LAN IP must be 192.168.1.3.' }
+        $hostAddress = Get-NetIPAddress -IPAddress $lanIp -AddressFamily IPv4 -ErrorAction SilentlyContinue
+        if (-not $hostAddress -or $hostAddress.PrefixLength -ne 24 -or
+            (Get-NetConnectionProfile -InterfaceIndex $hostAddress.InterfaceIndex).NetworkCategory -ne 'Private') {
+            Fail '192.168.1.3/24 must be assigned to a Private host network before LAN startup.'
+        }
+        $url = "https://${lanIp}:8443/"
+    }
     $configuredCertDir = [IO.Path]::GetFullPath($settings.ROWAD_DEV_CERT_DIR)
     if ($configuredCertDir -notmatch '^[A-Za-z]:\\' -or
         $configuredCertDir -match '(?i)onedrive|dropbox|google drive|icloud' -or
         $configuredCertDir -ne [IO.Path]::GetFullPath($certDirectory)) {
         Fail 'Dev certificates must remain in the approved local disposable directory.'
     }
-    $certificate = Join-Path $configuredCertDir 'localhost.crt'
-    $key = Join-Path $configuredCertDir 'localhost.key'
+    $certificateName = if ($lanIp) { 'lan' } else { 'localhost' }
+    $certificate = Join-Path $configuredCertDir "$certificateName.crt"
+    $key = Join-Path $configuredCertDir "$certificateName.key"
+    if ($lanIp -and -not (Test-Path -LiteralPath $certificate) -and
+        -not (Test-Path -LiteralPath $key)) {
+        & (Join-Path $repo 'deployment\scripts\New-DevCertificate.ps1') `
+            -OutputDirectory $configuredCertDir -AdditionalIpAddress $lanIp
+    }
     if (-not (Test-Path -LiteralPath $certificate -PathType Leaf) -or
         -not (Test-Path -LiteralPath $key -PathType Leaf)) { Fail 'Disposable HTTPS certificate/key is missing.' }
     $leaf = [Security.Cryptography.X509Certificates.X509Certificate2]::CreateFromPemFile($certificate, $key)
@@ -304,6 +323,12 @@ try {
         if ($leaf.NotAfter.ToUniversalTime() -le [DateTime]::UtcNow -or
             $leaf.NotBefore.ToUniversalTime() -gt [DateTime]::UtcNow) {
             Fail 'Disposable HTTPS certificate is expired/not yet valid; renew it deliberately.'
+        }
+        if ($lanIp) {
+            $san = $leaf.Extensions | Where-Object { $_.Oid.Value -eq '2.5.29.17' }
+            if (-not $san -or $lanIp -notin @($san.EnumerateIPAddresses() | ForEach-Object ToString)) {
+                Fail 'Disposable LAN certificate does not cover the configured host IP.'
+            }
         }
     } finally { $leaf.Dispose() }
 
@@ -377,11 +402,12 @@ try {
     }
 
     $composeArgs = @('--env-file', $envFile, '-f', $compose)
+    if ($lanIp) { $composeArgs += @('-f', $lanCompose) }
     if (Test-Path -LiteralPath $override -PathType Leaf) {
         $composeArgs += @('-f', $override)
     }
     $composeArgs += @('-p', 'rowad-dev')
-    Write-Host 'Validating the isolated localhost Compose configuration...'
+    Write-Host 'Validating the isolated development Compose configuration...'
     $renderedJson = & docker compose @composeArgs config --format json
     if ($LASTEXITCODE -ne 0) { Fail 'Disposable Compose configuration is invalid.' }
     $renderedText = ($renderedJson | Out-String)
@@ -391,12 +417,12 @@ try {
         @($rendered.services.Keys | Sort-Object) -join ',' -ne 'app,db,web' -or
         $rendered.services.db.ContainsKey('ports') -or
         $rendered.services.app.ContainsKey('ports') -or
-        @($rendered.services.web.ports).Count -ne 1 -or
-        [string]$rendered.services.web.ports[0].host_ip -ne '127.0.0.1' -or
-        [string]$rendered.services.web.ports[0].published -ne '8443' -or
+        @($rendered.services.web.ports).Count -ne $(if ($lanIp) { 2 } else { 1 }) -or
+        @($rendered.services.web.ports | Where-Object { $_.host_ip -eq '127.0.0.1' -and $_.published -eq '8443' }).Count -ne 1 -or
+        ($lanIp -and @($rendered.services.web.ports | Where-Object { $_.host_ip -eq $lanIp -and $_.published -eq '8443' }).Count -ne 1) -or
         @($rendered.services.db.volumes | Where-Object { $_.target -eq '/var/lib/postgresql/data' -and
             $_.type -eq 'volume' -and $_.source -eq 'pgdata' }).Count -ne 1) {
-        Fail 'Compose no longer matches the isolated localhost-only rowad-dev layout.'
+        Fail 'Compose no longer matches the isolated rowad-dev layout.'
     }
     foreach ($service in @('db', 'app', 'web')) {
         $image = [string] $rendered.services[$service].image
@@ -447,6 +473,9 @@ try {
     } else {
         Write-Host 'The rowad-dev database, backend, and frontend are already healthy.'
     }
+    # Reconcile web port bindings even when all containers were already healthy.
+    Invoke-Checked 'docker' (@('compose') + $composeArgs + @('up', '-d', '--no-build',
+        '--pull', 'never', '--wait', '--wait-timeout', '240', 'web')) 'Web binding reconciliation'
     if (-not (Test-StackHealthy $composeArgs)) { Fail 'One or more rowad-dev containers is not healthy.' }
     Write-Host 'Verifying the running backend uses the dev profile and dev database...'
     if (-not (Test-DevProfile $composeArgs)) {
@@ -456,15 +485,20 @@ try {
     $deadline = [DateTime]::UtcNow.AddSeconds(45)
     while ([DateTime]::UtcNow -lt $deadline) {
         if ((Test-Https $certificate $url) -and
-            (Test-Https $certificate 'https://localhost:8443/api/v1/auth/csrf')) { break }
+            (Test-Https $certificate "${url}api/v1/auth/csrf")) { break }
         Start-Sleep -Seconds 2
     }
     if (-not (Test-Https $certificate $url) -or
-        -not (Test-Https $certificate 'https://localhost:8443/api/v1/auth/csrf')) {
+        -not (Test-Https $certificate "${url}api/v1/auth/csrf")) {
         Fail 'HTTPS frontend or proxied backend did not return 200; inspect rowad-dev logs.'
     }
     Write-Host "Rowad development frontend and backend are ready: $url"
-    Write-Host 'This is localhost-only development, not a production/LAN release.'
+    if ($lanIp) {
+        Write-Host 'This is disposable LAN development, not a production release.'
+        Write-Host 'Each LAN browser must trust the disposable certificate; the host firewall must allow this private subnet.'
+    } else {
+        Write-Host 'This is localhost-only development, not a production/LAN release.'
+    }
     if (Test-Path -LiteralPath $override -PathType Leaf) {
         Write-Host 'The backend is running from the refreshed stable development JAR.'
     }

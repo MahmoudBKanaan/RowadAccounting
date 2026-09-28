@@ -9,6 +9,7 @@ import com.rowad.orders.OrderQueryService;
 import com.rowad.shared.api.OrderCreateRequestDto;
 import com.rowad.shared.api.OrderItemRequestDto;
 import com.rowad.shared.api.QuantityAmount;
+import com.rowad.shared.api.MoneyAmount;
 import com.rowad.shared.commands.CommandResult;
 import com.rowad.shared.validation.ApiInputException;
 import com.rowad.testing.DisposableDatabaseGuard;
@@ -159,6 +160,25 @@ class RefundIntegrationTests {
         assertEquals("سبب اختباري", detail.refund().note());
         assertArrayEquals(invoicePdf, documents.invoice(paid.invoiceId()).bytes());
         assertArrayEquals(receiptPdf, documents.receipt(paid.receiptId()).bytes());
+    }
+
+    @Test void fullyPaidInstallmentsRefundTheTotalCollectedAcrossAllPayments() {
+        UUID orderId = newOrder();
+        actor(cashier);
+        payments.confirm(orderId, new MoneyAmount(new BigDecimal("30.00")),
+                "refund-part-1-" + UUID.randomUUID());
+        payments.confirm(orderId, new MoneyAmount(new BigDecimal("85.00")),
+                "refund-part-2-" + UUID.randomUUID());
+        actor(manager);
+        JsonNode result = json.readTree(refunds.confirm(orderId,
+                "استرداد طلب مكتمل", "refund-installments-" + UUID.randomUUID()).bodyJson());
+        assertEquals("115.00", result.get("grossAmount").asText());
+        assertEquals("100.00", result.get("netAmount").asText());
+        assertEquals("15.00", result.get("vatAmount").asText());
+        assertEquals(2L, count("order_payment", "order_id", orderId));
+        assertEquals(1L, count("order_refund", "order_id", orderId));
+        assertEquals("REFUNDED", jdbc.queryForObject(
+                "SELECT status FROM sales_order WHERE id=?", String.class, orderId));
     }
 
     @Test void protectedMembershipStateAndSecondEffectAreAllEnforced() {

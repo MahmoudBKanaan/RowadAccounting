@@ -48,12 +48,12 @@ export function Pagination({ page, size, totalElements, pending = false, onPageC
 }
 
 export function PaginatedTable<T>({ caption, columns, pageData, page, size, pending, error,
-  onRetry, onPageChange, onSizeChange, rowKey, emptyMessage, className }:
+  onRetry, onPageChange, onSizeChange, rowKey, emptyMessage, className, mobileCards = false }:
   { caption: string; columns: readonly TableColumn<T>[]; pageData?: PageResult<T>;
     page: number; size: number; pending: boolean; error: unknown;
     onRetry?: () => void; onPageChange: (page: number) => void;
     onSizeChange: (size: number) => void; rowKey: (item: T) => string;
-    emptyMessage?: string; className?: string }) {
+    emptyMessage?: string; className?: string; mobileCards?: boolean }) {
   const focusAfterNavigation = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
@@ -66,8 +66,10 @@ export function PaginatedTable<T>({ caption, columns, pageData, page, size, pend
   const rows = !pending && !error ? pageData?.items ?? [] : [];
   const renderedRows = useMemo(() => rows.map((item) =>
     <tr key={rowKey(item)}>{columns.map((column) =>
-      <td key={column.key} className={column.className}>{column.render(item)}</td>)}</tr>),
-  [rows, columns, rowKey]);
+      <td key={column.key} className={column.className}>
+        {mobileCards && <span className="paginated-table__cell-label">{column.heading}</span>}
+        <div className="paginated-table__value">{column.render(item)}</div></td>)}</tr>),
+  [rows, columns, rowKey, mobileCards]);
   return <div className="paginated-table" ref={rootRef} tabIndex={-1} aria-label={caption}>
     <ListFeedback pending={pending} error={error} empty={!rows.length} onRetry={onRetry}
       emptyMessage={emptyMessage} />

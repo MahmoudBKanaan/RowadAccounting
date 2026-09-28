@@ -257,6 +257,15 @@ fieldset { background: var(--md-surface); }
   box-shadow: 0 0 9px 5px rgb(75 224 207 / 45%), var(--md-button-elevation) !important;
 }
 
+/* Keep the three top bar controls at one resting elevation. */
+#root .topbar__actions :is(.backend-status, .topbar__user, .topbar__logout),
+#root .topbar__actions .topbar__logout:hover {
+  box-shadow: var(--md-button-elevation) !important;
+}
+#root .topbar__actions .topbar__logout:focus-visible {
+  box-shadow: 0 0 9px 5px rgb(75 224 207 / 45%), var(--md-button-elevation) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   button, input[type="button"], input[type="submit"], input[type="reset"],
   [role="button"] { transition: none; }

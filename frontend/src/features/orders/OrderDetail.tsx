@@ -5,7 +5,7 @@ import { OrderNumber, PhoneNumber, SarAmount } from "../../shared/format/identif
 import type { OrderDetail as Detail } from "./ordersApi";
 import { useSession } from "../../app/SessionProvider";
 
-const statusKey = { PENDING_PAYMENT: "pending_payment", PAID: "paid",
+const statusKey = { PENDING_PAYMENT: "pending_payment", PARTIALLY_PAID: "partially_paid", PAID: "paid",
   REFUNDED: "refunded" } as const;
 const taskStatusAr: Record<string, string> = { CREATED: "جديدة",
   IN_PROGRESS: "قيد التنفيذ", COMPLETED: "مكتملة", FAILED: "فاشلة" };
@@ -50,8 +50,11 @@ export function OrderDetail({ detail }: { detail: Detail }) {
         </div>
         <dl className="order-detail__facts">
           <div><dt>الحالة المالية</dt><dd><StatusBadge status={statusKey[detail.status]} /></dd></div>
+          <div><dt>المدفوع</dt><dd><SarAmount value={detail.paidTotal} /></dd></div>
+          <div><dt>المتبقي</dt><dd><SarAmount value={detail.remainingBalance} /></dd></div>
           <div><dt>مستند الطباعة</dt><dd>{detail.status === "PENDING_PAYMENT"
-            ? "عرض سعر" : detail.billingType === "COMPANY"
+            ? "عرض سعر" : detail.status === "PARTIALLY_PAID" ? "إيصال دفعة جزئية"
+              : detail.billingType === "COMPANY"
               ? "فاتورة ضريبية" : "فاتورة ضريبية مبسطة"}</dd></div>
           <div><dt>المنشئ</dt><dd>{detail.creatorName}</dd></div>
           <div><dt>تاريخ الإنشاء</dt><dd>{formatRiyadhDateTime(detail.createdAt)}</dd></div>
@@ -87,15 +90,21 @@ export function OrderDetail({ detail }: { detail: Detail }) {
                 {" "}{formatRiyadhDateTime(detail.invoice.issuedAt)}.</p>
                 : <p>{detail.status === "PENDING_PAYMENT" ? "عرض السعر متاح للطباعة." : "لم يصدر مستند سابق."}</p>}</div>
           </div>
-          <div className={`order-detail__event${detail.payment ? " order-detail__event--done" : ""}`}>
+          <div className={`order-detail__event${detail.payments.length ? " order-detail__event--done" : ""}`}>
             <span className="order-detail__event-dot" aria-hidden="true" />
             <div><strong>السداد</strong>
-              {detail.payment ? <p>أكد {detail.payment.confirmedByName} السداد الكامل بمبلغ
-                {" "}<SarAmount value={detail.payment.grossAmount} /> في
-                {" "}{formatRiyadhDateTime(detail.payment.paidAt)}.
-                {detail.payment.receiptNumber && <> الفاتورة الضريبية رقم
-                  {" "}<bdi dir="ltr">TI-{detail.number}</bdi> متاحة للطباعة.</>}</p>
-                : <p>لم يُسجل سداد لهذا الطلب بعد.</p>}</div>
+              {detail.payments.length ? <>
+                <p>المدفوع <SarAmount value={detail.paidTotal} /> من
+                  {" "}<SarAmount value={detail.grossTotal} />، المتبقي
+                  {" "}<SarAmount value={detail.remainingBalance} />.</p>
+                <ol>{detail.payments.map((payment) => <li key={payment.id}>
+                  أكد {payment.confirmedByName} استلام <SarAmount value={payment.grossAmount} /> في
+                  {" "}{formatRiyadhDateTime(payment.paidAt)}
+                  {payment.receiptNumber && <> — مستند <bdi dir="ltr">{payment.receiptNumber}</bdi></>}.
+                </li>)}</ol>
+                {detail.status === "PAID" && <p>الفاتورة الكاملة رقم
+                  {" "}<bdi dir="ltr">TI-{detail.number}</bdi> متاحة للطباعة.</p>}
+              </> : <p>لم يُسجل سداد لهذا الطلب بعد.</p>}</div>
           </div>
           {detail.refund && <div className="order-detail__event order-detail__event--refund" role="note">
             <span className="order-detail__event-dot" aria-hidden="true" />

@@ -76,12 +76,17 @@ public class EmployeeSalesQuery {
             p.addValue("itemId", UUID.fromString(item));
         }
         String from = " FROM sales_order o JOIN app_user creator ON creator.id=o.created_by "
-                + "LEFT JOIN invoice i ON i.id=o.invoice_id ";
+                + "LEFT JOIN invoice i ON i.id=o.invoice_id "
+                + "LEFT JOIN LATERAL (SELECT coalesce(sum(gross_amount),0) AS gross "
+                + "FROM order_payment WHERE order_id=o.id) payment ON true ";
         List<EmployeeRow> all = jdbc.query("SELECT o.created_by,creator.display_name,"
                 + "count(*) AS order_count,sum(o.gross_total) AS created_value,"
                 + "coalesce(sum(o.gross_total) FILTER (WHERE i.id IS NOT NULL),0) AS issued_value,"
-                + "coalesce(sum(o.gross_total) FILTER (WHERE o.status='PAID'),0) AS paid_value,"
-                + "coalesce(sum(o.gross_total) FILTER (WHERE o.status='PENDING_PAYMENT'),0) AS pending_value,"
+                + "coalesce(sum(CASE WHEN o.status='PAID' THEN o.gross_total "
+                + "WHEN o.status='PARTIALLY_PAID' THEN payment.gross ELSE 0 END),0) AS paid_value,"
+                + "coalesce(sum(CASE WHEN o.status='PENDING_PAYMENT' THEN o.gross_total "
+                + "WHEN o.status='PARTIALLY_PAID' THEN o.gross_total-payment.gross "
+                + "ELSE 0 END),0) AS pending_value,"
                 + "coalesce(sum(o.gross_total) FILTER (WHERE o.status='REFUNDED'),0) AS refunded_value,"
                 + "sum(o.discount_amount) AS discount " + from + where
                 + "GROUP BY o.created_by,creator.display_name "

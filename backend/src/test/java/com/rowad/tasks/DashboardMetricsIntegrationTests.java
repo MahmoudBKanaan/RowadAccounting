@@ -100,6 +100,7 @@ class DashboardMetricsIntegrationTests {
         TaskAcceptanceScope.actor(cashier, 0);
         payments.confirm(ownPaid, TaskAcceptanceScope.key());
         payments.confirm(oldCreatedPaidNow, TaskAcceptanceScope.key());
+        payments.confirm(otherOrder, TaskAcceptanceScope.key());
         task(employee, ownPaid);
         task(other, otherOrder);
 
@@ -129,8 +130,8 @@ class DashboardMetricsIntegrationTests {
         TaskAcceptanceScope.actor(manager, 0);
         var all = dashboard.read();
         assertEquals("4", values(all).get("ORDERS_TOTAL"));
-        assertEquals("2", values(all).get("ORDERS_PENDING"));
-        assertEquals("1", values(all).get("SALES_THIS_MONTH_COUNT"));
+        assertEquals("1", values(all).get("ORDERS_PENDING"));
+        assertEquals("2", values(all).get("SALES_THIS_MONTH_COUNT"));
         assertEquals("2", values(all).get("TASKS_TOTAL"));
         assertTrue(all.availableMetrics().stream().allMatch(m -> m.scope().equals("ALL")));
     }
@@ -175,7 +176,7 @@ class DashboardMetricsIntegrationTests {
         UUID lineId = jdbc.queryForObject("SELECT id FROM order_line WHERE order_id=?",
                 UUID.class, orderId);
         tasks.create(new TaskDraftService.Draft("مهمة لوحة البيانات", null, null, List.of(),
-                List.of(new Selection(upload, null, AttachmentKind.DESIGN, 1)),
+                List.of(new Selection(upload, null, AttachmentKind.DESIGN, 1, lineId)),
                 orderId, List.of(lineId)), TaskAcceptanceScope.key());
     }
 

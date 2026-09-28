@@ -4,11 +4,11 @@ import { SarAmount } from "../../shared/format/identifiers";
 import type { ReportField, ReportKey } from "./reportsApi";
 
 const statuses: Record<string, string> = {
-  PENDING_PAYMENT: "بانتظار السداد", PAID: "مدفوع", REFUNDED: "مسترد",
+  PENDING_PAYMENT: "بانتظار السداد", PARTIALLY_PAID: "مدفوع جزئياً", PAID: "مدفوع", REFUNDED: "مسترد",
   CREATED: "جديدة", IN_PROGRESS: "قيد التنفيذ", COMPLETED: "مكتملة", FAILED: "فاشلة",
   PAYMENT: "سداد", REFUND: "استرداد",
 };
-const moneyKey = /^(net|vat|gross|signedGross|discount|.*(?:Value|Balance|Collections|Outflow|Net|Vat|Gross))$/;
+const moneyKey = /^(net|vat|gross|signedGross|discount|paidTotal|currentlyPaid|.*(?:Value|Balance|Collections|Outflow|Net|Vat|Gross))$/;
 const dateKey = /(?:At)$/;
 
 function cell(type: ReportKey, key: string, row: Record<string, unknown>) {

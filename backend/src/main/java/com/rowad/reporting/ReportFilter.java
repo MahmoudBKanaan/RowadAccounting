@@ -16,7 +16,7 @@ public record ReportFilter(String dateBasis, LocalDate from, LocalDate to,
     private static final Set<String> CONTROL = Set.of("dateBasis", "from", "to", "page", "size");
     private static final Set<String> UUID_FIELDS = Set.of("creatorId", "itemId", "categoryId",
             "actorId", "orderId", "technicianId");
-    private static final Set<String> ORDER_STATUSES = Set.of("PENDING_PAYMENT", "PAID", "REFUNDED");
+    private static final Set<String> ORDER_STATUSES = Set.of("PENDING_PAYMENT", "PARTIALLY_PAID", "PAID", "REFUNDED");
     private static final Set<String> TASK_STATUSES = Set.of("CREATED", "IN_PROGRESS", "COMPLETED", "FAILED");
     private static final Set<String> OPTIONS = Set.of("CLEAR_ACRYLIC", "METAL_BOARD",
             "CUSTOMER_WALL", "VINYL_BOARD", "FOREX", "WHITE_ACRYLIC", "BLACK_ACRYLIC");

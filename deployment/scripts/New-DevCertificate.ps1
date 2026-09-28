@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory = $true)]
-    [string] $OutputDirectory
+    [string] $OutputDirectory,
+    [string] $AdditionalIpAddress
 )
 
 $ErrorActionPreference = 'Stop'
@@ -14,8 +15,17 @@ if ($resolvedPath -notmatch '^[A-Za-z]:\\') {
 if ($resolvedPath -match '(?i)onedrive') {
     throw 'Do not store even disposable certificate keys under OneDrive.'
 }
-$certPath = Join-Path $resolvedPath 'localhost.crt'
-$keyPath = Join-Path $resolvedPath 'localhost.key'
+$certificateName = if ($AdditionalIpAddress) { 'lan' } else { 'localhost' }
+if ($AdditionalIpAddress) {
+    $parsedIp = $null
+    if (-not [Net.IPAddress]::TryParse($AdditionalIpAddress, [ref] $parsedIp) -or
+        $parsedIp.AddressFamily -ne [Net.Sockets.AddressFamily]::InterNetwork -or
+        $parsedIp.ToString() -ne $AdditionalIpAddress) {
+        throw 'AdditionalIpAddress must be a canonical IPv4 address.'
+    }
+}
+$certPath = Join-Path $resolvedPath "$certificateName.crt"
+$keyPath = Join-Path $resolvedPath "$certificateName.key"
 if ((Test-Path -LiteralPath $certPath) -or (Test-Path -LiteralPath $keyPath)) {
     throw 'A development certificate already exists. It was not overwritten.'
 }
@@ -24,7 +34,7 @@ New-Item -ItemType Directory -Path $resolvedPath -Force | Out-Null
 $rsa = [Security.Cryptography.RSA]::Create(3072)
 try {
     $request = [Security.Cryptography.X509Certificates.CertificateRequest]::new(
-        'CN=localhost', $rsa,
+        "CN=$(if ($AdditionalIpAddress) { $AdditionalIpAddress } else { 'localhost' })", $rsa,
         [Security.Cryptography.HashAlgorithmName]::SHA256,
         [Security.Cryptography.RSASignaturePadding]::Pkcs1
     )
@@ -44,6 +54,7 @@ try {
     $san = [Security.Cryptography.X509Certificates.SubjectAlternativeNameBuilder]::new()
     $san.AddDnsName('localhost')
     $san.AddIpAddress([Net.IPAddress]::Parse('127.0.0.1'))
+    if ($AdditionalIpAddress) { $san.AddIpAddress($parsedIp) }
     $request.CertificateExtensions.Add($san.Build())
     $certificate = $request.CreateSelfSigned(
         [DateTimeOffset]::UtcNow.AddMinutes(-5),
@@ -58,5 +69,5 @@ try {
 } finally {
     $rsa.Dispose()
 }
-Write-Output "Created disposable localhost HTTPS certificate at $certPath (30-day validity)."
-Write-Output 'Trust the certificate in a dedicated development browser profile before testing authenticated cookies.'
+Write-Output "Created disposable HTTPS certificate at $certPath (30-day validity)."
+Write-Output 'Trust this certificate on each development client before testing authenticated cookies.'

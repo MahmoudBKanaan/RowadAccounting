@@ -29,7 +29,7 @@ public final class AuthenticationService {
         this.clock = clock;
         this.transactions = new TransactionTemplate(manager);
         this.mutations = mutations;
-        this.dummyHash = passwords.hash(UUID.randomUUID().toString().toCharArray());
+        this.dummyHash = passwords.hash(("Aa1" + UUID.randomUUID()).toCharArray());
     }
 
     public record Identity(UUID id, String username, String displayName,

@@ -21,7 +21,7 @@
 | D07 | Default | The mockup is a reference showing the expected finished product, uploaded while the task is Created. It is not a post-completion proof upload. | The wording describes the appearance after completion; locking rules prevent employee uploads later. |
 | D08 | Default | At least one design attachment is required. Mockups, description, production condition and application options are optional. | Keeps creation practical while ensuring there is production material. |
 | D09 | Default | Application options are multi-select. Their values are copied into the task; they do not change any order price. | Orders and tasks are entirely separate. |
-| D10 | Default | Maximum attachment size is exactly 100,000,000 bytes per file; maximum 10 files per task, uploaded separately. | Makes “100 MB” and request limits unambiguous. |
+| D10 | Default | Maximum attachment size is exactly 20,000,000 bytes per file; maximum 10 files per task, uploaded separately. | Makes “20 MB” and request limits unambiguous. |
 | D11 | Default | A4 portrait, normal browser print dialog, invoices and receipts only. No special printer integration. | The user declined additional printing requirements. |
 | D12 | Default | User deletion becomes deactivation when records reference that user. Referenced catalog items are retired, not removed from history. | Prevents broken attribution and historical records. Unused records may be hard-deleted. |
 | D13 | Default | Normal business deletion is permanent in the live application; no restore button or generic audit-history screen. | Reflects the user's rejection of recoverable deletion. Existing backup snapshots follow their retention policy. |
@@ -96,7 +96,7 @@ The KB's stated limits remain unchanged: task title 1-200, description up to 5,0
 - Archive upload is disabled by default. Deployment may deliberately enable `.zip` only for packaging linked design assets; other archive formats remain rejected.
 - An enabled ZIP remains opaque storage. The server never extracts, previews, renders, executes or serves entries individually.
 - Validate ZIP signature and central-directory structure without extraction. Reject encrypted or multi-disk ZIPs, malformed/truncated archives, nested archives, path traversal/absolute paths, duplicate normalized entry names, forbidden executable/script extensions and more than 1,000 entries.
-- The outer file remains subject to the exact 100,000,000-byte per-file limit, checksum, random storage key, authenticated parent-task access, `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`.
+- The outer file remains subject to the exact 20,000,000-byte per-file limit, checksum, random storage key, authenticated parent-task access, `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`.
 - Enabling ZIP support requires explicit local configuration plus representative acceptance tests; it does not silently expand the normal design-file allowlist.
 
 ### I006 - Validation and duplicate-command responses
@@ -139,7 +139,7 @@ The KB's stated limits remain unchanged: task title 1-200, description up to 5,0
   document. The immutable issue-time snapshot remains authoritative if
   rendering fails or produces an oversized file; no second document is issued.
 - The bound keeps these small business documents distinct from the KB's design
-  uploads (up to 100,000,000 bytes per file), which never belong in invoice or
+  uploads (up to 20,000,000 bytes per file), which never belong in invoice or
   receipt rows. Validate the cap against representative 100-line Arabic PDFs
   before release; revise it explicitly if legitimate documents exceed it.
 
@@ -1238,7 +1238,7 @@ This staging gate was superseded by owner decision 00.05 on 24 September 2026; t
   local properties override. The ten KB script/executable extensions stay
   denied even if an override attempts to allow them. ZIP is disabled by
   default and may only be enabled as opaque storage; no extraction is added.
-- Exactly 100,000,000 file bytes and ten task attachments are fixed policy
+- Exactly 20,000,000 file bytes and ten task attachments are fixed policy
   constants. Multipart request allowance is 101,000,000 bytes, leaving a
   separate 1,000,000-byte envelope for fields/headers; it does not raise the
   file limit. Spring writes multipart files to disk from byte zero, and the
@@ -1363,7 +1363,7 @@ This staging gate was superseded by owner decision 00.05 on 24 September 2026; t
   and consumes the reference transactionally; only the saved task detail may
   label it a production attachment and expose its protected download URL.
 - The browser sends one file per request, shows XHR byte-transfer progress,
-  enforces the KB 100,000,000-byte and ten-attachment limits before dispatch,
+  enforces the KB 20,000,000-byte and ten-attachment limits before dispatch,
   and offers category choice, cancellation and retry. Reaching 100% upload
   bytes does not assert server validation or task-save success. An aborted
   response can leave an expiring server-side staged object; it is not
@@ -1403,8 +1403,8 @@ This staging gate was superseded by owner decision 00.05 on 24 September 2026; t
 - This is an implementation detail, **not** a confirmed business storage
   requirement. Start from the measured 01.06 plan's 50,000,000,000-byte
   untouched host reserve and 20 GiB backup-staging forecast. Before accepting
-  a new multipart upload, require 402,000,000 extra bytes for two possible
-  101 MB multipart spool files plus two 100 MB staging files. Production's
+  a new multipart upload, require 82,000,000 extra bytes for two possible
+  21 MB multipart spool files plus two 20 MB staging files. Production's
   multipart temporary directory must be pre-created on the upload mount and
   the application refuses a different filesystem. These are conservative provisional
   thresholds, to be remeasured on the actual Docker/Windows installation.
@@ -1507,6 +1507,12 @@ The project owner resolved report authorization and operations-status authorizat
 | 00.10 | 2026-09-27 | KB §13 backup operations and D13 restore button | Owner change | Add manager Backup and Restore buttons. Restore first verifies the current published snapshot in isolation. Publish a new backup as current only after it completes and passes repository, complete restore, recovery file hashes, and a temporary isolated database restore with schema and core count checks; preserve the previous good copy on failure. | Protected manager routes queue only fixed host actions, CSRF and a single active slot. The approved scheduled host worker consumes requests. Retention keeps at least two recent production snapshots. A full database/app drill and any live cutover remain separate host procedures. Backend, browser, status, retention and disposable database restore tests cover the contract. |
 | 00.11 | 2026-09-27 | KB §8 documents on orders | Owner change | Offer an invoice before payment completion and an إيصال after payment completion. Remove سند القبض as a current user-facing document name. A new invoice cannot be issued after payment. | The order print selector follows financial state, issuance is checked again under the backend order lock, and new receipts use the versioned `receipt-v3` template headed إيصال. Existing immutable receipt snapshots and cached PDFs retain their original bytes for historical integrity. |
 | 00.12 | 2026-09-27 | KB §11.2 task item filenames | Owner change | Name every order-item-linked task file `itemName[-width][-length]`, omitting unavailable dimensions. | The backend derives the public task-detail/download name from the immutable saved order line and preserves the original extension. Uploaded original names and opaque storage keys remain intact; historical task-wide files without an item link retain their original names. Unit and database integration tests verify formatting, saved detail and protected download headers. |
+| 00.13 | 2026-09-27 | Catalogue AA37 acrylic specifications | Owner change | `اكريليك` has mutually exclusive 6 mm, 8 mm, and 10 mm thickness choices that price the catalogue unit at 2×, 2.7×, and 3× respectively. | V41 adds percentage rules of +100%, +170%, and +200% to an exclusive `ACRYLIC_THICKNESS` group and increments the item version. The server validates selected option ownership and exclusivity and snapshots the applied amount and label in the order. Catalogue reads and order creation retain their existing authenticated grant checks. |
+| 00.14 | 2026-09-27 | Task creation from order items | Owner change | A new task may bind items only from an order that is partially or fully paid. Unpaid and refunded orders must not provide selectable items or be accepted at task save. Existing task links remain historical if an order is refunded later. | The picker and item endpoint filter payment state; task save checks status while locking the order; V43 enforces the rule for direct database links. Acceptance tests cover both allowed states and both rejected states. |
+| 00.15 | 2026-09-27 | KB §8–9 payment and document lifecycle; supersedes the final-document part of 00.11 | Owner change | Record partial payments against the existing order number without creating another order or items. Issue a separate receipt for every partial payment immediately. Make the full-order tax-invoice preview printable when the balance reaches zero. | V42 allows immutable installments and `PARTIALLY_PAID`; the backend locks and checks the remaining balance, allocates net/VAT cents, and creates one document per event. The New Order page has a completion mode, and order detail/report views expose cumulative paid and remaining. Integration tests cover installments, document snapshots, idempotency, concurrency and reporting. |
+| 00.16 | 2026-09-27 | Payment follow-up | Owner change | Add a dedicated Payment Tracking page for managers and cashiers to follow partially paid orders and contact customers about the balance. | The page reads the backend-scoped `PARTIALLY_PAID` order list using the seeded `orders.read.all` grant held by both roles. It shows phone, total, paid and remaining amounts, and links to payment history. Only accounts with `payments.confirm` see the action to record a new payment. The page refreshes on a timer and on relevant order events. |
+| 00.17 | 2026-09-27 | Complaints | Owner change | Any signed-in user may send a complaint with a choice to hide their name from the manager, one of ten business categories, title, body and optional files. A protected manager with the new `complaints.read` permission reviews complaints and downloads their files. | V44 stores immutable complaints and links verified uploads. The authenticated uploader remains in restricted storage metadata for ownership and incident investigation; manager API responses hide that identity when anonymous. The existing upload size and file-format policy applies, with at most ten attachments. |
+| 00.18 | 2026-09-27 | First-use and later password changes; supersedes I020 length default | Owner change | A new password requires 8–128 characters, at least one lowercase letter, one uppercase letter and one digit; symbols are optional. | Server and form enforce the same rule. Generated temporary and internal placeholder credentials satisfy it; stored existing credentials remain usable until changed. Authentication and policy tests cover valid and invalid examples. |
 
 ## Open source conflicts
 

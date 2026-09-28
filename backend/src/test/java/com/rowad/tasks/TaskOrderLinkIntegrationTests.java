@@ -5,6 +5,9 @@ import com.rowad.orders.OrderLineConfiguration;
 import com.rowad.orders.OrderQueryService;
 import com.rowad.orders.OrderService;
 import com.rowad.orders.OrderUpdateRequest;
+import com.rowad.payments.PaymentService;
+import com.rowad.payments.RefundService;
+import com.rowad.shared.api.MoneyAmount;
 import com.rowad.shared.api.OrderCreateRequestDto;
 import com.rowad.shared.api.OrderItemRequestDto;
 import com.rowad.shared.api.QuantityAmount;
@@ -49,6 +52,8 @@ class TaskOrderLinkIntegrationTests {
     @Autowired private JdbcTemplate jdbc;
     @Autowired private OrderService orders;
     @Autowired private OrderQueryService orderQueries;
+    @Autowired private PaymentService payments;
+    @Autowired private RefundService refunds;
     @Autowired private TaskDraftService tasks;
     @Autowired private TaskDetailService details;
     @Autowired private TaskQueryService taskQueries;
@@ -58,6 +63,8 @@ class TaskOrderLinkIntegrationTests {
     private UUID owner;
     private UUID other;
     private UUID technician;
+    private UUID cashier;
+    private UUID manager;
     private UUID x;
     private UUID f;
     private UUID d;
@@ -66,6 +73,8 @@ class TaskOrderLinkIntegrationTests {
         owner = scope.user(jdbc, "EMPLOYEE", "منشئ الطلب");
         other = scope.user(jdbc, "EMPLOYEE", "منشئ آخر");
         technician = scope.user(jdbc, "TECHNICIAN", "فني");
+        cashier = scope.user(jdbc, "CASHIER", "أمين الصندوق");
+        manager = scope.user(jdbc, "SYSTEM_MANAGER", "المدير");
         x = catalog("صنف X", "القطعة", "100.00");
         f = catalog("صنف F", "المتر الطولي", "50.00");
         d = catalog("صنف D", "القطعة", "80.00");
@@ -141,6 +150,48 @@ class TaskOrderLinkIntegrationTests {
                 () -> choices.availableForOrder(foreignOrder)).code());
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM production_task WHERE created_by=?",
                 Integer.class, owner));
+    }
+
+    @Test void unpaidAndRefundedOrdersCannotProvideTaskItemsButPartialAndFullPaymentsCan() {
+        UUID unpaid = unpaidOrder(owner);
+        UUID partial = unpaidOrder(owner);
+        UUID paid = order(owner);
+        UUID refunded = order(owner);
+        TaskAcceptanceScope.actor(cashier, 0);
+        payments.confirm(partial, new MoneyAmount(new BigDecimal("10.00")),
+                TaskAcceptanceScope.key());
+        TaskAcceptanceScope.actor(manager, 0);
+        refunds.confirm(refunded, "استرداد اختباري", TaskAcceptanceScope.key());
+
+        TaskAcceptanceScope.actor(owner, 0);
+        assertEquals(java.util.Set.of(partial, paid), choices.eligibleOrders("").stream()
+                .map(TaskOrderItemService.OrderChoice::id)
+                .collect(java.util.stream.Collectors.toSet()));
+        assertEquals("TASK_ORDER_PAYMENT_REQUIRED", assertThrows(BusinessRuleException.class,
+                () -> choices.availableForOrder(unpaid)).code());
+        assertEquals("TASK_ORDER_REFUNDED", assertThrows(BusinessRuleException.class,
+                () -> choices.availableForOrder(refunded)).code());
+        assertEquals("TASK_ORDER_PAYMENT_REQUIRED", assertThrows(BusinessRuleException.class,
+                () -> tasks.create(draft(unpaid, List.of(lines(unpaid).getFirst())),
+                        TaskAcceptanceScope.key())).code());
+        assertEquals("TASK_ORDER_REFUNDED", assertThrows(BusinessRuleException.class,
+                () -> tasks.create(draft(refunded, List.of(lines(refunded).getFirst())),
+                        TaskAcceptanceScope.key())).code());
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM production_task WHERE created_by=?",
+                Integer.class, owner));
+
+        UUID taskId = tasks.create(draft(partial, List.of(lines(partial).getFirst())),
+                TaskAcceptanceScope.key()).resourceId();
+        assertEquals(partial, details.get(taskId).orderId());
+        assertThrows(DataIntegrityViolationException.class, () -> jdbc.update(
+                "INSERT INTO task_order_line(task_id,order_line_id,position) VALUES (?,?,?)",
+                taskId, lines(unpaid).getFirst(), 2));
+        assertThrows(DataIntegrityViolationException.class, () -> jdbc.update(
+                "INSERT INTO task_order_line(task_id,order_line_id,position) VALUES (?,?,?)",
+                taskId, lines(refunded).getFirst(), 2));
+        assertEquals(paid, details.get(tasks.create(draft(paid,
+                List.of(lines(paid).getFirst())), TaskAcceptanceScope.key())
+                .resourceId()).orderId());
     }
 
     @Test void filesAndApplicationOptionsStayWithTheirSelectedOrderLines() {
@@ -271,6 +322,14 @@ class TaskOrderLinkIntegrationTests {
     }
 
     private UUID order(UUID creator) {
+        UUID id = unpaidOrder(creator);
+        TaskAcceptanceScope.actor(cashier, 0);
+        payments.confirm(id, TaskAcceptanceScope.key());
+        TaskAcceptanceScope.actor(creator, 0);
+        return id;
+    }
+
+    private UUID unpaidOrder(UUID creator) {
         TaskAcceptanceScope.actor(creator, 0);
         var input = new OrderCreateRequestDto("عميل ربط", "0512345678", null, null,
                 "CATALOG", 0, List.of(

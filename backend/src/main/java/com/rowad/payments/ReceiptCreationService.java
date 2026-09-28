@@ -9,6 +9,7 @@ import com.rowad.documents.LogoSnapshotInput;
 import com.rowad.documents.ReceiptNumberService;
 import com.rowad.documents.ReceiptSnapshotFactory;
 import com.rowad.operations.BusinessRuleException;
+import com.rowad.shared.api.MoneyAmount;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.UUID;
@@ -38,7 +39,8 @@ public class ReceiptCreationService {
     public record CreatedReceipt(UUID id, String number, String renderState) {}
 
     CreatedReceipt createForPayment(PaymentRepository.LockedOrder order,
-            UUID paymentId, UUID cashierId, Instant paidAt) {
+            UUID paymentId, UUID cashierId, Instant paidAt,
+            PaymentAllocation.Split amount, boolean complete, MoneyAmount totalPaid) {
         CompanySnapshotInput settings = company.snapshotForIssue();
         LogoSnapshotInput logo = selectedLogo(settings);
         long numberValue = numbers.allocateForNewReceipt();
@@ -48,8 +50,7 @@ public class ReceiptCreationService {
         DocumentSnapshot snapshot = snapshots.create(new ReceiptSnapshotFactory.Input(
                 settings, order.document(), logo, paymentId, cashierId, cashierName,
                 number, paidAt, order.invoiceId(), order.invoiceNumber(),
-                order.document().netAmount(), order.document().vatAmount(),
-                order.document().grossTotal()));
+                amount.net(), amount.vat(), amount.gross()), totalPaid, complete);
 
         // invoiceId is copied only from the locked payment-time order. There is
         // intentionally no later backfill path when an invoice is issued afterwards.

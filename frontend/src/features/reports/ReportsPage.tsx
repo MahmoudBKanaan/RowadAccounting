@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "../../app/SessionProvider";
@@ -9,10 +9,10 @@ import { ReportChart } from "./ReportChart";
 import { ReportExportButton } from "./ReportExportButton";
 import { ReportFilters } from "./ReportFilters";
 import { ReportTable } from "./ReportTable";
-import { navigationFilters, reportConfig, reportConfigs } from "./reportSchema";
+import { navigationFilters, reportConfig, reportConfigs, reportInitialFilters } from "./reportSchema";
 import "./reports.css";
 
-const moneyKey = /^(net|vat|gross|discount|.*(?:Value|Balance|Collections|Outflow|Net|Vat|Gross))$/;
+const moneyKey = /^(net|vat|gross|discount|paidTotal|currentlyPaid|recordedRefunds|.*(?:Value|Balance|Collections|Outflow|Net|Vat|Gross))$/;
 
 export function ReportsPage() {
   return <section className="reports-page" aria-labelledby="reports-title">
@@ -31,6 +31,7 @@ export function ReportDetailPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [checkedType, setCheckedType] = useState<string | null>(null);
+  const initializedType = useRef<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -40,10 +41,10 @@ export function ReportDetailPage() {
   }, [type, refresh]);
 
   useEffect(() => {
-    if (!config || config.key === "internal-vat" || params.has("dateBasis")) return;
-    const next = new URLSearchParams(params);
-    next.set("dateBasis", config.dateBases[0][0]);
-    setParams(next, { replace: true });
+    if (!config || initializedType.current === config.key) return;
+    initializedType.current = config.key;
+    const next = reportInitialFilters(config, params);
+    if (next.toString() !== params.toString()) setParams(next, { replace: true });
   }, [config, params, setParams]);
 
   const request = new URLSearchParams(params);
@@ -96,12 +97,15 @@ function ReportContent({ config, data, onPage }: { config: NonNullable<ReturnTyp
   data: ReportResult<Record<string, unknown>>; onPage: (page: number) => void }) {
   const count = config.key === "current-financial-position"
     ? Number(data.totals.orderCount ?? 0)
-    : config.key === "internal-vat" ? Number(data.totals.issuedCount ?? 0)
+    : config.key === "internal-vat" ? data.dateBasis === "event"
+      ? Number(data.totals.paidCount ?? 0) + Number(data.totals.refundedCount ?? 0)
+      : Number(data.totals.issuedCount ?? 0)
       : config.key === "task-overview" ? Number(data.totals.distinctTaskCount ?? 0)
         : data.totalElements;
   return <div className="report-results">
     <p>أساس التاريخ: {data.dateBasisLabel}. عدد {config.key === "current-financial-position"
-      ? "الطلبات" : config.key === "internal-vat" ? "الفواتير في المجموعة"
+      ? "الطلبات" : config.key === "internal-vat"
+        ? data.dateBasis === "event" ? "حركات السداد والاسترداد" : "الفواتير في المجموعة"
         : config.key === "task-overview" ? "المهام المميزة" : "السجلات أو المجموعات"}: {count}.</p>
     <dl className="report-filter-meaning">{Object.entries(data.filterDescription).map(([label, value]) =>
       <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>

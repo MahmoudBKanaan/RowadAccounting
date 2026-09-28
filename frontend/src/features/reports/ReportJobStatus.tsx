@@ -77,27 +77,59 @@ export function ReportJobStatus({ id, accountId, context, onStateChange }: {
 
   const job = query.isError ? null : query.data;
   return <section className="report-job-status" aria-label="حالة تصدير التقرير">
-    <h2>طلب تصدير {context.reportLabel}</h2>
-    <p>أساس التاريخ: {context.dateBasisLabel}. السجلات: {context.rowCount}.</p>
-    <dl>{Object.entries(context.filters).map(([label, value]) =>
-      <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    <p>وقت تثبيت البيانات: {formatRiyadhDateTime(context.asOf)}</p>
-    {query.isPending && <p role="status">جارٍ جلب حالة التصدير…</p>}
-    {query.isError && <div role="alert">تعذر جلب حالة التصدير أو تغيرت صلاحيتك.
+    <header className="report-job-status__header">
+      <div>
+        <span className="report-job-status__eyebrow">طلب تصدير تقرير</span>
+        <h2>طلب تصدير {context.reportLabel}</h2>
+        <p>تفاصيل الطلب وحالة تجهيز الملف</p>
+      </div>
+      {job && <span className="report-job-status__badge" data-state={job.state}>
+        {stateLabels[job.state]}</span>}
+    </header>
+    <dl className="report-job-status__overview">
+      <div><dt>أساس التاريخ</dt><dd>{context.dateBasisLabel}</dd></div>
+      <div><dt>عدد السجلات</dt><dd>{context.rowCount}</dd></div>
+      <div><dt>وقت تثبيت البيانات</dt>
+        <dd>{formatRiyadhDateTime(context.asOf)}</dd></div>
+    </dl>
+    {Object.keys(context.filters).length > 0 && <div className="report-job-status__filters">
+      <h3>عوامل التصفية</h3>
+      <dl>{Object.entries(context.filters).map(([label, value]) =>
+        <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    </div>}
+    {query.isPending && <p className="report-job-status__message" role="status">
+      جارٍ جلب حالة التصدير…</p>}
+    {query.isError && <div className="report-job-status__message report-job-status__message--error"
+      role="alert"><p>تعذر جلب حالة التصدير أو تغيرت صلاحيتك.</p>
       <button type="button" onClick={() => void query.refetch()}>إعادة التحقق</button></div>}
     {job && <>
-      <p role="status">{stateLabels[job.state]}{["PENDING", "RUNNING", "RETRY"].includes(job.state)
-        ? ` — ${job.progressPct}%` : ""}</p>
-      {job.completedAt && <p>وقت اكتمال التجهيز: {formatRiyadhDateTime(job.completedAt)}</p>}
+      <div className="report-job-status__progress" role="status">
+        <div className="report-job-status__progress-heading">
+          <strong>{stateLabels[job.state]}</strong>
+          {["PENDING", "RUNNING", "RETRY"].includes(job.state) &&
+            <span>{job.progressPct}%</span>}
+        </div>
+        {["PENDING", "RUNNING", "RETRY"].includes(job.state) &&
+          <progress max="100" value={job.progressPct}
+            aria-label="تقدم تجهيز التقرير" />}
+      </div>
+      {job.completedAt && <p className="report-job-status__detail">
+        وقت اكتمال التجهيز: <strong>{formatRiyadhDateTime(job.completedAt)}</strong></p>}
       {job.state === "READY" && <>
-        <p>الأجزاء: {job.partCount}. صلاحية الملف حتى: {job.expiresAt
-          ? formatRiyadhDateTime(job.expiresAt) : "—"}.</p>
-        <button type="button" disabled={downloading} onClick={() => void download()}>
-          {downloading ? "جارٍ التنزيل…" : "تنزيل التقرير"}</button>
+        <div className="report-job-status__download">
+          <div><p>الملف جاهز للتنزيل</p>
+            <span>الأجزاء: {job.partCount} · صلاحية الملف حتى: {job.expiresAt
+              ? formatRiyadhDateTime(job.expiresAt) : "—"}</span></div>
+          <button type="button" disabled={downloading} onClick={() => void download()}>
+            {downloading ? "جارٍ التنزيل…" : "تنزيل التقرير"}</button>
+        </div>
       </>}
-      {job.state === "FAILED" && <p role="alert">فشل تجهيز الملف بعد المحاولات المتاحة. أنشئ طلب تصدير جديداً.</p>}
-      {job.state === "EXPIRED" && <p role="alert">انتهت صلاحية الملف. أنشئ طلب تصدير جديداً لعوامل التصفية المطلوبة.</p>}
+      {job.state === "FAILED" && <p className="report-job-status__message report-job-status__message--error"
+        role="alert">فشل تجهيز الملف بعد المحاولات المتاحة. أنشئ طلب تصدير جديداً.</p>}
+      {job.state === "EXPIRED" && <p className="report-job-status__message report-job-status__message--error"
+        role="alert">انتهت صلاحية الملف. أنشئ طلب تصدير جديداً لعوامل التصفية المطلوبة.</p>}
     </>}
-    {downloadError && <p role="alert">{downloadError}</p>}
+    {downloadError && <p className="report-job-status__message report-job-status__message--error"
+      role="alert">{downloadError}</p>}
   </section>;
 }

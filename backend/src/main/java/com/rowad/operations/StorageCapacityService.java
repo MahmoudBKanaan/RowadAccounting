@@ -1,5 +1,6 @@
 package com.rowad.operations;
 
+import com.rowad.tasks.files.UploadPolicy;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,7 +18,8 @@ import org.springframework.stereotype.Component;
 public final class StorageCapacityService {
     private static final Logger LOG = LoggerFactory.getLogger(StorageCapacityService.class);
     // Two streams may temporarily occupy both multipart spool and staging files.
-    private static final long TWO_TRANSIENT_UPLOADS = 402_000_000L;
+    private static final long TWO_TRANSIENT_UPLOADS = 2 *
+            (UploadPolicy.MAX_MULTIPART_REQUEST_BYTES + UploadPolicy.MAX_FILE_BYTES);
     private final Probe probe;
     private final long hostReserve;
     private final long backupForecast;

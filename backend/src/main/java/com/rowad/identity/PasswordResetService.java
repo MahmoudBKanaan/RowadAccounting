@@ -45,7 +45,8 @@ public final class PasswordResetService {
         }
         byte[] secret = new byte[24];
         random.nextBytes(secret);
-        String temporaryPassword = Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
+        String temporaryPassword = "Aa1" + Base64.getUrlEncoder().withoutPadding()
+                .encodeToString(secret);
         java.util.Arrays.fill(secret, (byte) 0);
         String hash = passwords.hash(temporaryPassword.toCharArray());
         Instant expiry = transactions.execute(status -> {

@@ -1,0 +1,79 @@
+.payment-tracking { display: grid; gap: 1.35rem; min-width: 0; }
+.payment-tracking__hero, .payment-tracking__toolbar, .payment-tracking__card {
+  border: 1px solid #e1e6e3; border-radius: 28px;
+  box-shadow: var(--md-elevation-3);
+}
+.payment-tracking__hero { display: flex; justify-content: space-between;
+  align-items: center; gap: 1.5rem; padding: clamp(1.25rem, 3vw, 2rem);
+  background: linear-gradient(120deg, #f1eefa, #e7f5eb); }
+.payment-tracking__hero > div:first-child { min-width: 0; max-width: 760px; }
+.payment-tracking__hero h1 { margin: .2rem 0 .55rem; color: #34245e; }
+.payment-tracking__hero p:last-child { margin: 0; color: #53636a; line-height: 1.8; }
+.payment-tracking__count { display: grid; gap: .2rem; flex: 0 0 auto;
+  min-width: 150px; padding: .95rem 1.2rem; border-radius: 22px;
+  background: #fff; color: #3e4960; box-shadow: var(--md-elevation-2); }
+.payment-tracking__count span { font-size: .78rem; }
+.payment-tracking__count strong { color: #176f5a; font-size: 1.85rem; line-height: 1.2; }
+.payment-tracking__toolbar { display: flex; align-items: end; flex-wrap: wrap;
+  gap: .8rem; padding: 1.1rem; background: #fff; }
+.payment-tracking__toolbar form { flex: 1 1 320px; min-width: 0; }
+.payment-tracking__toolbar label { display: grid; gap: .4rem; color: #3b4552;
+  font-size: .82rem; font-weight: 700; }
+.payment-tracking__toolbar > label { flex: 0 1 230px; }
+.payment-tracking__search-row { display: flex; gap: .55rem; }
+.payment-tracking__toolbar input, .payment-tracking__toolbar select { min-width: 0;
+  width: 100%; box-sizing: border-box; min-height: 44px; padding: .65rem .8rem;
+  border: 1px solid #cbd5d1; border-radius: 14px; background: #fff; color: #28343c;
+  font: inherit; }
+.payment-tracking__toolbar button, .payment-tracking__card-foot a {
+  display: inline-flex; justify-content: center; align-items: center; min-height: 44px;
+  padding: .6rem 1rem; border: 1px solid #d1ddd6; border-radius: 15px;
+  background: #e9f5ee; color: #17634f; font: inherit; font-weight: 750;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  box-shadow: var(--md-elevation-1); }
+.payment-tracking__toolbar form button, .payment-tracking__card-foot .payment-tracking__pay {
+  background: #176f5a; color: #fff; border-color: #176f5a; }
+.payment-tracking__list { display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.payment-tracking__card { display: grid; align-content: start; gap: 1rem;
+  min-width: 0; padding: 1.25rem; background: #fff; }
+.payment-tracking__card-head { display: flex; justify-content: space-between;
+  align-items: start; flex-wrap: wrap; gap: .65rem; }
+.payment-tracking__overline { color: #685b83; font-size: .78rem; font-weight: 750; }
+.payment-tracking__card h2 { margin: .15rem 0 0; color: #302647;
+  font-size: 1.15rem; overflow-wrap: anywhere; }
+.payment-tracking__state { padding: .35rem .7rem; border-radius: 999px;
+  background: #e9f3ff; color: #315f8c; font-size: .76rem; font-weight: 800; }
+.payment-tracking__contact { display: flex; justify-content: space-between;
+  align-items: center; gap: .8rem; color: #627079; font-size: .82rem; }
+.payment-tracking__contact a, .payment-tracking__contact strong { color: #235f7a;
+  font-size: .92rem; font-weight: 750; }
+.payment-tracking__amounts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem; margin: 0; }
+.payment-tracking__amounts div { display: grid; gap: .22rem; min-width: 0;
+  padding: .75rem; border-radius: 15px; background: #f6f6fa; }
+.payment-tracking__amounts dt { color: #68737a; font-size: .76rem; }
+.payment-tracking__amounts dd { margin: 0; color: #35414a; font-size: .9rem;
+  font-weight: 800; overflow-wrap: anywhere; }
+.payment-tracking__amounts .payment-tracking__remaining { grid-column: 1 / -1;
+  display: flex; justify-content: space-between; align-items: center;
+  background: #e8f4ec; }
+.payment-tracking__remaining dd { color: #12634d; font-size: 1.08rem; }
+.payment-tracking__progress { height: 9px; overflow: hidden;
+  border-radius: 999px; background: #dce7e1; }
+.payment-tracking__progress span { display: block; height: 100%;
+  border-radius: inherit; background: #21866a; }
+.payment-tracking__card-foot { display: grid; gap: .85rem; padding-top: .7rem;
+  border-top: 1px solid #e7ebe9; }
+.payment-tracking__card-foot > span { color: #6c777d; font-size: .76rem; }
+.payment-tracking__card-foot > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+@media (max-width: 640px) {
+  .payment-tracking__hero { display: grid; border-radius: 22px; }
+  .payment-tracking__count { width: fit-content; }
+  .payment-tracking__toolbar { display: grid; border-radius: 22px; }
+  .payment-tracking__search-row { flex-wrap: wrap; }
+  .payment-tracking__search-row button, .payment-tracking__refresh { width: 100%; }
+  .payment-tracking__card { border-radius: 22px; }
+  .payment-tracking__card-foot > div { display: grid; grid-template-columns: 1fr; }
+}

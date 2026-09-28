@@ -14,13 +14,14 @@ import { PaginatedTable, type TableColumn } from "../../shared/tables/PaginatedT
 import { pageCount } from "../../shared/tables/page";
 import { listOrders, type OrderListFilters, type OrderSummary } from "./ordersApi";
 import { OrderListActionDialog } from "./OrderListActionDialog";
+import { OrderListRefundDialog } from "./OrderListRefundDialog";
 import "./orders.css";
 
 const FILTER_KEYS = ["status", "customerPhone", "from", "to", "sort"] as const;
-const statuses = ["PENDING_PAYMENT", "PAID", "REFUNDED"] as const;
+const statuses = ["PENDING_PAYMENT", "PARTIALLY_PAID", "PAID", "REFUNDED"] as const;
 const sorts = ["createdAt:desc", "createdAt:asc", "number:desc", "number:asc",
   "status:desc", "status:asc"] as const;
-const statusKey = { PENDING_PAYMENT: "pending_payment", PAID: "paid",
+const statusKey = { PENDING_PAYMENT: "pending_payment", PARTIALLY_PAID: "partially_paid", PAID: "paid",
   REFUNDED: "refunded" } as const;
 const orderRowKey = (item: OrderSummary) => item.id;
 
@@ -43,7 +44,7 @@ export function OrdersPage() {
   const cache = useQueryClient();
   const filters = useListUrlFilters(FILTER_KEYS);
   const [activeAction, setActiveAction] = useState<{
-    kind: "print" | "payment"; orderId: string } | null>(null);
+    kind: "print" | "payment" | "refund"; orderId: string } | null>(null);
   const [filtersExpanded, setFiltersExpanded] = useState(false);
   const [phoneInput, setPhoneInput] = useState(filters.extra.customerPhone);
   const [phoneError, setPhoneError] = useState("");
@@ -104,7 +105,8 @@ export function OrdersPage() {
           : item.reviewStatus === "INVESTIGATING" ? "قيد التحقيق" : "بانتظار المراجعة"
       }</strong> : "—" },
     { key: "invoice", heading: "مستند الطباعة", render: (item) =>
-      item.status === "PENDING_PAYMENT" ? "عرض سعر" : "فاتورة ضريبية" },
+      item.status === "PENDING_PAYMENT" ? "عرض سعر"
+        : item.status === "PARTIALLY_PAID" ? "إيصال دفعة جزئية" : "فاتورة ضريبية" },
     { key: "creator", heading: "المنشئ", render: (item) => item.creatorName },
     { key: "created", heading: "تاريخ الإنشاء", render: (item) =>
       formatRiyadhDateTime(item.createdAt) },
@@ -129,12 +131,18 @@ export function OrdersPage() {
             <button type="button" className="orders-table__action"
               onClick={() => setActiveAction({ kind: "payment", orderId: item.id })}>
               تأكيد السداد</button>}
+          {item.status === "PARTIALLY_PAID" && hasGrant(me, "payments.confirm") &&
+            <Link className="orders-table__action" to={`${path}#order-payment-action`}>
+              استكمال السداد</Link>}
           {item.status === "PAID" && me?.protectedManager && hasGrant(me, "refunds.confirm") &&
-            <Link className="orders-table__action" to={`${path}#order-refund-action`}>
-              تأكيد الاسترداد</Link>}
+            <button type="button" className="orders-table__action"
+              onClick={() => setActiveAction({ kind: "refund", orderId: item.id })}>
+              تأكيد الاسترداد</button>}
           {canPrint && <button type="button" className="orders-table__action"
             onClick={() => setActiveAction({ kind: "print", orderId: item.id })}>
-            {item.status === "PENDING_PAYMENT" ? "طباعة عرض السعر" : "طباعة الفاتورة الضريبية"}
+            {item.status === "PENDING_PAYMENT" ? "طباعة عرض السعر"
+              : item.status === "PARTIALLY_PAID" ? "طباعة إيصال الدفعة"
+                : "طباعة الفاتورة الضريبية"}
           </button>}
           {ownsOrder && hasGrant(me, "tasks.create") && <Link className="orders-table__action"
             to={`/tasks/new?orderId=${encodeURIComponent(item.id)}`}>إنشاء مهمة</Link>}
@@ -147,8 +155,9 @@ export function OrdersPage() {
       <h1 id="orders-title">الطلبات</h1>
       <p>تُعرض الطلبات التي تسمح بها صلاحيتك فقط. افتح الطلب لرؤية بنوده المحفوظة وإجراءاته المتاحة.</p>
     </div><div className="orders-page__actions">
-      {hasGrant(me, "orders.create") &&
-        <Link className="orders-page__create" to="/orders/new">إنشاء طلب</Link>}
+      {(hasGrant(me, "orders.create") || hasGrant(me, "payments.confirm")) &&
+        <Link className="orders-page__create" to="/orders/new">
+          {hasGrant(me, "orders.create") ? "إنشاء طلب" : "استكمال سداد"}</Link>}
       <button type="button" className="orders-page__filters-toggle"
         aria-controls="orders-filters" aria-expanded={filtersExpanded}
         onClick={() => setFiltersExpanded((expanded) => !expanded)}>
@@ -179,6 +188,7 @@ export function OrdersPage() {
       </form>
       <FilterSelect label="الحالة المالية" value={status ?? ""}
         options={[{ value: "PENDING_PAYMENT", label: "بانتظار السداد" },
+          { value: "PARTIALLY_PAID", label: "مدفوع جزئياً" },
           { value: "PAID", label: "مدفوع" }, { value: "REFUNDED", label: "مسترد" }]}
         onChange={(value) => filters.setFilter("status", value)} />
       <FilterSelect label="الترتيب" value={sort}
@@ -212,13 +222,25 @@ export function OrdersPage() {
       pending={orders.isPending} error={orders.error}
       onRetry={() => { void orders.refetch(); }} onPageChange={filters.setPage}
       onSizeChange={filters.setSize} rowKey={orderRowKey}
-      emptyMessage="لا توجد طلبات مطابقة لهذه الفلاتر." className="orders-table" />}
-    {activeAction && <OrderListActionDialog
+      emptyMessage="لا توجد طلبات مطابقة لهذه الفلاتر." className="orders-table"
+      mobileCards />}
+    {activeAction?.kind === "refund" && <OrderListRefundDialog
+      key={`refund:${activeAction.orderId}`} orderId={activeAction.orderId}
+      onClose={() => setActiveAction(null)} onRefunded={async () => {
+        await cache.invalidateQueries({ queryKey: ["orders"] });
+        await cache.invalidateQueries({ queryKey: ["order-detail", activeAction.orderId] });
+        await cache.invalidateQueries({ queryKey: ["task-eligible-orders"] });
+        await cache.invalidateQueries({ queryKey: ["task-order-items", activeAction.orderId] });
+      }} />}
+    {activeAction && activeAction.kind !== "refund" && <OrderListActionDialog
       key={`${activeAction.kind}:${activeAction.orderId}`}
       action={activeAction.kind} orderId={activeAction.orderId}
       onClose={() => setActiveAction(null)} onPaid={async () => {
         await cache.invalidateQueries({ queryKey: ["orders"] });
+        await cache.invalidateQueries({ queryKey: ["payment-tracking"] });
         await cache.invalidateQueries({ queryKey: ["order-detail", activeAction.orderId] });
+        await cache.invalidateQueries({ queryKey: ["task-eligible-orders"] });
+        await cache.invalidateQueries({ queryKey: ["task-order-items", activeAction.orderId] });
       }} />}
   </section>;
 }

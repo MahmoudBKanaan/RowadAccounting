@@ -56,6 +56,7 @@ export function ProductServicePage() {
         </select> : field === "status" ? <select value={draft.status} onChange={(event) =>
           setDraft({ ...draft, status: event.target.value })}>
           <option value="">الكل</option><option value="PENDING_PAYMENT">بانتظار السداد</option>
+          <option value="PARTIALLY_PAID">مدفوع جزئياً</option>
           <option value="PAID">مدفوع</option><option value="REFUNDED">مسترد</option>
         </select> : <input type={field === "from" || field === "to" ? "date" : "text"}
           value={draft[field]} onChange={(event) => setDraft({ ...draft, [field]: event.target.value })} />}

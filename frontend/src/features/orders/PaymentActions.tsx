@@ -1,62 +1,100 @@
-import { useState } from "react";
-import { prepareCommand, type CommandState } from "../../shared/api/commands";
+import { useRef, useState } from "react";
+import { CommandIntent, type CommandState } from "../../shared/api/commands";
 import { ConfirmationDialog } from "../../shared/forms/ConfirmationDialog";
+import { normalizeDecimalInput } from "../../shared/format/money";
 import { OrderNumber, SarAmount } from "../../shared/format/identifiers";
 import type { OrderDetail } from "./ordersApi";
 
 type ConfirmedPayment = { id: string; orderId: string; receiptId: string;
-  receiptNumber: string; grossAmount: string; orderVersion: number };
+  receiptNumber: string; grossAmount: string; orderVersion: number;
+  orderStatus: string; totalPaid: string; remainingBalance: string };
 
-/** The server supplies the amount and retains a payment-time print document. */
+function toCents(value: string): bigint | null {
+  if (!/^(0|[1-9][0-9]*)(?:\.[0-9]{1,2})?$/.test(value)) return null;
+  const [whole, fraction = ""] = value.split(".");
+  return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, "0") || "0");
+}
+
+/** Cashier records a received amount against the remaining order balance. */
 export function PaymentActions({ order, writable, onRefresh }: {
   order: OrderDetail; writable: boolean; onRefresh: () => Promise<void>;
 }) {
-  const [intent] = useState(() => prepareCommand<ConfirmedPayment>(
-    `payment:${order.id}`, { operation: "payments.confirm",
-      path: `/api/v1/orders/${encodeURIComponent(order.id)}/payment`, method: "POST" }));
-  const [state, setState] = useState<CommandState<ConfirmedPayment>>(intent.state);
+  const intent = useRef<CommandIntent<ConfirmedPayment> | null>(null);
+  const [state, setState] = useState<CommandState<ConfirmedPayment> | null>(null);
+  const [amount, setAmount] = useState(order.remainingBalance);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+  const entered = toCents(normalizeDecimalInput(amount.trim()));
+  const remaining = toCents(order.remainingBalance);
+  const valid = entered !== null && entered > 0n && remaining !== null && entered <= remaining;
+  const canPay = order.status === "PENDING_PAYMENT" || order.status === "PARTIALLY_PAID";
 
   async function run(reconcile: boolean) {
-    if (busy || !writable) return;
+    if (busy || !writable || !valid || !canPay) return;
     setBusy(true);
     try {
-      const result = reconcile ? await intent.reconcile() : await intent.submit();
+      if (!intent.current) {
+        const exact = `${entered! / 100n}.${String(entered! % 100n).padStart(2, "0")}`;
+        intent.current = new CommandIntent<ConfirmedPayment>({ operation: "payments.confirm",
+          path: `/api/v1/orders/${encodeURIComponent(order.id)}/payment`,
+          method: "POST", body: { amount: exact } });
+      }
+      const result = reconcile ? await intent.current.reconcile() : await intent.current.submit();
       setState(result);
       if (result.kind === "confirmed" || result.kind === "uncertain") setConfirming(false);
-      if (result.kind !== "unsubmitted") await onRefresh();
+      if (result.kind === "confirmed" || result.kind === "conflict") await onRefresh();
     } finally { setBusy(false); }
   }
 
-  return <section id="order-payment-action" aria-label="تأكيد السداد" className="order-actions__payment">
+  return <section id="order-payment-action" aria-label="تسجيل السداد" className="order-actions__payment">
     <div className="order-detail__action-heading">
       <span className="order-detail__action-icon order-detail__action-icon--green" aria-hidden="true">✓</span>
-      <div><h2>تأكيد السداد</h2><p>تسجيل المبلغ المستلم وتجهيز الفاتورة الضريبية</p></div>
+      <div><h2>تسجيل السداد</h2><p>سجل المبلغ المستلم لهذا الطلب</p></div>
     </div>
-    {order.status === "PENDING_PAYMENT" && state.kind !== "uncertain"
-      && state.kind !== "confirmed" && <button type="button" disabled={!writable || busy
-        || state.kind === "conflict" || state.kind === "rejected"}
-        onClick={() => setConfirming(true)}>تأكيد السداد</button>}
-    {state.kind === "uncertain" && <div role="alert">
-      <p>{state.message} قد يكون السداد سُجل بالفعل. تحقق من النتيجة بالمفتاح نفسه.</p>
+    <dl className="order-payment__summary">
+      <div><dt>إجمالي الطلب</dt><dd><SarAmount value={order.grossTotal} /></dd></div>
+      <div><dt>المدفوع</dt><dd><SarAmount value={order.paidTotal} /></dd></div>
+      <div className="order-payment__balance"><dt>المتبقي</dt>
+        <dd><SarAmount value={order.remainingBalance} /></dd></div>
+    </dl>
+    {canPay && state?.kind !== "uncertain" && state?.kind !== "confirmed" &&
+      <div className="order-payment__entry">
+        <label htmlFor="order-payment-amount">المبلغ المستلم الآن (ر.س)</label>
+        <div className="order-payment__input-row">
+          <input id="order-payment-amount" type="text" inputMode="decimal" dir="ltr"
+            aria-invalid={!valid} aria-describedby={!valid ? "order-payment-error" : undefined}
+            value={amount} disabled={!writable || busy}
+            onChange={(event) => { setAmount(event.target.value); setState(null); intent.current = null; }} />
+          <button type="button" className="order-payment__full-balance"
+            disabled={!writable || busy}
+            onClick={() => setAmount(order.remainingBalance)}>استخدام الرصيد الكامل</button>
+        </div>
+        {!valid && <p id="order-payment-error" role="alert">
+          المبلغ يجب أن يكون أكبر من صفر ولا يتجاوز الرصيد المتبقي.</p>}
+        <div className="order-payment__actions">
+          <button type="button" className="order-payment__submit"
+            disabled={!writable || busy || !valid
+              || state?.kind === "conflict" || state?.kind === "rejected"}
+            onClick={() => setConfirming(true)}>تسجيل الدفعة</button>
+        </div>
+      </div>}
+    {state?.kind === "uncertain" && <div className="order-payment__notice" role="alert">
+      <p>{state.message} قد تكون الدفعة سُجلت بالفعل.</p>
       <button type="button" disabled={!writable || busy} onClick={() => { void run(true); }}>
-        {busy ? "جارٍ التحقق…" : "التحقق من نتيجة السداد بالمفتاح نفسه"}</button>
+        {busy ? "جارٍ التحقق…" : "التحقق من نتيجة الدفعة بالمفتاح نفسه"}</button>
     </div>}
-    {state.kind === "confirmed" && <p role="status">تم تسجيل تأكيد السداد في النظام.</p>}
-    {(state.kind === "conflict" || state.kind === "rejected" || state.kind === "unsubmitted")
-      && <p role="alert">{state.message}</p>}
-    {confirming && order.status === "PENDING_PAYMENT" && <ConfirmationDialog
-      title="تأكيد السداد" confirmLabel="نعم، أكد السداد" busy={busy}
-      confirmDisabled={!writable || state.kind === "uncertain"
-        || state.kind === "conflict" || state.kind === "rejected"}
-      error={state.kind === "conflict" || state.kind === "rejected"
-        || state.kind === "unsubmitted" ? state.message : undefined}
+    {state?.kind === "confirmed" && <p className="order-payment__notice" role="status">
+      تم تسجيل الدفعة في النظام.</p>}
+    {state && (state.kind === "conflict" || state.kind === "rejected" || state.kind === "unsubmitted")
+      && <p className="order-payment__notice" role="alert">{state.message}</p>}
+    {confirming && canPay && <ConfirmationDialog title="تسجيل الدفعة"
+      confirmLabel="نعم، سجل الدفعة" busy={busy}
+      confirmDisabled={!writable || !valid || state?.kind === "uncertain"
+        || state?.kind === "conflict" || state?.kind === "rejected"}
       onCancel={() => setConfirming(false)} onConfirm={() => { void run(false); }}>
-      <p>طلب رقم <OrderNumber value={order.number} />. المبلغ الكامل المحفوظ في الخادم:
-        {" "}<strong><SarAmount value={order.grossTotal} /></strong>.</p>
-      <p>يسجل هذا الإجراء سداداً كاملاً تم استلامه خارج النظام؛ لا ينقل النظام أموالاً.
-        سيُجهز ملف الفاتورة الضريبية لهذا المبلغ، ولا يمكن إلغاء تأكيد السداد من هذه الشاشة.</p>
+      <p>طلب رقم <OrderNumber value={order.number} />. المبلغ المستلم:
+        {" "}<strong><SarAmount value={`${entered! / 100n}.${String(entered! % 100n).padStart(2, "0")}`} /></strong>.</p>
+      <p>يسجل هذا الإجراء مبلغاً مستلماً خارج النظام؛ لا ينقل النظام أموالاً.</p>
     </ConfirmationDialog>}
   </section>;
 }

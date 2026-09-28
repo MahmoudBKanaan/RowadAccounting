@@ -19,8 +19,8 @@ import org.springframework.stereotype.Component;
 /** Immutable startup policy for opaque task-file intake; no native preview or extraction. */
 @Component
 public final class UploadPolicy {
-    public static final long MAX_FILE_BYTES = 100_000_000L;
-    public static final long MAX_MULTIPART_REQUEST_BYTES = 101_000_000L;
+    public static final long MAX_FILE_BYTES = 20_000_000L;
+    public static final long MAX_MULTIPART_REQUEST_BYTES = 21_000_000L;
     public static final int MAX_TASK_ATTACHMENTS = 10;
     public static final int MAX_ACTIVE_STREAMS = 2;
     private static final Set<String> HARD_DENIED = Set.of(
@@ -82,7 +82,7 @@ public final class UploadPolicy {
 
     public void requireFileSize(long bytes) {
         if (bytes < 0 || bytes > MAX_FILE_BYTES) throw BusinessRuleException.tooLarge(
-                "FILE_TOO_LARGE", "حجم الملف يتجاوز 100,000,000 بايت.");
+                "FILE_TOO_LARGE", "حجم الملف يتجاوز ٢٠ ميجابايت (٢٠٬٠٠٠٬٠٠٠ بايت).");
     }
 
     public void requireRequestSize(long bytes) {
@@ -92,7 +92,7 @@ public final class UploadPolicy {
         }
     }
 
-    /** Streams to staging with a bounded buffer and rejects byte 100,000,001. */
+    /** Streams to staging with a bounded buffer and rejects byte 20,000,001. */
     public long copyBounded(InputStream source, OutputStream staging) throws IOException {
         byte[] buffer = new byte[64 * 1024];
         long copied = 0;

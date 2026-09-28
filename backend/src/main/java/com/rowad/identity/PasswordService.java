@@ -20,11 +20,21 @@ public final class PasswordService {
     }
 
     public void validate(char[] password) {
-        if (password == null || password.length < 12 || password.length > 128
-                || new String(password).codePoints()
-                        .allMatch(point -> Character.isWhitespace(point)
-                                || Character.isSpaceChar(point))) {
-            throw new IllegalArgumentException("كلمة المرور يجب أن تتكون من ١٢ إلى ١٢٨ حرفاً.");
+        if (password == null) throw invalid();
+        String value = new String(password);
+        int length = value.codePointCount(0, value.length());
+        if (length < 8 || length > 128
+                || value.codePoints().noneMatch(point ->
+                        Character.getType(point) == Character.LOWERCASE_LETTER)
+                || value.codePoints().noneMatch(point ->
+                        Character.getType(point) == Character.UPPERCASE_LETTER)
+                || value.codePoints().noneMatch(Character::isDigit)) {
+            throw invalid();
         }
+    }
+
+    private static IllegalArgumentException invalid() {
+        return new IllegalArgumentException(
+                "كلمة المرور يجب أن تتكون من ٨ إلى ١٢٨ حرفاً وتحتوي حرفاً صغيراً وحرفاً كبيراً ورقماً.");
     }
 }

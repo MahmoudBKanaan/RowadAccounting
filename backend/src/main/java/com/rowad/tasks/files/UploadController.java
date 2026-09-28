@@ -36,7 +36,7 @@ public class UploadController {
 
     @GetMapping("/capacity")
     public StorageCapacityService.UploadView capacity() {
-        authorization.requireGrant(authorization.currentActor(), "tasks.create");
+        authorization.currentActor();
         return capacity.uploadView();
     }
 

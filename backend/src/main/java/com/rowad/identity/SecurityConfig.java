@@ -77,6 +77,9 @@ public class SecurityConfig {
                 .authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/dashboard")
                 .authenticated()
+                .requestMatchers("/api/v1/complaints", "/api/v1/complaints/*",
+                        "/api/v1/complaints/*/files/*", "/api/v1/complaints/*/decision")
+                .authenticated()
                 .requestMatchers(HttpMethod.PUT, "/api/v1/dashboard/preferences")
                 .authenticated()
                 .requestMatchers("/api/v1/order-reviews", "/api/v1/order-reviews/*",

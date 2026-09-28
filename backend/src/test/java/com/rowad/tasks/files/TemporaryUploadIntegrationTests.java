@@ -181,13 +181,13 @@ class TemporaryUploadIntegrationTests {
     }
 
     @Test void streamsExactLimitWithoutHeapBufferAndKeepsOwnerScope() throws Exception {
-        var staged = uploads.stage(new StreamingFile(100_000_000L, 1));
+        var staged = uploads.stage(new StreamingFile(20_000_000L, 1));
         assertEquals("STAGED", staged.status());
-        assertEquals(100_000_000L, staged.byteSize());
+        assertEquals(20_000_000L, staged.byteSize());
         UUID key = jdbc.queryForObject("SELECT storage_key FROM temporary_upload WHERE id=?",
                 UUID.class, staged.uploadId());
         Path file = root.resolve("staging").resolve(key + ".part");
-        assertEquals(100_000_000L, Files.size(file));
+        assertEquals(20_000_000L, Files.size(file));
         assertEquals("design.pdf", jdbc.queryForObject("SELECT original_name "
                 + "FROM temporary_upload WHERE id=?", String.class, staged.uploadId()));
         assertEquals("application/pdf", jdbc.queryForObject("SELECT mime_classification "
@@ -239,10 +239,10 @@ class TemporaryUploadIntegrationTests {
             }
             firstUpload = first.get(90, TimeUnit.SECONDS);
             secondUpload = second.get(90, TimeUnit.SECONDS);
-            assertEquals(100_000_000L, firstUpload.byteSize());
-            assertEquals(100_000_000L, secondUpload.byteSize());
+            assertEquals(20_000_000L, firstUpload.byteSize());
+            assertEquals(20_000_000L, secondUpload.byteSize());
         }
-        System.out.println("UPLOAD_MEMORY two_100MB_streams heapBefore=" + heapBefore
+        System.out.println("UPLOAD_MEMORY two_20MB_streams heapBefore=" + heapBefore
                 + " heapPeak=" + heapPeak + " directBefore=" + directBefore
                 + " directPeak=" + directPeak
                 + " (direct buffer pool excludes other native allocations)");
@@ -255,7 +255,7 @@ class TemporaryUploadIntegrationTests {
         try {
             if (!start.await(5, TimeUnit.SECONDS)) throw new IllegalStateException("Upload start timeout");
             long pauseMs = Long.getLong("rowad.upload.nmt.pause-ms", 0L);
-            MultipartFile file = pauseMs <= 0 ? new StreamingFile(100_000_000L, 1)
+            MultipartFile file = pauseMs <= 0 ? new StreamingFile(20_000_000L, 1)
                     : pausingFile(pauseMs);
             return uploads.stage(file);
         } catch (InterruptedException exception) {
@@ -265,7 +265,7 @@ class TemporaryUploadIntegrationTests {
     }
 
     private static MultipartFile pausingFile(long pauseMs) {
-        return new StreamingFile(100_000_000L, 1) {
+        return new StreamingFile(20_000_000L, 1) {
             @Override public InputStream getInputStream() {
                 return new FilterInputStream(super.getInputStream()) {
                     private long copied;
@@ -274,7 +274,7 @@ class TemporaryUploadIntegrationTests {
                             throws IOException {
                         int count = super.read(bytes, offset, length);
                         if (count > 0) copied += count;
-                        if (!paused && copied >= 50_000_000L) {
+                        if (!paused && copied >= 10_000_000L) {
                             paused = true;
                             try { Thread.sleep(pauseMs); }
                             catch (InterruptedException ex) {
@@ -297,7 +297,7 @@ class TemporaryUploadIntegrationTests {
 
     @Test void extraActualByteFailsEvenWhenClientClaimsSmallSize() throws Exception {
         BusinessRuleException oversized = assertThrows(BusinessRuleException.class,
-                () -> uploads.stage(new StreamingFile(100_000_001L, 1)));
+                () -> uploads.stage(new StreamingFile(20_000_001L, 1)));
         assertEquals("FILE_TOO_LARGE", oversized.code());
         assertEquals(1L, jdbc.queryForObject("SELECT count(*) FROM temporary_upload "
                 + "WHERE uploader_id=? AND state='FAILED'", Long.class, owner));

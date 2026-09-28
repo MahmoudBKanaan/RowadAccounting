@@ -126,9 +126,9 @@ certificate only on a genuinely fresh dev setup, rebuilds changed local
 backend and frontend sources from the pinned caches, starts stopped `rowad-dev`
 containers using pinned images, downloads missing images when needed, verifies
 HTTPS and the proxied backend,
-and opens `https://localhost:8443/`. `-NoBrowser` performs the same checks
-without opening a tab. It never starts production or exposes this dev stack
-to the LAN. When backend source changes, the launcher builds the JAR, stages a
+and opens `https://localhost:8443/` by default. `-NoBrowser` performs the same checks
+without opening a tab. It never starts production. An explicit disposable LAN
+option is described below. When backend source changes, the launcher builds the JAR, stages a
 verified copy outside OneDrive, restarts the app and web containers, and checks
 their health. Build or startup failures are written to
 `C:\RowadBuildCache\disposable\rowad-dev-runtime\last-startup-error.txt`.
@@ -170,12 +170,40 @@ disposable certificate (PowerShell 7) once:
 & 'deployment\scripts\New-DevCertificate.ps1' -OutputDirectory 'C:\RowadBuildCache\disposable\rowad-dev-certs'
 ```
 
-The certificate is self-signed, valid for 30 days, and only covers `localhost`
+The default certificate is self-signed, valid for 30 days, and only covers `localhost`
 and `127.0.0.1`. Trust it only in a dedicated development browser profile
 before testing authenticated Secure cookies. Do not import this key into the
 production CA or use it on the LAN. The app's Compose environment keeps
 `Secure=true`; HTTPS is the only dev web port. Never weaken the production
 cookie policy to accommodate an HTTP URL.
+
+### Explicit disposable LAN access at 192.168.1.3:8443
+
+For controlled LAN testing only, add `ROWAD_DEV_LAN_IP=192.168.1.3` to the
+protected `C:\RowadBuildCache\disposable\rowad-dev.env`, then run
+`Start-Rowad.ps1`. The launcher checks that this address is assigned to a
+Private `192.168.1.0/24` interface, creates a separate `lan.crt`/`lan.key`
+certificate with `192.168.1.3` in its IP SAN, and loads
+`compose.lan-dev.yaml`. The web container then binds to both
+`127.0.0.1:8443` and `192.168.1.3:8443`; backend and PostgreSQL remain
+unpublished. The startup check verifies the HTTPS page and proxied login API
+at the IP URL. Use the launcher for subsequent restarts so the LAN override
+is included. This is the disposable `rowad-dev` database, not a production
+release; use test data only.
+
+An administrator must run `deployment/scripts/Set-DevLanFirewall.ps1` once
+in an elevated PowerShell session. It permits inbound TCP 8443 only on
+`192.168.1.3`, only from `192.168.1.0/24`, and only for the Private profile.
+Keep the router from forwarding this port from WAN. Each client browser must
+trust a copy of `C:\RowadBuildCache\disposable\rowad-dev-certs\lan.crt`
+after checking its SHA-256 fingerprint with the host operator. Never copy
+`lan.key` to a client or into OneDrive. The certificate expires after 30 days;
+renew it deliberately and redistribute the new public certificate.
+
+From another LAN client, visit `https://192.168.1.3:8443/` and verify a
+trusted certificate, the login page, and a successful login. A request made
+on the host itself confirms the binding and certificate but cannot prove that
+another client can traverse the host firewall and Wi-Fi network.
 
 Build both artifacts using the previously approved, resolved toolchain, then
 validate and start the fixed project. The backend jar and frontend `dist` are

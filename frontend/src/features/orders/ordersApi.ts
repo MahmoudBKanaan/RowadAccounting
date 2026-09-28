@@ -57,7 +57,7 @@ export type OrderDetail = {
   buyerCity: string | null;
   buyerPostalCode: string | null;
   buyerCountryCode: string | null;
-  status: "PENDING_PAYMENT" | "PAID" | "REFUNDED";
+  status: "PENDING_PAYMENT" | "PARTIALLY_PAID" | "PAID" | "REFUNDED";
   pricingMode: "CATALOG" | "MANUAL";
   discountPercent: number;
   manualReviewRequired: boolean;
@@ -67,6 +67,9 @@ export type OrderDetail = {
   payment: { id: string; confirmedBy: string; confirmedByName: string; paidAt: string; netAmount: string;
     vatAmount: string; grossAmount: string; receiptId: string | null;
     receiptNumber: string | null } | null;
+  payments: NonNullable<OrderDetail["payment"]>[];
+  paidTotal: string;
+  remainingBalance: string;
   refund: { id: string; confirmedBy: string; confirmedByName: string; refundedAt: string; note: string | null;
     netAmount: string; vatAmount: string; grossAmount: string } | null;
   totalBeforeDiscount: string;
@@ -82,7 +85,7 @@ export type OrderDetail = {
     categoryCode: string; categoryNameAr: string; kind: "PRODUCT" | "SERVICE";
     nameAr: string; unit: string; catalogUnitGross: string;
     appliedUnitGross: string; quantity: string; note: string | null;
-    itemCount: number; lengthCm: string | null; widthCm: string | null;
+    itemCount: number; lengthCm: number | string | null; widthCm: number | string | null;
     lineDiscountPercent: number; manualPriceUsed: boolean;
     selectedOptionIds: string; selectedOptionLabels: string;
     vatRatePercent: number; grossBeforeDiscount: string; discountAmount: string;
@@ -124,6 +127,7 @@ export type OrderSummary = {
   status: OrderDetail["status"]; invoiceIssued: boolean;
   invoiceId: string | null; invoiceNumber: string | null; issuedAt: string | null;
   netAmount: string; vatAmount: string; grossTotal: string;
+  paidTotal: string; remainingBalance: string;
   createdAt: string; updatedAt: string; version: number;
   manualReviewRequired: boolean;
   reviewStatus: OrderDetail["reviewStatus"];

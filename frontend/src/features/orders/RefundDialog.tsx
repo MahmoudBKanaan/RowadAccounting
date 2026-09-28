@@ -67,8 +67,8 @@ export function RefundDialog({ order, writable, onRefresh }: {
       error={state?.kind === "conflict" || state?.kind === "rejected"
         || state?.kind === "unsubmitted" ? state.message : undefined}
       onCancel={() => setOpen(false)} onConfirm={() => { void run(false); }}>
-      <p>طلب رقم <OrderNumber value={order.number} />. المبلغ الكامل للسداد الأصلي:
-        {" "}<strong><SarAmount value={order.payment?.grossAmount ?? order.grossTotal} /></strong>.</p>
+      <p>طلب رقم <OrderNumber value={order.number} />. إجمالي المبلغ المسدد للاسترداد:
+        {" "}<strong><SarAmount value={order.paidTotal} /></strong>.</p>
       <p>يسجل هذا الإجراء استرداد المبلغ كاملاً بعد تنفيذه خارج النظام. سيبقى الطلب
         والإيصال والفاتورة محفوظين، ولا توجد عملية عكس للاسترداد هنا.</p>
       <TextAreaField label="ملاحظة الاسترداد" optional value={note}

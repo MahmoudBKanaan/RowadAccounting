@@ -50,7 +50,8 @@ function EditorDialog({ editor, permissions, busy, writable, conflict, error,
         <legend>الصلاحيات المنفذة <span>لا تُنشأ صلاحيات جديدة من هذا النموذج</span></legend>
         {permissions.map((permission) => {
           const requiredManager = manager && ["users.manage", "roles.manage"].includes(permission.key);
-          const managerOnly = !manager && ["refunds.confirm", "orders.review"].includes(permission.key);
+          const managerOnly = !manager && ["refunds.confirm", "orders.review",
+            "complaints.read"].includes(permission.key);
           return <label key={permission.key} className="users-role-option">
             <input type="checkbox" checked={editor.permissionKeys.includes(permission.key)}
               disabled={requiredManager || managerOnly}
@@ -60,7 +61,7 @@ function EditorDialog({ editor, permissions, busy, writable, conflict, error,
           </label>;
         })}
       </fieldset>
-      <p className="users-hint">الاسترداد ومراجعة أسعار الطلبات محصوران بدور المدير المحمي. نسخ صلاحيات إدارة المستخدمين أو الأدوار لا يمنحها لغير المدير.</p>
+      <p className="users-hint">الاسترداد ومراجعة أسعار الطلبات وعرض الشكاوى محصورة بدور المدير المحمي. نسخ صلاحيات إدارة المستخدمين أو الأدوار لا يمنحها لغير المدير.</p>
       {error && (conflict ? <ConflictNotice message={error} onRefresh={onRefresh} />
         : <p className="users-error" role="alert">{error}</p>)}
       <div className="users-dialog__actions">

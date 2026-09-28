@@ -3,6 +3,8 @@ import { versionHeader } from "../../shared/api/commands.ts";
 import type { TaskAttachmentView } from "./attachmentsApi.ts";
 
 export type AttachmentKind = "DESIGN" | "MOCKUP";
+export const MAX_TASK_FILE_BYTES = 20_000_000;
+export const TASK_FILE_SIZE_ERROR_AR = "حجم الملف يجب أن يكون من ١ إلى ٢٠٬٠٠٠٬٠٠٠ بايت (٢٠ ميجابايت).";
 export type DraftFile = {
   localId: string;
   kind: AttachmentKind;
@@ -125,8 +127,8 @@ export function taskDraft(title: string, description: string, conditions: string
 
 export function stageTaskFile(file: File, progress: (sent: number, total: number) => void,
     signal: AbortSignal): Promise<StagedUpload> {
-  if (file.size < 1 || file.size > 100_000_000) {
-    throw new Error("حجم الملف يجب أن يكون من ١ إلى ١٠٠٬٠٠٠٬٠٠٠ بايت.");
+  if (file.size < 1 || file.size > MAX_TASK_FILE_BYTES) {
+    throw new Error(TASK_FILE_SIZE_ERROR_AR);
   }
   return apiUpload<StagedUpload>("/api/v1/uploads", file, progress, signal);
 }

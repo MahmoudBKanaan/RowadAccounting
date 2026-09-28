@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent, type Dispatch, type SetStateAction } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AttachmentList } from "./AttachmentList";
-import { cancelTaskUpload, getUploadCapacity, stageTaskFile, taskError,
+import { cancelTaskUpload, getUploadCapacity, MAX_TASK_FILE_BYTES, stageTaskFile,
+  TASK_FILE_SIZE_ERROR_AR, taskError,
   type AttachmentKind, type DraftFile, type UploadCapacity } from "../../features/tasks/taskFiles";
 import "./uploads.css";
 
@@ -55,8 +56,8 @@ export function UploadField({ files, onChange, disabled, totalFiles, itemName,
     if ((totalFiles ?? files.length) >= 10) {
       setNotice("الحد الأقصى عشرة مرفقات للمهمة."); return;
     }
-    if (file.size < 1 || file.size > 100_000_000) {
-      setNotice("حجم الملف يجب أن يكون من ١ إلى ١٠٠٬٠٠٠٬٠٠٠ بايت."); return;
+    if (file.size < 1 || file.size > MAX_TASK_FILE_BYTES) {
+      setNotice(TASK_FILE_SIZE_ERROR_AR); return;
     }
     setNotice("");
     const item: DraftFile = { localId: crypto.randomUUID(), kind, name: file.name,
@@ -88,8 +89,8 @@ export function UploadField({ files, onChange, disabled, totalFiles, itemName,
     <legend className="upload-field__legend">{title}</legend>
     <h3 className="upload-field__title" aria-hidden="true">{title}</h3>
     <p>{itemName
-      ? "ملفات هذا البند اختيارية؛ يجب أن تحتوي المهمة على ملف تصميم واحد على الأقل، وبحد أقصى عشرة ملفات للمهمة وحجم ١٠٠٬٠٠٠٬٠٠٠ بايت لكل ملف."
-      : "ملف تصميم واحد على الأقل، حتى عشرة ملفات، وحد كل ملف ١٠٠٬٠٠٠٬٠٠٠ بايت."}</p>
+      ? "ملفات هذا البند اختيارية؛ يجب أن تحتوي المهمة على ملف تصميم واحد على الأقل، وبحد أقصى عشرة ملفات للمهمة و٢٠ ميجابايت لكل ملف."
+      : "ملف تصميم واحد على الأقل، حتى عشرة ملفات، وحد كل ملف ٢٠ ميجابايت."}</p>
     {capacity === null && <p role="status">جارٍ التحقق من سعة التخزين…</p>}
     {capacity?.messageAr && <p role="status">{capacity.messageAr}</p>}
     {allowNewFiles && <label>تصنيف الملف الجديد <select value={kind}

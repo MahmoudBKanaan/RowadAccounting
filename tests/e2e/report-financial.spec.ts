@@ -97,9 +97,111 @@ test("financial reports show event actors separately from the order creator over
         + "&status=REFUNDED&itemId=00000000-0000-4000-8700-000000000001");
       await expect(manager.getByRole("heading", { name: "المبيعات حسب الموظف" })).toBeVisible();
       await expect(manager.locator("tbody tr")).toHaveCount(1);
+      await manager.getByRole("button", { name: "عرض عوامل التصفية" }).click();
       await expect(manager.getByText("منشئ الطلب", { exact: true })).toBeVisible();
     } finally {
       await Promise.all([employeeContext.close(), cashierContext.close(), managerContext.close()]);
       await service.close();
     }
   });
+
+test("partial payment amounts appear in the manager report pages", async ({ browser }) => {
+  test.setTimeout(120_000);
+  test.skip(!process.env.ROWAD_REAL_AUTH_ORIGIN || !process.env.ROWAD_REAL_AUTH_PFX,
+    "Requires the marked disposable PostgreSQL/HTTPS service");
+  const service = await startRealServiceOrigin();
+  const employeeContext = await browser.newContext({ ignoreHTTPSErrors: true });
+  const cashierContext = await browser.newContext({ ignoreHTTPSErrors: true });
+  const managerContext = await browser.newContext({ ignoreHTTPSErrors: true });
+  try {
+    const employee = await login(employeeContext, service.origin, "e2e_employee");
+    const cashier = await login(cashierContext, service.origin, "e2e_cashier");
+    const manager = await login(managerContext, service.origin, "e2e_manager");
+    const creatorId = await employee.evaluate(async () =>
+      (await (await fetch("/api/v1/auth/me", { credentials: "same-origin" })).json()).id as string);
+    const vatBefore = await manager.evaluate(async () =>
+      (await (await fetch("/api/v1/reports/internal-vat?dateBasis=event",
+        { credentials: "same-origin" })).json()).totals.paidGross as string);
+    const positionBefore = await manager.evaluate(async (id) =>
+      (await (await fetch(`/api/v1/reports/current-financial-position?creatorId=${id}`,
+        { credentials: "same-origin" })).json()).totals,
+    creatorId);
+    const salesBefore = await manager.evaluate(async (id) =>
+      (await (await fetch(`/api/v1/reports/sales-by-employee?creatorId=${id}`,
+        { credentials: "same-origin" })).json()).totals,
+    creatorId);
+    const created = await employee.evaluate(async (token) => {
+      const response = await fetch("/api/v1/orders", { method: "POST",
+        credentials: "same-origin", headers: { "Content-Type": "application/json",
+          "X-CSRF-TOKEN": token, "Idempotency-Key": crypto.randomUUID() },
+        body: JSON.stringify({ customerName: "عميل تقرير الدفعات الجزئية",
+          customerPhone: "0512345678", pricingMode: "CATALOG", discountPercent: 0,
+          items: [{ catalogItemId: "00000000-0000-4000-8700-000000000001",
+            catalogVersion: 0, quantity: "1.000" }] }) });
+      return { status: response.status, body: await response.json() };
+    }, await csrf(employee));
+    expect(created.status).toBe(201);
+    const paymentStatus = await cashier.evaluate(async ({ id, token }) => {
+      const response = await fetch(`/api/v1/orders/${id}/payment`, { method: "POST",
+        credentials: "same-origin", headers: { "Content-Type": "application/json",
+          "X-CSRF-TOKEN": token, "Idempotency-Key": crypto.randomUUID() },
+        body: JSON.stringify({ amount: "30.00" }) });
+      return response.status;
+    }, { id: created.body.id, token: await csrf(cashier) });
+    expect(paymentStatus).toBe(200);
+
+    const registerUrl = `${service.origin}/reports/order-register?status=PARTIALLY_PAID`
+      + `&number=${created.body.number}`;
+    await manager.goto(registerUrl);
+    await expect(manager.getByRole("heading", { name: "سجل الطلبات" })).toBeVisible();
+    await expect(manager.getByRole("columnheader", { name: "السداد المسجل" })).toBeVisible();
+    await expect(manager.getByRole("columnheader", { name: "المتبقي" })).toBeVisible();
+    await expect(manager.locator("tbody tr")).toHaveCount(1);
+    const register = await manager.evaluate(async (number) =>
+      (await (await fetch(`/api/v1/reports/order-register?number=${number}`,
+        { credentials: "same-origin" })).json()), created.body.number);
+    expect(register.totals).toMatchObject({ paidTotal: "30.00", remainingBalance: "85.00" });
+
+    await manager.goto(`${service.origin}/reports/current-financial-position?creatorId=${creatorId}`);
+    await expect(manager.getByRole("columnheader", { name: "المدفوع حالياً" })).toBeVisible();
+    await expect(manager.getByRole("columnheader", { name: "المتبقي المعلق" })).toBeVisible();
+    const position = await manager.evaluate(async (id) =>
+      (await (await fetch(`/api/v1/reports/current-financial-position?creatorId=${id}`,
+        { credentials: "same-origin" })).json()), creatorId);
+    expect(Number(position.totals.currentlyPaid) - Number(positionBefore.currentlyPaid))
+      .toBeCloseTo(30, 2);
+    expect(Number(position.totals.pendingBalance) - Number(positionBefore.pendingBalance))
+      .toBeCloseTo(85, 2);
+
+    await manager.goto(`${service.origin}/reports/payment-refund-activity?orderId=${created.body.id}`);
+    await expect(manager.getByRole("heading", { name: "حركة السداد والاسترداد" }))
+      .toBeVisible();
+    await expect(manager.locator("tbody tr")).toHaveCount(1);
+    const activity = await manager.evaluate(async (id) =>
+      (await (await fetch(`/api/v1/reports/payment-refund-activity?orderId=${id}`,
+        { credentials: "same-origin" })).json()), created.body.id);
+    expect(activity.totals.grossCollections).toBe("30.00");
+    expect(activity.totalElements).toBe(1);
+
+    await manager.goto(`${service.origin}/reports/sales-by-employee?creatorId=${creatorId}`);
+    await expect(manager.getByRole("heading", { name: "المبيعات حسب الموظف" })).toBeVisible();
+    const sales = await manager.evaluate(async (id) =>
+      (await (await fetch(`/api/v1/reports/sales-by-employee?creatorId=${id}`,
+        { credentials: "same-origin" })).json()).totals,
+    creatorId);
+    expect(Number(sales.paidValue) - Number(salesBefore.paidValue)).toBeCloseTo(30, 2);
+    expect(Number(sales.pendingValue) - Number(salesBefore.pendingValue)).toBeCloseTo(85, 2);
+
+    await manager.goto(`${service.origin}/reports/internal-vat?dateBasis=event`);
+    await expect(manager.getByRole("heading", { name: "ملخص ضريبة القيمة المضافة الداخلي" }))
+      .toBeVisible();
+    await expect(manager.getByText("تخصيص السداد المسجل")).toBeVisible();
+    const vatAfter = await manager.evaluate(async () =>
+      (await (await fetch("/api/v1/reports/internal-vat?dateBasis=event",
+        { credentials: "same-origin" })).json()).totals.paidGross as string);
+    expect(Number(vatAfter) - Number(vatBefore)).toBeCloseTo(30, 2);
+  } finally {
+    await Promise.all([employeeContext.close(), cashierContext.close(), managerContext.close()]);
+    await service.close();
+  }
+});

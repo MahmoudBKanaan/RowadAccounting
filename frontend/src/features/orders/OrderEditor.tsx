@@ -139,9 +139,12 @@ function fromSaved(detail: OrderDetail): Draft {
       itemCount: String(line.itemCount === 1 && !line.lengthCm
         && !line.widthCm && Number.isInteger(Number(line.quantity))
         ? Math.max(1, Number(line.quantity)) : line.itemCount),
-      lengthCm: line.lengthCm ?? (line.unit === "المتر الطولي"
-        || line.unit === "المتر المربع" ? (Number(line.quantity) * 100).toFixed(3) : ""),
-      widthCm: line.widthCm ?? (line.unit === "المتر المربع" ? "100.000" : ""),
+      // Saved BigDecimal dimensions arrive as JSON numbers; form validation expects text.
+      lengthCm: line.lengthCm == null ? (line.unit === "المتر الطولي"
+        || line.unit === "المتر المربع" ? (Number(line.quantity) * 100).toFixed(3) : "")
+        : String(line.lengthCm),
+      widthCm: line.widthCm == null ? (line.unit === "المتر المربع" ? "100.000" : "")
+        : String(line.widthCm),
       selectedOptionIds: line.selectedOptionIds ? line.selectedOptionIds.split(",") : [],
       linePricing: line.manualPriceUsed || detail.pricingMode === "MANUAL" ? "MANUAL"
         : line.lineDiscountPercent === 5 ? "DISCOUNT_5"

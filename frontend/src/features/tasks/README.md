@@ -2,7 +2,8 @@
 
 Task draft creation and eligible Created-task editing use the real staging,
 task-save and protected file APIs. `TaskEditor` keeps STAGED uploads distinct
-from saved attachments. New tasks link selected saved order lines; application
+from saved attachments. New tasks link selected saved order lines only when their
+order is partially or fully paid; unpaid and refunded orders are excluded. Application
 options and files are saved against each line, with at least one design file and
 at most ten files across the task. Older task-wide options and files remain
 readable and editable while the task is Created.

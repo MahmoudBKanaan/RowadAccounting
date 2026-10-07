@@ -114,7 +114,11 @@ class FinancialEventQueryIntegrationTests {
                 item, PRINTING);
     }
 
-    @AfterEach void clearActor() { SecurityContextHolder.clearContext(); }
+    @AfterEach void clearActor() {
+        SecurityContextHolder.clearContext();
+        if (manager != null) jdbc.update("DELETE FROM user_role WHERE user_id=? AND role_id="
+                + "'00000000-0000-4000-8100-000000000003'", manager);
+    }
 
     @Test void septemberPaymentAndOctoberRefundUseTheirOwnEventDates() {
         clock.set("2026-09-30T20:59:59Z"); // 23:59:59 Riyadh
@@ -269,8 +273,7 @@ class FinancialEventQueryIntegrationTests {
                 new QuantityAmount(new BigDecimal("1.000")), null, null))), key()).resourceId();
         // This fixture sets business dates deliberately; the production create
         // command uses the database clock rather than this test payment clock.
-        jdbc.update("UPDATE sales_order SET created_at=?,updated_at=? WHERE id=?",
-                java.sql.Timestamp.from(clock.instant()),
+        jdbc.update("UPDATE sales_order SET created_at=? WHERE id=?",
                 java.sql.Timestamp.from(clock.instant()), orderId);
         return orderId;
     }

@@ -25,11 +25,17 @@ async function createTask(page: Page, origin: string, title: string, withMockup:
   await page.getByLabel("تطبيق على فوركس").check();
   const picker = page.getByLabel("اختيار ملف واحد");
   await expect(picker).toBeEnabled();
+  const designUpload = page.waitForResponse((response) =>
+    response.url().endsWith("/api/v1/uploads") && response.request().method() === "POST");
   await picker.setInputFiles({ name: "design.pdf", mimeType: "application/pdf", buffer: PDF });
+  expect((await designUpload).status()).toBe(201);
   await expect(page.getByText("رُفع مؤقتاً فقط.", { exact: false })).toHaveCount(1);
   if (withMockup) {
     await page.getByLabel("تصنيف الملف الجديد").selectOption("MOCKUP");
+    const mockupUpload = page.waitForResponse((response) =>
+      response.url().endsWith("/api/v1/uploads") && response.request().method() === "POST");
     await picker.setInputFiles({ name: "mockup.pdf", mimeType: "application/pdf", buffer: PDF });
+    expect((await mockupUpload).status()).toBe(201);
     await expect(page.getByText("رُفع مؤقتاً فقط.", { exact: false })).toHaveCount(2);
   }
   await expect(page.getByRole("button", { name: "حفظ المهمة وربط الملفات" })).toBeEnabled();
@@ -71,7 +77,7 @@ test("employee creates tasks and a separate technician completes and fails throu
       const style = getComputedStyle(link);
       return { radius: style.borderTopLeftRadius, shadow: style.boxShadow };
     });
-    expect(createStyle.radius).toBe("20px");
+    expect(createStyle.radius).toBe("24px");
     expect(createStyle.shadow).toContain("7px 18px");
     await expect(employee.getByRole("button", { name: "إظهار فلاتر المهام" }))
       .toBeVisible();

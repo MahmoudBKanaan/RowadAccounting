@@ -43,7 +43,8 @@ async function createTask(page: Page, title: string, beforeCreate?: () => void) 
   const created = await command(page, "/api/v1/tasks", "POST", {
     title, description: null, conditions: null, applicationOptions: [],
     orderId: order.id, orderLineIds: [order.lines[0].id], deliveryHours: 24,
-    attachments: [{ uploadId: uploaded.body.uploadId, kind: "DESIGN", position: 1 }],
+    attachments: [{ uploadId: uploaded.body.uploadId, orderLineId: order.lines[0].id,
+      kind: "DESIGN", position: 1 }],
   });
   expect(created.status, JSON.stringify(created.body)).toBe(201);
   return created.body.id as string;
@@ -250,7 +251,7 @@ test("backend loss during payment shows uncertainty and same-key retry resolves 
     expect(created.status).toBe(201);
     const order = created.body.id as string;
     await cashier.goto(`${service.origin}/orders/${order}`);
-    await cashier.getByRole("button", { name: "تأكيد السداد", exact: true }).click();
+    await cashier.getByRole("button", { name: "تسجيل الدفعة", exact: true }).click();
     const keys: string[] = [];
     await cashier.route(`**/api/v1/orders/${order}/payment`, async (route) => {
       keys.push(route.request().headers()["idempotency-key"]);
@@ -258,21 +259,21 @@ test("backend loss during payment shows uncertainty and same-key retry resolves 
       await route.abort("failed");
       await cashier.unroute(`**/api/v1/orders/${order}/payment`);
     });
-    await cashier.getByRole("dialog", { name: "تأكيد السداد" })
-      .getByRole("button", { name: "نعم، أكد السداد" }).click();
+    await cashier.getByRole("dialog", { name: "تسجيل الدفعة" })
+      .getByRole("button", { name: "نعم، سجل الدفعة" }).click();
     await expect(cashier.getByRole("button", {
-      name: "التحقق من نتيجة السداد بالمفتاح نفسه" })).toBeVisible();
-    await expect(cashier.getByText("تم تسجيل تأكيد السداد في النظام.")).toHaveCount(0);
+      name: "التحقق من نتيجة الدفعة بالمفتاح نفسه" })).toBeVisible();
+    await expect(cashier.getByText("تم تسجيل الدفعة في النظام.")).toHaveCount(0);
     service.resumeBackendApi();
-    await cashier.getByRole("button", { name: "تحديث" }).click();
-    await expect(cashier.locator(".order-detail__facts .status-badge"))
-      .toContainText("بانتظار السداد");
+    const beforeRetry = await command(cashier, `/api/v1/orders/${order}`, "GET");
+    expect(beforeRetry.status).toBe(200);
+    expect(beforeRetry.body.status).toBe("PENDING_PAYMENT");
     cashier.on("request", (request) => {
       if (request.url().endsWith(`/api/v1/orders/${order}/payment`))
         keys.push(request.headers()["idempotency-key"]);
     });
     await cashier.getByRole("button", {
-      name: "التحقق من نتيجة السداد بالمفتاح نفسه" }).click();
+      name: "التحقق من نتيجة الدفعة بالمفتاح نفسه" }).click();
     await expect(cashier.locator(".order-detail__facts .status-badge")).toContainText("مدفوع");
     expect(keys).toHaveLength(2);
     expect(keys[1]).toBe(keys[0]);

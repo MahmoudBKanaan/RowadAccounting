@@ -22,6 +22,7 @@ export const ar = {
     roles: "الأدوار والصلاحيات",
     companySettings: "إعدادات الشركة",
     systemStatus: "حالة النظام",
+    audit: "سجل الإجراءات",
     account: "حسابي",
   },
   orderStatus: {

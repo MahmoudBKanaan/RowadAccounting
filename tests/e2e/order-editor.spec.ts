@@ -121,6 +121,8 @@ test("Arabic editor creates and edits a real two-line order with saved totals", 
     expect(updated.lines).toHaveLength(2);
     await expect(page.locator("#order-detail-title")).toContainText(updated.number);
     await page.goto(`${service.origin}/orders/new`);
+    await page.getByLabel("اسم العميل").fill("عميل سعر يدوي");
+    await page.getByLabel("جوال العميل").fill("0512345678");
     await selectOrderItem(page, page.locator(".order-lines__item").first(), "صنف معاينة اختبار");
     await page.getByLabel("تسعير البند 1").selectOption("MANUAL");
     await page.getByLabel(/السعر اليدوي الشامل/).fill("80.00");
@@ -134,8 +136,8 @@ test("Arabic editor creates and edits a real two-line order with saved totals", 
     expect(manual.netAmount).toBe("69.57");
     expect(manual.vatAmount).toBe("10.43");
     expect(manual.discountPercent).toBe(0);
-    expect(manual.customerName).toBeNull();
-    expect(manual.customerPhone).toBeNull();
+    expect(manual.customerName).toBe("عميل سعر يدوي");
+    expect(manual.customerPhone).toBe("0512345678");
     expect(manual.lines[0].appliedUnitGross).toBe("80.00");
     expect(manual.lines[0].catalogUnitGross).toBe("115.00");
   } finally {

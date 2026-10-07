@@ -45,6 +45,8 @@ class DashboardMetricsIntegrationTests {
     }
     @AfterAll static void cleanup() throws Exception { if (scope != null) scope.close(); }
     @AfterEach void clearActor() {
+        if (manager != null) jdbc.update("DELETE FROM user_role WHERE user_id=? AND role_id="
+                + "'00000000-0000-4000-8100-000000000003'", manager);
         jdbc.update("INSERT INTO role_permission(id,role_id,permission_key) "
                 + "SELECT ?,r.id,'orders.read.own' FROM app_role r WHERE r.code='EMPLOYEE' "
                 + "AND NOT EXISTS (SELECT 1 FROM role_permission p WHERE p.role_id=r.id "

@@ -126,8 +126,8 @@ test("manager adds a catalog item and employee can select it for a new order", a
     await line.getByRole("option", { name: "الطباعة", exact: true }).click();
     await line.getByRole("button", { name: /المنتج أو الخدمة/ }).click();
     await line.getByRole("option", { name, exact: true }).click();
-    await expect(employeePage.getByText("سعر الكتالوج الشامل للضريبة:", { exact: false }))
-      .toContainText("17.25");
+    await expect(employeePage.getByRole("region", { name: "ملخص السعر المعتمد من الخادم" })
+      .locator("li").filter({ hasText: name })).toContainText("17.25");
     const order = await employeePage.evaluate(async ({ id, version }) => {
       const { token } = await (await fetch("/api/v1/auth/csrf",
         { credentials: "same-origin" })).json();

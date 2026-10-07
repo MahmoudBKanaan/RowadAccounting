@@ -43,6 +43,11 @@ public final class AdministrationSafetyService {
 
     public void checkRoleAssignment(UUID targetId, Set<UUID> before, Set<UUID> requested,
             UUID managerRole, boolean active) {
+        if (!before.contains(managerRole) && requested.contains(managerRole)
+                && managerHolderCount(managerRole) > 0) {
+            throw BusinessRuleException.conflict("SYSTEM_MANAGER_SINGLE_ACCOUNT",
+                    "دور مدير النظام مخصص لحساب واحد فقط.");
+        }
         if (active && before.contains(managerRole) && !requested.contains(managerRole)
                 && activeManagerCount(managerRole) <= 1) {
             throw lastManager();
@@ -50,6 +55,13 @@ public final class AdministrationSafetyService {
         if (!inProgressTaskNumbers(targetId).isEmpty()
                 && !canExecuteTasks(grantsForRoles(requested))) {
             throw assignedTasks(targetId);
+        }
+    }
+
+    public void checkNewUserRoles(Set<UUID> requested, UUID managerRole) {
+        if (requested.contains(managerRole) && managerHolderCount(managerRole) > 0) {
+            throw BusinessRuleException.conflict("SYSTEM_MANAGER_SINGLE_ACCOUNT",
+                    "دور مدير النظام مخصص لحساب واحد فقط.");
         }
     }
 
@@ -107,6 +119,12 @@ public final class AdministrationSafetyService {
         Long count = jdbc.queryForObject("SELECT count(*) FROM app_user u JOIN user_role ur "
                 + "ON ur.user_id = u.id WHERE u.active = true AND ur.role_id = ?", Long.class,
                 managerRole);
+        return count == null ? 0 : count;
+    }
+
+    private long managerHolderCount(UUID managerRole) {
+        Long count = jdbc.queryForObject("SELECT count(*) FROM user_role WHERE role_id = ?",
+                Long.class, managerRole);
         return count == null ? 0 : count;
     }
 

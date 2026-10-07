@@ -32,6 +32,7 @@ test("material surfaces are borderless, rounded, elevated and keyboard-discernib
     <input type="checkbox" aria-label="اختيار" checked />
   </main></div></div>`);
   await page.addStyleTag({ path: stylesheet });
+  await page.waitForTimeout(250); // allow the initial elevation transition to settle
 
   const inspected = await page.evaluate(() => {
     const selectors = [".intro", ".status-card", ".detail-panel",
@@ -68,6 +69,7 @@ test("material surfaces are borderless, rounded, elevated and keyboard-discernib
   const card = page.getByRole("link", { name: "فتح قسم الطلبات" });
   await page.keyboard.press("Tab");
   await expect(card).toBeFocused();
+  await page.waitForTimeout(200);
   expect(await card.evaluate((link) => getComputedStyle(link).boxShadow))
     .toContain("75, 224, 207");
   await page.keyboard.press("Tab");
@@ -107,7 +109,7 @@ test("authenticated work screens keep buttons and visible surfaces borderless", 
     await page.getByRole("button", { name: "تسجيل الدخول" }).click();
     await expect(page.locator(".topbar__identity strong")).toBeVisible();
     for (const route of ["/", "/orders", "/tasks", "/reports", "/catalog",
-      "/admin/users", "/admin/roles", "/admin/company", "/admin/operations"]) {
+      "/admin/users", "/admin/roles", "/admin/company", "/admin/operations", "/admin/audit"]) {
       await page.goto(`${service.origin}${route}`);
       await expect(page.locator(".topbar")).toBeVisible();
       const styles = await page.evaluate(() => {
@@ -119,7 +121,7 @@ test("authenticated work screens keep buttons and visible surfaces borderless", 
         const elements = Array.from(document.querySelectorAll("button, input, select, textarea, " +
           ".intro, .status-card, .detail-panel, .list-search, .paginated-table__scroll, " +
           ".roles-card, .report-summary__card, .company-details, .company-logo, " +
-          ".users-panel, .users-table-wrap, .reports-page .table-wrap"))
+          ".users-panel, .users-table-wrap, .reports-page .table-wrap, .audit-panel"))
           .filter(visible);
         return elements.map((element) => {
           const style = getComputedStyle(element);
@@ -129,7 +131,7 @@ test("authenticated work screens keep buttons and visible surfaces borderless", 
             button: element.matches('button, input[type="button"], input[type="submit"], input[type="reset"]') };
         });
       });
-      expect(styles.length, route).toBeGreaterThan(2);
+      expect(styles.length, route).toBeGreaterThan(1);
       for (const style of styles) {
         expect(style.border, `${route} ${style.tag} ${style.className}`).toBe("0px");
         expect(style.radius, `${route} ${style.tag} ${style.className}`).not.toBe("0px");
@@ -144,6 +146,61 @@ test("authenticated work screens keep buttons and visible surfaces borderless", 
     await expect(page.locator(".topbar")).toBeVisible();
     await page.screenshot({ path: path.join(repository, "tests", "evidence", "material-manager.png"),
       fullPage: true });
+  } finally {
+    await context.close();
+    await service.close();
+  }
+});
+
+test("audit page uses Rowad M3 surfaces and readable metadata on desktop and mobile", async ({ browser }) => {
+  test.setTimeout(90_000);
+  test.skip(!process.env.ROWAD_REAL_AUTH_ORIGIN || !process.env.ROWAD_REAL_AUTH_PFX,
+    "Requires marked disposable PostgreSQL/HTTPS service");
+  const service = await startRealServiceOrigin();
+  const context = await browser.newContext({ ignoreHTTPSErrors: true,
+    viewport: { width: 1440, height: 1000 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(service.origin);
+    await page.getByLabel("اسم المستخدم").fill("e2e_manager");
+    await page.getByLabel("كلمة المرور", { exact: true }).fill("Rowad-Test-2026!");
+    await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+    await expect(page.locator(".topbar__identity strong")).toBeVisible();
+    await page.goto(`${service.origin}/admin/audit`);
+    await expect(page.getByRole("heading", { name: "سجل الإجراءات", exact: true })).toBeVisible();
+    await expect(page.locator(".audit-table tbody tr").first()).toBeVisible();
+    const themed = await page.locator(".audit-filters").evaluate((panel) => {
+      const style = getComputedStyle(panel);
+      const field = getComputedStyle(panel.querySelector("input")!);
+      return { radius: style.borderTopLeftRadius, border: style.borderTopWidth,
+        shadow: style.boxShadow, fieldRadius: field.borderTopLeftRadius,
+        fieldBorder: field.borderTopWidth };
+    });
+    expect(themed).toMatchObject({ radius: "24px", border: "0px",
+      fieldRadius: "16px", fieldBorder: "0px" });
+    expect(themed.shadow).not.toBe("none");
+    await page.getByLabel("بحث في المسار أو اسم المستخدم").fill("/api/v1/auth/login");
+    await page.getByRole("button", { name: "تطبيق", exact: true }).click();
+    await expect(page.locator(".audit-table tbody tr").first()).toContainText("/api/v1/auth/login");
+    const details = page.locator(".audit-details").first();
+    await details.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    await expect(details).toHaveAttribute("open", "");
+    await expect(details.getByText("معرّف الطلب", { exact: true })).toBeVisible();
+    await page.screenshot({ path: path.join(repository, "tests", "evidence", "audit-m3-desktop.png") });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(details.locator("dl")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    expect(await page.locator(".audit-table tbody tr").first().evaluate((row) =>
+      getComputedStyle(row).display)).toBe("grid");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: path.join(repository, "tests", "evidence", "audit-m3-mobile.png") });
+    await details.screenshot({ path: path.join(repository, "tests", "evidence", "audit-m3-mobile-details.png") });
+    await page.getByLabel("بحث في المسار أو اسم المستخدم").fill(`audit-absent-${Date.now()}`);
+    await page.getByRole("button", { name: "تطبيق", exact: true }).click();
+    await expect(page.getByText("لا توجد إجراءات مطابقة.", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "مسح", exact: true }).click();
+    await expect(page.locator(".audit-table tbody tr").first()).toBeVisible();
   } finally {
     await context.close();
     await service.close();

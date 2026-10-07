@@ -7,6 +7,7 @@ import { SearchFilter } from "../../shared/filters/SearchFilter";
 import { useListUrlFilters } from "../../shared/filters/useListUrlFilters";
 import { formatRiyadhDateTime } from "../../shared/format/dates";
 import { LtrValue } from "../../shared/format/identifiers";
+import { TaskSoundStatus } from "../../shared/notifications/SoundActivation";
 import { PaginatedTable, type TableColumn } from "../../shared/tables/PaginatedTable";
 import { pageCount } from "../../shared/tables/page";
 import { listTasks, type TaskStatus, type TaskSummary } from "./taskApi";
@@ -93,6 +94,8 @@ export function TaskQueue() {
         {activeFilterCount > 0 && <span className="task-queue__filter-count">{activeFilterCount}</span>}
       </button>
     </div></div>
+    {me && (me.permissions.includes("tasks.read.own") || me.permissions.includes("tasks.read.all"))
+      && <TaskSoundStatus />}
     <section className="task-queue__filter-card" id="task-queue-filter-card"
       aria-label="فلاتر المهام" hidden={!filtersOpen}>
       <div className="task-queue__filter-heading"><div>

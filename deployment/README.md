@@ -137,6 +137,27 @@ and Compose output is saved in `last-startup-output.txt` in the same directory.
 Browser trust of the self-signed dev
 certificate is a separate, explicit user action.
 
+The launcher also starts a local development backup worker. The manager's
+Backup button saves a consistent `rowad-dev` database dump and finalized upload
+archive under `C:\RowadBuildCache\disposable\rowad-dev-backup\snapshots`, then
+restores the database into a temporary network-isolated container before
+publishing success. The Restore Verification button verifies the latest
+published snapshot in isolation. The development-only Live Restore button
+requires the sole System Manager account and a typed confirmation. It stops
+the web entry point and app, saves a protected pre-restore copy, verifies and
+stages the published snapshot, replaces the database and finalized upload set,
+and reopens the web entry point only after the restored app is healthy. On
+failure it attempts to recover the prior database and files; if recovery is
+not confirmed, the web entry point stays closed. The pre-restore database and
+files remain under the disposable backup root. The selected development
+System Manager login is `admin@test.com`; restoring an older snapshot removes
+the protected role from other accounts and revokes restored sessions. These are
+unencrypted, local **test-data** copies, not scheduled production backups or a
+production recovery point. The worker heartbeat and error log are in the same
+disposable directory. Run the launcher after a host reboot to restart the
+worker. The standalone manual Compose commands below require the launcher to
+initialize its backup directories, token and worker first.
+
 When starting it from a PowerShell prompt with the full path, use the call
 operator and quote the path because `Accounting App` contains a space:
 

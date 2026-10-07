@@ -80,7 +80,8 @@ public final class UserAdminService {
         Set<UUID> roleIds = roles(input.roleIds());
         return transactions.execute(status -> {
             mutations.admit();
-            safety.lockAndAuthorize("users.manage", "roles.manage");
+            UUID managerRole = safety.lockAndAuthorize("users.manage", "roles.manage");
+            safety.checkNewUserRoles(roleIds, managerRole);
             if (usernameExists(normalized, null)) throw usernameTaken();
             UUID id = UUID.randomUUID();
             String placeholderHash = passwords.hash(("Aa1" + UUID.randomUUID()).toCharArray());

@@ -14,7 +14,7 @@ test("production HTML and CSS reference only bundled assets", () => {
   for (const [, reference] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
     assert.doesNotMatch(reference, /^https?:\/\//i);
     if (reference.startsWith("/")) {
-      assert.ok(existsSync(join(dist, reference.slice(1))), reference);
+      assert.ok(existsSync(join(dist, reference.split(/[?#]/, 1)[0].slice(1))), reference);
     }
   }
 
@@ -24,7 +24,7 @@ test("production HTML and CSS reference only bundled assets", () => {
     for (const [, reference] of css.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
       assert.doesNotMatch(reference, /^https?:\/\//i);
       if (reference.startsWith("/")) {
-        assert.ok(existsSync(join(dist, reference.slice(1))), reference);
+        assert.ok(existsSync(join(dist, reference.split(/[?#]/, 1)[0].slice(1))), reference);
       }
     }
   }
@@ -51,7 +51,7 @@ test("all notification sounds are playable local PCM WAV assets", () => {
     assert.equal(wave.toString("ascii", 36, 40), "data", name);
     assert.equal(wave.readUInt32LE(40), wave.length - 44, name);
     const duration = wave.readUInt32LE(40) / wave.readUInt32LE(28);
-    assert.equal(duration, 10, `${name} must play for exactly ten seconds`);
+    assert.equal(duration, 6, `${name} must play for exactly six seconds`);
     assert.ok(wave.length > 10_000, name);
     assert.ok(wave.subarray(44).some((sample) => sample !== 0), `Silent ${name}`);
   }

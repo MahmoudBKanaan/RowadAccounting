@@ -1,7 +1,7 @@
 import { copyFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-// Install the user-supplied ten-second alarm under each stable notification URL.
+// Install the user-supplied six-second alarm under each stable notification URL.
 // Re-render the checked-in master with tests/e2e/render-default-alarm.mjs.
 const source = fileURLToPath(new URL("../assets/sounds/source/default-alarm-master.wav", import.meta.url));
 const output = fileURLToPath(new URL("../public/assets/sounds/", import.meta.url));

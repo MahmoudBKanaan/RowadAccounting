@@ -14,6 +14,7 @@ import { PaymentTrackingPage } from "../features/orders/PaymentTrackingPage";
 import { OrderReviewsPage } from "../features/orders/OrderReviewsPage";
 import { CompanyPage } from "../features/company/CompanyPage";
 import { OperationsPage } from "../features/operations/OperationsPage";
+import { AuditPage } from "../features/audit/AuditPage";
 import { ReportDetailPage, ReportsPage } from "../features/reports/ReportPages";
 import { ar } from "../shared/i18n/ar";
 import { TaskDetailPage } from "../features/tasks/TaskDetailPage";
@@ -92,6 +93,9 @@ export function App() {
       </RequireSession>} />
       <Route path="admin/operations" element={<RequireSession grant="operations.read" protectedManager>
         <OperationsPage />
+      </RequireSession>} />
+      <Route path="admin/audit" element={<RequireSession grant="audit.read" protectedManager>
+        <AuditPage />
       </RequireSession>} />
 
       <Route path="admin/users" element={<RequireSession grant="users.manage" protectedManager>

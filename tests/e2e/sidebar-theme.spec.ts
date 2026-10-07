@@ -44,7 +44,7 @@ test("sidebar starts collapsed, expands by keyboard and stays usable on mobile",
     await expect(userCard).toHaveCSS("border-top-left-radius", "999px");
     await expect(userCard).toHaveCSS("width", "156px");
     expect(await userCard.evaluate((card) => getComputedStyle(card).boxShadow))
-      .toContain("3px 8px");
+      .toContain("7px 18px");
 
     const sidebar = page.getByRole("complementary", { name: "التنقل الرئيسي" });
     const toggle = page.getByRole("button", { name: "توسيع القائمة الجانبية" });

@@ -47,7 +47,11 @@ class TaskOrderLinkIntegrationTests {
         scope.bind(registry);
     }
     @AfterAll static void cleanup() throws Exception { if (scope != null) scope.close(); }
-    @AfterEach void clearActor() { TaskAcceptanceScope.clearActor(); }
+    @AfterEach void clearActor() {
+        TaskAcceptanceScope.clearActor();
+        if (manager != null) jdbc.update("DELETE FROM user_role WHERE user_id=? AND role_id="
+                + "'00000000-0000-4000-8100-000000000003'", manager);
+    }
 
     @Autowired private JdbcTemplate jdbc;
     @Autowired private OrderService orders;

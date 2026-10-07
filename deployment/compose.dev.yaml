@@ -41,10 +41,16 @@ services:
       ROWAD_DB_RUNTIME_PASSWORD: ${ROWAD_DEV_RUNTIME_PASSWORD:?Set a disposable dev runtime password}
       ROWAD_MAINTENANCE_CONTROL_TOKEN: ${ROWAD_DEV_MAINTENANCE_CONTROL_TOKEN:-}
       ROWAD_UPLOAD_ROOT: /var/lib/rowad/uploads
+      ROWAD_BACKUP_STATUS_MANIFEST: /var/lib/rowad/dev-backup-status/rowad-backup-status.properties
+      ROWAD_BACKUP_DISK_STATUS_MANIFEST: /var/lib/rowad/dev-backup-status/rowad-backup-disk.properties
+      ROWAD_BACKUP_COMMAND_STATUS_MANIFEST: /var/lib/rowad/dev-backup-status/rowad-backup-command.properties
+      ROWAD_BACKUP_COMMAND_ROOT: /var/lib/rowad/dev-backup-commands
     volumes:
       - ../backend/target/rowad-backend-0.0.1-SNAPSHOT.jar:/opt/rowad/rowad-backend.jar:ro
       - ./scripts/dev-app-health.sh:/opt/rowad/dev-app-health.sh:ro
       - uploads:/var/lib/rowad/uploads
+      - ${ROWAD_DEV_BACKUP_ROOT:?Set the disposable development backup root}/status:/var/lib/rowad/dev-backup-status:ro
+      - ${ROWAD_DEV_BACKUP_ROOT:?Set the disposable development backup root}/commands:/var/lib/rowad/dev-backup-commands
     networks:
       - private
     depends_on:

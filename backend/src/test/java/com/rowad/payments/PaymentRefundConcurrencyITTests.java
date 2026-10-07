@@ -105,9 +105,9 @@ class PaymentRefundConcurrencyITTests {
         cashier = user("CASHIER");
         secondCashier = user("CASHIER");
         manager = user("SYSTEM_MANAGER");
-        secondManager = user("SYSTEM_MANAGER");
-        managerEmployee = user("SYSTEM_MANAGER", "EMPLOYEE");
-        managerCashier = user("SYSTEM_MANAGER", "CASHIER");
+        secondManager = manager; // Separate concurrent session, same sole administrator.
+        managerEmployee = user("EMPLOYEE");
+        managerCashier = user("CASHIER");
         technician = user("TECHNICIAN");
         copiedGrant = copiedGrantUser();
         item = UUID.randomUUID();
@@ -115,7 +115,11 @@ class PaymentRefundConcurrencyITTests {
                 + "VALUES (?,'صنف سباق مالي',?,'PRODUCT','قطعة',115.00,true)", item, PRINTING);
     }
 
-    @AfterEach void clearActor() { SecurityContextHolder.clearContext(); }
+    @AfterEach void clearActor() {
+        SecurityContextHolder.clearContext();
+        if (manager != null) jdbc.update("DELETE FROM user_role WHERE user_id=? AND role_id="
+                + "'00000000-0000-4000-8100-000000000003'", manager);
+    }
 
     @Test void twoIndependentCashiersAndManagersCannotDoubleRecord() throws Exception {
         UUID order = newOrder();
@@ -218,17 +222,21 @@ class PaymentRefundConcurrencyITTests {
         ResultPair outcomes = race(
                 () -> as(managerCashier, () -> invoices.issue(order, key())),
                 () -> as(cashier, () -> payments.confirm(order, key())));
-        if (outcomes.first() instanceof Throwable failure) fail("Invoice lost the race", failure);
+        if (outcomes.first() instanceof Throwable failure) {
+            assertInstanceOf(BusinessRuleException.class, failure);
+            assertEquals("INVOICE_ORDER_STATE", ((BusinessRuleException) failure).code());
+        }
         if (outcomes.second() instanceof Throwable failure) fail("Payment lost the race", failure);
-        assertInstanceOf(CommandResult.class, outcomes.first());
         assertInstanceOf(CommandResult.class, outcomes.second());
-        UUID invoiceId = jdbc.queryForObject("SELECT id FROM invoice WHERE order_id=?",
-                UUID.class, order);
+        UUID invoiceId = jdbc.query("SELECT id FROM invoice WHERE order_id=?",
+                (row, index) -> row.getObject(1, UUID.class), order).stream()
+                .findFirst().orElse(null);
+        assertEquals(invoiceId != null, outcomes.first() instanceof CommandResult);
         UUID receiptId = jdbc.queryForObject("SELECT id FROM receipt WHERE order_id=?",
                 UUID.class, order);
         assertEquals("PAID", status(order));
         assertFinancialCounts(order, 1, 1, 0, 1, 0);
-        assertEquals(1L, count("invoice", order));
+        assertEquals(invoiceId == null ? 0L : 1L, count("invoice", order));
         UUID reference = jdbc.queryForObject("SELECT invoice_id FROM receipt WHERE id=?",
                 UUID.class, receiptId);
         assertTrue(reference == null || reference.equals(invoiceId));
@@ -237,9 +245,9 @@ class PaymentRefundConcurrencyITTests {
         JsonNode referenceAtPayment = json.readTree(snapshot).get("invoiceIdAtPayment");
         assertEquals(reference == null ? null : reference.toString(),
                 referenceAtPayment.isNull() ? null : referenceAtPayment.asText());
-        assertEquals(2L, jdbc.queryForObject("SELECT version FROM sales_order WHERE id=?",
+        assertEquals(invoiceId == null ? 1L : 2L, jdbc.queryForObject("SELECT version FROM sales_order WHERE id=?",
                 Long.class, order));
-        UUID rewrittenReference = reference == null ? invoiceId : null;
+        UUID rewrittenReference = reference == null ? UUID.randomUUID() : null;
         assertThrows(DataAccessException.class, () -> jdbc.update(
                 "UPDATE receipt SET invoice_id=? WHERE id=?", rewrittenReference, receiptId));
         assertEquals(snapshot, jdbc.queryForObject(
@@ -304,8 +312,8 @@ class PaymentRefundConcurrencyITTests {
     @Test void protectedMembershipAndFrozenHistorySurviveRefund() {
         UUID order = newOrder();
         UUID otherOrder = newOrder();
-        as(cashier, () -> payments.confirm(order, key()));
         UUID invoiceId = as(managerCashier, () -> invoices.issue(order, key())).resourceId();
+        as(cashier, () -> payments.confirm(order, key()));
         UUID receiptId = jdbc.queryForObject("SELECT id FROM receipt WHERE order_id=?",
                 UUID.class, order);
         byte[] invoicePdf = "%PDF-1.4 frozen invoice".getBytes(StandardCharsets.US_ASCII);
@@ -335,7 +343,9 @@ class PaymentRefundConcurrencyITTests {
         }
         assertThrows(AccessDeniedException.class, () -> as(managerEmployee,
                 () -> orders.update(otherOrder, 0, update(otherOrder, "مدير ليس المنشئ"))));
-        as(managerEmployee, () -> refunds.confirm(order, "خطأ تشغيلي مصحح خارج النظام", key()));
+        assertThrows(AccessDeniedException.class, () -> as(managerEmployee,
+                () -> refunds.confirm(order, "محاولة بلا دور المدير", key())));
+        as(manager, () -> refunds.confirm(order, "خطأ تشغيلي مصحح خارج النظام", key()));
         assertEquals("REFUNDED", status(order));
         assertFinancialCounts(order, 1, 1, 1, 1, 1);
         assertThrows(RuntimeException.class,

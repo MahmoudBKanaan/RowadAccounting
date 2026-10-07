@@ -28,7 +28,7 @@ async function createTask(page: Page, title: string): Promise<string> {
         "Idempotency-Key": crypto.randomUUID() },
       body: JSON.stringify({ title: name, description: null, conditions: null,
         applicationOptions: [], orderId, orderLineIds: [lineId], deliveryHours: 24,
-        attachments: [{ uploadId: staged.uploadId,
+        attachments: [{ uploadId: staged.uploadId, orderLineId: lineId,
           kind: "DESIGN", position: 1 }] }) });
     return { status: response.status, body: await response.json() };
   }, { name: title, orderId: order.id, lineId: order.lines[0].id });
@@ -48,8 +48,8 @@ async function executeTask(page: Page, taskId: string, action: "start" | "comple
   expect(result.status, JSON.stringify(result.body)).toBe(200);
 }
 
-test("activated task sound plays once; reconnect backlog is summarized without a burst", async ({ browser }) => {
-  test.setTimeout(150_000);
+test("default task sounds reach technician on creation and creator on completion", async ({ browser }) => {
+  test.setTimeout(240_000);
   test.skip(!process.env.ROWAD_REAL_AUTH_ORIGIN || !process.env.ROWAD_REAL_AUTH_PFX,
     "Requires marked disposable PostgreSQL/HTTPS service");
   const service = await startRealServiceOrigin();
@@ -59,7 +59,7 @@ test("activated task sound plays once; reconnect backlog is summarized without a
     const spyAudio = () => {
       const state = window as typeof window & { rowadSoundCalls?: string[] };
       state.rowadSoundCalls = [];
-      // Test-only playback spy; no unapproved sound file is packaged here.
+    // Observe playback routing without relying on the test PC's speakers.
       (window as any).Audio = class {
         src: string; preload = ""; currentTime = 0;
         constructor(src: string) { this.src = src; }
@@ -71,36 +71,41 @@ test("activated task sound plays once; reconnect backlog is summarized without a
     await technicianContext.addInitScript(spyAudio);
     const employee = await login(employeeContext, service.origin, "e2e_employee");
     const technician = await login(technicianContext, service.origin, "e2e_technician");
-    await expect(employee.getByRole("button", { name: "تفعيل التنبيهات الصوتية" }))
-      .toHaveCount(0);
     await employee.getByRole("link", { name: "حسابي" }).click();
     await technician.getByRole("link", { name: "حسابي" }).click();
-    await employee.getByRole("button", { name: "تفعيل التنبيهات الصوتية" }).click();
-    await technician.getByRole("button", { name: "تفعيل التنبيهات الصوتية" }).click();
+    await expect(employee.getByRole("button", { name: "إيقاف التنبيهات الصوتية" }))
+      .toHaveAttribute("aria-pressed", "true");
     await expect(technician.getByRole("button", { name: "إيقاف التنبيهات الصوتية" }))
       .toHaveAttribute("aria-pressed", "true");
-    expect(await technician.evaluate(() => (window as any).rowadSoundCalls.length)).toBe(1);
+    expect(await technician.evaluate(() => (window as any).rowadSoundCalls.length)).toBe(0);
 
     const completedTask = await createTask(employee, `تنبيه صوتي مباشر ${Date.now()}`);
-    await expect.poll(() => technician.evaluate(() => (window as any).rowadSoundCalls.length))
-      .toBe(2);
+    await expect.poll(() => technician.evaluate(() => (window as any).rowadSoundCalls.length),
+      { timeout: 30_000 })
+      .toBe(1);
+    expect(await employee.evaluate(() => (window as any).rowadSoundCalls.length)).toBe(0);
     await technician.waitForTimeout(1_000); // the duplicate technician-role hint must stay silent
-    expect(await technician.evaluate(() => (window as any).rowadSoundCalls.length)).toBe(2);
+    expect(await technician.evaluate(() => (window as any).rowadSoundCalls.length)).toBe(1);
 
     await executeTask(technician, completedTask, "start");
+    expect(await technician.evaluate(() => (window as any).rowadSoundCalls.length)).toBe(1);
     await executeTask(technician, completedTask, "complete");
-    await expect.poll(() => employee.evaluate(() => (window as any).rowadSoundCalls.length))
-      .toBe(2);
-    expect(await employee.evaluate(() => (window as any).rowadSoundCalls[1]
+    await expect.poll(() => employee.evaluate(() => (window as any).rowadSoundCalls.length),
+      { timeout: 30_000 })
+      .toBe(1);
+    expect(await technician.evaluate(() => (window as any).rowadSoundCalls.length)).toBe(1);
+    expect(await employee.evaluate(() => (window as any).rowadSoundCalls[0]
       .includes("task-completed.wav?v="))).toBe(true);
     const failedTask = await createTask(employee, `تنبيه فشل مباشر ${Date.now()}`);
-    await expect.poll(() => technician.evaluate(() => (window as any).rowadSoundCalls.length))
-      .toBe(3);
+    await expect.poll(() => technician.evaluate(() => (window as any).rowadSoundCalls.length),
+      { timeout: 30_000 })
+      .toBe(2);
     await executeTask(technician, failedTask, "start");
     await executeTask(technician, failedTask, "fail");
-    await expect.poll(() => employee.evaluate(() => (window as any).rowadSoundCalls.length))
-      .toBe(3);
-    expect(await employee.evaluate(() => (window as any).rowadSoundCalls[2]
+    await expect.poll(() => employee.evaluate(() => (window as any).rowadSoundCalls.length),
+      { timeout: 30_000 })
+      .toBe(2);
+    expect(await employee.evaluate(() => (window as any).rowadSoundCalls[1]
       .includes("task-failed.wav?v="))).toBe(true);
 
     service.pauseEventStreams();
@@ -111,11 +116,13 @@ test("activated task sound plays once; reconnect backlog is summarized without a
     service.resumeEventStreams();
     await expect(technician.getByText("وصلت تنبيهات أثناء انقطاع الاتصال", { exact: false }))
       .toBeVisible({ timeout: 15_000 });
-    expect(await technician.evaluate(() => (window as any).rowadSoundCalls.length)).toBe(3);
+    await expect(technician.locator(".event-connection")).toHaveCount(0, { timeout: 20_000 });
+    expect(await technician.evaluate(() => (window as any).rowadSoundCalls.length)).toBe(2);
 
     await createTask(employee, `تنبيه بعد العودة ${Date.now()}`);
-    await expect.poll(() => technician.evaluate(() => (window as any).rowadSoundCalls.length))
-      .toBe(4);
+    await expect.poll(() => technician.evaluate(() => (window as any).rowadSoundCalls.length),
+      { timeout: 30_000 })
+      .toBe(3);
     expect(await technician.evaluate(() => (window as any).rowadSoundCalls.every(
       (source: string) => source.includes("task-new.wav?v=")))).toBe(true);
   } finally {

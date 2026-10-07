@@ -37,11 +37,32 @@ test("protected manager sees sanitized read-only system status over HTTPS", asyn
           .toBeDisabled();
         await expect(page.getByRole("button", { name: "استعادة نسخة للتحقق" }))
           .toBeDisabled();
+        await expect(page.getByRole("button", { name: "استبدال بيانات التطوير بالنسخة الاحتياطية" }))
+          .toHaveCount(0);
+        const commands = await page.evaluate(async () => {
+          const { token } = await (await fetch("/api/v1/auth/csrf")).json();
+          return Promise.all(["backup", "restore-verify", "restore-live"].map(async (action) =>
+            (await fetch(`/api/v1/admin/operations/${action}`,
+              { method: "POST", headers: { "X-CSRF-TOKEN": token,
+                "Content-Type": "application/json" },
+                body: action === "restore-live" ? JSON.stringify({
+                  expectedBackupAtUtc: "2026-09-22T09:00:00Z" }) : undefined })).status));
+        });
+        expect(commands).toEqual([503, 409, 422]);
       } else {
         await expect(page.getByRole("heading", { name: "غير مصرح بالوصول" })).toBeVisible();
         const code = await page.evaluate(async () => (await fetch("/api/v1/admin/operations",
           { credentials: "same-origin" })).status);
         expect(code).toBe(403);
+        const commandCodes = await page.evaluate(async () => {
+          const { token } = await (await fetch("/api/v1/auth/csrf")).json();
+          return Promise.all(["backup", "restore-verify", "restore-live"].map(async (action) =>
+            (await fetch(`/api/v1/admin/operations/${action}`, { method: "POST",
+              headers: { "X-CSRF-TOKEN": token, "Content-Type": "application/json" },
+              body: action === "restore-live" ? JSON.stringify({
+                expectedBackupAtUtc: "2026-09-22T09:00:00Z" }) : undefined })).status));
+        });
+        expect(commandCodes).toEqual([403, 403, 403]);
       }
     }
   } finally {
@@ -64,10 +85,25 @@ test("manager sees failed attempt and true last-success age independently", asyn
     await page.getByRole("button", { name: "تسجيل الدخول" }).click();
     await expect(page.locator(".topbar__identity strong")).toBeVisible();
     const commands: string[] = [];
-    let commandAction: "BACKUP" | "RESTORE_VERIFY" | null = null;
+    type Command = { availability: "CURRENT"; requestId: string | null;
+      action: "BACKUP" | "RESTORE_VERIFY" | "RESTORE_LIVE" | null;
+      state: "IDLE" | "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED";
+      atUtc: string | null };
+    let hostCommand: Command = { availability: "CURRENT", requestId: null,
+      action: null, state: "IDLE", atUtc: null };
+    let acceptedCommand: Command | null = null;
+    let rejectNext = false;
+    let statusUnavailable = false;
     await page.route("**/api/v1/admin/operations", async (route) => {
+      if (statusUnavailable) {
+        await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({
+          code: "STATUS_UNAVAILABLE", message: "تعذر قراءة الحالة.",
+          fieldErrors: {}, requestId: "",
+        }) });
+        return;
+      }
       await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
-        observedAtUtc: "2026-09-24T12:00:00Z", appReadiness: "UP", database: "UP",
+        deploymentMode: "dev", observedAtUtc: "2026-09-24T12:00:00Z", appReadiness: "UP", database: "UP",
         migrations: "UP", maintenancePhase: "NONE", maintenanceBlocked: false,
         clock: { anomalyCode: "NONE", anomalyObservedAtUtc: null, anomalyMillis: 0 },
         disk: { totalBytes: 100_000_000_000, usableBytes: 50_000_000_000,
@@ -80,9 +116,7 @@ test("manager sees failed attempt and true last-success age independently", asyn
         backupDisk: { availability: "CURRENT", partition: "D:",
           measuredAtUtc: "2026-09-24T11:59:00Z", totalBytes: 500_000_000_000,
           freeBytes: 200_000_000_000, availableForBackupBytes: 128_525_163_520 },
-        command: { availability: "CURRENT", requestId: commandAction ? "00000000-0000-0000-0000-000000000001" : null,
-          action: commandAction, state: commandAction ? "SUCCEEDED" : "IDLE",
-          atUtc: commandAction ? "2026-09-24T12:00:00Z" : null },
+        command: hostCommand,
         backup: { backupState: "FAILED", lastAttemptAtUtc: "2026-09-23T11:00:00Z",
           lastSuccessfulAtUtc: "2026-09-22T09:00:00Z", lastSuccessAgeSeconds: 27 * 3600,
           overdue: true, restoreTestState: "NOT_PERFORMED", lastRestoreTestAtUtc: null,
@@ -93,10 +127,26 @@ test("manager sees failed attempt and true last-success age independently", asyn
     });
     await page.route("**/api/v1/admin/operations/*", async (route) => {
       commands.push(route.request().url().split("/").pop() ?? "");
-      commandAction = route.request().url().endsWith("restore-verify") ? "RESTORE_VERIFY" : "BACKUP";
+      if (rejectNext) {
+        rejectNext = false;
+        await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({
+          code: "BACKUP_HOST_UNAVAILABLE", message: "تعذر إرسال العملية إلى المضيف.",
+          fieldErrors: {}, requestId: "",
+        }) });
+        return;
+      }
+      const action = route.request().url().endsWith("restore-verify") ? "RESTORE_VERIFY"
+        : route.request().url().endsWith("restore-live") ? "RESTORE_LIVE" : "BACKUP";
+      if (action === "RESTORE_LIVE") {
+        expect(route.request().postDataJSON()).toEqual({
+          expectedBackupAtUtc: "2026-09-22T09:00:00Z",
+        });
+      }
+      acceptedCommand = { availability: "CURRENT",
+        requestId: `00000000-0000-0000-0000-00000000000${commands.length}`,
+        action, state: "QUEUED", atUtc: "2026-09-24T12:00:00Z" };
       await route.fulfill({ status: 202, contentType: "application/json", body: JSON.stringify({
-        availability: "CURRENT", requestId: "00000000-0000-0000-0000-000000000001",
-        action: commandAction, state: "QUEUED", atUtc: "2026-09-24T12:00:00Z",
+        ...acceptedCommand,
       }) });
     });
     await page.goto(`${service.origin}/admin/operations`);
@@ -109,10 +159,50 @@ test("manager sees failed attempt and true last-success age independently", asyn
     await expect(page.getByText("500.0 غيغابايت")).toBeVisible();
     await expect(page.getByText("128.5 غيغابايت")).toBeVisible();
     await page.getByRole("button", { name: "إنشاء نسخة احتياطية (BACKUP)" }).click();
+    await expect(page.getByText("إنشاء النسخة الاحتياطية في انتظار المضيف.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "استعادة نسخة للتحقق" })).toBeDisabled();
+    expect(commands).toEqual(["backup"]);
+    hostCommand = { ...acceptedCommand!, state: "RUNNING" };
+    await expect(page.getByRole("button", { name: "تحديث الحالة" })).toBeEnabled();
+    await page.getByRole("button", { name: "تحديث الحالة" }).click();
+    await expect(page.getByText("إنشاء النسخة الاحتياطية قيد التنفيذ.")).toBeVisible();
+    hostCommand = { ...acceptedCommand!, state: "SUCCEEDED" };
+    await expect(page.getByRole("button", { name: "تحديث الحالة" })).toBeEnabled();
+    await page.getByRole("button", { name: "تحديث الحالة" }).click();
     await expect(page.getByText("اكتمل النسخ والتحقق من سلامة اللقطة.")).toBeVisible();
     await page.getByRole("button", { name: "استعادة نسخة للتحقق" }).click();
+    await expect(page.getByText("الاستعادة المنعزلة في انتظار المضيف.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "إنشاء نسخة احتياطية (BACKUP)" })).toBeDisabled();
+    hostCommand = { ...acceptedCommand!, state: "FAILED" };
+    await expect(page.getByRole("button", { name: "تحديث الحالة" })).toBeEnabled();
+    await page.getByRole("button", { name: "تحديث الحالة" }).click();
+    await expect(page.getByText(/فشل التحقق من الاستعادة المنعزلة/)).toBeVisible();
+    await page.getByRole("button", { name: "استعادة نسخة للتحقق" }).click();
+    await expect(page.getByText("الاستعادة المنعزلة في انتظار المضيف.")).toBeVisible();
+    hostCommand = { ...acceptedCommand!, state: "SUCCEEDED" };
+    await expect(page.getByRole("button", { name: "تحديث الحالة" })).toBeEnabled();
+    await page.getByRole("button", { name: "تحديث الحالة" }).click();
     await expect(page.getByText("اكتملت الاستعادة والتحقق في مساحة منفصلة؛ لم تُستبدل البيانات الحية.")).toBeVisible();
-    expect(commands).toEqual(["backup", "restore-verify"]);
+    page.once("dialog", (dialog) => void dialog.accept("استعادة بيانات التطوير"));
+    await page.getByRole("button", { name: "استبدال بيانات التطوير بالنسخة الاحتياطية" }).click();
+    await expect(page.getByText("استبدال البيانات الحية في انتظار المضيف.")).toBeVisible();
+    hostCommand = { ...acceptedCommand!, state: "SUCCEEDED" };
+    await page.getByRole("button", { name: "تحديث الحالة" }).click();
+    await expect(page.getByText(/اكتملت الاستعادة الحية/)).toBeVisible();
+    rejectNext = true;
+    await page.getByRole("button", { name: "إنشاء نسخة احتياطية (BACKUP)" }).click();
+    await expect(page.getByText("تعذر إرسال العملية إلى المضيف.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "إنشاء نسخة احتياطية (BACKUP)" })).toBeEnabled();
+    statusUnavailable = true;
+    await expect(page.getByRole("button", { name: "تحديث الحالة" })).toBeEnabled();
+    await page.getByRole("button", { name: "تحديث الحالة" }).click();
+    await expect(page.getByText("تعذر قراءة حالة النظام. حاول التحديث لاحقاً.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "إنشاء نسخة احتياطية (BACKUP)" })).toBeDisabled();
+    statusUnavailable = false;
+    await expect(page.getByRole("button", { name: "تحديث الحالة" })).toBeEnabled();
+    await page.getByRole("button", { name: "تحديث الحالة" }).click();
+    await expect(page.getByRole("button", { name: "إنشاء نسخة احتياطية (BACKUP)" })).toBeEnabled();
+    expect(commands).toEqual(["backup", "restore-verify", "restore-verify", "restore-live", "backup"]);
   } finally {
     await context.close();
     await service.close();

@@ -2,7 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { formatRiyadhDateTime } from "../../shared/format/dates";
 import { useSession } from "../../app/SessionProvider";
-import { getOperationsStatus, startBackup, verifyBackupRestore } from "./operationsApi";
+import { getOperationsStatus, startBackup, verifyBackupRestore, restoreLiveBackup,
+  type BackupCommandStatus } from "./operationsApi";
+import { backupCommandActive, canStartBackup, canVerifyBackupRestore,
+  visibleBackupCommand } from "./backupCommandWorkflow";
 import "./operations.css";
 
 const backupLabels: Record<string, string> = {
@@ -105,6 +108,7 @@ export function OperationsPage() {
   const { me } = useSession();
   const [submitting, setSubmitting] = useState(false);
   const [commandError, setCommandError] = useState("");
+  const [acceptedCommand, setAcceptedCommand] = useState<BackupCommandStatus | null>(null);
   const query = useQuery({ queryKey: ["operations", me?.id],
     queryFn: ({ signal }) => getOperationsStatus(signal), enabled: Boolean(me),
     retry: false, refetchInterval: 5_000 });
@@ -123,14 +127,23 @@ export function OperationsPage() {
   const usedPercent = state && state.disk.totalBytes > 0
     ? Math.min(100, Math.max(0, (1 - state.disk.usableBytes / state.disk.totalBytes) * 100))
     : null;
-  const commandActive = state?.command.state === "QUEUED" || state?.command.state === "RUNNING";
-  async function runCommand(action: "BACKUP" | "RESTORE_VERIFY") {
+  const command = state ? visibleBackupCommand(state.command, acceptedCommand) : null;
+  const commandActive = command ? backupCommandActive(command) : false;
+  async function runCommand(action: "BACKUP" | "RESTORE_VERIFY" | "RESTORE_LIVE") {
+    if (action === "RESTORE_LIVE") {
+      if (!state?.backup.lastSuccessfulAtUtc || state.deploymentMode !== "dev") return;
+      const answer = window.prompt(
+        `سيُغلق التطبيق عن جميع المستخدمين، ثم تُستبدل بيانات التطوير بالنسخة الناجحة بتاريخ ${at(state.backup.lastSuccessfulAtUtc)}. ستُفقد التغييرات الأحدث. اكتب «استعادة بيانات التطوير» للمتابعة.`);
+      if (answer !== "استعادة بيانات التطوير") return;
+    }
     setSubmitting(true);
     setCommandError("");
     try {
-      if (action === "BACKUP") await startBackup();
-      else await verifyBackupRestore();
-      await query.refetch();
+      const accepted = action === "BACKUP" ? await startBackup()
+        : action === "RESTORE_VERIFY" ? await verifyBackupRestore()
+          : await restoreLiveBackup(state!.backup.lastSuccessfulAtUtc!);
+      setAcceptedCommand(accepted);
+      void query.refetch();
     } catch (error) {
       setCommandError(error instanceof Error ? error.message : "تعذر إرسال الطلب إلى المضيف.");
     } finally { setSubmitting(false); }
@@ -181,6 +194,9 @@ export function OperationsPage() {
           <header className="operations-card__header"><CardIcon kind="backup" />
             <div><p className="operations-card__eyebrow">حماية البيانات</p>
               <h2 id="backup-title">النسخ الاحتياطي</h2></div></header>
+          {state.deploymentMode === "dev" && <p className="operations-card__notice">
+            نسخ تطويرية تجريبية محفوظة على هذا الجهاز؛ لا تُعد نسخاً احتياطية للإنتاج.
+          </p>}
           <StatusPill tone={backupTone}>
             {backupLabels[state.backup.backupState] ?? "حالة النسخ غير معروفة"}</StatusPill>
           {state.backup.backupState === "FAILED" && <p className="operations-card__notice" role="alert">
@@ -196,23 +212,36 @@ export function OperationsPage() {
           </dl>
           <div className="operations-card__backup-actions">
             <button type="button" onClick={() => void runCommand("BACKUP")}
-              disabled={submitting || commandActive || state.command.availability !== "CURRENT"}>
+              disabled={query.isError || !command || !canStartBackup(command, submitting)}>
               إنشاء نسخة احتياطية (BACKUP)</button>
             <button type="button" onClick={() => void runCommand("RESTORE_VERIFY")}
-              disabled={submitting || commandActive || state.command.availability !== "CURRENT"
-                || !state.backup.lastSuccessfulAtUtc}>
+              disabled={query.isError || !command || !canVerifyBackupRestore(command, submitting,
+                state.backup.lastSuccessfulAtUtc)}>
               استعادة نسخة للتحقق</button>
+            {state.deploymentMode === "dev" && <button type="button"
+              onClick={() => void runCommand("RESTORE_LIVE")}
+              disabled={query.isError || !command || !canVerifyBackupRestore(command, submitting,
+                state.backup.lastSuccessfulAtUtc)}>
+              استبدال بيانات التطوير بالنسخة الاحتياطية</button>}
           </div>
-          {state.command.availability !== "CURRENT" && <p className="operations-card__notice">
-            عامل النسخ على المضيف غير متاح؛ افحص إعداد التشغيل المحلي.</p>}
+          {command?.availability === "NOT_CONFIGURED" && <p className="operations-card__notice">
+            لم يُضبط عامل النسخ لهذا التشغيل. أعد تشغيل مشغّل رواد المحلي لإعداده.</p>}
+          {command?.availability === "UNAVAILABLE" && <p className="operations-card__notice">
+            عامل النسخ لا يرسل حالة حديثة؛ افحص تشغيله وسجل أخطائه على المضيف.</p>}
           {commandActive && <p role="status" className="operations-card__command-state">
-            {state.command.action === "BACKUP" ? "إنشاء النسخة الاحتياطية" : "الاستعادة المنعزلة"}
-            {state.command.state === "QUEUED" ? " في انتظار المضيف." : " قيد التنفيذ."}</p>}
-          {state.command.state === "SUCCEEDED" && <p role="status" className="operations-card__command-state">
-            {state.command.action === "BACKUP" ? "اكتمل النسخ والتحقق من سلامة اللقطة."
-              : "اكتملت الاستعادة والتحقق في مساحة منفصلة؛ لم تُستبدل البيانات الحية."}</p>}
-          {state.command.state === "FAILED" && <p role="alert" className="operations-card__notice">
-            فشلت العملية الأخيرة. لم تُنشر نسخة جديدة دون تحقق؛ راجع سجل المضيف.</p>}
+            {command?.action === "BACKUP" ? "إنشاء النسخة الاحتياطية"
+              : command?.action === "RESTORE_LIVE" ? "استبدال البيانات الحية" : "الاستعادة المنعزلة"}
+            {command?.state === "QUEUED" ? " في انتظار المضيف." : " قيد التنفيذ."}</p>}
+          {!commandError && command?.state === "SUCCEEDED" && <p role="status" className="operations-card__command-state">
+            {command.action === "BACKUP" ? "اكتمل النسخ والتحقق من سلامة اللقطة."
+              : command.action === "RESTORE_LIVE" ? "اكتملت الاستعادة الحية؛ سجّل الدخول من جديد وتحقق من بياناتك."
+                : "اكتملت الاستعادة والتحقق في مساحة منفصلة؛ لم تُستبدل البيانات الحية."}</p>}
+          {!commandError && command?.state === "FAILED" && <p role="alert" className="operations-card__notice">
+            {command.action === "BACKUP"
+              ? "فشل النسخ أو التحقق منه. بقيت النسخة الناجحة السابقة متاحة؛ راجع سجل المضيف."
+              : command.action === "RESTORE_LIVE"
+                ? "فشلت الاستعادة الحية. افحص سجل المضيف قبل استخدام التطبيق؛ قد يبقى مغلقاً لحماية البيانات."
+                : "فشل التحقق من الاستعادة المنعزلة. لم تتغير البيانات الحية؛ راجع سجل المضيف."}</p>}
           {commandError && <p role="alert" className="operations-card__notice">{commandError}</p>}
           <div className="operations-card__backup-disk" aria-label="مساحة قسم النسخ الاحتياطي">
             <h3>قسم النسخ الاحتياطي</h3>

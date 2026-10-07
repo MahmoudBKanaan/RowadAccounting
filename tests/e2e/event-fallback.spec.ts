@@ -28,7 +28,7 @@ async function createTask(page: Page, title: string): Promise<void> {
         "Idempotency-Key": crypto.randomUUID() },
       body: JSON.stringify({ title: name, description: null, conditions: null,
         applicationOptions: [], orderId, orderLineIds: [lineId], deliveryHours: 24,
-        attachments: [{ uploadId: staged.uploadId,
+        attachments: [{ uploadId: staged.uploadId, orderLineId: lineId,
           kind: "DESIGN", position: 1 }] }) });
     return { status: response.status, body: await response.json() };
   }, { name: title, orderId: order.id, lineId: order.lines[0].id });
@@ -58,7 +58,8 @@ test("failed SSE falls back to background 15-second scoped polling and stops on 
     await technician.goto(`${service.origin}/tasks?search=${encodeURIComponent(title)}`);
     await expect(technician.getByText("لا توجد مهام مطابقة", { exact: false })).toBeVisible();
     await technician.getByRole("link", { name: "حسابي" }).click();
-    await technician.getByRole("button", { name: "تفعيل التنبيهات الصوتية" }).click();
+    const activate = technician.getByRole("button", { name: "تفعيل التنبيهات الصوتية" });
+    if (await activate.isVisible()) await activate.click();
     await technician.goBack();
     await expect(technician.getByText("لا توجد مهام مطابقة", { exact: false })).toBeVisible();
     const initialSounds = await technician.evaluate(() => (window as any).rowadSoundCalls.length);

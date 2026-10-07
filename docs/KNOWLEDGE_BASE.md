@@ -739,7 +739,7 @@ Expected statuses: 200/201 successful read/create; 202 queued document/report; 2
 
 Use one SSE connection per active browser tab or a coordinated leader tab. Events contain opaque entity ID, event ID, new version/type and only minimal permitted metadata. The frontend invalidates/refetches authorized queries; it does not trust an event as a full financial record.
 
-Deliver new-task notifications to technicians; task completion/failure to its creator; order-payment/refund changes to relevant authorized viewers; and silent list refreshes to other authorized users. Managers and cashiers may enable relevant sounds, but avoid broadcasting every event loudly on all PCs. Default new-task sound is enabled for technicians after activation; creators hear completed/failed task alerts.
+Deliver new-task notifications to technicians; task completion/failure to its creator; order-payment/refund changes to relevant authorized viewers; and silent list refreshes to other authorized users. Managers and cashiers may enable relevant financial sounds, but avoid broadcasting every event loudly on all PCs. Six-second task sounds are enabled by default for technicians on task creation and for creators on their own task completion/failure; task updates and starts remain silent. Browser playback restrictions still apply.
 
 Browsers can block audible autoplay until a user interaction. Provide **تفعيل التنبيهات الصوتية** and a test-sound action after login; show a visible warning when sound is blocked. Sound cannot be guaranteed when the tab/browser is closed, suspended, muted or logged out. No external push notification service is part of the design. [R09]
 
@@ -911,7 +911,7 @@ Performance failures trigger profiling and agreed tuning, not silent weakening o
 | AT01 | Create first order on clean install: number is exactly 00000000 and status is بانتظار السداد. |
 | AT02 | Create orders concurrently: every committed number is unique; deleted/failed allocations are not reused. |
 | AT03 | Reach configured sequence maximum in a test database: the next create fails in Arabic, existing data remains available. |
-| AT04 | Save with no name/mobile succeeds; malformed mobile fails; Arabic digit input normalizes to valid ten-digit format. |
+| AT04 | Missing customer name/mobile and malformed mobile fail; Arabic digit input normalizes to valid ten-digit format. |
 | AT05 | Multiple catalog lines and decimal quantities produce server-calculated totals. |
 | AT06 | 115 × 2 with 10% discount gives 207 total, 180 net, 27 VAT; frontend/PDF/report match. |
 | AT07 | Validate 0/5/10/20 discounts; reject 7%, negative values and manual mode plus preset discount. |
@@ -933,7 +933,7 @@ Performance failures trigger profiling and agreed tuning, not silent weakening o
 
 | ID | Test and required outcome |
 | --- | --- |
-| AT20 | Create task without an order; no order relationship or payment prerequisite is required. |
+| AT20 | Create tasks only from saved items in one own partially or fully paid order; each item can be claimed once. |
 | AT21 | Save all seven application options and free-text conditions; labels persist exactly. |
 | AT22 | Task must have at least one design; optional mockup represents final expected appearance. |
 | AT23 | Owner can edit/delete Created task; another creator cannot. Cashier can read every task. |
@@ -959,7 +959,7 @@ Performance failures trigger profiling and agreed tuning, not silent weakening o
 | AT38 | Report snapshot remains internally consistent while other users confirm/refund orders. |
 | AT39 | Multi-option task and multi-line order joins do not multiply distinct totals. |
 | AT40 | All custom English UI/error/default component labels are absent; RTL, Arabic font and PDF layout pass manual inspection. |
-| AT41 | Activate sound, create task from another PC: sound plays once; reconnect does not replay a burst of old sounds. |
+| AT41 | Create a task from another PC: the technician hears one six-second sound by default; the creator hears completion, while updates and reconnects stay silent. |
 | AT42 | Disconnect WAN only: log in, create/issue/pay/refund, process task, export PDF and back up successfully. |
 | AT43 | Stop backend or disconnect LAN: writes report failure/pending uncertainty correctly, never false success; retries are idempotent. |
 | AT44 | Restart containers with intact storage: committed records and files remain. |
@@ -1161,5 +1161,13 @@ New tasks may select saved items only from the creator's orders in `PARTIALLY_PA
 ### 25.8 Password complexity amendment (owner direction, 27 September 2026)
 
 On first-use setup and later password changes, a new password must contain 8–128 characters, including at least one lowercase letter, one uppercase letter and one digit. Symbols are optional. Apply the same rule on the server and in the password form. Generated temporary credentials used for account creation and resets must also satisfy the rule. Existing passwords continue to authenticate until changed or reset. Decision 00.18 supersedes the earlier 12-character implementation default.
+
+### 25.9 Development live restore and one System Manager account (owner direction, 29 September 2026)
+
+The disposable development backup page also offers a guarded live-data replacement from the latest published verified snapshot. The web entry point must be unavailable to users throughout verification and cutover. Preserve the pre-restore database and finalized files, stage and check the backup, and reopen access only after the restored app is healthy. On failure, recover the prior data before reopening; if recovery is uncertain, keep the web entry point closed. This development procedure does not authorize a production live cutover. Only one account may hold the protected `SYSTEM_MANAGER` role. In the current development installation, `admin@test.com` is that account; remove the role from `e2e_manager` and `syn26_manager`. Backup and restore controls require that protected role and the operations grant.
+
+### 25.10 User action audit and protected log page (owner direction, 30 September 2026)
+
+Record every server-observable `/api/v1` user action, including reads, writes, login attempts, rejected requests, and audit-log reads. Persist an immutable attempt before dispatch and a separate immutable result after dispatch; an attempt without a result remains visible as unresolved after an interruption. Store UTC time, authenticated account identity when available, submitted login name for login attempts, request ID, HTTP method, path without query parameters, safe route pattern, client address, bounded user agent, human/background hint, HTTP status, and duration. Do not store passwords, CSRF/session tokens, request or response bodies, query strings, or uploaded file bytes. Refuse dispatch when the attempt cannot be recorded. Only the protected System Manager with `audit.read` may open the paginated, filtered audit page or read its API. No application user may edit or delete audit records. This later owner direction supersedes the earlier exclusion of a generic audit-history screen in D13; ordinary business deletion rules remain unchanged.
 
 **End of specification.** Changes to business rules should update this document, related migrations/API schemas and acceptance tests together.

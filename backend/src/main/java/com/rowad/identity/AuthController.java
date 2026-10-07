@@ -1,5 +1,6 @@
 package com.rowad.identity;
 
+import com.rowad.audit.UserActionAuditFilter;
 import com.rowad.shared.validation.ApiInputException;
 import com.rowad.operations.MaintenanceService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -70,6 +71,9 @@ public final class AuthController {
     public ResponseEntity<MeResponse> login(@RequestBody LoginRequest body,
             HttpServletRequest request, HttpServletResponse response) {
         String submittedUsername = body == null ? null : body.username();
+        if (submittedUsername != null) {
+            request.setAttribute(UserActionAuditFilter.LOGIN_NAME_ATTRIBUTE, submittedUsername);
+        }
         throttle.check(submittedUsername, request);
         char[] password = body == null || body.password() == null
                 ? new char[0] : body.password().toCharArray();

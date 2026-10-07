@@ -16,7 +16,7 @@ public class EventDispatchWorker {
         this.gateways = gateways;
     }
 
-    @Scheduled(fixedDelayString = "${rowad.events.poll-ms:2000}")
+    @Scheduled(fixedDelayString = "${rowad.events.poll-ms:2000}", scheduler = "eventTaskScheduler")
     public void poll() {
         EventDeliveryGateway gateway = gateways.getIfAvailable();
         if (gateway != null) dispatcher.dispatchBatch(gateway);

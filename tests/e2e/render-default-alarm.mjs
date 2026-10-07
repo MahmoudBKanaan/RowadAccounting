@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-// Keep the supplied alarm's first ten seconds, avoiding a click at either edge.
+// Keep the supplied alarm's first six seconds, avoiding a click at either edge.
 const original = fileURLToPath(new URL('../../frontend/assets/sounds/source/danger-alarm-original.mp3', import.meta.url));
 const target = fileURLToPath(new URL('../../frontend/assets/sounds/source/default-alarm-master.wav', import.meta.url));
 const source = readFileSync(original).toString('base64');
@@ -13,8 +13,8 @@ try {
     const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
     const decoded = await new AudioContext().decodeAudioData(bytes.buffer);
     const sampleRate = 48_000;
-    const seconds = 10;
-    if (decoded.duration < seconds) throw new Error('Alarm source is shorter than ten seconds');
+    const seconds = 6;
+    if (decoded.duration < seconds) throw new Error('Alarm source is shorter than six seconds');
     const frames = sampleRate * seconds;
     const offline = new OfflineAudioContext(1, frames, sampleRate);
     const sourceNode = offline.createBufferSource();

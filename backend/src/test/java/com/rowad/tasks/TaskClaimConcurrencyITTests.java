@@ -39,7 +39,11 @@ class TaskClaimConcurrencyITTests {
         scope.bind(registry);
     }
     @AfterAll static void cleanup() throws Exception { if (scope != null) scope.close(); }
-    @AfterEach void clearActor() { TaskAcceptanceScope.clearActor(); }
+    @AfterEach void clearActor() {
+        TaskAcceptanceScope.clearActor();
+        jdbc.update("DELETE FROM user_role WHERE role_id="
+                + "'00000000-0000-4000-8100-000000000003'");
+    }
 
     @Autowired private JdbcTemplate jdbc;
     @Autowired private TemporaryUploadService uploads;
@@ -79,7 +83,7 @@ class TaskClaimConcurrencyITTests {
         UUID technician = scope.user(jdbc, "TECHNICIAN", "فني أول");
         UUID managerTechnician = scope.user(jdbc, "SYSTEM_MANAGER", "مدير وفني");
         scope.addRole(jdbc, managerTechnician, "TECHNICIAN");
-        UUID managerOnly = scope.user(jdbc, "SYSTEM_MANAGER", "مدير دون تنفيذ");
+        UUID employeeOnly = scope.user(jdbc, "EMPLOYEE", "موظف دون تنفيذ");
         CountDownLatch gate = new CountDownLatch(1);
         try (var workers = Executors.newVirtualThreadPerTaskExecutor()) {
             Future<Object> first = workers.submit(() -> { go(gate); return call(technician,
@@ -107,7 +111,7 @@ class TaskClaimConcurrencyITTests {
                 () -> execution.complete(task, TaskAcceptanceScope.key()));
         assertThrows(AccessDeniedException.class,
                 () -> execution.fail(task, TaskAcceptanceScope.key(), "سبب صحيح"));
-        TaskAcceptanceScope.actor(managerOnly, 0);
+        TaskAcceptanceScope.actor(employeeOnly, 0);
         assertThrows(AccessDeniedException.class,
                 () -> execution.complete(task, TaskAcceptanceScope.key()));
         TaskAcceptanceScope.actor(winner, 0);

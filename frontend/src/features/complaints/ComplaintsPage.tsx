@@ -32,6 +32,7 @@ export function ComplaintsPage() {
   const [notice, setNotice] = useState("");
   const [page, setPage] = useState(0);
   const [myPage, setMyPage] = useState(0);
+  const [createOpen, setCreateOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [draftFilters, setDraftFilters] = useState<ComplaintFilters>(initialFilters);
   const [filters, setFilters] = useState<ComplaintFilters>(initialFilters);
@@ -161,38 +162,47 @@ export function ComplaintsPage() {
       <h1 id="complaints-title">الشكاوى</h1>
       <p>أرسل شكواك وتابع قرار المدير وردّه هنا. يمكنك إخفاء اسمك عن المدير عند الإرسال.</p>
     </header>
-    <form className="complaints__card complaints__form" onSubmit={(event) => { void submit(event); }}>
-      <h2>شكوى جديدة</h2>
-      <label className="complaints__choice"><input type="checkbox" checked={anonymous}
-        onChange={(event) => setAnonymous(event.target.checked)} disabled={busy} />
-        إرسال دون إظهار اسمي للمدير</label>
-      {anonymous && <p>لن يظهر اسم حسابك للمدير. تجنب ذكر بياناتك الشخصية في النص أو أسماء الملفات ومحتوياتها.</p>}
-      <label>نوع الشكوى<select required value={typeCode} disabled={busy || types.isPending}
-        onChange={(event) => setTypeCode(event.target.value)}>
-        <option value="">اختر النوع</option>{types.data?.map((type) =>
-          <option key={type.code} value={type.code}>{type.labelAr}</option>)}</select></label>
-      {types.isError && <p role="alert">تعذر تحميل أنواع الشكاوى. حدّث الصفحة وحاول مرة أخرى.</p>}
-      <label>العنوان<input required maxLength={200} value={title} disabled={busy}
-        onChange={(event) => setTitle(event.target.value)} /></label>
-      <label>نص الشكوى<textarea required maxLength={5000} rows={6} value={body} disabled={busy}
-        onChange={(event) => setBody(event.target.value)} /></label>
-      <div className="complaints__uploads"><h3>ملفات مرفقة (اختيارية)</h3>
-        <p>حتى عشرة ملفات، وبحد أقصى ٢٠ ميجابايت لكل ملف.</p>
-        {capacity.data?.messageAr && <p role="status">{capacity.data.messageAr}</p>}
-        {capacity.isError && <p role="alert">تعذر التحقق من مساحة رفع الملفات.</p>}
-        <label>إضافة ملفات<input type="file" multiple onChange={pick}
-          disabled={busy || files.length >= 10 || capacity.data?.level === "BLOCKED"
-            || capacity.isError} /></label>
-        {files.length > 0 && <ul>{files.map((file) => <li key={file.id}>
-          <span>{file.name} — {file.state === "uploading" ? `جارٍ الرفع ${file.progress}%`
-            : file.state === "staged" ? "جاهز" : file.error}</span>
-          <button type="button" disabled={busy} onClick={() => { void remove(file); }}>إزالة</button>
-        </li>)}</ul>}
+    <form className="complaints__card complaints__form" aria-labelledby="complaint-create-title"
+      onSubmit={(event) => { void submit(event); }}>
+      <div className="complaints__form-heading">
+        <h2 id="complaint-create-title">شكوى جديدة</h2>
+        <button type="button" className="complaints__form-toggle" aria-expanded={createOpen}
+          aria-controls="complaint-create-fields" onClick={() => setCreateOpen(!createOpen)}>
+          {createOpen ? "إخفاء النموذج" : "إنشاء شكوى"}
+        </button>
       </div>
-      {error && <p role="alert" className="complaints__error">{error}</p>}
-      {notice && <p role="status" className="complaints__success">{notice}</p>}
-      <button type="submit" disabled={busy || types.isPending || types.isError}>
-        {busy ? "جارٍ الإرسال…" : "إرسال الشكوى"}</button>
+      <div id="complaint-create-fields" className="complaints__form-fields" hidden={!createOpen}>
+        <label className="complaints__choice"><input type="checkbox" checked={anonymous}
+          onChange={(event) => setAnonymous(event.target.checked)} disabled={busy} />
+          إرسال دون إظهار اسمي للمدير</label>
+        {anonymous && <p>لن يظهر اسم حسابك للمدير. تجنب ذكر بياناتك الشخصية في النص أو أسماء الملفات ومحتوياتها.</p>}
+        <label>نوع الشكوى<select required value={typeCode} disabled={busy || types.isPending}
+          onChange={(event) => setTypeCode(event.target.value)}>
+          <option value="">اختر النوع</option>{types.data?.map((type) =>
+            <option key={type.code} value={type.code}>{type.labelAr}</option>)}</select></label>
+        {types.isError && <p role="alert">تعذر تحميل أنواع الشكاوى. حدّث الصفحة وحاول مرة أخرى.</p>}
+        <label>العنوان<input required maxLength={200} value={title} disabled={busy}
+          onChange={(event) => setTitle(event.target.value)} /></label>
+        <label>نص الشكوى<textarea required maxLength={5000} rows={6} value={body} disabled={busy}
+          onChange={(event) => setBody(event.target.value)} /></label>
+        <div className="complaints__uploads"><h3>ملفات مرفقة (اختيارية)</h3>
+          <p>حتى عشرة ملفات، وبحد أقصى ٢٠ ميجابايت لكل ملف.</p>
+          {capacity.data?.messageAr && <p role="status">{capacity.data.messageAr}</p>}
+          {capacity.isError && <p role="alert">تعذر التحقق من مساحة رفع الملفات.</p>}
+          <label>إضافة ملفات<input type="file" multiple onChange={pick}
+            disabled={busy || files.length >= 10 || capacity.data?.level === "BLOCKED"
+              || capacity.isError} /></label>
+          {files.length > 0 && <ul>{files.map((file) => <li key={file.id}>
+            <span>{file.name} — {file.state === "uploading" ? `جارٍ الرفع ${file.progress}%`
+              : file.state === "staged" ? "جاهز" : file.error}</span>
+            <button type="button" disabled={busy} onClick={() => { void remove(file); }}>إزالة</button>
+          </li>)}</ul>}
+        </div>
+        {error && <p role="alert" className="complaints__error">{error}</p>}
+        {notice && <p role="status" className="complaints__success">{notice}</p>}
+        <button type="submit" disabled={busy || types.isPending || types.isError}>
+          {busy ? "جارٍ الإرسال…" : "إرسال الشكوى"}</button>
+      </div>
     </form>
     <section className="complaints__card" aria-labelledby="my-complaints-title">
       <div className="complaints__row"><h2 id="my-complaints-title">شكاواي ونتائجها</h2>

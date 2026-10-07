@@ -1,4 +1,4 @@
-التنبيه الافتراضي مدته ١٠ ثوانٍ ومأخوذ من ملف MP3 الذي قدمه مالك المشروع:
+التنبيه الافتراضي مدته ٦ ثوانٍ ومأخوذ من ملف MP3 الذي قدمه مالك المشروع:
 Danger Alarm Sound Effect - Lhenstyle channel (youtube).mp3
 تُستخدم النسخة نفسها للأنواع الثلاثة من التنبيهات.
 
@@ -7,7 +7,7 @@ Danger Alarm Sound Effect - Lhenstyle channel (youtube).mp3
 
 الملف الأصلي محفوظ في frontend/assets/sounds/source/danger-alarm-original.mp3.
 النسخة المعالجة محفوظة في frontend/assets/sounds/source/default-alarm-master.wav.
-تأخذ المعالجة أول ١٠ ثوانٍ، مع تلاشي قصير في البداية والنهاية وضبط القمة.
+تأخذ المعالجة أول ٦ ثوانٍ، مع تلاشي قصير في البداية والنهاية وضبط القمة.
 لإعادة توليد النسخة المعالجة، شغّل node tests/e2e/render-default-alarm.mjs
 من جذر المشروع (يتطلب Playwright/Chromium في tests/e2e).
 ثم شغّل node frontend/scripts/generate-notification-sounds.mjs من جذر المشروع.

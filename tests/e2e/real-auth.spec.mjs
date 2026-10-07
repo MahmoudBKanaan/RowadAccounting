@@ -53,10 +53,12 @@ test("four independent browsers use real HTTPS auth and grant-scoped Arabic navi
       expect(me.body.username).toBe(actor.username);
       const navigation = page.getByRole("navigation", { name: "الأقسام" });
       for (const label of actor.visible) {
-        await expect(navigation.locator(".navigation__item").filter({ hasText: label })).toBeVisible();
+        await expect(navigation.getByRole("link", { name: label,
+          exact: label !== "الأدوار" })).toBeVisible();
       }
       for (const label of actor.hidden) {
-        await expect(navigation.locator(".navigation__item").filter({ hasText: label })).toHaveCount(0);
+        await expect(navigation.getByRole("link", { name: label,
+          exact: label !== "الأدوار" })).toHaveCount(0);
       }
       if (actor.username === "e2e_manager") {
         await expect(page.getByRole("heading", { name: "المستخدمون" })).toBeVisible();
@@ -124,7 +126,8 @@ test("four independent browsers use real HTTPS auth and grant-scoped Arabic navi
     await forcedPage.getByLabel("اسم المستخدم").fill("e2e_forced");
     await forcedPage.getByLabel("كلمة المرور", { exact: true }).fill("Changed-Test-2026!");
     await forcedPage.getByRole("button", { name: "تسجيل الدخول" }).click();
-    await expect(forcedPage.getByRole("heading", { name: "مرحباً، تغيير اختبار" })).toBeVisible();
+    await expect(forcedPage.locator(".topbar__identity strong")).toHaveText("تغيير اختبار");
+    await expect(forcedPage.getByRole("heading", { name: "بيانات العمل" })).toBeVisible();
 
     const cashierPage = contexts[2].pages()[0];
     await cashierPage.getByRole("link", { name: "حسابي" }).click();

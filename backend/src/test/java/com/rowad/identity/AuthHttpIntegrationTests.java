@@ -799,7 +799,7 @@ class AuthHttpIntegrationTests {
             @SuppressWarnings("unchecked") java.util.List<Map<String, Object>> catalog =
                     mapper.readValue(get("/api/v1/admin/permissions", managerCookie).body(),
                             java.util.List.class);
-            assertEquals(28, catalog.size());
+            assertEquals(29, catalog.size());
             assertFalse(catalog.stream().anyMatch(item -> "orders.update.all".equals(item.get("key"))));
             String code = "CUSTOM_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12)
                     .toUpperCase(java.util.Locale.ROOT);

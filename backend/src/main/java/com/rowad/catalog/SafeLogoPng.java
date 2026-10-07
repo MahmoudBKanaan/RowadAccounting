@@ -15,8 +15,10 @@ import java.awt.image.BufferedImage;
 public final class SafeLogoPng {
     public static final int MAX_BYTES = 2_000_000;
     private static final byte[] SIGNATURE = {(byte) 137, 80, 78, 71, 13, 10, 26, 10};
+    // caBX contains C2PA provenance. Preserve it as opaque, bounded, CRC-checked
+    // metadata; neither the validator nor document renderer interprets its contents.
     private static final Set<String> CHUNKS = Set.of("IHDR", "PLTE", "IDAT", "IEND",
-            "tRNS", "sRGB", "gAMA", "pHYs");
+            "tRNS", "sRGB", "gAMA", "pHYs", "caBX");
 
     private SafeLogoPng() {}
 

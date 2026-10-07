@@ -5,6 +5,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -38,5 +39,15 @@ public final class OperationsController {
         authorization.requireProtectedManagerGrant(authorization.currentActor(), "operations.read");
         return ResponseEntity.accepted().cacheControl(CacheControl.noStore())
                 .body(status.requestRestoreVerification());
+    }
+
+    public record LiveRestoreRequest(String expectedBackupAtUtc) {}
+
+    @PostMapping("/restore-live")
+    public ResponseEntity<BackupCommandService.Status> restoreLive(
+            @RequestBody LiveRestoreRequest request) {
+        authorization.requireProtectedManagerGrant(authorization.currentActor(), "operations.read");
+        return ResponseEntity.accepted().cacheControl(CacheControl.noStore())
+                .body(status.requestLiveRestore(request.expectedBackupAtUtc()));
     }
 }

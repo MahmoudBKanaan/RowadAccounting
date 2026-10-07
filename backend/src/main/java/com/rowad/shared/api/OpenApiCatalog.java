@@ -1,5 +1,6 @@
 package com.rowad.shared.api;
 
+import com.rowad.audit.UserActionAuditQuery;
 import com.rowad.catalog.CatalogService;
 import com.rowad.catalog.CompanySettingsService;
 import com.rowad.catalog.BrandAssetService;
@@ -23,6 +24,7 @@ import com.rowad.operations.BackupCommandService;
 import com.rowad.operations.ClockMonitor;
 import com.rowad.operations.HostStatusReader;
 import com.rowad.operations.OperationsStatusService;
+import com.rowad.operations.OperationsController;
 import com.rowad.operations.SystemNoticeController;
 import com.rowad.payments.PaymentService;
 import com.rowad.payments.PaymentController;
@@ -153,7 +155,7 @@ public final class OpenApiCatalog {
                 implemented("POST", "/admin/roles", "SYSTEM_MANAGER and roles.manage", 201, "roleView"),
                 implemented("PUT", "/admin/roles/{id}", "SYSTEM_MANAGER and roles.manage; If-Match", 200, "roleView"),
                 implemented("DELETE", "/admin/roles/{id}", "SYSTEM_MANAGER and roles.manage; If-Match", 204, "none"),
-                implemented("GET", "/admin/permissions", "SYSTEM_MANAGER and roles.manage; 28 implemented keys", 200, "permissionViews"),
+                implemented("GET", "/admin/permissions", "SYSTEM_MANAGER and roles.manage; 29 implemented keys", 200, "permissionViews"),
                 implemented("POST", "/admin/catalog/items", "catalog.manage; CSRF", 201, "object"),
                 implemented("PUT", "/admin/catalog/items/{id}", "catalog.manage; CSRF and If-Match", 200, "object"),
                 implemented("DELETE", "/admin/catalog/items/{id}", "catalog.manage; CSRF and If-Match", 204, "none"),
@@ -164,11 +166,17 @@ public final class OpenApiCatalog {
                 implemented("GET", "/admin/operations",
                         "protected SYSTEM_MANAGER membership and operations.read; sanitized status",
                         200, "operationsStatus"),
+                implemented("GET", "/admin/audit",
+                        "protected SYSTEM_MANAGER membership and audit.read; immutable action and outcome records; no payloads",
+                        200, "auditPage"),
                 implemented("POST", "/admin/operations/backup",
                         "protected SYSTEM_MANAGER membership and operations.read; CSRF; queue one verified backup",
                         202, "backupCommand"),
                 implemented("POST", "/admin/operations/restore-verify",
                         "protected SYSTEM_MANAGER membership and operations.read; CSRF; isolated restore verification only",
+                        202, "backupCommand"),
+                implemented("POST", "/admin/operations/restore-live",
+                        "protected SYSTEM_MANAGER membership and operations.read; CSRF; dev-only live replacement with expected backup time and web outage",
                         202, "backupCommand"),
                 implemented("GET", "/system/notices",
                         "authenticated session; no-store sanitized workstation notices; read-only",
@@ -254,6 +262,7 @@ public final class OpenApiCatalog {
                     "items", ref("PermissionView"))));
             case "operationsStatus" -> map("application/json",
                     map("schema", ref("OperationsStatus")));
+            case "auditPage" -> map("application/json", map("schema", ref("AuditPage")));
             case "backupCommand" -> map("application/json",
                     map("schema", ref("BackupCommandStatus")));
             case "systemNotice" -> map("application/json",
@@ -344,6 +353,8 @@ public final class OpenApiCatalog {
     private static String requestSchema(Route route) {
         if (route.method().equals("POST") && route.path().equals("/auth/login"))
             return "LoginRequest";
+        if (route.method().equals("POST") && route.path().equals("/admin/operations/restore-live"))
+            return "LiveRestoreRequest";
         if (route.method().equals("POST") && route.path().equals("/auth/change-password"))
             return "ChangePasswordRequest";
         if (route.method().equals("PUT") && route.path().equals("/dashboard/preferences"))
@@ -420,7 +431,8 @@ public final class OpenApiCatalog {
                     || route.path().equals("/order-reviews")
                     || route.path().equals("/tasks") || route.path().equals("/catalog/items")
                     || route.path().equals("/reports/{type}")
-                    || route.path().equals("/admin/users"))) {
+                    || route.path().equals("/admin/users")
+                    || route.path().equals("/admin/audit"))) {
                 parameters.add(map("name", "page", "in", "query", "schema",
                         map("type", "integer", "minimum", 0, "default", 0)));
                 parameters.add(map("name", "size", "in", "query", "schema",
@@ -440,6 +452,20 @@ public final class OpenApiCatalog {
                         parameters.add(map("name", name, "in", "query", "schema",
                                 map("type", "string")));
                 }
+            }
+            if (route.method().equals("GET") && route.path().equals("/admin/audit")) {
+                parameters.add(map("name", "actorId", "in", "query", "schema",
+                        map("type", "string", "format", "uuid")));
+                parameters.add(map("name", "method", "in", "query", "schema",
+                        map("type", "string", "enum", List.of("GET", "POST", "PUT", "PATCH", "DELETE"))));
+                parameters.add(map("name", "outcome", "in", "query", "schema",
+                        map("type", "string", "enum", List.of("SUCCESS", "DENIED", "FAILED", "PENDING"))));
+                parameters.add(map("name", "search", "in", "query", "schema",
+                        map("type", "string", "maxLength", 100)));
+                for (String name : List.of("from", "to")) parameters.add(map("name", name,
+                        "in", "query", "schema", map("type", "string", "format", "date-time",
+                                "description", name.equals("to")
+                                        ? "حد نهاية مستبعد بتوقيت UTC" : "حد بداية مشمول بتوقيت UTC")));
             }
             if (route.method().equals("GET") && route.path().equals("/orders")) {
                 parameters.add(map("name", "sort", "in", "query", "schema",
@@ -627,7 +653,14 @@ public final class OpenApiCatalog {
         schemas.put("BackupStatus", recordSchema(BackupStatusManifest.Status.class));
         schemas.put("BackupDiskStatus", recordSchema(BackupDiskStatusReader.Status.class));
         schemas.put("BackupCommandStatus", recordSchema(BackupCommandService.Status.class));
+        schemas.put("LiveRestoreRequest", recordSchema(OperationsController.LiveRestoreRequest.class));
         schemas.put("OperationsStatus", recordSchema(OperationsStatusService.Status.class));
+        schemas.put("AuditRow", recordSchema(UserActionAuditQuery.Row.class));
+        Map<String, Object> auditPage = recordSchema(ApiPage.class);
+        @SuppressWarnings("unchecked") Map<String, Object> auditPageFields =
+                (Map<String, Object>) auditPage.get("properties");
+        auditPageFields.put("items", map("type", "array", "items", ref("AuditRow")));
+        schemas.put("AuditPage", auditPage);
         schemas.put("SystemNotice", recordSchema(SystemNoticeController.Notice.class));
         Map<String, Object> catalogItem = recordSchema(CatalogService.ItemView.class);
         @SuppressWarnings("unchecked") Map<String, Object> catalogFields =

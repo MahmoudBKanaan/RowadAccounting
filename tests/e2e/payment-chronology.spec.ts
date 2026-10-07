@@ -72,9 +72,10 @@ test("payment and invoice issuance preserve both chronological orders over HTTPS
     expect(chronology.firstBeforeInvoice.invoice).toBeNull();
     expect(chronology.firstBeforeInvoice.payment.receiptId)
       .toBe(chronology.firstPayment.body.receiptId);
-    expect(chronology.firstInvoice.status).toBe(201);
+    expect(chronology.firstInvoice.status).toBe(409);
+    expect(chronology.firstInvoice.body.code).toBe("INVOICE_ORDER_STATE");
     expect(chronology.firstAfterInvoice.status).toBe("PAID");
-    expect(chronology.firstAfterInvoice.invoice.id).toBe(chronology.firstInvoice.body.id);
+    expect(chronology.firstAfterInvoice.invoice).toBeNull();
     expect(chronology.firstAfterInvoice.payment.receiptId)
       .toBe(chronology.firstPayment.body.receiptId);
 

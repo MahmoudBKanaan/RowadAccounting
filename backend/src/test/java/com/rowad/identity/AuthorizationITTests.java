@@ -48,7 +48,7 @@ class AuthorizationITTests {
             "orders.read.all", "documents.print.all", "refunds.confirm", "tasks.read.all",
             "reports.read", "reports.export", "users.manage", "roles.manage",
             "catalog.manage", "settings.manage", "operations.read", "orders.review",
-            "complaints.read");
+            "complaints.read", "audit.read");
     private static final Set<String> TECHNICIAN = Set.of(
             "tasks.read.all", "tasks.start", "tasks.complete.assigned", "tasks.fail.assigned");
 
@@ -85,8 +85,8 @@ class AuthorizationITTests {
         cashier = user("CASHIER");
         manager = user("SYSTEM_MANAGER");
         technician = user("TECHNICIAN");
-        managerEmployee = user("SYSTEM_MANAGER", "EMPLOYEE");
-        managerCashier = user("SYSTEM_MANAGER", "CASHIER");
+        managerEmployee = user("EMPLOYEE");
+        managerCashier = user("CASHIER");
         UUID item = UUID.randomUUID();
         jdbc.update("INSERT INTO catalog_item(id,name_ar,category_id,kind,unit,gross_price,active) "
                 + "VALUES (?,'منتج حدود الصلاحيات',?,'PRODUCT','قطعة',115.00,true)", item, PRINTING);
@@ -151,24 +151,18 @@ class AuthorizationITTests {
         return authorization.currentActor();
     }
 
-    private static Set<String> union(Set<String> first, Set<String> second) {
-        var values = new java.util.HashSet<>(first);
-        values.addAll(second);
-        return Set.copyOf(values);
-    }
-
     @Test
-    void allSeededGrantsAndRoleUnionsMatchTheKbExactly() {
+    void allSeededGrantsAndSoleProtectedManagerMatchTheKbExactly() {
         Set<String> seededKeys = Set.copyOf(jdbc.query("SELECT permission_key FROM permission",
                 (row, index) -> row.getString(1)));
-        assertEquals(28, seededKeys.size());
+        assertEquals(29, seededKeys.size());
         assertEquals(ImplementedPermissions.KEYS, seededKeys);
         assertGrants(employee, EMPLOYEE, false);
         assertGrants(cashier, CASHIER, false);
         assertGrants(manager, MANAGER, true);
         assertGrants(technician, TECHNICIAN, false);
-        assertGrants(managerEmployee, union(MANAGER, EMPLOYEE), true);
-        assertGrants(managerCashier, union(MANAGER, CASHIER), true);
+        assertGrants(managerEmployee, EMPLOYEE, false);
+        assertGrants(managerCashier, CASHIER, false);
         assertFalse(as(manager).has("orders.update.own"));
         assertFalse(as(manager).has("tasks.update.own"));
         assertFalse(as(managerEmployee).has("payments.confirm"));
@@ -214,11 +208,14 @@ class AuthorizationITTests {
                 () -> authorization.requireProtectedManagerGrant(copied, "users.manage"));
         assertThrows(AccessDeniedException.class,
                 () -> authorization.requireRefundConfirmation(copied));
-        for (UUID administrator : List.of(manager, managerEmployee, managerCashier)) {
-            AuthorizationPolicy.Actor actor = as(administrator);
-            assertDoesNotThrow(() -> authorization.requireProtectedManagerGrant(actor, "users.manage"));
-            assertDoesNotThrow(() -> authorization.requireProtectedManagerGrant(actor, "roles.manage"));
-            assertDoesNotThrow(() -> authorization.requireRefundConfirmation(actor));
+        AuthorizationPolicy.Actor administrator = as(manager);
+        assertDoesNotThrow(() -> authorization.requireProtectedManagerGrant(administrator, "users.manage"));
+        assertDoesNotThrow(() -> authorization.requireProtectedManagerGrant(administrator, "roles.manage"));
+        assertDoesNotThrow(() -> authorization.requireRefundConfirmation(administrator));
+        for (UUID ordinary : List.of(managerEmployee, managerCashier)) {
+            AuthorizationPolicy.Actor actor = as(ordinary);
+            assertThrows(AccessDeniedException.class,
+                    () -> authorization.requireProtectedManagerGrant(actor, "users.manage"));
         }
     }
 
@@ -277,7 +274,8 @@ class AuthorizationITTests {
         assertEquals(3, reads.orders(OrderListQuery.parse(Map.of())).totalElements());
         assertEquals(3, reads.tasks(PageQuery.parse(Map.of())).totalElements());
         as(managerEmployee);
-        assertEquals(employeeOrder, reads.order(employeeOrder).id());
+        assertEquals("NOT_FOUND", assertThrows(BusinessRuleException.class,
+                () -> reads.order(employeeOrder)).code());
         assertEquals(managerEmployeeOrder, reads.order(managerEmployeeOrder).id());
         as(managerCashier);
         assertEquals(employeeOrder, reads.order(employeeOrder).id());
@@ -292,7 +290,7 @@ class AuthorizationITTests {
     }
 
     @Test
-    void managerUnionsStillObeyCreatorInvoiceStateVersionAndAssigneeGuards() {
+    void ordinaryRolesStillObeyCreatorInvoiceStateVersionAndAssigneeGuards() {
         as(manager);
         assertThrows(AccessDeniedException.class,
                 () -> commands.requireOrder(employeeOrder, OrderPolicy.Action.UPDATE, 0));

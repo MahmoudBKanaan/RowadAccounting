@@ -12,6 +12,7 @@ export const routeGrants = {
   catalog: ["catalog.manage"],
   company: ["settings.manage"],
   operations: ["operations.read"],
+  audit: ["audit.read"],
 } as const;
 
 export function hasAnyGrant(permissions: readonly string[], required: readonly string[]): boolean {
@@ -23,7 +24,7 @@ export function safeReturnPath(candidate: string | undefined): string {
   if (!candidate) return "/";
   if (candidate === "/orders/reviews") return "/order-reviews";
   if (["/", "/account", "/complaints", "/order-reviews", "/payment-tracking", "/reports", "/catalog", "/admin/users", "/admin/roles",
-    "/admin/company", "/admin/operations"].includes(candidate)) return candidate;
+    "/admin/company", "/admin/operations", "/admin/audit"].includes(candidate)) return candidate;
   if (/^\/reports\/(order-register|current-financial-position|payment-refund-activity|sales-by-employee|products-services|internal-vat|task-overview|technician-activity)$/.test(candidate)) return candidate;
   if (/^\/(orders|tasks)(\/(new|[^/]+(\/edit)?))?$/.test(candidate)) return candidate;
   return "/";

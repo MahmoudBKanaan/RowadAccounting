@@ -56,7 +56,11 @@ class OrderReviewIntegrationTests {
                 item, UUID.fromString("00000000-0000-4000-8000-000000000001"));
     }
 
-    @AfterEach void clear() { SecurityContextHolder.clearContext(); }
+    @AfterEach void clear() {
+        SecurityContextHolder.clearContext();
+        if (manager != null) jdbc.update("DELETE FROM user_role WHERE user_id=? AND role_id="
+                + "'00000000-0000-4000-8100-000000000003'", manager);
+    }
 
     @Test void managerReviewsAndReflagsManualOrderWithVersionedHistory() {
         actor(employee);

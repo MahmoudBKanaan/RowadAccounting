@@ -1521,3 +1521,11 @@ These are not rule changes and must not be silently resolved:
 - Report authorization: resolved by project-owner decision 00.02 above. Explicit `reports.read` and `reports.export` grants may be delegated; granting one does not imply the other.
 - Catalog authorization: resolved by project-owner decision 00.05 above. The explicit `catalog.manage` grant authorizes management; catalog history and pricing invariants still apply.
 - Company-settings authorization: resolved by project-owner decision 00.07 above. `settings.manage` alone authorizes current company settings and approved logo operations; it does not grant protected manager actions. Operations status is resolved by 00.03 above. Refunds and user/role administration remain manager-protected as explicitly required.
+
+## 00.19 Development live restore and sole System Manager (29 September 2026)
+
+The owner directed a development-only live replacement from the latest verified backup, with the web entry point closed to users throughout verification and cutover, a protected pre-restore copy, health-gated reopening and recovery to prior data on failure. The owner also directed that only one account hold the protected `SYSTEM_MANAGER` role, selecting `admin@test.com` for the current development installation. The role is unique at the database level; backup and restore APIs continue to require protected role membership and `operations.read`. Production live cutover remains a separate host recovery procedure.
+
+## 00.20 Complete user API action audit (30 September 2026)
+
+The owner requested a complete record of user actions and an admin-only log page. V48 records every `/api/v1` request attempt before dispatch and its result separately, including denied and failed calls. The system stores bounded identity, route, source, timing and outcome metadata without secret-bearing bodies or query strings. An unavailable audit store blocks dispatch; an interrupted result leaves the immutable attempt visible. The new read API and Arabic page require both protected `SYSTEM_MANAGER` membership and `audit.read`. User-facing business actions occur through these APIs, so the record covers server-observable actions; client-only cosmetic interactions and host commands outside the web application are outside this request log.

@@ -239,12 +239,14 @@ class ApiContractTests {
         Map<String, Object> paths = (Map<String, Object>) document.get("paths");
         assertTrue(paths.keySet().stream().allMatch(path -> path.startsWith("/api/v1/")));
         assertFalse(paths.keySet().stream().anyMatch(path -> path.contains("actuator")
-                || (path.contains("restore") && !path.equals("/api/v1/admin/operations/restore-verify"))
+                || (path.contains("restore") && !Set.of(
+                        "/api/v1/admin/operations/restore-verify",
+                        "/api/v1/admin/operations/restore-live").contains(path))
                 || path.contains("shell")));
         assertEquals(OpenApiCatalog.routes().stream().map(r -> "/api/v1" + r.path()).distinct().count(),
                 paths.size());
         // Appendix C inventory plus thumbnail, uploader capacity, and manager review routes.
-        assertEquals(77, OpenApiCatalog.routes().size());
+        assertEquals(79, OpenApiCatalog.routes().size());
         for (OpenApiCatalog.Route route : OpenApiCatalog.routes()) {
             @SuppressWarnings("unchecked")
             Map<String, Object> methods = (Map<String, Object>) paths.get("/api/v1" + route.path());
@@ -255,6 +257,7 @@ class ApiContractTests {
         @SuppressWarnings("unchecked")
         Map<String, Object> schemas = (Map<String, Object>) components.get("schemas");
         assertEquals(Set.of("code", "message", "fieldErrors", "requestId"), properties(schemas, "ApiError"));
+        assertEquals(Set.of("expectedBackupAtUtc"), properties(schemas, "LiveRestoreRequest"));
         assertEquals(Set.of("items", "page", "size", "totalElements"), properties(schemas, "ApiPage"));
         assertEquals(Set.of("id", "number", "status", "grossTotal", "createdAt"),
                 properties(schemas, "OrderSummaryDto"));

@@ -14,5 +14,5 @@ public final class ImplementedPermissions {
             "tasks.update.own", "tasks.delete.own", "tasks.start",
             "tasks.complete.assigned", "tasks.fail.assigned", "reports.read",
             "reports.export", "users.manage", "roles.manage", "catalog.manage",
-            "settings.manage", "operations.read", "complaints.read");
+            "settings.manage", "operations.read", "complaints.read", "audit.read");
 }

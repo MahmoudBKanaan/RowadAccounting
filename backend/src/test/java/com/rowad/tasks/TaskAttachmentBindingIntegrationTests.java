@@ -115,7 +115,11 @@ class TaskAttachmentBindingIntegrationTests {
         actor(owner);
     }
 
-    @AfterEach void clearActor() { SecurityContextHolder.clearContext(); }
+    @AfterEach void clearActor() {
+        SecurityContextHolder.clearContext();
+        jdbc.update("DELETE FROM user_role WHERE role_id="
+                + "'00000000-0000-4000-8100-000000000003'");
+    }
 
     @Test void createsIndependentTaskWithExactSeededAndSnapshottedOptions() {
         assertEquals(List.of(
@@ -203,7 +207,8 @@ class TaskAttachmentBindingIntegrationTests {
         assertTrue(ownDetail.availableActions().stream().filter(action ->
                 !action.name().equals("UPDATE") && !action.name().equals("DELETE"))
                 .noneMatch(TaskDetailService.ActionHint::permitted));
-        assertFalse(json.writeValueAsString(ownDetail).contains("orderId"));
+        assertEquals(null, ownDetail.orderId());
+        assertTrue(ownDetail.items().isEmpty());
         assertFalse(json.writeValueAsString(ownDetail).contains("grossTotal"));
         assertEquals(1, queries.list(TaskListQuery.parse(Map.of("search",
                 ownDetail.displayNumber()))).totalElements());

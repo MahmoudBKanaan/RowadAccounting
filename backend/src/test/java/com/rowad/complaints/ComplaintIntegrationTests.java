@@ -85,7 +85,13 @@ class ComplaintIntegrationTests {
         manager = user("SYSTEM_MANAGER");
     }
 
-    @AfterEach void clearActor() { SecurityContextHolder.clearContext(); }
+    @AfterEach void clearActor() {
+        SecurityContextHolder.clearContext();
+        if (manager != null) {
+            jdbc.update("DELETE FROM user_role WHERE user_id=? AND role_id="
+                    + "'00000000-0000-4000-8100-000000000003'", manager);
+        }
+    }
 
     @AfterAll static void cleanupFixture() throws Exception {
         DisposableDatabaseGuard.verifyEnvironmentAndServer();

@@ -18,12 +18,17 @@ test("unified analytics offers every implemented report with supported date base
   assert.equal(reportConfig("profit"), undefined);
 });
 
-test("changing report types retains only dates with matching meaning", () => {
+test("changing report types clears the previous report's dates", () => {
   const source = new URLSearchParams("dateBasis=issue&from=2026-09-01&to=2026-09-30&itemId=secret&page=3");
   const event = navigationFilters(source, reportConfig("payment-refund-activity"));
-  assert.equal(event.toString(), "from=2026-09-01&to=2026-09-30");
+  assert.equal(event.toString(), "");
   const product = navigationFilters(source, reportConfig("products-services"));
-  assert.equal(product.toString(), "from=2026-09-01&to=2026-09-30&dateBasis=issue");
+  assert.equal(product.toString(), "dateBasis=issue");
+  const today = new Date("2026-09-27T21:00:00Z");
+  assert.equal(reportInitialFilters(reportConfig("payment-refund-activity"), event, today).toString(),
+    "dateBasis=event&from=2026-09-28&to=2026-09-28");
+  assert.equal(reportInitialFilters(reportConfig("products-services"), product, today).toString(),
+    "dateBasis=issue");
 });
 
 test("payment activity defaults to today's Riyadh date without replacing chosen dates", () => {
@@ -41,6 +46,11 @@ test("payment activity defaults to today's Riyadh date without replacing chosen 
     afterRiyadhMidnight).toString(), "dateBasis=event&from=2026-09-01");
   assert.equal(reportInitialFilters(reportConfig("order-register"), new URLSearchParams(),
     afterRiyadhMidnight).toString(), "dateBasis=creation");
+  for (const other of reportConfigs.filter((report) => report.key !== "payment-refund-activity")) {
+    const defaults = reportInitialFilters(other, new URLSearchParams(), afterRiyadhMidnight);
+    assert.equal(defaults.has("from"), false, other.key);
+    assert.equal(defaults.has("to"), false, other.key);
+  }
 });
 
 test("order reports can filter the partially paid state", () => {

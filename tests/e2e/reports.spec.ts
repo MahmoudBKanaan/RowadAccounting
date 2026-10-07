@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { startRealServiceOrigin } from "./fixtures/real-service.mjs";
 
 const families = [
-  ["order-register", "سجل الطلبات", "creation", ["gross", "net", "vat"]],
+  ["order-register", "سجل الطلبات", "creation", ["gross", "paidTotal", "remainingBalance"]],
   ["current-financial-position", "المركز المالي الحالي", "creation",
     ["pendingBalance", "currentlyPaid", "recordedRefunds"]],
   ["payment-refund-activity", "حركة السداد والاسترداد", "event",
@@ -50,11 +50,10 @@ function reconcile(type: string, report: Report) {
       for (const field of ["gross", "net", "vat", "discount"]) equal(field);
       break;
     case "current-financial-position":
-      for (const [field, status] of [["pendingBalance", "PENDING_PAYMENT"],
-        ["currentlyPaid", "PAID"], ["refundedOrderValue", "REFUNDED"]]) {
-        expect(sum(rows.filter((row) => row.status === status), "gross"), `${type}: ${field}`)
-          .toBeCloseTo(Number(totals[field]), 2);
-      }
+      equal("pendingBalance");
+      equal("currentlyPaid");
+      expect(sum(rows.filter((row) => row.status === "REFUNDED"), "gross"),
+        `${type}: refundedOrderValue`).toBeCloseTo(Number(totals.refundedOrderValue), 2);
       break;
     case "payment-refund-activity":
       equal("netCollections", "signedGross");
@@ -152,11 +151,13 @@ test("eight live Arabic reports reconcile charts, tables and URL filters over HT
         const created = await createdResponse;
         const submitted = created.request().postDataJSON() as {
           type: string; filters: Record<string, string> };
-        expect(submitted).toEqual({ type, filters: { dateBasis: basis } });
+        const expectedFilters = Object.fromEntries([...new URL(page.url()).searchParams]
+          .filter(([key, value]) => key !== "page" && key !== "size" && value.trim()));
+        expect(submitted).toEqual({ type, filters: expectedFilters });
         const job = await created.json() as { id: string; asOf: string; rowCount: number };
         lastJob = job.id;
         expect(job.rowCount).toBe(report.totalElements);
-        await expect(page.getByText("وقت تثبيت البيانات:", { exact: false })).toBeVisible();
+        await expect(page.getByText("وقت تثبيت البيانات", { exact: true })).toBeVisible();
         const downloadButton = page.getByRole("button", { name: "تنزيل التقرير" });
         await expect(downloadButton).toBeVisible({ timeout: 90_000 });
         const downloadEvent = page.waitForEvent("download");

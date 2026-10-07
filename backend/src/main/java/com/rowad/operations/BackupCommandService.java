@@ -41,7 +41,7 @@ public final class BackupCommandService {
     }
 
     public synchronized Status request(String action) {
-        if (!Set.of("BACKUP", "RESTORE_VERIFY").contains(action)) {
+        if (!Set.of("BACKUP", "RESTORE_VERIFY", "RESTORE_LIVE").contains(action)) {
             throw BusinessRuleException.invalidInput("INVALID_BACKUP_ACTION", "عملية النسخ غير صالحة.");
         }
         if (!ready()) throw BusinessRuleException.unavailable("BACKUP_HOST_UNAVAILABLE",
@@ -89,7 +89,7 @@ public final class BackupCommandService {
                     if (fields == null || !"1".equals(fields.get("schemaVersion")))
                         return new Status("UNAVAILABLE", null, null, "UNAVAILABLE", null);
                     UUID.fromString(fields.get("requestId"));
-                    if (!Set.of("BACKUP", "RESTORE_VERIFY").contains(fields.get("action")))
+                    if (!Set.of("BACKUP", "RESTORE_VERIFY", "RESTORE_LIVE").contains(fields.get("action")))
                         return new Status("UNAVAILABLE", null, null, "UNAVAILABLE", null);
                     Instant requested = Instant.parse(fields.get("requestedAtUtc"));
                     if (file.endsWith("processing")
@@ -107,7 +107,7 @@ public final class BackupCommandService {
             if (fields == null || !"1".equals(fields.get("schemaVersion")))
                 return new Status("UNAVAILABLE", null, null, "UNAVAILABLE", null);
             UUID.fromString(fields.get("requestId"));
-            if (!Set.of("BACKUP", "RESTORE_VERIFY").contains(fields.get("action"))
+            if (!Set.of("BACKUP", "RESTORE_VERIFY", "RESTORE_LIVE").contains(fields.get("action"))
                     || !Set.of("SUCCEEDED", "FAILED").contains(fields.get("state"))) {
                 return new Status("UNAVAILABLE", null, null, "UNAVAILABLE", null);
             }

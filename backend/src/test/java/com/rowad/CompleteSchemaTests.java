@@ -47,7 +47,8 @@ class CompleteSchemaTests {
                 "tasks.create", "tasks.read.own", "tasks.read.all", "tasks.update.own",
                 "tasks.delete.own", "tasks.start", "tasks.complete.assigned", "tasks.fail.assigned",
                 "reports.read", "reports.export", "users.manage", "roles.manage", "catalog.manage",
-                "settings.manage", "operations.read", "complaints.read", "orders.review"
+                "settings.manage", "operations.read", "complaints.read", "orders.review",
+                "audit.read"
         };
         String[] labels = {
                 "إنشاء الطلبات", "عرض طلباتي", "عرض جميع الطلبات", "تعديل طلباتي المؤهلة",
@@ -58,27 +59,28 @@ class CompleteSchemaTests {
                 "إكمال المهام المسندة إلي", "تسجيل فشل المهام المسندة إلي", "عرض التقارير",
                 "تصدير التقارير", "إدارة المستخدمين", "إدارة الأدوار والصلاحيات",
                 "إدارة المنتجات والخدمات", "إدارة إعدادات الشركة", "عرض حالة التشغيل والنسخ الاحتياطي",
-                "عرض الشكاوى", "مراجعة أسعار الطلبات اليدوية"
+                "عرض الشكاوى", "مراجعة أسعار الطلبات اليدوية", "عرض سجل الإجراءات"
         };
         List<Map<String, Object>> actual = runtime.queryForList(
                 "SELECT permission_key, name_ar, description_ar, protected_scope FROM permission ORDER BY id");
-        assertEquals(28, actual.size());
+        assertEquals(29, actual.size());
         for (int i = 0; i < keys.length; i++) {
             assertEquals(keys[i], actual.get(i).get("permission_key"));
             assertEquals(labels[i], actual.get(i).get("name_ar"));
             assertEquals("orders.review".equals(keys[i])
                     ? "قبول السعر اليدوي أو إحالته لمزيد من التحقيق"
                     : "complaints.read".equals(keys[i])
-                    ? "عرض الشكاوى ومرفقاتها المقدمة لمدير النظام" : labels[i],
+                    ? "عرض الشكاوى ومرفقاتها المقدمة لمدير النظام"
+                    : "audit.read".equals(keys[i]) ? "عرض إجراءات المستخدمين ونتائجها" : labels[i],
                     actual.get(i).get("description_ar"));
             assertEquals(Set.of("refunds.confirm", "users.manage", "roles.manage",
-                    "orders.review", "complaints.read").contains(keys[i]),
+                    "orders.review", "complaints.read", "audit.read").contains(keys[i]),
                     actual.get(i).get("protected_scope"));
         }
         assertEquals(List.of("CASHIER|أمين الصندوق|false", "EMPLOYEE|موظف|false",
                 "SYSTEM_MANAGER|مدير|true", "TECHNICIAN|فني طباعة|false"), runtime.queryForList(
                 "SELECT code || '|' || name_ar || '|' || protected FROM app_role ORDER BY code", String.class));
-        assertEquals(38, runtime.queryForObject("SELECT count(*) FROM role_permission", Integer.class));
+        assertEquals(39, runtime.queryForObject("SELECT count(*) FROM role_permission", Integer.class));
         assertEquals(Set.of("orders.create", "orders.read.own", "orders.update.own",
                 "orders.delete.own", "invoices.issue.own", "documents.print.own", "tasks.create",
                 "tasks.read.own", "tasks.update.own", "tasks.delete.own"), grantsFor("EMPLOYEE"));
@@ -88,7 +90,7 @@ class CompleteSchemaTests {
         assertEquals(Set.of("orders.read.all", "documents.print.all", "refunds.confirm",
                 "tasks.read.all", "reports.read", "reports.export", "users.manage", "roles.manage",
                 "catalog.manage", "settings.manage", "operations.read", "orders.review",
-                "complaints.read"), grantsFor("SYSTEM_MANAGER"));
+                "complaints.read", "audit.read"), grantsFor("SYSTEM_MANAGER"));
         assertEquals(Set.of("tasks.read.all", "tasks.start", "tasks.complete.assigned",
                 "tasks.fail.assigned"), grantsFor("TECHNICIAN"));
         assertEquals(0, runtime.queryForObject("SELECT count(*) FROM app_user", Integer.class));
@@ -129,10 +131,12 @@ class CompleteSchemaTests {
                 "تركيب مطبوعات على الجدران|متر مربع"
         };
         List<String> actual = runtime.queryForList(
-                "SELECT name_ar || '|' || unit FROM catalog_item ORDER BY id", String.class);
+                "SELECT name_ar || '|' || unit FROM catalog_item "
+                + "WHERE source_code IS NULL ORDER BY id", String.class);
         assertEquals(Arrays.asList(items), actual);
         assertEquals(0, runtime.queryForObject(
-                "SELECT count(*) FROM catalog_item WHERE active OR gross_price IS NOT NULL", Integer.class));
+                "SELECT count(*) FROM catalog_item WHERE source_code IS NULL "
+                + "AND (active OR gross_price IS NOT NULL)", Integer.class));
         assertEquals(7, runtime.queryForObject("SELECT count(*) FROM application_option", Integer.class));
         assertEquals(Set.of("CLEAR_ACRYLIC|تطبيق على أكريليك شفاف",
                 "METAL_BOARD|تطبيق على لوح معدني", "CUSTOMER_WALL|تطبيق على جدار في موقع العميل",
@@ -218,14 +222,17 @@ class CompleteSchemaTests {
                 try (Connection fixture = DriverManager.getConnection(url, user, password);
                      Statement read = fixture.createStatement()) {
                     fixture.setSchema(schema);
-                    assertEquals("21", current.info().current().getVersion().getVersion());
+                    assertEquals("48", current.info().current().getVersion().getVersion());
                     assertEquals("عنوان تشغيل سابق", scalar(read,
                             "SELECT address FROM company_settings WHERE id=1"));
                     assertEquals("خيار معدل", scalar(read,
                             "SELECT name_ar FROM application_option WHERE code='FOREX'"));
                     assertEquals("5", scalar(read, "SELECT count(*) FROM app_role"));
-                    assertEquals("26", scalar(read, "SELECT count(*) FROM permission"));
-                    assertEquals("30", scalar(read, "SELECT count(*) FROM catalog_item"));
+                    assertEquals("29", scalar(read, "SELECT count(*) FROM permission"));
+                    assertEquals("30", scalar(read, "SELECT count(*) FROM catalog_item "
+                            + "WHERE source_code IS NULL"));
+                    assertEquals("12", scalar(read, "SELECT count(*) FROM catalog_category "
+                            + "WHERE code LIKE 'WORKBOOK_%'"));
                     assertEquals("f", scalar(read,
                             "SELECT consumed_at IS NULL FROM manager_bootstrap WHERE singleton_id=1"));
                 }

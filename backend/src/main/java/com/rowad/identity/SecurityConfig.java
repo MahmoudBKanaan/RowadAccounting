@@ -1,6 +1,9 @@
 package com.rowad.identity;
 
+import com.rowad.audit.UserActionAuditFilter;
+import com.rowad.audit.UserActionAuditStore;
 import com.rowad.shared.api.ApiSecurityErrors;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -54,7 +57,9 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper mapper,
             SessionPolicy policy, CsrfTokenRepository csrfTokens,
-            SecurityContextRepository contexts, SessionRevocationService revocations) throws Exception {
+            SecurityContextRepository contexts, SessionRevocationService revocations,
+            UserActionAuditStore audit,
+            @Value("${rowad.security.trusted-proxy-addresses:}") String trustedProxies) throws Exception {
         // Backup control has its own container-local secret and no browser
         // session. All /api/v1 POST/PUT/PATCH/DELETE requests keep CSRF.
         http.csrf(csrf -> csrf.csrfTokenRepository(csrfTokens)
@@ -65,6 +70,8 @@ public class SecurityConfig {
         http.httpBasic(basic -> basic.disable());
         http.requestCache(cache -> cache.disable());
         http.addFilterBefore(new SessionPolicyFilter(policy, revocations, mapper), CsrfFilter.class);
+        http.addFilterBefore(new UserActionAuditFilter(audit, mapper, trustedProxies),
+                SessionPolicyFilter.class);
         http.authorizeHttpRequests(authorize -> authorize
                 .requestMatchers("/actuator/health/liveness", "/actuator/health/readiness")
                 .permitAll()
@@ -116,8 +123,11 @@ public class SecurityConfig {
                 .authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/admin/operations")
                 .authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/v1/admin/audit")
+                .authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/v1/admin/operations/backup",
-                        "/api/v1/admin/operations/restore-verify")
+                        "/api/v1/admin/operations/restore-verify",
+                        "/api/v1/admin/operations/restore-live")
                 .authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/system/notices")
                 .authenticated()

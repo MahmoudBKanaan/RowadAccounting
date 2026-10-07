@@ -98,6 +98,10 @@ export function navigationFor(me: Me): NavItem[] {
     items.push({ key: "operations", label: ar.navigation.systemStatus,
       to: "/admin/operations", available: true });
   }
+  if (me.protectedManager && hasGrant(me, "audit.read")) {
+    items.push({ key: "audit", label: ar.navigation.audit,
+      to: "/admin/audit", available: true });
+  }
   if (canManageUsers(me)) items.push({ key: "users", label: ar.navigation.users,
     to: "/admin/users", available: true });
   if (canManageRoles(me)) items.push({ key: "roles", label: ar.navigation.roles,

@@ -3,13 +3,17 @@ import type { Me } from "../api/client";
 import { ar } from "../i18n/ar";
 import { soundManager } from "./SoundManager";
 
-/** Sound is a per-tab choice after login, never a background autoplay promise. */
+/** Technician and creator task alerts default on; financial sound remains opt-in. */
 export function SoundActivation({ me }: { me: Me }) {
   const state = useSyncExternalStore((listener) => soundManager.subscribe(listener),
     () => soundManager.snapshot());
   const canHearFinancial = me.permissions.includes("orders.read.all")
     && (me.permissions.includes("payments.confirm")
       || me.permissions.includes("refunds.confirm"));
+  const technician = me.permissions.includes("tasks.start")
+    && me.permissions.includes("tasks.read.all");
+  const canReadTasks = me.permissions.includes("tasks.read.own")
+    || me.permissions.includes("tasks.read.all");
 
   return <section className="sound-activation" aria-labelledby="sound-activation-title">
     <div className="sound-activation__header">
@@ -19,7 +23,9 @@ export function SoundActivation({ me }: { me: Me }) {
       </div>
       <div className="sound-activation__heading">
         <h2 id="sound-activation-title">التنبيهات الصوتية</h2>
-        <p>تنبيه بصوت إنذار الخطر لمدة ١٠ ثوانٍ أثناء فتح التطبيق في علامة التبويب الحالية.</p>
+        <p>{technician ? "صوت المهمة الجديدة مفعّل لفني الطباعة، وصوت اكتمال المهمة أو فشلها لمنشئها."
+          : canReadTasks ? "صوت اكتمال المهمة أو فشلها مفعّل تلقائياً لمنشئها."
+            : "يمكنك تفعيل التنبيهات الصوتية لهذا الحساب."} مدة كل تنبيه ٦ ثوانٍ أثناء فتح التطبيق.</p>
       </div>
       <span className={`sound-activation__status${state.active ? " sound-activation__status--active" : ""}`}>
         {state.active ? "مفعّلة" : "متوقفة"}
@@ -45,4 +51,17 @@ export function SoundActivation({ me }: { me: Me }) {
       role="status">{state.message}</p>}
     <p className="sound-activation__hint">قد لا يُسمع الصوت إذا أُغلقت الصفحة أو أوقفها المتصفح أو كُتم الجهاز.</p>
   </section>;
+}
+
+/** Keep a recovery action near the queue if the browser blocks default task audio. */
+export function TaskSoundStatus() {
+  const state = useSyncExternalStore((listener) => soundManager.subscribe(listener),
+    () => soundManager.snapshot());
+  if (state.active) return null;
+  return <div className="task-queue__sound-warning" role="status">
+    <p>{state.message || "التنبيهات الصوتية للمهام متوقفة في هذه الصفحة."}</p>
+    <button type="button" onClick={() => { void soundManager.activate(); }}>
+      تفعيل صوت المهام
+    </button>
+  </div>;
 }

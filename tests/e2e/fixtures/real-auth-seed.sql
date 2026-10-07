@@ -40,14 +40,19 @@ VALUES
   '00000000-0000-4000-8800-000000000001','settings.manage')
 ON CONFLICT (role_id,permission_key) DO NOTHING;
 
+-- Older disposable fixtures assigned the protected role to these two users.
+-- Re-running the seed must converge to the sole e2e_manager assignment.
+DELETE FROM user_role WHERE role_id='00000000-0000-4000-8100-000000000003'
+  AND user_id IN ('00000000-0000-4000-8500-000000000006',
+                  '00000000-0000-4000-8500-000000000007');
+
 INSERT INTO user_role (id, user_id, role_id)
 SELECT ('00000000-0000-4000-8600-' || lpad(x.assignment::text,12,'0'))::uuid,
        ('00000000-0000-4000-8500-' || lpad(x.person::text,12,'0'))::uuid,
        r.id
 FROM (VALUES (1,1,'SYSTEM_MANAGER'),(2,2,'EMPLOYEE'),(3,3,'CASHIER'),
              (4,4,'TECHNICIAN'),(5,5,'EMPLOYEE'),
-             (6,6,'SYSTEM_MANAGER'),(7,6,'EMPLOYEE'),
-             (8,7,'SYSTEM_MANAGER'),(9,7,'CASHIER'),
+             (7,6,'EMPLOYEE'),(9,7,'CASHIER'),
              (10,8,'E2E_CUSTOM')) x(assignment,person,code)
 JOIN app_role r ON r.code=x.code
 ON CONFLICT (user_id,role_id) DO NOTHING;

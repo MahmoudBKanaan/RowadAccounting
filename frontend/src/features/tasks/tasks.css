@@ -4,6 +4,12 @@
 .task-queue__heading > div:first-child { min-width: 0; }
 .task-queue__actions { display: flex; flex-wrap: wrap; justify-content: flex-end;
   align-items: center; gap: .75rem; }
+.task-queue__sound-warning { display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: .85rem; margin-block: 1rem; padding: 1rem 1.2rem;
+  border-radius: var(--md-radius-card); background: #fff3e1;
+  box-shadow: var(--md-elevation-2); }
+.task-queue__sound-warning p { margin: 0; color: #684d24; }
+.task-queue__sound-warning button { flex: 0 0 auto; }
 .task-queue__create, .task-queue__filter-toggle {
   display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
   min-height: 50px; padding: .65rem 1.15rem; border-radius: 20px !important;
@@ -26,7 +32,7 @@
 .task-queue__filter-count { display: grid; place-items: center; min-width: 22px;
   height: 22px; padding-inline: 5px; border-radius: 999px; background: var(--md-primary);
   color: var(--md-on-primary); font-size: .72rem; }
-.task-queue__filter-card { display: grid; gap: 1.15rem; margin: 1.25rem 0 1.5rem;
+.task-queue__filter-card { display: grid; gap: 1.15rem; margin: 1.25rem .75rem 1.5rem;
   padding: clamp(1.2rem, 2.5vw, 1.8rem); border-radius: var(--md-radius-dialog) !important;
   background: linear-gradient(145deg, var(--md-surface), var(--md-surface-low));
   box-shadow: var(--md-elevation-3) !important; }
@@ -72,13 +78,13 @@
   background: var(--md-surface-container); font-size: .83rem; cursor: pointer; }
 .content:has(> .task-queue) { max-width: none;
   padding-inline: clamp(12px, 1.5vw, 24px); }
-.task-queue { width: fit-content; max-width: 100%; min-width: 0; margin-inline: auto; }
-.task-queue .paginated-table { width: fit-content; max-width: 100%; }
+.task-queue { width: min(100%, 1280px); min-width: 0; margin-inline: auto; }
+.task-queue .paginated-table { width: 100%; max-width: 100%; }
 .task-queue .paginated-table__scroll { box-sizing: border-box;
-  width: fit-content; max-width: 100%; margin-inline: auto;
+  width: 100%; max-width: 100%; margin-inline: auto;
   padding: .5rem .75rem 1.25rem;
   background: transparent; box-shadow: none !important; }
-.task-queue .task-table { width: max-content; max-width: none; min-width: 0;
+.task-queue .task-table { width: max-content; max-width: none; min-width: 100%;
   border-collapse: separate; border-spacing: 0 .9rem;
   margin-block-start: -.9rem; margin-inline: auto; }
 .task-queue .task-table thead tr { border-radius: var(--md-radius-card, 24px);
@@ -432,7 +438,7 @@
   .task-queue__create, .task-queue__filter-toggle {
     width: 100%; min-height: 48px; white-space: normal;
   }
-  .task-queue__filter-card { min-width: 0; padding: 1rem; }
+  .task-queue__filter-card { min-width: 0; margin-inline: 0; padding: 1rem; }
   .task-queue__filter-reset { width: 100%; min-height: 44px; }
   .task-queue__filter-layout .list-search,
   .task-queue__status-filter, .task-queue__date-filter { min-width: 0; padding: .85rem; }

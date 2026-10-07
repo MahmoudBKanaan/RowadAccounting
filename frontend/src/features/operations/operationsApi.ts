@@ -1,6 +1,7 @@
 import { apiRequest } from "../../shared/api/client";
 
 export type OperationsStatus = {
+  deploymentMode: string;
   observedAtUtc: string;
   appReadiness: "UP" | "DOWN";
   database: "UP" | "DOWN";
@@ -35,7 +36,7 @@ export type OperationsStatus = {
 };
 
 export type BackupCommandStatus = { availability: "NOT_CONFIGURED" | "CURRENT" | "UNAVAILABLE";
-  requestId: string | null; action: "BACKUP" | "RESTORE_VERIFY" | null;
+  requestId: string | null; action: "BACKUP" | "RESTORE_VERIFY" | "RESTORE_LIVE" | null;
   state: "IDLE" | "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "UNAVAILABLE";
   atUtc: string | null };
 
@@ -51,4 +52,10 @@ export function startBackup(): Promise<BackupCommandStatus> {
 export function verifyBackupRestore(): Promise<BackupCommandStatus> {
   return apiRequest<BackupCommandStatus>("/api/v1/admin/operations/restore-verify",
     { method: "POST" });
+}
+
+export function restoreLiveBackup(expectedBackupAtUtc: string): Promise<BackupCommandStatus> {
+  return apiRequest<BackupCommandStatus>("/api/v1/admin/operations/restore-live",
+    { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ expectedBackupAtUtc }) });
 }

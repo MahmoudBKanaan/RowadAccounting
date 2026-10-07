@@ -6,6 +6,13 @@
 .complaints__hero p:last-child { margin: 0; line-height: 1.7; }
 .complaints__form { display: grid; gap: 1rem; }
 .complaints__form h2 { margin: 0; }
+.complaints__form-heading { display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: .8rem; }
+.complaints__form-toggle { margin-inline-start: auto; min-height: 44px; padding: .65rem 1.1rem;
+  border-radius: 999px; background: var(--md-primary); color: #fff;
+  box-shadow: var(--md-elevation-2) !important; }
+.complaints__form-fields { display: grid; gap: 1rem; }
+.complaints__form-fields[hidden] { display: none; }
 .complaints__form label:not(.complaints__choice) { display: grid; gap: .45rem; font-weight: 600; }
 .complaints__form input:not([type="checkbox"]), .complaints__form select,
 .complaints__form textarea { width: 100%; min-height: 44px; padding: .7rem; border: 1px solid

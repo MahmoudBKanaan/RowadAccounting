@@ -18,23 +18,68 @@ function fixture(block = false) {
   return { manager, calls };
 }
 
-test("activation is explicit, technician new-task sound is once across duplicate and replay notices", async () => {
+test("technician new-task sound defaults on and plays once across duplicate and replay notices", async () => {
   const { manager, calls } = fixture();
   manager.setIdentity(me("tech", ["tasks.read.all", "tasks.start"]));
-  await manager.handleNotice(notice(1, "TASK_CREATED", "before-activation"), false,
-    async () => null, null);
-  assert.equal(calls.length, 0);
-  assert.equal(await manager.activate(), true);
-  await manager.handleNotice(notice(11, "TASK_CREATED", "before-activation"), false,
-    async () => null, null);
+  assert.equal(manager.snapshot().active, true);
   await manager.handleNotice(notice(2, "TASK_CREATED", "task"), false,
     async () => null, null);
   await manager.handleNotice(notice(3, "TASK_CREATED", "task"), false,
     async () => null, null);
   await manager.handleNotice(notice(4, "TASK_CREATED", "old-task"), true,
     async () => null, null);
-  assert.equal(calls.length, 2); // one gesture test plus one live alert
+  await manager.handleNotice(notice(5, "TASK_UPDATED", "task"), false,
+    async () => null, null);
+  await manager.handleNotice(notice(6, "TASK_STARTED", "task"), false,
+    async () => null, null);
+  await manager.handleNotice(notice(7, "TASK_COMPLETED", "task"), false,
+    async () => "creator", null);
+  assert.equal(calls.length, 1);
   assert.ok(calls.every((path) => path.startsWith("/assets/sounds/")));
+});
+
+test("task creator hears completion by default, but not creation or state updates", async () => {
+  const { manager, calls } = fixture();
+  manager.setIdentity(me("creator", ["tasks.create", "tasks.read.own"]));
+  assert.equal(manager.snapshot().active, true);
+  for (const [eventId, type, entityId] of [
+    [1, "TASK_CREATED", "mine"], [2, "TASK_UPDATED", "mine"],
+    [3, "TASK_STARTED", "mine"], [4, "TASK_COMPLETED", "another"],
+  ]) {
+    await manager.handleNotice(notice(eventId, type, entityId), false,
+      async () => entityId === "mine" ? "creator" : "another-user", null);
+  }
+  assert.equal(calls.length, 0);
+  await manager.handleNotice(notice(5, "TASK_COMPLETED", "mine"), false,
+    async () => "creator", null);
+  await manager.handleNotice(notice(6, "TASK_COMPLETED", "mine"), false,
+    async () => "creator", null);
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].includes("task-completed.wav?v="));
+});
+
+test("accounts without task access remain opt-in and technician opt-out survives refresh", async () => {
+  const { manager, calls } = fixture();
+  manager.setIdentity(me("cashier", ["orders.read.all"]));
+  assert.equal(manager.snapshot().active, false);
+  manager.setIdentity(me("tech", ["tasks.read.all", "tasks.start"]));
+  assert.equal(manager.snapshot().active, true);
+  manager.deactivate();
+  manager.setIdentity(me("tech", ["tasks.read.all", "tasks.start"]));
+  assert.equal(manager.snapshot().active, false);
+  await manager.handleNotice(notice(12, "TASK_CREATED", "task"), false,
+    async () => null, null);
+  assert.equal(calls.length, 0);
+});
+
+test("a task creator retains default completion alerts with read access after create is revoked", async () => {
+  const { manager, calls } = fixture();
+  manager.setIdentity(me("creator", ["tasks.read.own"]));
+  assert.equal(manager.snapshot().active, true);
+  await manager.handleNotice(notice(13, "TASK_COMPLETED", "older-task"), false,
+    async () => "creator", null);
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].includes("task-completed.wav?v="));
 });
 
 test("terminal task sound requires confirmed creator even with read-all grant", async () => {

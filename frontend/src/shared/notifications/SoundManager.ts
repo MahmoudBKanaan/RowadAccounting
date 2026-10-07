@@ -3,18 +3,17 @@ import type { EventNotice } from "../events/eventQueryPolicy";
 
 type SoundKind = "newTask" | "completed" | "failed";
 const sources: Record<SoundKind, string> = {
-  // Version the URLs so browsers discard the earlier cached HTML fallback
-  // that was served when the WAV files did not exist yet.
-  newTask: "/assets/sounds/task-new.wav?v=3c7c7030",
-  completed: "/assets/sounds/task-completed.wav?v=3c7c7030",
-  failed: "/assets/sounds/task-failed.wav?v=3c7c7030",
+  // Version the URLs whenever the audio changes so existing tabs load the new six-second clips.
+  newTask: "/assets/sounds/task-new.wav?v=c27ab152",
+  completed: "/assets/sounds/task-completed.wav?v=c27ab152",
+  failed: "/assets/sounds/task-failed.wav?v=c27ab152",
 };
 
 export type SoundState = { active: boolean; financialEnabled: boolean; message: string };
 export type TaskCreatorLookup = (taskId: string) => Promise<string | null>;
 type AudioFactory = (source: string) => HTMLAudioElement;
 
-/** Tab-local, explicitly activated audio; SSE data alone never proves ownership. */
+/** Tab-local audio; task alerts default on for technicians and creators. */
 export class SoundManager {
   private identity: Me | null = null;
   private state: SoundState = { active: false, financialEnabled: false, message: "" };
@@ -38,7 +37,8 @@ export class SoundManager {
   }
 
   setIdentity(me: Me | null): void {
-    if (this.identity?.id !== me?.id) this.reset();
+    const changedAccount = this.identity?.id !== me?.id;
+    if (changedAccount) this.reset();
     else if (this.identity && me
         && (this.identity.permissions.length !== me.permissions.length
           || this.identity.permissions.some((grant) => !me.permissions.includes(grant)))) {
@@ -50,6 +50,10 @@ export class SoundManager {
       }
     }
     this.identity = me;
+    if (changedAccount && me && !me.mustChangePassword && this.canReadTasks(me)) {
+      this.update({ ...this.state, active: true,
+        message: "تنبيهات المهام مفعّلة تلقائياً لهذا الحساب." });
+    }
   }
 
   reset(): void {
@@ -106,14 +110,12 @@ export class SoundManager {
     this.remember(this.seenSignals, signal);
     if (replayed || !this.state.active) return;
     const generation = this.generation;
-    if (notice.type === "TASK_CREATED" && me.permissions.includes("tasks.start")
-        && me.permissions.includes("tasks.read.all")) {
+    if (notice.type === "TASK_CREATED" && this.canHearNewTasks(me)) {
       await this.play("newTask");
       return;
     }
     if ((notice.type === "TASK_COMPLETED" || notice.type === "TASK_FAILED")
-        && (me.permissions.includes("tasks.read.own")
-          || me.permissions.includes("tasks.read.all"))) {
+        && this.canReadTasks(me)) {
       try {
         const creator = await lookupCreator(notice.entityId);
         if (generation === this.generation && this.identity?.id === me.id && creator === me.id) {
@@ -133,6 +135,14 @@ export class SoundManager {
     return Boolean(me?.permissions.includes("orders.read.all")
       && (me.permissions.includes("payments.confirm")
         || me.permissions.includes("refunds.confirm")));
+  }
+
+  private canHearNewTasks(me: Me): boolean {
+    return me.permissions.includes("tasks.start") && me.permissions.includes("tasks.read.all");
+  }
+
+  private canReadTasks(me: Me): boolean {
+    return me.permissions.includes("tasks.read.own") || me.permissions.includes("tasks.read.all");
   }
 
   private stopPlayback(): void {

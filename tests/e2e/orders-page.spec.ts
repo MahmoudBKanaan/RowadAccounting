@@ -75,11 +75,15 @@ test("Arabic order list, saved detail and action slots respect real order scope"
       const tableFit = await employee.locator(".orders-table tbody tr").first().evaluate((row) => {
         const region = row.closest(".paginated-table__scroll")!;
         return { display: getComputedStyle(row).display, columns: row.children.length,
-          available: region.clientWidth, content: region.scrollWidth };
+          available: region.clientWidth, content: region.scrollWidth,
+          overflow: getComputedStyle(region).overflowX,
+          pageWidth: document.documentElement.scrollWidth, viewportWidth: window.innerWidth };
       });
       expect(tableFit.display).toBe("table-row");
       expect(tableFit.columns).toBe(9);
-      expect(tableFit.content).toBeLessThanOrEqual(tableFit.available + 1);
+      expect(tableFit.overflow).toBe("auto");
+      expect(tableFit.content).toBeGreaterThanOrEqual(tableFit.available);
+      expect(tableFit.pageWidth).toBeLessThanOrEqual(tableFit.viewportWidth + 2);
     }
     await employee.setViewportSize({ width: 1280, height: 720 });
     await expect(employee.getByRole("table")).toContainText("بانتظار السداد");
@@ -138,7 +142,7 @@ test("Arabic order list, saved detail and action slots respect real order scope"
     });
     await employee.reload();
     await expect(employee.getByText("هذا الطلب مقفل ولا يمكن تعديل بياناته.")).toBeVisible();
-    await expect(employee.getByText(/إصدار الفاتورة يقفل الطلب غير المسدد نهائياً/)).toBeVisible();
+    await expect(employee.getByText("هذا الطلب مرتبط بمستند سابق؛ لا يمكن تعديل بياناته أو حذفه.")).toBeVisible();
     await expect(employee.getByRole("link", { name: "تعديل الطلب" })).toHaveCount(0);
     await expect(employee.getByRole("button", { name: "حذف الطلب نهائياً" })).toHaveCount(0);
     const printLink = employee.getByRole("link", { name: "طباعة عرض السعر" });

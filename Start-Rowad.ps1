@@ -50,6 +50,7 @@ $repo = $PSScriptRoot
 $compose = Join-Path $repo 'deployment\compose.dev.yaml'
 $lanCompose = Join-Path $repo 'deployment\compose.lan-dev.yaml'
 $envFile = 'C:\RowadBuildCache\disposable\rowad-dev.env'
+$devBackupRoot = 'C:\RowadBuildCache\disposable\rowad-dev-backup'
 $certDirectory = 'C:\RowadBuildCache\disposable\rowad-dev-certs'
 $override = 'C:\RowadBuildCache\disposable\rowad-dev-runtime\stable-jar.override.yaml'
 $backendJar = Join-Path $repo 'backend\target\rowad-backend-0.0.1-SNAPSHOT.jar'
@@ -157,7 +158,8 @@ function Get-DevSettings([string] $path) {
         if ($line -match '^([A-Z0-9_]+)=(.*)$') { $values[$Matches[1]] = $Matches[2] }
     }
     foreach ($key in @('ROWAD_DEV_ADMIN_PASSWORD', 'ROWAD_DEV_MIGRATION_PASSWORD',
-            'ROWAD_DEV_RUNTIME_PASSWORD', 'ROWAD_DEV_CERT_DIR')) {
+            'ROWAD_DEV_RUNTIME_PASSWORD', 'ROWAD_DEV_CERT_DIR',
+            'ROWAD_DEV_MAINTENANCE_CONTROL_TOKEN', 'ROWAD_DEV_BACKUP_ROOT')) {
         if (-not $values.ContainsKey($key) -or [string]::IsNullOrWhiteSpace($values[$key]) -or
             $values[$key] -match '^REPLACE_') { Fail "Missing configured $key in the disposable dev env file." }
     }
@@ -166,7 +168,72 @@ function Get-DevSettings([string] $path) {
     if (@($passwords | Select-Object -Unique).Count -ne 3) {
         Fail 'Disposable database passwords must be distinct.'
     }
+    if ($values.ROWAD_DEV_MAINTENANCE_CONTROL_TOKEN.Length -lt 32 -or
+        $values.ROWAD_DEV_BACKUP_ROOT -ne $devBackupRoot.Replace('\', '/')) {
+        Fail 'Disposable backup worker settings are invalid.'
+    }
     return $values
+}
+
+function Initialize-DevBackup {
+    foreach ($part in @('C:\RowadBuildCache', 'C:\RowadBuildCache\disposable',
+            $devBackupRoot)) {
+        if ((Test-Path -LiteralPath $part) -and
+            ((Get-Item -LiteralPath $part -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            Fail 'Disposable backup path contains a filesystem link.'
+        }
+    }
+    foreach ($part in @($devBackupRoot, (Join-Path $devBackupRoot 'commands'),
+            (Join-Path $devBackupRoot 'status'), (Join-Path $devBackupRoot 'snapshots'))) {
+        if (-not (Test-Path -LiteralPath $part)) {
+            New-Item -ItemType Directory -Path $part -Force | Out-Null
+        }
+        if (-not (Test-Path -LiteralPath $part -PathType Container) -or
+            ((Get-Item -LiteralPath $part -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            Fail 'Disposable backup directory is invalid.'
+        }
+    }
+    $marker = Join-Path $devBackupRoot 'ROWAD_DEV_ONLY.marker'
+    if (-not (Test-Path -LiteralPath $marker)) {
+        Set-Content -LiteralPath $marker -Value 'ROWAD_DEV_BACKUP_ONLY' -Encoding utf8NoBOM
+    } elseif ((Get-Content -LiteralPath $marker -Raw).Trim() -ne 'ROWAD_DEV_BACKUP_ONLY') {
+        Fail 'Disposable backup marker is invalid.'
+    }
+    $lines = @(Get-Content -LiteralPath $envFile)
+    $rootSetting = 'ROWAD_DEV_BACKUP_ROOT=' + $devBackupRoot.Replace('\', '/')
+    $rootLines = @($lines | Where-Object { $_ -like 'ROWAD_DEV_BACKUP_ROOT=*' })
+    if ($rootLines.Count -eq 0) { $lines += $rootSetting }
+    elseif ($rootLines.Count -ne 1 -or $rootLines[0] -ne $rootSetting) {
+        Fail 'Existing disposable backup root differs from the fixed local directory.'
+    }
+    $tokenLines = @($lines | Where-Object { $_ -like 'ROWAD_DEV_MAINTENANCE_CONTROL_TOKEN=*' })
+    if ($tokenLines.Count -ne 1) { Fail 'Disposable maintenance token setting is missing or repeated.' }
+    if ($tokenLines[0] -eq 'ROWAD_DEV_MAINTENANCE_CONTROL_TOKEN=') {
+        $token = New-Secret
+        $lines = @($lines | ForEach-Object {
+            if ($_ -eq 'ROWAD_DEV_MAINTENANCE_CONTROL_TOKEN=') {
+                'ROWAD_DEV_MAINTENANCE_CONTROL_TOKEN=' + $token
+            } else { $_ }
+        })
+    }
+    Set-Content -LiteralPath $envFile -Value $lines -Encoding utf8NoBOM
+    $initial = Join-Path $devBackupRoot 'status\rowad-backup-status.properties'
+    if (-not (Test-Path -LiteralPath $initial)) {
+        Set-Content -LiteralPath $initial -Value @('schemaVersion=1', 'backupState=NEVER',
+            'restoreTestState=NOT_PERFORMED') -Encoding utf8NoBOM
+    }
+}
+
+function Assert-NoActiveDevLiveRestore {
+    foreach ($name in @('request.pending', 'request.processing')) {
+        $request = Join-Path $devBackupRoot "commands\$name"
+        if (Test-Path -LiteralPath $request -PathType Leaf) {
+            if (@(Get-Content -LiteralPath $request | Where-Object {
+                    $_ -eq 'action=RESTORE_LIVE' }).Count -gt 0) {
+                Fail 'A development live restore is active; leave the web entry point closed.'
+            }
+        }
+    }
 }
 
 function Test-StackHealthy([string[]] $composeArgs) {
@@ -273,6 +340,8 @@ try {
         Write-Host 'Created protected disposable development credentials outside OneDrive.'
     }
 
+    Initialize-DevBackup
+    Assert-NoActiveDevLiveRestore
     foreach ($part in @('C:\RowadBuildCache', 'C:\RowadBuildCache\disposable', $envFile,
             $certDirectory, $runtimeDirectory, $override, $stableJar)) {
         if ((Test-Path -LiteralPath $part) -and
@@ -467,6 +536,7 @@ try {
             'Development app stop'
     }
     if (-not (Test-StackHealthy $composeArgs) -or $buildFrontend) {
+        Assert-NoActiveDevLiveRestore
         Write-Host 'Starting stopped/missing rowad-dev containers from locally cached images...'
         Invoke-Checked 'docker' (@('compose') + $composeArgs + @('up', '-d', '--no-build',
             '--pull', 'never', '--wait', '--wait-timeout', '240')) 'Docker Compose startup'
@@ -474,6 +544,7 @@ try {
         Write-Host 'The rowad-dev database, backend, and frontend are already healthy.'
     }
     # Reconcile web port bindings even when all containers were already healthy.
+    Assert-NoActiveDevLiveRestore
     Invoke-Checked 'docker' (@('compose') + $composeArgs + @('up', '-d', '--no-build',
         '--pull', 'never', '--wait', '--wait-timeout', '240', 'web')) 'Web binding reconciliation'
     if (-not (Test-StackHealthy $composeArgs)) { Fail 'One or more rowad-dev containers is not healthy.' }
@@ -492,6 +563,34 @@ try {
         -not (Test-Https $certificate "${url}api/v1/auth/csrf")) {
         Fail 'HTTPS frontend or proxied backend did not return 200; inspect rowad-dev logs.'
     }
+    $worker = Join-Path $repo 'deployment\scripts\Process-DevBackupCommand.ps1'
+    $workerArguments = '-NoProfile -NonInteractive -File "' + $worker + '" -Watch'
+    $workerProcesses = @(Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" |
+        Where-Object { $_.CommandLine -like "*$worker*" -and
+            $_.CommandLine -like '*-Watch*' -and $_.CommandLine -notlike '* -Command *' })
+    if ($workerProcesses.Count -gt 1) {
+        Fail 'More than one disposable backup worker is running.'
+    }
+    if ($workerProcesses.Count -eq 0) {
+        Start-Process -FilePath (Join-Path $PSHOME 'pwsh.exe') -ArgumentList $workerArguments `
+            -WindowStyle Hidden | Out-Null
+    }
+    $workerDeadline = [DateTime]::UtcNow.AddSeconds(15)
+    do {
+        Start-Sleep -Seconds 2
+        $workerProcesses = @(Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" |
+            Where-Object { $_.CommandLine -like '*Process-DevBackupCommand.ps1*' -and
+                $_.CommandLine -like '*-Watch*' -and $_.CommandLine -notlike '* -Command *' })
+        $workerHeartbeat = Get-Item -LiteralPath (Join-Path $devBackupRoot `
+            'status\rowad-backup-worker.properties') -ErrorAction SilentlyContinue
+    } while (($workerProcesses.Count -lt 1 -or -not $workerHeartbeat -or
+        $workerHeartbeat.LastWriteTimeUtc -lt [DateTime]::UtcNow.AddMinutes(-2)) -and
+        [DateTime]::UtcNow -lt $workerDeadline)
+    if ($workerProcesses.Count -lt 1 -or -not $workerHeartbeat -or
+        $workerHeartbeat.LastWriteTimeUtc -lt [DateTime]::UtcNow.AddMinutes(-2)) {
+        Fail 'The disposable backup worker did not start or publish a fresh heartbeat.'
+    }
+    Write-Host 'The disposable development backup worker is available.'
     Write-Host "Rowad development frontend and backend are ready: $url"
     if ($lanIp) {
         Write-Host 'This is disposable LAN development, not a production release.'

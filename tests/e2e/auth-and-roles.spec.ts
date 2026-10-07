@@ -10,21 +10,20 @@ const cashier = ["orders.create", "orders.read.all", "orders.update.own", "order
   "tasks.read.all", "tasks.update.own", "tasks.delete.own"];
 const manager = ["orders.read.all", "documents.print.all", "refunds.confirm", "tasks.read.all",
   "reports.read", "reports.export", "users.manage", "roles.manage", "catalog.manage",
-  "settings.manage", "operations.read"];
+  "settings.manage", "operations.read", "complaints.read", "orders.review", "audit.read"];
 const technician = ["tasks.read.all", "tasks.start", "tasks.complete.assigned", "tasks.fail.assigned"];
-const union = (...sets: string[][]) => [...new Set(sets.flat())].sort();
 const actors = [
   { username: "e2e_employee", grants: employee, protectedManager: false, orderLabel: "طلباتي" },
   { username: "e2e_cashier", grants: cashier, protectedManager: false, orderLabel: "الطلبات" },
   { username: "e2e_manager", grants: manager, protectedManager: true, orderLabel: "الطلبات" },
   { username: "e2e_technician", grants: technician, protectedManager: false, orderLabel: null },
-  { username: "e2e_manager_employee", grants: union(manager, employee),
-    protectedManager: true, orderLabel: "الطلبات" },
-  { username: "e2e_manager_cashier", grants: union(manager, cashier),
-    protectedManager: true, orderLabel: "الطلبات" },
+  { username: "e2e_manager_employee", grants: employee,
+    protectedManager: false, orderLabel: "طلباتي" },
+  { username: "e2e_manager_cashier", grants: cashier,
+    protectedManager: false, orderLabel: "الطلبات" },
 ];
 
-test("six real sessions preserve the KB grant union and protected role boundary", async ({ browser }) => {
+test("six real sessions allow only one protected manager", async ({ browser }) => {
   test.setTimeout(120_000);
   test.skip(!process.env.ROWAD_REAL_AUTH_ORIGIN || !process.env.ROWAD_REAL_AUTH_PFX,
     "Requires the disposable PostgreSQL/HTTPS backend started by test.ps1");
@@ -56,8 +55,10 @@ test("six real sessions preserve the KB grant union and protected role boundary"
         .toHaveCount(actor.protectedManager ? 1 : 0);
       await expect(nav.getByRole("link", { name: "حالة النظام" }))
         .toHaveCount(actor.protectedManager ? 1 : 0);
+      await expect(nav.getByRole("link", { name: "سجل الإجراءات" }))
+        .toHaveCount(actor.protectedManager ? 1 : 0);
       if (actor.orderLabel) {
-        await expect(nav.locator(".navigation__item").filter({ hasText: actor.orderLabel }))
+        await expect(nav.getByRole("link", { name: actor.orderLabel, exact: true }))
           .toBeVisible();
       } else {
         await expect(nav.locator(".navigation__item").filter({ hasText: "الطلبات" }))
@@ -73,6 +74,8 @@ test("six real sessions preserve the KB grant union and protected role boundary"
         undecidedReports: (await fetch("/api/v1/reports", { credentials: "same-origin" })).status,
         operations: (await fetch("/api/v1/admin/operations",
           { credentials: "same-origin" })).status,
+        audit: (await fetch("/api/v1/admin/audit",
+          { credentials: "same-origin" })).status,
       }));
       expect(serviceStatus.users).toBe(actor.protectedManager ? 200 : 403);
       expect(serviceStatus.roles).toBe(actor.protectedManager ? 200 : 403);
@@ -80,6 +83,7 @@ test("six real sessions preserve the KB grant union and protected role boundary"
       expect(serviceStatus.scopedOrders).toBe(actor.username === "e2e_technician" ? 403 : 200);
       expect(serviceStatus.undecidedReports).toBe(403);
       expect(serviceStatus.operations).toBe(actor.protectedManager ? 200 : 403);
+      expect(serviceStatus.audit).toBe(actor.protectedManager ? 200 : 403);
 
       if (actor.username === "e2e_technician") {
         const financialRequests: string[] = [];
@@ -101,12 +105,12 @@ test("six real sessions preserve the KB grant union and protected role boundary"
           await expect(page.getByRole("heading", { name: "غير مصرح بالوصول" })).toBeVisible();
         }
         for (const forbiddenPath of ["orders", "orders/new", "orders/test-id",
-          "reports", "catalog", "admin/company", "admin/operations"]) {
+          "reports", "catalog", "admin/company", "admin/operations", "admin/audit"]) {
           await page.goto(`${service.origin}/${forbiddenPath}`);
           await expect(page.getByRole("heading", { name: "غير مصرح بالوصول" })).toBeVisible();
         }
         await page.goto(service.origin);
-        await expect(page.getByText("مساحة مهام الفني")).toBeVisible();
+        await expect(page.getByRole("heading", { name: "بيانات العمل" })).toBeVisible();
         await expect(page.locator(".navigation__item").filter({ hasText: "الطلبات" })).toHaveCount(0);
         if (process.env.ROWAD_TEST_EVIDENCE_DIR) {
           await page.screenshot({ path: join(process.env.ROWAD_TEST_EVIDENCE_DIR,
@@ -128,7 +132,7 @@ test("six real sessions preserve the KB grant union and protected role boundary"
       }
       if (actor.username === "e2e_manager") {
         await page.goto(service.origin);
-        await expect(page.getByText("مساحة الإدارة")).toBeVisible();
+        await expect(page.getByRole("heading", { name: "بيانات العمل" })).toBeVisible();
         if (process.env.ROWAD_TEST_EVIDENCE_DIR) {
           await page.screenshot({ path: join(process.env.ROWAD_TEST_EVIDENCE_DIR,
             "browser-artifacts", "06.05-manager-home.png"), fullPage: true });
@@ -146,6 +150,23 @@ test("six real sessions preserve the KB grant union and protected role boundary"
         await page.goto(`${service.origin}/admin/operations`);
         await expect(page.getByRole("heading", { name: "حالة النظام والنسخ الاحتياطي" }))
           .toBeVisible();
+        await page.goto(`${service.origin}/admin/audit`);
+        await expect(page.getByRole("heading", { name: "سجل الإجراءات" })).toBeVisible();
+        await expect(page.getByRole("table", { name: /إجراءات المستخدمين/ })).toBeVisible();
+        expect(await page.evaluate(async () => (await fetch(
+          "/api/v1/admin/audit?from=2026-01-01T00%3A00%3A00Z&to=2027-01-01T00%3A00%3A00Z",
+          { credentials: "same-origin" })).status)).toBe(200);
+        const loginAudit = await page.evaluate(async () => {
+          const response = await fetch(
+            "/api/v1/admin/audit?method=POST&search=%2Fapi%2Fv1%2Fauth%2Flogin",
+            { credentials: "same-origin" });
+          return response.json();
+        });
+        expect(loginAudit.items).toEqual(expect.arrayContaining([expect.objectContaining({
+          actorUsername: "e2e_manager", attemptedUsername: "e2e_manager",
+          requestPath: "/api/v1/auth/login",
+          httpStatus: 200, outcome: "SUCCESS",
+        })]));
         await page.goto(`${service.origin}/catalog`);
         await expect(page.getByRole("heading", { name: "المنتجات والخدمات" })).toBeVisible();
         await expect(page.getByRole("button", { name: "إضافة صنف" })).toBeEnabled();

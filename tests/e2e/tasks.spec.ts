@@ -67,10 +67,16 @@ test("task ownership, all seven options and post-claim locks survive direct brow
     for (const option of options) await employee.getByLabel(option.label).check();
     const upload = employee.getByLabel("اختيار ملف واحد");
     await expect(upload).toBeEnabled();
+    const designUpload = employee.waitForResponse((response) =>
+      response.url().endsWith("/api/v1/uploads") && response.request().method() === "POST");
     await upload.setInputFiles({ name: "design.pdf", mimeType: "application/pdf", buffer: PDF });
+    expect((await designUpload).status()).toBe(201);
     await expect(employee.getByText("رُفع مؤقتاً فقط.", { exact: false })).toHaveCount(1);
     await employee.getByLabel("تصنيف الملف الجديد").selectOption("MOCKUP");
+    const mockupUpload = employee.waitForResponse((response) =>
+      response.url().endsWith("/api/v1/uploads") && response.request().method() === "POST");
     await upload.setInputFiles({ name: "mockup.pdf", mimeType: "application/pdf", buffer: PDF });
+    expect((await mockupUpload).status()).toBe(201);
     await expect(employee.getByText("رُفع مؤقتاً فقط.", { exact: false })).toHaveCount(2);
     await employee.getByRole("button", { name: "حفظ المهمة وربط الملفات" }).click();
     await expect(employee).toHaveURL(/\/tasks\/[0-9a-f-]{36}$/);

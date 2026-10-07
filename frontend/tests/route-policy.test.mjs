@@ -7,7 +7,7 @@ test("every KB work screen has an explicit presentation grant boundary", () => {
   assert.deepEqual(Object.keys(routeGrants).sort(), ["ordersRead", "ordersCreate", "ordersEdit",
     "orderReviews", "paymentTracking",
     "tasksRead", "tasksCreate", "tasksEdit", "reports", "catalog", "company",
-    "operations"].sort());
+    "operations", "audit"].sort());
   for (const grants of Object.values(routeGrants)) {
     assert.ok(grants.length > 0);
     assert.equal(hasAnyGrant([], grants), false);
@@ -19,6 +19,7 @@ test("every KB work screen has an explicit presentation grant boundary", () => {
   assert.deepEqual(routeGrants.company, ["settings.manage"]);
   assert.deepEqual(routeGrants.orderReviews, ["orders.review"]);
   assert.deepEqual(routeGrants.paymentTracking, ["orders.read.all"]);
+  assert.deepEqual(routeGrants.audit, ["audit.read"]);
 });
 
 test("post-login return paths stay inside known local screens", () => {
@@ -28,6 +29,7 @@ test("post-login return paths stay inside known local screens", () => {
   assert.equal(safeReturnPath("/orders/reviews"), "/order-reviews");
   assert.equal(safeReturnPath("/tasks/new"), "/tasks/new");
   assert.equal(safeReturnPath("/admin/company"), "/admin/company");
+  assert.equal(safeReturnPath("/admin/audit"), "/admin/audit");
   assert.equal(safeReturnPath("//outside.example"), "/");
   assert.equal(safeReturnPath("https://outside.example"), "/");
   assert.equal(safeReturnPath("/unknown"), "/");

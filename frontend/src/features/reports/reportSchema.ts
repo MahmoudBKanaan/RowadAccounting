@@ -93,13 +93,9 @@ export function reportInitialFilters(config: ReportConfig, current: URLSearchPar
   return next;
 }
 
-/** Preserve only period inputs that the next report can interpret unchanged. */
+/** A new report starts without the previous report's date range. */
 export function navigationFilters(current: URLSearchParams, target: ReportConfig): URLSearchParams {
   const next = new URLSearchParams();
-  for (const key of ["from", "to"]) {
-    const value = current.get(key);
-    if (value) next.set(key, value);
-  }
   const basis = current.get("dateBasis");
   if (basis && target.dateBases.some(([key]) => key === basis)) next.set("dateBasis", basis);
   return next;

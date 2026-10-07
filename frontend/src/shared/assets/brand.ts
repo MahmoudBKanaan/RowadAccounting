@@ -1,4 +1,4 @@
-/** The supplied Arabic mark is the approved app artwork. Preserve its PNG colors. */
+/** User-supplied app artwork. Preserve the original PNG pixels and colors. */
 type BrandAssets = {
   fullColor: string | null;
   fullMonochrome: string | null;
@@ -10,7 +10,7 @@ type BrandAssets = {
 export const brandAssets: BrandAssets = {
   fullColor: null,
   fullMonochrome: null,
-  monogram: "/assets/logos/rowad-mark.png",
+  monogram: "/assets/logos/rowad-mark.png?v=f8f95d4641b53617",
   minimumScreenWidthPx: 120,
   minimumPrintWidthMm: 35,
 };

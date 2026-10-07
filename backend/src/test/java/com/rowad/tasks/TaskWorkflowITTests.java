@@ -42,7 +42,11 @@ class TaskWorkflowITTests {
         scope.bind(registry);
     }
     @AfterAll static void cleanup() throws Exception { if (scope != null) scope.close(); }
-    @AfterEach void clearActor() { TaskAcceptanceScope.clearActor(); }
+    @AfterEach void clearActor() {
+        TaskAcceptanceScope.clearActor();
+        jdbc.update("DELETE FROM user_role WHERE role_id="
+                + "'00000000-0000-4000-8100-000000000003'");
+    }
 
     @Autowired private JdbcTemplate jdbc;
     @Autowired private TemporaryUploadService uploads;
@@ -171,9 +175,10 @@ class TaskWorkflowITTests {
         execution.start(task, TaskAcceptanceScope.key());
         var stale = new SessionActor(technician, 0);
         AtomicBoolean streamCancelled = new AtomicBoolean();
+        UUID manager;
         try (AutoCloseable registration = revocations.register(stale,
                 () -> streamCancelled.set(true))) {
-            UUID manager = scope.user(jdbc, "SYSTEM_MANAGER", "مدير اختبار");
+            manager = scope.user(jdbc, "SYSTEM_MANAGER", "مدير اختبار");
             TaskAcceptanceScope.actor(manager, 0);
             code("ASSIGNED_TASKS_IN_PROGRESS", () -> administration.disable(technician, false));
             var reset = passwords.reset(technician);
@@ -191,7 +196,6 @@ class TaskWorkflowITTests {
         }
         TaskAcceptanceScope.actor(technician, 2);
         execution.complete(task, TaskAcceptanceScope.key());
-        UUID manager = scope.user(jdbc, "SYSTEM_MANAGER", "مدير السجل");
         TaskAcceptanceScope.actor(manager, 0);
         UUID employeeRole = jdbc.queryForObject("SELECT id FROM app_role WHERE code='EMPLOYEE'",
                 UUID.class);

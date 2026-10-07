@@ -34,7 +34,9 @@ public final class BootstrapManagerInitializer {
             if (!Boolean.TRUE.equals(unused)) throw new IllegalStateException("تمت تهيئة المدير الأول مسبقاً.");
             Long users = jdbc.queryForObject("SELECT COUNT(*) FROM app_user", Long.class);
             Boolean configured = jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM catalog_item "
-                    + "WHERE active OR gross_price IS NOT NULL OR version <> 0) OR EXISTS "
+                    + "WHERE (source_code IS NULL AND (active OR gross_price IS NOT NULL "
+                    + "OR version <> 0)) OR (source_code IS NOT NULL AND version > "
+                    + "CASE WHEN source_code = 'AA37' THEN 1 ELSE 0 END)) OR EXISTS "
                     + "(SELECT 1 FROM brand_asset) OR EXISTS "
                     + "(SELECT 1 FROM company_settings WHERE version <> 0) OR EXISTS "
                     + "(SELECT 1 FROM application_option WHERE version <> 0) OR EXISTS "

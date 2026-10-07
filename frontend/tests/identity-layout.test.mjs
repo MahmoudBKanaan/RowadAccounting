@@ -29,7 +29,7 @@ test("UI colors and local font retain the supplied full-color app mark", () => {
   assert.match(tokens, /\/assets\/fonts\/Almarai-Bold\.ttf/);
   assert.equal(brandAssets.fullColor, null);
   assert.equal(brandAssets.fullMonochrome, null);
-  assert.equal(brandAssets.monogram, "/assets/logos/rowad-mark.png");
+  assert.equal(brandAssets.monogram, "/assets/logos/rowad-mark.png?v=f8f95d4641b53617");
   assert.equal(brandAssets.minimumScreenWidthPx, 120);
   assert.equal(brandAssets.minimumPrintWidthMm, 35);
   assert.match(css, /\.brand__logo\s*\{[^}]*min-width:\s*120px;/s);

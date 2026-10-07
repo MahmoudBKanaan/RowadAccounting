@@ -52,7 +52,7 @@ class AdminConcurrencyTests {
         technicianRole = jdbc.queryForObject("SELECT id FROM app_role WHERE code='TECHNICIAN'", UUID.class);
         UUID managerRole = jdbc.queryForObject("SELECT id FROM app_role WHERE code='SYSTEM_MANAGER'", UUID.class);
         assign(managerA, managerRole);
-        assign(managerB, managerRole);
+        assign(managerB, employeeRole);
         assign(technician, technicianRole);
     }
 
@@ -122,11 +122,7 @@ class AdminConcurrencyTests {
         }
     }
 
-    private void assertExactlyOneManagerAction(List<Outcome> outcomes) {
-        assertEquals(1, outcomes.stream().filter(Outcome::succeeded).count(), outcomes.toString());
-        assertTrue(outcomes.stream().filter(outcome -> !outcome.succeeded())
-                .allMatch(outcome -> Set.of("LAST_MANAGER_REQUIRED", "STALE_ADMIN_SESSION")
-                        .contains(outcome.errorCode())), outcomes.toString());
+    private void assertExactlyOneManager() {
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM app_user u "
                 + "JOIN user_role ur ON ur.user_id=u.id JOIN app_role r ON r.id=ur.role_id "
                 + "WHERE u.active=true AND r.code='SYSTEM_MANAGER' AND u.id IN (?,?)",
@@ -134,31 +130,23 @@ class AdminConcurrencyTests {
     }
 
     @Test
-    void twoSimultaneousManagerDeactivationsCannotRemoveBoth() throws Exception {
+    void simultaneousAssignmentAndDeactivationCannotCreateOrRemoveASecondManager() throws Exception {
         CountDownLatch ready = new CountDownLatch(2);
         CountDownLatch start = new CountDownLatch(1);
+        UUID managerRole = jdbc.queryForObject("SELECT id FROM app_role WHERE code='SYSTEM_MANAGER'",
+                UUID.class);
         List<Outcome> outcomes = race(
-                () -> runAs(managerA, () -> administration.disable(managerB, false), ready, start),
-                () -> runAs(managerB, () -> administration.disable(managerA, false), ready, start),
+                () -> runAs(managerA, () -> administration.replaceUserRoles(managerB,
+                        Set.of(employeeRole, managerRole)), ready, start),
+                () -> runAs(managerA, () -> administration.disable(managerA, false), ready, start),
                 ready, start);
-        assertExactlyOneManagerAction(outcomes);
+        assertEquals(Set.of("SYSTEM_MANAGER_SINGLE_ACCOUNT", "LAST_MANAGER_REQUIRED"),
+                Set.copyOf(outcomes.stream().map(Outcome::errorCode).toList()));
+        assertExactlyOneManager();
     }
 
     @Test
-    void concurrentRoleRemovalAndAccountDeactivationPreserveOneManager() throws Exception {
-        CountDownLatch ready = new CountDownLatch(2);
-        CountDownLatch start = new CountDownLatch(1);
-        List<Outcome> outcomes = race(
-                () -> runAs(managerA, () -> users.patch(managerB, 0,
-                        new UserAdminService.PatchUser(null, null, null,
-                                List.of(employeeRole))), ready, start),
-                () -> runAs(managerB, () -> administration.disable(managerA, false), ready, start),
-                ready, start);
-        assertExactlyOneManagerAction(outcomes);
-    }
-
-    @Test
-    void concurrentGrantEditAndAccountDeactivationKeepAdministratorUsable() throws Exception {
+    void concurrentGrantEditAndRejectedDeactivationKeepAdministratorUsable() throws Exception {
         UUID managerRole = jdbc.queryForObject("SELECT id FROM app_role WHERE code='SYSTEM_MANAGER'",
                 UUID.class);
         UUID originalCatalogGrant = jdbc.queryForObject("SELECT id FROM role_permission "
@@ -173,11 +161,9 @@ class AdminConcurrencyTests {
         try {
             race(() -> runAs(managerA, () -> administration.replaceRoleGrants(
                             managerRole, replacement), ready, start),
-                    () -> runAs(managerB, () -> administration.disable(managerA, false), ready, start),
+                    () -> runAs(managerA, () -> administration.disable(managerA, false), ready, start),
                     ready, start);
-            assertTrue(jdbc.queryForObject("SELECT count(*) FROM app_user u JOIN user_role ur "
-                    + "ON ur.user_id=u.id WHERE u.active=true AND ur.role_id=? AND u.id IN (?,?)",
-                    Integer.class, managerRole, managerA, managerB) >= 1);
+            assertExactlyOneManager();
             assertEquals(Set.of("users.manage", "roles.manage"), Set.copyOf(jdbc.query(
                     "SELECT permission_key FROM role_permission WHERE role_id=? "
                     + "AND permission_key IN ('users.manage','roles.manage')",

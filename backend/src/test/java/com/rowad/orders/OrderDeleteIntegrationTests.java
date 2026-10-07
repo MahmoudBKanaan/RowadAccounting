@@ -61,7 +61,11 @@ class OrderDeleteIntegrationTests {
         actor(creator);
     }
 
-    @AfterEach void clear() { SecurityContextHolder.clearContext(); }
+    @AfterEach void clear() {
+        SecurityContextHolder.clearContext();
+        if (manager != null) jdbc.update("DELETE FROM user_role WHERE user_id=? AND role_id="
+                + "'00000000-0000-4000-8100-000000000003'", manager);
+    }
 
     @Test void deleteIsPermanentButNumberAndOriginalCreateReplayAreNotReused() {
         String key = "delete-origin-" + UUID.randomUUID();

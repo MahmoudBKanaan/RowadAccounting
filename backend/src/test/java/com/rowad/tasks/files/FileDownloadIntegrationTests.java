@@ -3,6 +3,7 @@ package com.rowad.tasks.files;
 import com.rowad.identity.SessionActor;
 import com.rowad.identity.PasswordService;
 import com.rowad.orders.OrderService;
+import com.rowad.payments.PaymentService;
 import com.rowad.shared.api.OrderCreateRequestDto;
 import com.rowad.shared.api.OrderItemRequestDto;
 import com.rowad.shared.api.QuantityAmount;
@@ -133,6 +134,7 @@ class FileDownloadIntegrationTests {
     @Autowired private TemporaryUploadService uploads;
     @Autowired private TaskDraftService drafts;
     @Autowired private OrderService orders;
+    @Autowired private PaymentService payments;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private PasswordService passwords;
     @Autowired private ObjectMapper json;
@@ -147,7 +149,11 @@ class FileDownloadIntegrationTests {
         actor(owner);
     }
 
-    @AfterEach void clearActor() { SecurityContextHolder.clearContext(); }
+    @AfterEach void clearActor() {
+        SecurityContextHolder.clearContext();
+        jdbc.update("DELETE FROM user_role WHERE role_id="
+                + "'00000000-0000-4000-8100-000000000003'");
+    }
 
     @Test void authorizedPdfAndNativeDownloadsPreserveBytesAndSafeHeaders() throws Exception {
         UUID pdfUpload = stage("تصميم-عميل.pdf", "application/pdf", PDF);
@@ -312,6 +318,9 @@ class FileDownloadIntegrationTests {
         List<UUID> taskLines = jdbc.query("SELECT id FROM order_line WHERE order_id=? "
                 + "ORDER BY position", (row, index) -> row.getObject(1, UUID.class), httpOrderId);
         httpTaskLineId = taskLines.getFirst();
+        actor(user("CASHIER"));
+        payments.confirm(httpOrderId, UUID.randomUUID().toString());
+        actor(owner);
         String password = "Task-Upload-Test-2026!";
         String username = jdbc.queryForObject("SELECT username FROM app_user WHERE id=?",
                 String.class, owner);

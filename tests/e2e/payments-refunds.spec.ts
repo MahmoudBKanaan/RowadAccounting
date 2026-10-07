@@ -106,9 +106,9 @@ test("separate HTTPS sessions reconcile competing payment and refund commands", 
       undefined, undefined, (refunded.body as any).version)).status).toBe(409);
     expect((await command(cashierA, paymentPath, "POST", crypto.randomUUID())).status).toBe(409);
     expect((await command(managerEmployee, refundPath, "POST", crypto.randomUUID(),
-      { note: "محاولة ثانية" })).status).toBe(409);
+      { note: "محاولة ثانية" })).status).toBe(403);
 
-    // A protected manager + employee cannot edit somebody else's pending order.
+    // An employee cannot edit somebody else's pending order.
     const other = await create(employee);
     const otherId = (other.body as { id: string }).id;
     expect((await command(managerEmployee, `/api/v1/orders/${otherId}`, "PUT",

@@ -95,7 +95,8 @@ test("SSE scopes committed task and financial notices to live role sessions", as
         body: JSON.stringify({ title: `إشعار للفني ${Date.now()}`, description: null,
           conditions: null, applicationOptions: [], orderId, orderLineIds: [lineId],
           deliveryHours: 24,
-          attachments: [{ uploadId: staged.uploadId, kind: "DESIGN", position: 1 }] }) });
+          attachments: [{ uploadId: staged.uploadId, orderLineId: lineId,
+            kind: "DESIGN", position: 1 }] }) });
       return { status: response.status, body: await response.json() };
     }, { orderId: taskOrder.id, lineId: taskOrder.lines[0].id });
     expect(task.status, JSON.stringify(task.body)).toBe(201);

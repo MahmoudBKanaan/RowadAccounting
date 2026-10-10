@@ -1,0 +1,154 @@
+PRODUCTION NGINX QUALIFICATION — INSTRUCTION 135
+2026-10-08 | FAIL / OPEN CLIENT-IDENTITY FINDING; INSTALLED ACCEPTANCE NOT RUN
+
+Result and scope
+----------------
+Executed Nginx 1.28.0 from the exact production web.Dockerfile base reference:
+nginx:1.28.0-alpine@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284
+Mounted deployment/nginx/production.conf unchanged, SHA256:
+e65ea852f6361f6c19e550dfddda66f9952c33f3dcdd989a63ffc2a99c069139
+Native nginx -T and the running configuration hash both verified. The effective
+base nginx.conf plus production include is retained in the owned test evidence.
+No source configuration, Compose topology, backend code or production data changed.
+
+19 runtime cases: 15 PASS, 4 FAIL. Nine qualification-result guard cases PASS.
+Three failures are one reproduced client-identity finding across the three proxy
+locations. One case records two fonts' generic MIME types for review. This is
+not a passing production certificate and does not clear historical blockers.
+Evidence: project-root production-records/PRODUCTION_NGINX_RUNTIME.json and .log,
+PRODUCTION_NGINX_VERIFICATION.json and PRODUCTION_NGINX_OPEN_FINDINGS.json.
+
+C135-R01 — OPEN / LAUNCH BLOCKING
+--------------------------------
+An attacker-supplied standard header:
+  Forwarded: for=203.0.113.199;host=evil.invalid;proto=http
+reaches the synthetic upstream unchanged through all of:
+  /api/v1/fixture              (general versioned API location)
+  /api/v1/uploads              (exact upload location)
+  /api/v1/events?echo=1        (exact SSE location; query does not change matching)
+Nginx does overwrite X-Real-IP and X-Forwarded-For with its independently
+observed socket peer, plus X-Forwarded-Host/Proto/Port. That alone is insufficient:
+the standard Forwarded header is still passed. Production Compose enables
+SERVER_FORWARD_HEADERS_STRATEGY=framework. LoginThrottle uses getRemoteAddr().
+Historical C46-R01 already demonstrated application IP-throttle bypass under
+rotating Forwarded values. This run reproduces the current Nginx ingress defect;
+it does NOT claim a fresh real Spring/database throttle execution.
+
+Closure requires an approved correction establishing the trusted socket boundary
+and removing/normalizing attacker forwarding input on EVERY proxy location.
+Re-run this negative regression plus trusted-proxy.Tests.ps1 against a fresh,
+matching canonical app/web build. Include ordinary/synthetic-spoof attempts,
+rotating addresses, expected IP throttling and genuine container-loopback
+maintenance checks. Do not close this from a source grep or trusted-proxy env
+variable alone. Verification did not modify the configuration to hide the issue.
+
+C135-R02 — MIME REVIEW REQUIRED; BROWSER FONT FAILURE NOT PROVEN
+--------------------------------------------------------------
+Almarai-Regular.ttf and Almarai-Bold.ttf are served with application/octet-stream
+by the pinned image's default MIME table. Their bytes are unchanged. The test's
+font MIME expectation (font/ttf or application/x-font-ttf) fails. This observation
+does not prove that a browser cannot load the font; real browser font loading
+and Arabic rendering remain NOT RUN. Record an explicit MIME policy decision
+and browser evidence, or correct the font MIME mapping and requalify. Do not
+describe the application fonts as broken solely from this MIME observation.
+
+Runtime observations
+--------------------
+* Same TLS origin routes GET/POST /api/v1/... with original path, method, query
+  and body. Unversioned/private paths return 404, never SPA HTML. No CORS grant.
+  Source client.ts uses relative /api/v1/ paths and same-origin credentials.
+  This is transport validation; synthetic API success is not real auth/CSRF.
+* General body: exactly 2,000,000 bytes forwarded, Content-Length 2,000,001
+  rejected with 413. Chunked 2,000,000 accepted / 2,000,001 rejected as well.
+* Exact /api/v1/uploads: 21,000,000 bytes forwarded, 21,000,001 rejected with
+  413. /api/v1/uploads/ retains the smaller general limit. These are total
+  request-body limits, not application file-validation limits. Actual single
+  file/multipart overhead/type rules still require the real application suites.
+* Security headers verified on public HTML, ordinary API, assets, proxy 404/413,
+  synthetic upstream 503, PDF and SSE: nosniff, frame DENY, no-referrer and
+  camera/microphone/geolocation disabled. HTML/deep links carry same-origin CSP
+  and no-store. Version tokens suppressed. Real backend duplicate/overriding
+  headers, cookie security and browser CSP enforcement are not tested here.
+* Existing frontend/dist index/deep links and nine JS/CSS/font/icon/logo/sound
+  files served byte-for-byte. JS/CSS/SVG/PNG/WAV MIME and sound no-store passed;
+  two TTF MIME observations above remain. Missing JS/WAV paths return 404.
+  This dist has NO current reviewed release-build provenance; fetching bytes
+  does not certify build freshness, approved artwork/sounds or browser behavior.
+* Synthetic PDF response preserves bytes, application/pdf, inline disposition
+  and upstream no-store. The fixture is only a binary response contract, not a
+  genuine invoice/report or a valid renderer/layout/print acceptance document.
+* Synthetic SSE frames arrive separately at approximately 0, 20 and 22 seconds.
+  A 20-second heartbeat crosses Nginx while the upstream remains open. Content
+  type, X-Accel-Buffering:no, absent compression and security headers pass.
+  Actual sessions/replay/Last-Event-ID/reconnect/long-duration expiry remain
+  covered by real sse-transport/event-sessions suites, not this short fixture.
+* On all three proxy locations, overwritten X forwarding fields agree with an
+  independent established Nginx socket peer from /proc/net/tcp. Production
+  forwarded port remains 443 despite the fixture's ephemeral loopback port.
+  Standard Forwarded fails the anti-spoof expectation on all three locations.
+
+Fixture isolation and reproducibility
+-------------------------------------
+tests/release/production-nginx.Tests.ps1 and production-nginx.py create a fresh,
+marked C:\RowadBuildCache\disposable\production-nginx\<guid> evidence fixture.
+The test uses a bridge matching production's APPLICATION network, with no
+upstream publication and HTTPS published only on 127.0.0.1 at an ephemeral port.
+Both containers are non-root/read-only, capability-free and resource bounded.
+No production PostgreSQL, application, host directories, trust store, credentials
+or CA/server recovery material are used. Temporary certificate/key are confined
+to an ACL-protected fixture directory, validated by a dedicated client trust
+context with certificate/name verification ON, and deleted during cleanup.
+Negative TLS controls reject an untrusted certificate and incorrect hostname.
+Owned labeled containers/network were removed; existing Docker resources and
+selected source/asset hashes are unchanged. Public evidence is retained.
+
+The Nginx base image was acquired by its production digest for this verification.
+A separate Python HTTP fixture image was acquired and pinned by the resolved
+digest, only for tests:
+  python@sha256:2d9aefe2fef018a7eb2c13064c89c71929800fd2e5dccdbf52ea5da5bb8d929a
+Acquisition logs and actual image IDs are recorded. The test itself uses
+--pull=never, never builds/pulls and fails if these images are absent. An offline
+qualification runner needs these reviewed test inputs locally beforehand.
+The synthetic image is NOT added to production Compose, packaging or startup.
+Acquired images remain in the local Docker cache; no cache prune was performed.
+
+PowerShell 7 invocation (Python with cryptography installed):
+  ./tests/release/production-nginx.Tests.ps1 -Python <python.exe> -ResultPath <fresh-result.json>
+Expected CURRENT exit: nonzero, because findings are open. Do not convert it into
+a passing release outcome. The complete gate registers production-nginx as an
+additional mandatory regression, alongside existing real application suites.
+
+Retained harness history
+-------------------------
+ATTEMPT1: INVALID_EVIDENCE. Docker suppressed fixture publication on an internal
+network. An empty AssertionError message also exposed a new harness predicate
+bug that incorrectly reported zero executed cases as PASS. This record must
+never be used as successful qualification. The error predicate and complete
+case requirement were corrected; nine guard cases prevent empty errors, zero
+cases, failures, open findings or cleanup failures from passing. The PowerShell
+wrapper independently validates native exit and the completed evidence record.
+ATTEMPT2: correctly failed inactive loopback publication; no runtime cases.
+ATTEMPT3: bridge fixture executed all 19 cases, 15 PASS / 4 FAIL. Static MIME
+checking stopped at the first font. Final RUNTIME run keeps the same strict MIME
+expectation, enumerates all nine assets and records both font observations.
+All attempts cleaned their owned resources and temporary keys; none certifies
+installed production acceptance. Historical records are retained, not replaced.
+
+Actual release and LAN acceptance still required
+------------------------------------------------
+The recorded dependency-input root and fresh matching candidate image archives
+from historical runs are absent on this PC. No current approved app/web pair
+was deployed. Rebuild through the canonical build.ps1 packaging path from the
+same reviewed source and run the existing guarded proxy-security, trusted-proxy,
+sse-transport, asset-release, document/file/report suites with matching fresh
+CandidateBuildRecord/CandidateImagesRecord and the actual Python executable.
+Never relabel the synthetic upstream or existing dist as a canonical release.
+Qualify real document/PDF and multipart requests, sessions/CSRF, streamed events,
+headers and forwarded identity through the exact packaged Nginx. Then repeat
+from a separate authorized LAN browser using the genuine installed public CA.
+LAN allocation, production TLS, firewall, router and external-ingress checks
+under 129-134 remain open. No warning bypass or disabled TLS validation counts.
+
+Primary technical references (behavior definitions, not installed evidence):
+https://nginx.org/en/docs/http/ngx_http_proxy_module.html
+https://nginx.org/en/docs/http/ngx_http_core_module.html

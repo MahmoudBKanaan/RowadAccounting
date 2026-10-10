@@ -1,0 +1,102 @@
+Instruction 48 security boundaries verification - 2026-10-06 (Asia/Riyadh)
+
+Scoped isolated verification PASS; overall security qualification remains BLOCKED.
+Launch NOT APPROVED. Actual installed LAN acceptance, production credentials/ACL
+inspection, full release-ref gate and hosted CI remain NOT RUN.
+
+Ten real API/browser/archive cases and eight Windows protected-path/ACL cases
+passed. There were 194 recorded HTTPS requests, with statuses
+{"200": 107, "201": 10, "400": 29, "401": 6, "403": 10, "404": 9, "405": 4, "422": 18, "500": 1}. PostgreSQL 17.11 ran the unchanged
+V1-V46 chain; the application, frontend and production Nginx configuration match
+555 reviewed executable build inputs. Browser dependencies were freshly installed
+from their lockfile with npm ci; Chromium, Node and restic bytes were verified
+against the acquired input catalog. No application implementation, schema, KB,
+build hash guard, existing Docker container or live business data was changed.
+
+Executed coverage:
+- Two synthetic orders, linked production tasks with an unclaimed eligible-line control, complaint-only attachments and
+  task attachments were created through real authorized APIs. The combined
+  manager/cashier has explicit creation/payment grants; manager membership alone
+  does not provide them. Small recorded installments satisfy the existing V43
+  task eligibility policy. These are disposable qualification records only.
+- Quotes, OR/UNION/statement/comment payloads and literal wildcards were searched
+  through orders, tasks, eligible-order lookup and complaint APIs. Bound values
+  did not broaden results or mutate business records; literal controls were
+  checked independently. Sort SQL identifiers, directions, duplicate controls,
+  invalid UUID/date/status filters and oversized pages were rejected, while valid
+  sorts worked. Report controls use their own fixed vocabulary. Complaint unknown
+  query parameters are not claimed to have order/task-style strict rejection.
+- Anonymous and unrelated users could not read another creator's orders, tasks,
+  task files or complaints/files. Managers could read authorized records. A file
+  belonging to another complaint failed even when both records were readable.
+  Supplying another creator filter did not expand the employee's own scope.
+- Guessed bulk routes, array request bodies, protected user/role self-elevation
+  and unauthorized per-ID changes failed without business or membership changes.
+  No implemented bulk endpoint was found; this does not add one.
+- Raw traversal paths, encoded/double-encoded segments, Windows drive/separator
+  variants and unsafe multipart filenames disclosed no protected file. Some
+  non-API paths legitimately return the inert SPA shell with HTTP 200; that is
+  recorded rather than misreported as a universal 404 response.
+- Stored img/onerror, svg/onload and script text remained literal in actual order,
+  task and complaint screens. Reflected route/search/redirect payloads remained
+  inert. No handler element, dialog or external request occurred. An explicit
+  script execution positive control proved the monitor worked. The actual
+  production CSP was checked. This is bounded regression coverage, not proof
+  that all possible inputs or third-party vulnerabilities are absent.
+- Rejected synthetic secret canaries stayed out of error bodies and app/web/DB
+  logs. Every generated frontend context file was checked, and a nested positive
+  control proved the backend scanner expands JAR entries: 102
+  archives, 38157 entries. These exact current runtime
+  canaries were absent. Existing broad pattern findings are not waived by this.
+- A binary PostgreSQL custom archive was decoded in memory for review. It contains
+  account password hashes and session records: backup staging and recovery data
+  are confidential. Host database plaintext passwords and the maintenance secret
+  were excluded. The archive and a synthetic confidential file were backed up to
+  a new encrypted restic repository, checked with --read-data, restored to a fresh
+  isolated directory and compared by SHA-256. Wrong-password native exit 12 was
+  retained as the expected denial. This exercises encryption and byte recovery;
+  the production host backup job and a new full DB restore are NOT RUN here.
+  Instruction 11's complaint-only full DB recovery remains historical evidence.
+- The real common.ps1 permission guards accepted owner-restricted fixture
+  configuration/TLS/staging/repository paths, rejected an Everyone-read grant for
+  each synthetic configuration/log/staging/repository file, and accepted the
+  restored restriction. Installed production ACLs and credential-owner assignments
+  remain NOT RUN/unassigned; no actual protected credential was printed or read.
+
+The source review found SafeFailureLogger emits diagnostic identifiers rather
+than exception messages, SQL values, input text or stack objects. Request IDs are
+server-generated; validation errors omit rejected values and generic unexpected
+errors omit internals. Nginx disables access logs and public diagnostics. The
+fresh production-profile DB had no development identities before test seeding.
+This provenance is not a generic audit of every API read, denial or login.
+
+Earlier instruction 31 evidence is still historical and BLOCKING: 1,138 unresolved
+secret-pattern occurrences and 1,308 component advisory records. Pattern matches
+are not confirmation of production credential leaks. The exact secret,
+vulnerability and vendor registers were rehashed against their prior summary;
+none was suppressed, accepted or closed here. Any future input/build change must
+be scanned again. C46-R01, C45-R01, C44-R01, F03 and other recorded release blockers
+remain OPEN. Asset rights, operating names and the production roster are pending.
+
+Six failed TLS/fixture/scanner/capacity attempts are retained with their real native exits and
+copied test sources. They were corrected in the harness; no production behavior
+was weakened. Later PASS evidence does not replace those failed records.
+
+The current mandatory gate has 52 modules including security-boundaries; its 35
+evidence-validator guard cases PASS. The complete actual release branch/tag gate
+is NOT RUN and release ref remains UNASSIGNED. Existing eight Docker containers
+were unchanged; all owned containers, networks and DB volumes were removed.
+All 11,485 duplicate runtime files reclaimed from the first five failed fixtures
+were verified against retained vendor archives (2,795,067,005 bytes). Sources,
+logs and results were kept; the unchanged upload reserve correctly blocked the
+low-space attempt. The later run used sufficient real free space.
+
+Synthetic host credential files were removed; confidential test dump/repository
+bytes remain under owner-restricted fixture storage for evidence.
+
+Machine-readable verification:
+C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\SECURITY_BOUNDARIES_VERIFICATION.json
+Raw fixture:
+C:\RowadBuildCache\disposable\security-boundaries\4be3f32c298443f7a4e4e6e7082b0cf4
+Final integrity manifest/proof:
+SECURITY_BOUNDARIES_FINAL_SEAL.json / SECURITY_BOUNDARIES_SEAL_VERIFICATION.json

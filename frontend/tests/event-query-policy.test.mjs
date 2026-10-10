@@ -127,3 +127,15 @@ test("dashboard refetches for relevant readable domains without crossing account
   assert.equal(shouldRefetchForEvent(["dashboard", "technician"], technician,
     event("TASK_COMPLETED")), true);
 });
+
+test("existing final-payment events and reconnect reconcile the account-scoped installment chooser", () => {
+  const authorized = { id: "cashier", permissions: ["orders.read.all", "payments.confirm"], protectedManager: false };
+  const key = ["partial-orders", "cashier", "", 0];
+  assert.equal(mayRefetchQuery(key, authorized), true);
+  assert.equal(shouldRefetchOnReady(key, authorized, "idle"), true);
+  assert.equal(shouldRefetchForEvent(key, authorized, event("ORDER_PAID")), true);
+  assert.equal(shouldRefetchForEvent(key, authorized, event("ORDER_REFUNDED")), true);
+  assert.equal(mayRefetchQuery(["partial-orders", "other", "", 0], authorized), false);
+  assert.equal(mayRefetchQuery(key, { ...authorized, permissions: ["orders.read.all"] }), false);
+  assert.equal(mayRefetchQuery(key, { ...authorized, permissions: ["payments.confirm"] }), false);
+});

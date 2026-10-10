@@ -1,0 +1,137 @@
+INSTRUCTION 91 - CREATOR COMPLAINT ACCESS AND MANAGER REVIEW
+==========================================================
+PASS: 14 runtime cases, 119 independently checked list queries,
+45 negative read-boundary checks, four actual browser identities,
+35 release-evidence guards and parsing/syntax checks. Mandatory gate: 94 modules
+including complaint-access. Fixture: C:\RowadBuildCache\disposable\complaint-access\036a38de85e74cfebb6a1ba7729ece1f
+
+Actual contracts and defaults
+----------------------------
+GET /api/v1/complaints is a protected-manager review route. It requires BOTH
+protected SYSTEM_MANAGER membership and complaints.read. Default page=0, size=20,
+status=PENDING. Both authorized managers independently listed/read across owners,
+downloaded both attachments and made an actual decision (one ACCEPT, one REJECT).
+Multiple managers are supported; no maximum-one role or new migration was added.
+
+GET /api/v1/complaints/mine is available to ordinary authenticated users and
+always applies the current actor's ID. Its default is ALL statuses, page=0,
+size=20. It exposes only page, size and optional status as controller filters.
+Supplying ownerId/submittedBy/scope cannot widen it. Manager-only type, search,
+anonymity and date parameters supplied to mine are ignored, not supported filters.
+Managers' own lists remain own-only; manager membership does not widen mine.
+
+Valid list sizes include 1..100. Negative pages, zero/oversized sizes and offsets
+over Integer.MAX_VALUE fail COMPLAINT_PAGE_INVALID; malformed typed parameters
+fail MALFORMED_REQUEST. Empty out-of-range pages retain the full matching count.
+Ordering is created_at DESC,id DESC; equal timestamp fixtures verify the tie-break.
+The initial manager pending count is 22: pages contain 20 then 2. A creator has
+31 own records, proving that creator pagination also spans multiple pages.
+
+Filters and counts
+------------------
+Both managers were checked against an independent in-memory fixture model for
+ALL/PENDING/ACCEPTED/REJECTED, all ten category codes, anonymity true/false and
+creation-date ranges. Title/body search trims whitespace,
+matches case-insensitively, and escapes percent, underscore and backslash as
+literals. Tests include Arabic, separate title/body matches, no-match input and
+a harmless SQL-injection-shaped string. Combined filters count the intersection.
+An empty HTTP manager status parameter also receives the controller's PENDING
+default; ALL must be explicit. Counts and exact ordered IDs were verified
+separately from page contents.
+
+Riyadh dates include local midnight and exclude the next midnight. Fixtures lie
+one millisecond before the start, exactly at start, one millisecond before end
+and exactly at next day, including equal timestamps. Unsupported statuses/types,
+invalid booleans/dates, reversed date ranges, overlong search and unsafe bidi text
+fail with Arabic errors and no complaint writes. This qualifies complaint date
+filters; it is not a new production-volume performance benchmark.
+
+Detail, file and authorization boundaries
+-----------------------------------------
+Creators can read their own complaint details/files across all states, including
+anonymous submissions. Normal response views suppress creatorName for anonymous
+records while database submitted_by is retained. Summaries omit body and server
+identity fields; details contain the authorized text and attachment metadata.
+Anonymous display does not promise secrecy from administrators or file contents.
+
+Foreign existing detail IDs return 403 FORBIDDEN; nonexistent IDs return 404
+COMPLAINT_NOT_FOUND. Malformed UUIDs return 400 MALFORMED_REQUEST. These outcomes
+are recorded as observed, not claimed to be indistinguishable. Copied foreign
+file URLs and a valid file ID paired with the wrong complaint return 404
+COMPLAINT_FILE_NOT_FOUND. Unauthenticated list/mine/detail/download requests fail
+401. Owner and both-manager downloads were compared with original SHA-256s.
+
+Administration rejects assigning complaints.read to a custom role with 409
+COMPLAINT_MANAGER_ONLY. The test verifies no rejected role was inserted. A custom
+role with no grants was then legitimately created. An explicitly adversarial
+isolated SQL grant was inserted BEFORE its synthetic user's creation to test the
+service guard independently; this is not an approved administration/delegation
+flow. That authenticated user has the grant but no protected membership and
+cannot list foreign complaints, read foreign detail/files or decide.
+
+The protected role's complaints.read was removed and restored through the
+existing role administration API. users.manage and roles.manage remained intact;
+two usable administrators remained. Both managers' old sessions were revoked.
+Fresh sessions retained protected membership but lacked the explicit grant and
+were denied review, foreign detail/files and decisions while own access worked.
+Restoring the grant and using fresh sessions restored both managers' review.
+No complaint row or decision history changed during these denied attempts.
+
+Actual browser checks
+---------------------
+Both managers' Arabic pages defaulted to PENDING and size20, navigated page2,
+applied a literal-percent title search with exact count1, returned to page1 and
+reset to the default. An ordinary creator and the adversarial custom-role user
+had only their own list, with no incoming-review section or manager list request.
+No page errors or external-origin requests were observed. Recorded screenshots
+were visually reviewed separately; they do not close C89-U01 long-title layout.
+
+Fixture and source identity
+---------------------------
+Real disposable PostgreSQL17.11 applied V1-V46 behind the actual production
+Nginx configuration and isolated TLS relay. Of 48 complaints, 46 mixed-owner,
+date/state records are explicitly synthetic SQL seeds; two file-bearing records
+were submitted through authenticated APIs and decided by different managers.
+Terminal SQL seeds are test setup, not proof that those seeds used the UI.
+Independent final rows, 2 durable file references/original hashes and an empty
+unchanged order/payment/task/document ledger were reconciled. Fixture reserve
+budgets are reduced to 1GiB each; production defaults are unchanged.
+
+All 556 current executable production inputs match instruction90's fresh build
+and candidate images; running frontend/backend bytes matched their reviewed
+context. No application, schema, KB, lockfile or build-guard changes were needed.
+A new build/full backend suite/security scan was NOT RUN for this unchanged code.
+New tests, release registry and reports are the only new qualification changes.
+All owned resources/secrets/TLS files were removed, eight existing containers
+were unchanged, and all 5375 entries of instruction90's seal rehashed unchanged.
+
+Historical fixture failure
+---------------------------
+The first run incorrectly expected the administration API to assign the
+protected complaint grant to a custom role. It correctly returned 409, causing
+fixture-dependent failures. A later test also attempted to reuse a revoked
+session to obtain CSRF for login. The original source, 2-pass/12-fail raw run,
+native exit1 and successful cleanup remain HISTORICAL. The corrected fixture
+tests the rejected assignment and the isolated adversarial grant separately,
+and uses fresh sessions after legitimate role changes. No application behavior
+was altered and the failed run has not been relabelled passing.
+A second complete run had 12 passing cases and two test failures: an oracle
+treated empty HTTP manager status as ALL by inferring from the service method,
+and a browser selector required an exact wrapping-label name despite nested
+select-option text. Spring's controller defaultValue applies PENDING to empty
+HTTP values. The scoped first combobox selects the existing status control.
+That run's exact source, native exit1, results and cleanup remain HISTORICAL.
+Only test expectations/selectors were corrected before another fresh complete
+run; no behavior was changed to fit a stale document or incorrect expectation.
+The first final evidence Check exited1 on a historical archive-index collision:
+the summary filename had overwritten the copied outer result filename. Both
+original result records were recovered from their retained fixture result.json
+ONLY after matching the SHA recorded before that collision. Broken summary
+bytes, the failed Check command/log and the index-recovery record are retained.
+The corrected index refers to independently verified original result bytes;
+no runtime result, original hash or failed-case outcome was changed.
+
+Installed-host acceptance and the actual release-ref complete gate remain NOT
+RUN. Earlier blockers, C89-U01 and the instruction90 retry limitations remain
+OPEN. This step does not approve launch or replace external official accounting.
+LaunchApproved=false.

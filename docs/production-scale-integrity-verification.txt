@@ -1,0 +1,125 @@
+Instruction 40 — Riyadh dates, exact decimals, relational/deletion integrity and measured indexes
+Executed 2026-10-05. Status: PASS LOCAL INTEGRITY / MEASUREMENTS; launch NOT APPROVED.
+
+The user confirmed a synthetic planning baseline of 100,000 orders, 50,000 tasks
+and one year. The owned PostgreSQL 17.11 database was loaded as rowad_runtime
+with all live business triggers and deferred reconciliation enabled, in 100
+committed batches of 1,000 orders. Native JDK 21.0.12.1, uploaded Maven wrapper
+3.9.16, the current working-tree source and verified offline dependencies were
+used; no H2, live database, production accounts or installed host was involved.
+Fixture: C:\RowadBuildCache\disposable\production-scale-integrity\ab283a5f7816470b996210a669e28416
+Current source input count: 527; embedded baseline HEAD
+f766f2a707ce336fdc6f4cc8cf7593511aab155a. Uploaded archive SHA-256 remains
+cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43.
+
+Eight actual JUnit cases PASS; zero failures, errors or skips. The dataset has
+200,000 lines, 56,250 invoices, 125,000 installment payments/receipts, 25,000
+refunds, 10,000 review events, 10,000 complaints and 50,000 permanent task-line
+claims. Each of the four order states has 25,000 records; each task state has
+12,500. One-cent initial installments and remainder allocations reconcile.
+There are 100 reusable synthetic design file objects, of which 50 are linked
+across the baseline tasks. Two synthetic protected managers resolve real grants;
+fixture password hashes cannot be used as production login credentials.
+
+UTC business-date proof uses 2026-01-01, 2024-02-29 and 2026-10-01. For each
+Riyadh day, six instants lie just before/at/after both half-open UTC boundaries
+(21:00 UTC). Only positions 1, 2 and 3 are included. Timestamp instants survive
+UTC, Asia/Riyadh and America/New_York SQL session time zones. Creation, issue,
+task-start, task-end, refund/payment and complaint filters use their own event
+basis. In addition to database read models, 33 authorized ReportController
+method calls exercise the current screen dispatcher, selected IDs and totals.
+This tests server semantics with a database-resolved principal; HTTP transport
+and browser timing were not exercised in this instruction. Boundary controls
+add 36 orders/lines/payments/receipts/invoices, 18 refunds/tasks/claims/files and
+18 complaints after the full-volume baseline; the final counts are retained.
+
+Money JSON rejects extra decimals, exponent notation, leading zeroes, negatives
+and numeric tokens; quantity rejects a fourth decimal, zero, values above the
+application limit and numeric tokens. 0.10+0.20 is exactly 0.30. All line/order
+net, VAT and gross totals reconcile at scale. Column precision/scale inventory
+is retained. PostgreSQL numeric(16,2) casts round 1.005 to 1.01, while the API
+rejects that extra precision; database typmod rounding is not misreported as an
+API validation failure. Large numeric values remain exact, and money/quantity
+type overflow each fails with SQLSTATE 22003/native psql exit 3, as expected.
+
+All 61 public foreign keys are validated and have zero orphan rows,
+including composite attachment/owner references. Nineteen runtime-role denial
+checks preserve financial/history data, active/terminal tasks, issued/paid/
+refunded orders, review history, used catalog entries and referenced files.
+Unknown complaint actors/deciders fail their foreign keys. Eligible unpaid draft
+order and unstarted-task deletion succeeds inside rolled-back transactions;
+permanent task-line claims remain after task deletion. Counts are unchanged.
+
+All 149 indexes are valid, ready and live; definitions, sizes, relation
+sizes, actual bound SQL and EXPLAIN ANALYZE BUFFERS JSON are archived. Twenty-two
+source query shapes cover daily/monthly/yearly orders, line aggregation, issue
+dates and task event/technician filters. Five additional positive selective
+shapes use populated creator/item/technician values to complement zero-match
+filters. Each shape has seven measured samples: 189 total in the final scope.
+Queries include the screen's full-period payment totals, page SQL and task joins.
+
+orders-creator-item: rows=0; median=0.047 ms; range=0.043..0.049 ms; shared-hit median=3; indexes=invoice_identity_order,order_line_catalog_order_idx,sales_order_creator_created_idx
+orders-day: rows=3337; median=18.671 ms; range=17.624..24.134 ms; shared-hit median=5069; indexes=sales_order_created_at_idx
+orders-month: rows=26576; median=58.454 ms; range=55.499..77.738 ms; shared-hit median=5628; indexes=(none)
+orders-year: rows=98924; median=146.345 ms; range=144.539..162.468 ms; shared-hit median=5628; indexes=(none)
+products-CREATION: rows=11; median=80.881 ms; range=77.866..94.892 ms; shared-hit median=5301; indexes=sales_order_created_at_idx
+products-ISSUE: rows=15; median=69.716 ms; range=57.925..157.335 ms; shared-hit median=22052; indexes=invoice_issued_at_idx,order_line_position_once
+screen-orders-creator-item-rows: rows=0; median=0.112 ms; range=0.096..0.199 ms; shared-hit median=3; indexes=invoice_identity_order,order_line_catalog_order_idx,order_payment_order_paid_idx,sales_order_creator_created_idx
+screen-orders-creator-item-totals: rows=1; median=0.064 ms; range=0.056..0.091 ms; shared-hit median=3; indexes=order_line_catalog_order_idx,order_payment_order_paid_idx,sales_order_creator_created_idx
+screen-orders-day-rows: rows=25; median=0.508 ms; range=0.473..0.576 ms; shared-hit median=322; indexes=app_user_pkey,invoice_pkey,order_payment_order_paid_idx,sales_order_created_at_idx
+screen-orders-day-totals: rows=1; median=35.755 ms; range=34.649..47.106 ms; shared-hit median=19991; indexes=order_payment_order_paid_idx,sales_order_created_at_idx
+screen-orders-month-rows: rows=25; median=0.480 ms; range=0.461..0.669 ms; shared-hit median=294; indexes=app_user_pkey,invoice_pkey,order_payment_order_paid_idx,sales_order_created_at_idx
+screen-orders-month-totals: rows=1; median=266.360 ms; range=247.635..385.838 ms; shared-hit median=116816; indexes=order_payment_order_paid_idx
+screen-orders-year-rows: rows=25; median=1.105 ms; range=1.067..1.223 ms; shared-hit median=294; indexes=app_user_pkey,invoice_pkey,order_payment_order_paid_idx,sales_order_created_at_idx
+screen-orders-year-totals: rows=1; median=966.544 ms; range=887.674..1059.006 ms; shared-hit median=424292; indexes=order_payment_order_paid_idx
+screen-tasks-creation: rows=1559; median=19.612 ms; range=17.939..23.149 ms; shared-hit median=1366; indexes=app_user_pkey
+screen-tasks-finish: rows=726; median=5.895 ms; range=5.637..7.128 ms; shared-hit median=638; indexes=app_user_pkey,production_task_ended_at_idx
+screen-tasks-start: rows=759; median=12.813 ms; range=11.749..15.624 ms; shared-hit median=1391; indexes=app_user_pkey
+screen-tasks-technician: rows=0; median=1.349 ms; range=1.295..1.528 ms; shared-hit median=970; indexes=production_task_assignee_state_idx
+tasks-CREATION: rows=1559; median=7.119 ms; range=7.000..7.799 ms; shared-hit median=1353; indexes=(none)
+tasks-TASK_END: rows=726; median=0.839 ms; range=0.796..1.217 ms; shared-hit median=625; indexes=production_task_ended_at_idx
+tasks-TASK_START: rows=759; median=6.024 ms; range=5.861..7.403 ms; shared-hit median=1353; indexes=(none)
+tasks-technician: rows=0; median=1.055 ms; range=0.997..1.168 ms; shared-hit median=965; indexes=production_task_assignee_state_idx
+positive-orders-creator-item: rows=334; median=6.212 ms; range=5.816..11.874 ms; shared-hit median=2880; indexes=invoice_identity_order,order_line_catalog_order_idx,sales_order_creator_created_idx
+positive-screen-orders-creator-item-rows: rows=25; median=19.068 ms; range=17.475..28.224 ms; shared-hit median=6220; indexes=invoice_identity_order,order_line_catalog_order_idx,order_payment_order_paid_idx,sales_order_creator_created_idx
+positive-screen-orders-creator-item-totals: rows=1; median=10.337 ms; range=9.888..11.436 ms; shared-hit median=3208; indexes=order_line_catalog_order_idx,order_payment_order_paid_idx,sales_order_creator_created_idx
+positive-tasks-technician: rows=743; median=5.098 ms; range=4.625..5.545 ms; shared-hit median=971; indexes=production_task_assignee_state_idx
+positive-screen-tasks-technician: rows=743; median=10.118 ms; range=9.711..10.586 ms; shared-hit median=984; indexes=production_task_assignee_state_idx
+
+Index decision: retain existing indexes. Task-start filters can still choose a
+sequential scan, and full-year aggregation necessarily reads the selected year.
+These are measured observations, not a claim that every query uses an index or
+that every scan is a defect. No approved host latency budget or concurrent-load
+SLO was supplied. No new index was promoted and no index DDL was run. Any later
+index justified by measured host workloads must use a forward Flyway migration.
+See production-scale-index-measurements.json for the machine-readable register.
+
+Limits: deterministic synthetic creator/date correlations, two lines per order,
+20% of generated records shifted into selected recent-month days, shared tiny
+designs and marked synthetic financial document snapshots. These provide dense
+and quiet days, not a complete forecast of customer/file/report distributions.
+Measured times are local warmed query execution, not end-to-end rendering,
+network/download, cold-cache, multiuser-load or actual production-host SLOs.
+Those checks remain NOT RUN. No fake records were inserted into production.
+
+The first run loaded all 100,000 orders and passed five cases, but three date
+cases failed because file verified_at preceded the default current created_at.
+The database correctly rejected the invalid fixture. Creation time was made
+explicit; the corrected fresh run passed all eight cases with expanded screen
+coverage. Both raw runs and native exits are retained; failed evidence is not
+relabeled PASS. Supplemental selective queries restart only the same physically
+marked private cluster, verify its identity, then stop it again. Both owned
+clusters are stopped. Independent digest/JUnit/count/SQL-plan verification and
+the final evidence seal are recorded under production-records/PRODUCTION_SCALE*.
+The first supplemental attempt exited 1 because PowerShell converted JSON UTC
+timestamp strings to DateTime before strict parameter validation. Explicit
+string parsing fixed that harness issue; its original helper, logs and native
+failure record remain intact. The corrected supplemental run exited 0.
+
+The mandatory gate now includes production-scale-integrity (44 modules).
+PowerShell parsing and release-evidence negative controls pass locally; this
+does not constitute the complete release gate. All 46 applied migrations, main
+application/configuration, adopted KB, build hash guard and live state remain
+unchanged. C38-R01, C35-R01, six F03 manager-usability failures, historical
+upgrade failures and earlier security/rights/operating-owner/user/installed
+acceptance blockers retain their OPEN/PENDING/NOT RUN status.

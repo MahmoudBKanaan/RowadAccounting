@@ -1,0 +1,133 @@
+INSTRUCTION 125 - RIYADH TIME, HOST POWER AND UPDATE/RESTART WINDOW
+================================================================
+2026-10-08, Asia/Riyadh
+CONFIGURED: 12/12 actual administrator readback checks PASS at 15:41:40 +03:00.
+Windows Time synchronized at 15:41:36 with time.windows.com,0x8, stratum 5,
+Leap Indicator 0. Sleep/hibernation disabled; display/lock values unchanged.
+No update installation or reboot performed. Full uptime/locked-session proof
+and an actual supervised update/restart cycle remain separate acceptance work.
+Hash-bound evidence: production-records/HOST_SERVICE_POLICY_125.json.
+
+Selected operation
+------------------
+The user selected Friday 06:00-08:00 Riyadh time for operator-controlled Windows
+updates/restarts. This permanent host remains awake 24 hours, including outside
+staff hours, so overnight backups and service availability do not depend on
+guessing business hours. No daily restart, forced reboot or update installer is
+created or executed by this configuration.
+
+Time
+----
+Windows timezone: Arab Standard Time, UTC+03:00, Riyadh, no daylight saving.
+This was already correct before this instruction. Windows Time initially reported
+Leap Indicator 3, stratum 0, Local CMOS Clock and no successful synchronization.
+Fresh direct Microsoft NTP samples showed only about 31-53 milliseconds offset,
+but a good stripchart does not prove that the Windows Time service is synchronized.
+Stripchart uses an ephemeral UDP source port; W32Time uses source/destination
+UDP 123, so their network paths can behave differently.
+
+For this measured standalone WORKGROUP PC, configure Windows Time Automatic,
+retain Microsoft's time.windows.com endpoint with client mode 0x8, notify the
+service of its configuration and request rediscovery/resynchronization. Do not
+manually set the date or treat the local CMOS clock as a trusted time server.
+Success requires running/Automatic service, Leap Indicator 0, stratum 1-15,
+nonlocal source and a recent successful sync in actual service readback.
+Any failed resync or missing/localized readback remains explicit in raw evidence.
+No NTP server, public inbound port or new firewall rule is enabled by this step.
+During WAN loss the PC can run locally, but drift must be monitored; service
+timestamps still require a trustworthy clock and outage/reconnect qualification.
+
+Power policy and screen-lock separation
+---------------------------------------
+Apply to the current Balanced plan, both AC and DC:
+  Normal idle sleep: Never (0).
+  Unattended idle sleep: Never (0), replacing the hidden two-minute timeout.
+  Hibernate timer and hybrid sleep: 0/disabled.
+  System hibernation: disabled using powercfg /hibernate off.
+Hibernation being unavailable also makes Fast Startup unavailable, even if a
+stored HiberbootEnabled preference still reads 1. Do not confuse a preference
+bit with an available/active feature. No physical power-button action or UPS
+critical-battery shutdown behavior is changed. Recheck this policy if the active
+power plan changes; this instruction does not modify every inactive power plan.
+
+Existing display-off timers are retained: AC 10 minutes / DC 5 minutes measured
+before configuration. Existing machine/user screen-lock and screen-saver values
+are captured and compared unchanged. Turning off the display and locking the
+session are separate from entering system sleep. The operator should lock the
+hosting session with Win+L while Docker/services continue; do not sign out, sleep,
+hibernate or enable autologon as a substitute for a locked operating session.
+An unset automatic-lock timeout is not certified as an effective lock policy.
+Actual locked-session application availability is an installed-host acceptance
+check, not demonstrated by registry comparison. No forced screen lock is tested
+against the user's current session by this instruction.
+
+Managed Windows maintenance
+----------------------------
+Weekly owner-selected window: Friday 06:00-08:00, Asia/Riyadh.
+Daily Windows active hours: 08:00-23:00, protecting ordinary work periods.
+Active hours are a daily protection; they do not express a Friday-only schedule
+or guarantee no reboot at every other time. Keep active hours and the weekly
+operator procedure distinct.
+
+Standalone policy: NoAutoUpdate=0 (updates enabled), AUOptions=2 (notify for
+download/installation). The operator controls installation and any restart in
+the chosen window. Review security advisories/update availability at least weekly;
+urgent applicable security fixes require a promptly arranged exception window,
+not an indefinite postponement. Windows Update services remain enabled.
+No automatic scheduled install/reboot or deadline is added. The legacy
+NoAutoRebootWithLoggedOnUsers setting is not used as a blanket reboot guarantee:
+Microsoft documents that it requires scheduled-install mode and has limitations.
+Manually started installs, user-scheduled restarts and future deadline/management
+policies can still affect restart behavior. Reassess after policy changes.
+
+This host is not domain joined; no existing machine Registry.pol, GroupPolicy
+module or Windows Update policy keys were present in the preflight. The script
+uses Microsoft's documented standalone policy-registry configuration and refuses
+to silently replace existing managed power/update policies. It reads back the
+configured values; a Windows update/install/reboot cycle is NOT RUN by this step.
+If the host becomes centrally managed, reconcile these local settings with that
+management authority rather than layering conflicting policies.
+
+Before each installation/restart, the responsible operator must:
+  1. Confirm staff are finished and announce the outage through normal procedures.
+  2. Verify a current recoverable backup and known recovery path; do not start a
+     restart while a backup, restore, prune, update or maintenance operation owns
+     the ROWAD maintenance mutex or leaves unresolved recovery/lease state.
+     The 03:00 backup can still be running at 06:00; clock time alone is not proof
+     it is safe to restart. Weekly repository checks/monthly drills also matter.
+  3. Record versions, pending updates and restart need, stop services cleanly using
+     the approved runbook and perform the supervised Windows maintenance.
+  4. Sign in to the dedicated hosting identity after reboot, start/verify Docker
+     and the installed application, verify NTP sync and power settings, then test
+     HTTPS from an approved LAN client and verify backup/status health.
+  5. Record outcome and return the hosting session to locked operation.
+If a recovery operation is still active, defer that week's routine restart until
+it completes and arrange another supervised window. Do not impose a reboot timer
+over it. This document does not register backup tasks or an automatic maintenance
+scheduler, and does not send notifications to staff.
+
+Boundaries and evidence
+-----------------------
+Set-HostServicePolicy.ps1 defaults to bounded read-only collection. -Apply needs
+an administrator token and the ROWAD maintenance mutex; before/after observations,
+every native command/exit and each readback check are saved. The script never
+installs updates, reboots, disables Windows Update or changes screen-lock values.
+Staged application: C:\RowadHostSetup-125\Set-HostServicePolicy.ps1.
+Results: C:\RowadHostSetup-125\before.json and result.json.
+Durable project records: HOST_SERVICE_POLICY_125_BEFORE.json,
+HOST_SERVICE_POLICY_125_RUNTIME.json and HOST_SERVICE_POLICY_125.json.
+The earlier instruction-121 synchronized observation is historical; the fresh
+unsynchronized state here supersedes it for the time of this instruction.
+
+Instruction 122 Windows servicing/ESU remains unresolved; choosing a maintenance
+window does not supply servicing coverage. Instruction 124 hosting identity and
+unattended restart handover also remain incomplete. Launch is not approved.
+
+Official Microsoft sources checked 2026-10-08
+--------------------------------------------
+https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings
+https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options
+https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/sleep-settings-sleep-unattended-idle-timeout
+https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/display--sleep--and-hibernate-idle-timers
+https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings
+https://learn.microsoft.com/en-us/windows/deployment/update/waas-restart

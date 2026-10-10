@@ -5,6 +5,7 @@ function Assert-RowadLocalBackupPath([string] $Path, [string] $Label) {
         throw "$Label must be a local absolute non-cloud path."
     }
     $full = [IO.Path]::GetFullPath($Path).TrimEnd('\')
+    $null = Assert-RowadUnsyncedLocalPath -Path $full -Label $Label
     $cursor = $full
     while ($cursor -and (Test-Path -LiteralPath $cursor)) {
         if ((Get-Item -LiteralPath $cursor -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
@@ -72,8 +73,8 @@ function Read-RowadBackupStatus([string] $Root) {
             @($drillKeys | Where-Object { -not $value.Contains($_) }).Count -gt 0 -or
             $value.lastRestoreTestDurationSeconds -notmatch '^[1-9][0-9]{0,5}$' -or
             [long]$value.lastRestoreTestDurationSeconds -gt 604800 -or
-            $value.lastRestoreTestOperator -notmatch '^[\p{L}0-9 ._-]{3,100}$' -or
-            $value.nextRestoreTestOwner -notmatch '^[\p{L}0-9 ._-]{3,100}$' -or
+            $value.lastRestoreTestOperator -notmatch '^[\p{L}0-9 ._@-]{3,100}$' -or
+            $value.nextRestoreTestOwner -notmatch '^[\p{L}0-9 ._@-]{3,100}$' -or
             [DateTimeOffset]::Parse($value.lastRestoreTestCutoffUtc) -gt
                 [DateTimeOffset]::Parse($value.lastRestoreTestAtUtc) -or
             [DateTimeOffset]::Parse($value.nextRestoreTestAtUtc) -le
@@ -150,8 +151,8 @@ function Write-RowadRestoreTestResult([string] $Root, [object] $Previous,
     if ($Result -eq 'PASSED') {
         if ($DurationSeconds -lt 1 -or $DurationSeconds -gt 604800 -or
             $CutoffUtc -ne $Previous.lastSuccessfulCutoffUtc -or
-            $Operator -notmatch '^[\p{L}0-9 ._-]{3,100}$' -or
-            $NextOwner -notmatch '^[\p{L}0-9 ._-]{3,100}$' -or
+            $Operator -notmatch '^[\p{L}0-9 ._@-]{3,100}$' -or
+            $NextOwner -notmatch '^[\p{L}0-9 ._@-]{3,100}$' -or
             [DateTimeOffset]::Parse($CutoffUtc) -gt [DateTimeOffset]::Parse($AtUtc) -or
             [DateTimeOffset]::Parse($NextAtUtc) -le [DateTimeOffset]::Parse($AtUtc) -or
             [DateTimeOffset]::Parse($NextAtUtc) -gt [DateTimeOffset]::Parse($AtUtc).AddDays(35)) {
@@ -221,10 +222,13 @@ function Write-RowadBackupSuccess([string] $Root, [object] $Previous,
     }
     Assert-RowadProtectedFile $HealthEvidencePath
     $health = Get-Content -LiteralPath $HealthEvidencePath -Raw | ConvertFrom-Json -AsHashtable
-    if ($health.schemaVersion -ne 1 -or $health.state -ne 'VERIFIED' -or
+    if ($health.schemaVersion -ne 2 -or $health.recoveryManifestVersion -ne 2 -or $health.state -ne 'VERIFIED' -or
         $health.snapshotId -ne $SnapshotId -or $health.generationId -ne $GenerationId -or
-        $health.verification -ne 'RESTIC_CHECK_FULL_RESTORE_HASHES_AND_DB_HEALTH' -or
+        $health.verification -ne 'RESTIC_CHECK_FULL_RESTORE_HASHES_AND_INDEPENDENT_DB_FILE_IDENTITIES' -or
+        $health['archiveMetadataVerified'] -isnot [bool] -or -not $health['archiveMetadataVerified'] -or
         [long]$health.checkedFileCount -lt 1 -or
+        (@($health.referenceTypes | Sort-Object) -join ',') -ne 'complaint_attachment,task_attachment' -or
+        $health.referenceCounts.task_attachment -lt 0 -or $health.referenceCounts.complaint_attachment -lt 0 -or
         $health.sourceCutoffUtc -ne $CutoffAtUtc) {
         throw 'Restored snapshot health evidence does not match this backup.'
     }
@@ -299,9 +303,8 @@ function Invoke-RowadBackupPreflight([string] $ConfigPath, [object] $Run,
             }
         }
     } else {
-        $desktop = Assert-RowadLocalBackupPath ([Environment]::GetFolderPath('DesktopDirectory')) 'Desktop'
-        if ($repository -ne (Join-Path $desktop 'نسخ_رواد_الاحتياطية') -or
-            $staging -ne 'C:\RowadData\backup-staging' -or
+        $repository = Assert-RowadDesktopBackupRoot -Path $repository -ExpectedWindowsIdentity ([string]$config.expectedWindowsIdentity)
+        if ($staging -ne 'C:\RowadData\backup-staging' -or
             $dbSecret -ne 'C:\RowadData\secrets\backup-db-password.txt' -or
             $resticSecret -ne 'C:\RowadData\secrets\backup-repository-password.txt') {
             throw 'Backup run paths violate the approved production layout.'
@@ -356,19 +359,20 @@ function Invoke-RowadBackupPreflight([string] $ConfigPath, [object] $Run,
         [long]$config.untouchedReserveBytes -lt 50000000000) {
         throw 'Backup capacity budgets cannot be below the approved storage envelope.'
     }
-    $stagingDrive = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($staging))
-    $repositoryDrive = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($repository))
+    $stagingStorage = Get-RowadPathStorage $staging
+    $repositoryStorage = Get-RowadPathStorage $repository
     $reserve = [long]$config.untouchedReserveBytes
     $stagingNeed = [long]$config.stagingRequiredBytes
     $repositoryNeed = [long]$config.repositoryRequiredBytes
-    if ($stagingDrive.Name -eq $repositoryDrive.Name) {
-        if ($stagingDrive.AvailableFreeSpace -lt ($stagingNeed + $repositoryNeed + $reserve)) {
+    if ($stagingStorage.volumeId -eq $repositoryStorage.volumeId) {
+        if ($stagingStorage.freeBytes -lt ($stagingNeed + $repositoryNeed + $reserve)) {
             throw 'Insufficient shared disk space for staging, repository growth and untouched reserve.'
         }
-    } elseif ($stagingDrive.AvailableFreeSpace -lt ($stagingNeed + $reserve) -or
-        $repositoryDrive.AvailableFreeSpace -lt ($repositoryNeed + $reserve)) {
+    } elseif ($stagingStorage.freeBytes -lt ($stagingNeed + $reserve) -or
+        $repositoryStorage.freeBytes -lt ($repositoryNeed + $reserve)) {
         throw 'Insufficient staging or repository disk space after untouched reserve.'
     }
+    Write-Verbose ('Storage failure domain: ' + (Compare-RowadStorageFailureDomain $stagingStorage $repositoryStorage))
     Write-RowadRunState -Run $Run -State RUNNING -Step capacity-checked
     $docker = Get-Command docker -CommandType Application -ErrorAction SilentlyContinue |
         Select-Object -First 1
@@ -398,6 +402,7 @@ function Invoke-RowadBackupPreflight([string] $ConfigPath, [object] $Run,
     & $docker.Source exec $databaseContainer pg_isready -h 127.0.0.1 -U postgres -d postgres | Out-Null
     Assert-RowadLastExit -Run $Run -Step database-ready -ExitCode $LASTEXITCODE
     if (-not $DisposableTest) {
+        $null = Assert-RowadInstallationIdentity -Mode Running
         $control = Join-Path $PSScriptRoot 'Invoke-LocalMaintenanceControl.ps1'
         $lease = & $control -ContainerId $applicationContainer -Operation Status
         if ($lease.phase -ne 'IDLE' -or $lease.blocked -ne $false) {

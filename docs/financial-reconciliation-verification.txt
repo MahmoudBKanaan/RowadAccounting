@@ -1,0 +1,177 @@
+INSTRUCTION 63 — FINANCIAL VIEWS RECONCILED TO ONE TEST LEDGER
+============================================================
+Qualification: PASS — 19 PASS / 0 FAIL across
+19 real HTTPS/PostgreSQL/Chromium cases. No application, KB, migration or live
+production change. Fresh fixture: C:\RowadBuildCache\disposable\financial-reconciliation\09abc1a4ed72418e926983b60ae76ec5
+
+Shared ledger
+-------------
+10 synthetic orders use one saved catalog item, fixed manual order prices,
+two distinct employee creators, two pure cashier accounts and two protected
+refund actors. Three legacy invoices include an issued unpaid order. There are
+16 successful installments, exactly 16 retained receipts, two full refunds and
+four financial states. Empty-installation reports are qualified before the
+ledger is created. Every view thereafter uses these same order/payment/receipt/
+refund IDs; no independently seeded report database or mocked browser response.
+
+Planned current-state totals in SAR:
+  Order value                         1,146.54
+  Historical gross collections          647.56
+  Full refund outflow                   345.00
+  Current nonrefunded paid value         302.56
+  Remaining balance                     498.98
+  Nonrefunded order value               801.54
+Historical payment allocations: net 563.10 / VAT 84.46 / gross 647.56.
+Full refunds: net 300.00 / VAT 45.00 / gross 345.00.
+Current paid plus remaining equals the nonrefunded order value. Order history
+and the order register retain refunded payments; current paid excludes those
+refunded values. Collections minus refund outflow equals current paid here
+because all ledger financial events are in the selected period; this equality
+is not asserted for every arbitrary date window or cohort.
+
+Partial-payment collection tracking contains only the two partially paid orders:
+115.00 / paid 30.01 / remaining 84.99, and 261.00 / paid 100.01 / remaining 160.99.
+Pending, fully paid and refunded orders do not enter that follow-up list.
+Unpaid, partial, paid and refunded counts are 3 / 2 / 3 / 2.
+
+Views and attribution
+---------------------
+Real authorized APIs qualify order lists/detail, each installment/receipt link,
+receipt snapshots/jobs/render status/downloads, complete refunds, collection
+tracking's order-list API, order register, current financial position,
+payment/refund activity, employee sales, products/services and internal VAT.
+The browser runs the same freshly served release bundle through production
+Nginx: collection cards, all ten details and six actual report screens. Report
+table cells and summary values are compared with their fetched API result,
+then an independent Python Decimal oracle checks that result against the
+observed database ledger. Order own-scope lists each contain only five orders;
+cashier all-scope contains all ten.
+
+Employee sales/creator filters attribute orders to the original employee creator,
+not the cashier. A cashier creator filter returns zero in this fixture. Payment
+activity/actor filters attribute the 16 receipts/collections to their two actual
+cashiers; refund events attribute their actors separately. Creator-only activity
+is zero here. Refund-only activity has gross collections 0.00, refund outflow
+345.00 and net collections -345.00. Receipt issued_by/cashierDisplayName and
+saved order creatorDisplayName remain distinct and correct. No generic API
+audit capability is inferred from this business provenance.
+
+Separate attribution expectations, in SAR:
+  Creator employee: 5 orders / created 744.00 / current paid 130.02 /
+                    remaining 383.98 / refunded 230.00.
+  Creator employeeB: 5 orders / created 402.54 / current paid 172.54 /
+                     remaining 115.00 / refunded 115.00.
+  Cashier A: 9 payment events / historical collections 377.52.
+  Cashier B: 7 payment events / historical collections 270.04.
+  Refund manager: 230.00 outflow; other protected manager: 115.00 outflow.
+Creators are not substituted for these collection/refund actors.
+
+Transaction timestamps
+----------------------
+Creation, legacy issuance, each payment, receipt issuance and refund timestamps
+are compared separately. Financial times are actual server-generated UTC values
+bounded by observed command start/end times; receipts match their specific
+payment time, and refunds follow complete funding. Report event times equal
+those immutable payment/refund times, not the order's creation/update time.
+Python compares microsecond timestamps; browser strings use Gregorian Riyadh
+minutes even when Chromium's workstation zone is America/New_York.
+These paid_at/refunded_at values are server confirmation times. They do not
+independently establish a bank/provider transaction or settlement timestamp;
+no caller-supplied bank date or backdated financial event is introduced.
+
+Five creation-only fixture timestamps are adjusted in the fresh, still-unpaid
+orders before any invoice/payment snapshot exists. This explicitly synthetic
+historical setup distinguishes creation cohorts from today's issue/event cohort.
+No financial timestamp or immutable snapshot/history is rewritten. Two orders
+are at 2026-09-30T20:59:59.999999Z (Riyadh September 30), three at exactly
+2026-09-30T21:00:00Z (Riyadh October 1). Creation filters select 2 and 3 orders
+respectively; those old days contain no new recorded financial events.
+Inclusive local day filters and paginated rows retain full filtered totals.
+
+Report meanings remain distinct
+-------------------------------
+Order register values/history, current financial state, occurrence-based
+collections/refunds, creator-based sales, and saved product/line quantities
+are reconciled using their own documented measures. Product sales measure
+saved order lines, not a distribution of installments across products.
+Internal VAT issue basis selects issued invoices and all their recorded payment/
+refund allocations; event basis includes every selected payment/refund and
+counts each associated legacy invoice once. Issued-but-unpaid history is
+retained. Original issued values and current nonrefunded values are separate;
+refunded value is not subtracted twice. Final-installment preview may display
+the full-order amounts while its retained receipt snapshot still identifies
+that individual installment and allocation. All 16 authorized receipt PDFs
+download successfully; downloaded derived copies are not described as original
+stored bytes or cleared/reported fiscal documents.
+
+Read-only preservation and independent checks
+--------------------------------------------
+Both refunds preserve all original installments, receipts, lines, invoices and
+jobs. Before/after comparisons around all collection/report/history screens and
+downloads show the entire financial ledger unchanged. No print or report read
+records another collection, refund, receipt or number.
+48 actual saved-state checks; 480 independent
+amount checks; 728 separate actor checks; 768
+separate timestamp checks; 72 canonical command hashes.
+69 saved report reads; 1301 independently checked
+report values and 282 report rows, including the browser results.
+8 browser evidence groups: collection, ten-detail history, six
+report screens; 16 actual authorized receipt downloads.
+35 release evidence guards and parsing/syntax PASS; current executable mandatory
+gate is 66 modules including financial-reconciliation.
+
+Cleanup, provenance and limits
+------------------------------
+Exact uploaded working-tree implementation inputs match the reviewed images;
+555 production inputs are checked, including uploaded changes. The original
+archive SHA-256 is cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43;
+embedded HEAD f766f2a707ce336fdc6f4cc8cf7593511aab155a. This is not a HEAD-only build.
+Complete V1-V46 migrations run on unpublished disposable PostgreSQL 17.11 with
+separate runtime/migration roles. Actual image digests, JAR/frontend bytes,
+Node 24.19.0/npm 11.17.0, verified lockfile npm ci/browser inputs, commands,
+native exits and hashes are retained. All owned resources and protected fixture
+credentials/TLS files are removed; 8 prior
+containers unchanged. Previous instruction 61's 514 sealed files and
+instruction 62's 39 sealed files rehash unchanged.
+
+No new finding. Earlier blockers including C60-R01 remain OPEN. Successful
+read-only reconciliation does not resolve ambiguous financial-intent retries.
+Payment processing/bank settlement remains external; this app records verified
+external events. Staff training from instruction 62 remains NOT RUN. Actual
+release-ref gate, hosted CI, offline release and 83 installed acceptance checks
+remain NOT RUN; release inputs need the next complete scan. Production unchanged;
+pending named owners/users/business/brand/security approvals unchanged;
+launch NOT APPROVED. This scoped qualification is not installed acceptance.
+
+Historical failed run and correction
+-----------------------------------
+Run c7f6c0e0e82740f69dd5da0b390aba71 remains FAIL: 18 PASS / 1 FAIL, native test exit 1.
+The final count query incorrectly named keyed_command; PostgreSQL correctly
+rejected it with native exit 3. The actual table is idempotency_record. The
+preceding financial/browser checks and read-only preservation assertions passed,
+but incomplete final counts did not qualify that run. Original source, diagnostic,
+failed JUnit and cleanup evidence are preserved. Only the test count query changed;
+the full 19-case rerun uses a different fresh destination. Partial independent
+oracle preflight on the historical ledger did not promote it to PASS.
+
+Final cases
+-----------
+PASS: fresh isolated PostgreSQL and exact reviewed images use distinct creators cashiers and protected refund actors
+PASS: empty installation has zero financial collections receipts refunds and report amounts
+PASS: one planned ledger creates ten orders including distinct creator dates and legacy issued unpaid history
+PASS: sixteen payments across two cashiers reconcile saved amounts snapshots receipt identities and independent transaction timestamps
+PASS: two full refunds retain historical collections receipts and creator identity with separate refund actors and timestamps
+PASS: order balances payment receipt histories and scoped lists reconcile from the same four-state ledger
+PASS: six financial report families reconcile current position historical collections refunds creator sales and internal VAT
+PASS: creator filters and cashier refund-actor filters remain distinct including refunds-only negative net collection
+PASS: Riyadh creation day boundaries differ from actual issue payment refund event times and report pagination preserves totals
+PASS: authorized receipt render and download histories identify every payment without creating new financial transactions
+PASS: real collection screen shows only the two partial orders and exact paid remaining totals from the shared ledger
+PASS: real order list and ten details keep creator cashier receipt and refund timeline attribution separate
+PASS: real financial report screen reconciles table summaries actors and Riyadh timestamps order-register
+PASS: real financial report screen reconciles table summaries actors and Riyadh timestamps current-financial-position
+PASS: real financial report screen reconciles table summaries actors and Riyadh timestamps payment-refund-activity
+PASS: real financial report screen reconciles table summaries actors and Riyadh timestamps sales-by-employee
+PASS: real financial report screen reconciles table summaries actors and Riyadh timestamps products-services
+PASS: real financial report screen reconciles table summaries actors and Riyadh timestamps internal-vat
+PASS: final independent ledger is unchanged after collection report receipt history screens and protected downloads

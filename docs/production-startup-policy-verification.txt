@@ -1,0 +1,104 @@
+Instruction 37 — production startup schema/initialization policy
+Executed 2026-10-05. Status: PASS LOCAL INITIALIZATION POLICY SCOPE.
+Production launch: NOT APPROVED. Complete release execution: NOT RUN.
+
+Preserved implementation
+------------------------
+application.yaml enables Flyway with the separate migration login, enables
+validate-on-migrate, sets spring.jpa.hibernate.ddl-auto=validate, disables
+spring.sql.init with mode=never, and sets spring.session.jdbc.initialize-schema
+to never. application-prod.yml retains these settings. deployment/compose.yaml
+explicitly selects prod; the application resource's default dev profile is not
+used by that production launch path. No application Java, production profile,
+Hibernate mapping, applied migration, adopted KB or build guard was changed.
+
+Flyway V1 remains the creator of the JDBC session tables and their runtime DML
+grants. Framework session initialization remains disabled. Required production
+reference seeds remain in the migrations: company/settings, permission/role
+definitions, task options and configured catalog/pricing. They are not removed
+as development data. Ordinary startup invokes the migration health runner;
+manager creation remains a separate explicit bootstrap-manager host command.
+
+Actual qualification
+--------------------
+Command, cwd, native exits and input/log hashes are recorded in
+production-records/PRODUCTION_STARTUP_COMMAND.json and the fixture result.json.
+Command: bundled pwsh -NoProfile -NonInteractive -File
+tests/release/production-startup-policy.Tests.ps1 -ResultPath <record path>.
+The wrapper freezes the current working tree, including uploaded changes,
+and builds it through the preserved Maven wrapper; it does not build from HEAD.
+Native host and Maven exits: 0. JUnit: five tests, zero failures/errors/skips.
+
+Final stopped fixture:
+C:\RowadBuildCache\disposable\production-startup-policy\c9a59e027f9c43489c3d57dd9593b823
+Source identity: embedded/current HEAD f766f2a707ce336fdc6f4cc8cf7593511aab155a;
+dirty dev working tree, not an assigned release ref. All 518 copied build inputs
+remain unchanged. Frozen rowad.zip SHA-256:
+cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43.
+Actual tools: Java 21.0.12.1, PostgreSQL 17.11, Maven wrapper distribution 3.9.16,
+Spring Boot 4.1.1, Windows x64 PowerShell 7.6.5. Dependencies came from the
+previously verified licensed offline closure. No H2 substitute was used.
+
+1. Fresh real prod startup: an empty owned database receives all 46 Flyway
+   migrations. Effective prod profile, Flyway validation and Hibernate's actual
+   hbm2ddl.auto=validate are checked through the running context. The runtime
+   connection uses rowad_runtime. SQL and session initialization both read never.
+   No users, orders, payments, refunds, documents, tasks, complaints, files,
+   review events or claims are seeded. Required reference definitions/prices
+   and migrator-owned session tables are present.
+2. Repeat prod startup: a saved option and a future-expiring session with binary
+   attributes survive unchanged. Every public table row, all five sequence
+   last_value/is_called pairs, relations/owners/ACLs, columns, constraints and
+   business triggers are compared before/during/after startup, including exact
+   Flyway history. The settings and actual startup runners are captured again.
+3. A missing mapped production_task.number_value column causes a Hibernate
+   SchemaManagementException and prevents completed startup. The whole captured
+   schema/data snapshot remains unchanged; no automatic recreation or repair.
+4. Missing JDBC session tables are not automatically initialized. Real prod
+   startup retains the renamed tables and a session repository lookup fails
+   with the missing-table database error. Before/during/after snapshots match.
+5. Negative control with Flyway deliberately disabled on a separate empty
+   database: startup fails and the public schema stays empty. Hibernate and
+   framework initializers do not create replacement application/session tables.
+
+Readiness observation — still blocking
+--------------------------------------
+Case 4 also records HTTP 200 {"status":"UP"} from readiness while the actual
+session repository lookup fails. This extends the already open C35-R01 finding
+to the JDBC session store in the real prod profile. Passing initialization
+policy is not passing business readiness. No automatic session initialization
+was introduced to hide this defect. Instruction 35's failing mandatory
+readiness qualification and the other release blockers remain OPEN.
+
+Windows evidence and history
+----------------------------
+The complete gate now requires production-startup-policy (41 mandatory modules).
+All 108 PowerShell scripts parse. All 35 release-evidence/coverage guard cases
+pass. The shared runner retries only Windows file sharing/lock errors while
+hashing, for a bounded five seconds; other failures propagate. Four actual
+controls pass: ordinary hash, transient lock recovery, persistent lock rejection
+and missing-file rejection. Native subprocess failures retain their nonzero exits.
+
+Two prior failed harness runs are retained with their native exit 1:
+49fe9140326c4de9a43aa2248c261918: five tests, one pass/four errors caused by the
+multipart fixture outside upload storage and unsupported sequence row conversion.
+e6166d03f83e41d2abf3fc8b600f41f7: four pass/one failure because the assertion used
+the wrong Hibernate error spelling; mapped-column rejection itself worked.
+Its post-stop log hash also encountered a Windows sharing violation. The final
+test uses the actual exception type, missing-column message and affected column;
+the snapshot query captures explicit sequence values. No business expectation
+or application protection was weakened. All three native clusters are stopped.
+
+Raw context settings, whole snapshots, exceptions, readiness response, JUnit,
+native/tool logs, current/copy hashes, historical failed runs, before/after
+review and independent integrity/seal records are retained under
+production-records/PRODUCTION_STARTUP_* and provenance/instruction-37-*.
+The independent checker verifies the preserved V1-V46 source hashes and unchanged
+adopted KB/build guard. Case databases are retained only in their stopped marked
+disposable clusters. Live data, production accounts, protected credentials,
+Docker services and the installed host worker were untouched.
+
+This does not qualify the installed Linux container stack/protected host inputs,
+repair historical upgrade incompatibilities, close F03 manager-usability or
+security/asset/approval findings, or promote the 83 installed NOT RUN rows.
+Re-run the complete gate on the actual release ref and retain its exact evidence.

@@ -97,7 +97,7 @@ test("cross-session order and task views refetch only permitted API data", async
           "Idempotency-Key": crypto.randomUUID() },
         body: JSON.stringify({ title: name, description: null, conditions: null,
           applicationOptions: [], orderId, orderLineIds: [lineId], deliveryHours: 24,
-          attachments: [{ uploadId: staged.uploadId,
+          attachments: [{ uploadId: staged.uploadId, orderLineId: lineId,
             kind: "DESIGN", position: 1 }] }) });
       return { status: response.status, body: await response.json() };
     }, { name: title, orderId: taskOrder.id, lineId: taskOrder.lines[0].id });

@@ -1,0 +1,93 @@
+INSTRUCTION 12 — INSTALLMENT-AWARE RESTORE FINANCIAL VALIDATION
+=============================================================
+Technical review: Codex under explicit instruction 12, 2026-10-05 local.
+Result: corrected source validator; 43 real PostgreSQL cases PASS.
+Production touched: NO. Installed release recovery/acceptance: NOT RUN.
+
+Change and implementation authority
+-----------------------------------
+Only AssertBusinessInvariants in deployment/scripts/Restore-Host.ps1 changes.
+The reference model is current V3/V4/V42 migrations, PaymentRepository,
+PaymentAllocation, ReceiptCreationService and RefundRepository, as described by
+the adopted KB. No payment service, application role, historical business row,
+migration, receipt snapshot or PDF behavior changes. The KB/hash guard stays pinned.
+
+Payments are aggregated by order before joining any receipts or refunds, preventing
+join multiplication and the obsolete requirement that every payment equal its order.
+Aggregate net/VAT/gross cannot exceed original components. Individual installments
+are positive gross, nonnegative net/VAT, and gross equals net plus VAT. Cent rounding
+may produce zero net or zero VAT in an individual installment; that remains valid.
+
+PENDING_PAYMENT: no payments and no refund.
+PARTIALLY_PAID: at least one payment, positive collected gross below the original
+gross total, net/VAT within original totals, and no refund. The validator uses the
+current V42 balance contract; it does not invent a new per-installment tax formula.
+PAID: at least one payment, exact aggregate net/VAT/gross equal to original order,
+and no refund.
+REFUNDED: retains the same complete payment collection and exactly one full refund.
+The refund's net/VAT/gross equals the collected aggregate. Its linked payment must
+exist on that same order, and refund time cannot precede the latest collection.
+The application selects the latest payment as the refund backlink; the restore
+link check follows V42's same-order membership rule, not an equality to the linked
+installment's amount. It accepts 115.00 refunded against a final 95.00 installment
+after an earlier 20.00 payment.
+
+Every payment has exactly one receipt. Receipt order/cashier identities match its
+payment and issuance cannot precede payment. Orphan receipts/payments/refunds,
+duplicates, missing links, malformed amounts and unknown states fail validation.
+The receipt table has no monetary amount columns: its payment link is authoritative.
+Final-payment full-order preview snapshots are not incorrectly treated as another
+payment or forced to equal only the final installment's amount.
+
+The existing production-task lifecycle and task-file attribution SQL is unchanged.
+All code outside this one function is unchanged, including exact restore identity,
+authorization, storage, counts, file inventory, ACL and destructive-recovery guards.
+
+Executed regression
+-------------------
+From production-work/rowad:
+pwsh -NoProfile -File tests/release/restore-financial-invariants.Tests.ps1 -ResultPath <result.json>
+The test imports only the current production function via the PowerShell AST,
+never the Restore-Host entry point. Its Sql callback executes actual PostgreSQL
+queries only against an exact owned disposable container, network none, no ports.
+Pinned PostgreSQL 17.11 uses --pull never. The valid representative financial data
+is dumped in custom format and restored into a different fresh empty database.
+The current validator accepts it; the preserved superseded function rejects the
+same valid installments, reproducing the original defect.
+
+10 accepted cases: rich archive restore with all four states/tasks, empty business
+tables, pending, tiny/split partial payment, single/split paid collection, single/split
+full refund and cent allocations with zero net/VAT.
+33 rejected cases: state/balance mismatches, absent/duplicate/partial refunds,
+final-installment-only refund, wrong/missing refund link, early refund, aggregate
+overpayment, same-gross incorrect net/VAT, excess partial component allocations,
+missing/duplicate/foreign/early receipt, receipt actor mismatch, orphan rows,
+zero/negative/null/inconsistent installment amounts and unknown financial state.
+Two cases also prove the retained task lifecycle/file-attribution guards still reject
+invalid task data. Both PowerShell files parse and unsafe restore target guards pass.
+
+Completed UTC: 2026-10-04T21:26:19.4073511+00:00
+Run ID: c9b3127ba5f54f6f8f2c5bf1c38e1a34
+Retained fixture SQL/function/archive/results: C:\RowadBuildCache\disposable\restore-financial-invariants\c9b3127ba5f54f6f8f2c5bf1c38e1a34
+Validator SHA-256: 4442952c042e6fc3a824d80615105fd15b248b11458a017753eee21fe4972ad0
+Archive SHA-256: 9dcf06a01d8e87847da3689abdc168c86ebae4f0dac1d95badb5d4a2cd7d3ef2
+The exact labeled disposable container and its anonymous volume are removed;
+cleanup is independently checked. Synthetic SQL/archive evidence is retained.
+
+Scope and current qualification
+-------------------------------
+Fixture tables use representative current column types, with relaxed financial
+constraints so deliberate corruption reaches the validator instead of being
+rejected earlier by schema triggers/FKs. This is actual production-query execution
+and archive restoration, not full V1-V46 application/schema or production host
+qualification. No complete production restore entry point, activation, rich/empty
+installed-image acceptance, customer data modification or production deployment runs.
+All 83 production-candidate AT/NFR rows remain NOT RUN and launch NOT APPROVED.
+The baseline KB's open F02 description records the uploaded defect; this reviewed
+overlay fixes it without changing that frozen checksum baseline. Prior dated
+instruction-11 evidence remains historical for its exact source hashes.
+
+Machine records: ../../production-records/RESTORE_FINANCIAL_INVARIANTS.json,
+RESTORE_FINANCIAL_INVARIANTS_RESULTS.json and RESTORE_FINANCIAL_SYNTAX_RESULTS.json.
+Before copies, after hashes, unchanged-source checks, fixture hashes and limitations
+are recorded together. Archive, embedded HEAD, KB and tested build guard are unchanged.

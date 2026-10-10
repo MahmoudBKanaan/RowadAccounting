@@ -1,0 +1,126 @@
+INSTRUCTION 21 — MANAGER / ACTIVE-TASK CONCURRENCY
+=================================================
+Result: 34 actual HTTPS/PostgreSQL cases: 31 PASS, 3 FAIL, no errors/skips.
+Last login-usable manager safety remains FAILED: F03 reproduces under concurrency.
+Targeted passing cases qualify current active-assignment/core-grant/task guards;
+they do not erase credential-expiry failures or qualify installed acceptance.
+No application, migration, role limit, credential flow or audit feature was changed.
+Production/dev data untouched; launch NOT APPROVED. All 83 candidate rows NOT RUN.
+
+Observed database concurrency, not a timing-only launch
+----------------------------------------------------
+32 races are observed in PostgreSQL: 24 manager/role races, three four-command
+active-task races, three expiry-defect races and two claim/administration races.
+The claim races have two linked wait stages, for 34 retained lock graphs. An
+external fixture transaction holds the protected manager-role or task row;
+pg_stat_activity and pg_blocking_pids must show every expected distinct runtime
+connection waiting on a real lock before that barrier is released. The evidence
+contains runtime PIDs, blocker edges and actual response codes. The independent
+check follows every wait graph to its observed blocker; no sleeps alone count
+as proof of simultaneous execution. No deadlocks/errors/skips occurred in this run.
+
+Manager/role races: eight combinations, each repeated three times (24 PASS)
+-------------------------------------------------------------------------
+Concurrent deactivation of A/B; manager unassignment with other deactivation;
+removal of users.manage or roles.manage with deactivation; non-core catalog.manage
+removal with deactivation; protected-role deletion with deactivation; three-way
+A deactivation/B manager unassignment/protected-role deletion; assigned custom-role
+deletion with its user's unassignment. Each uses actual API login, CSRF, current
+If-Match and independent TLS-cookie sessions. All commands wait at the shared
+SYSTEM_MANAGER row lock before post-lock authorization/state checks proceed.
+
+Removal races retain at least one active manager whose fresh login succeeds and
+whose GET admin/users and admin/roles return 200 with both core grants. Removing
+either protected core grant fails LAST_MANAGER_REQUIRED; protected role deletion
+fails PROTECTED_ROLE while a still-authorized caller can reach the command. An
+already-revoked concurrent caller may instead receive 401. Multiple managers
+remain legitimate. Non-core grant edits are allowed with fresh admin access.
+Deleting a custom role while still assigned gives ROLE_ASSIGNED; deletion can
+succeed after simultaneous unassignment commits. Role names do not alter these rules.
+
+Active-task guards: three four-command races and routine checks (PASS)
+-------------------------------------------------------------------
+Each task fixture has a paid two-line order, two distinct linked design files and
+two claimed IN_PROGRESS tasks for one technician. User deactivation, removal of
+execution roles, removal of required completion/failure grants and deletion of
+the assigned custom role are issued together (four observed runtime transactions).
+The first three give ASSIGNED_TASKS_IN_PROGRESS; role deletion gives ROLE_ASSIGNED.
+The two task display numbers occur in task-guard denial messages. Full canonical
+rows across ten identity/task/file/idempotency tables remain unchanged by denials.
+Claims still belong to the same technician; fresh technician reads and manager
+administration succeed. Routine DELETE user, deactivation, role removal and separate
+removal of either tasks.complete.assigned or tasks.fail.assigned are also rejected.
+
+An already-admitted actual HTTP task claim is held at production_task UPDATE. A
+concurrent deactivation or execution-grant removal is separately observed waiting
+on the technician's app_user row behind that command. The selected idempotent
+command's immediate actor FK holds a key-share lock until transaction completion;
+administrative FOR UPDATE waits. After claim commits, administration sees the
+IN_PROGRESS task and rejects loss of access (409); fresh technician completion
+and fresh manager access both succeed. This covers claim-first interleavings,
+not an exhaustive scheduler/model-check proof of all possible start/edit schedules.
+
+Legitimate changes and recoverable access (two broader cases PASS)
+----------------------------------------------------------------
+The existing rule evaluates the union of grants across remaining roles. Adding
+TECHNICIAN, removing close grants from the redundant custom role, unassigning that
+custom role and deleting it are permitted while tasks are active when TECHNICIAN
+still supplies BOTH completion and failure grants. Changed sessions are revoked;
+fresh login can complete one task and fail the other without changing assignee.
+After tasks become terminal, routine role removal and deactivation are allowed;
+the complete terminal task rows remain identical, including actor/time/outcome.
+
+Password reset during active work is permitted by the executable implementation;
+this instruction does not invent a reset prohibition. Old technician session gets
+401; temporary first-use login gets 200 but task completion is denied 403 until
+password change (204). Fresh login then completes/fails the existing tasks (200).
+A second manager similarly recovers after an authorized reset and first-use change;
+protected-role non-core grant editing revokes sessions but both can log in again
+and administer. A legitimate self-unassignment leaves the recovered second manager
+usable; trying to deactivate that sole manager gives LAST_MANAGER_REQUIRED and
+protected-role deletion remains denied. These are application access checks, not
+a Windows host credential-loss recovery drill.
+
+F03 — concurrent expiry regression remains RED (three FAIL)
+---------------------------------------------------------
+Manager A resets B through the real API; test-only SQL moves B's temporary-credential
+expiry into the past in the isolated fixture. B remains active and assigned the
+protected role but actual login returns 401. With A's removal racing protected-role
+deletion, the actual results are deactivate=200, manager unassign=200 and delete=204
+instead of expected 409 LAST_MANAGER_REQUIRED. Each leaves one active protected
+assignment and ZERO login-eligible managers. Protected role/core grants remain.
+The current activeManagerCount considers active assignments, not expired temporary
+credentials. Three regression assertions intentionally fail; Maven returns 1.
+This is the same OPEN F03 found in instruction 17, now reproduced with observed
+overlapping administrative requests. Manager usability/AT31 has NOT passed.
+
+No generic-audit fail-closed dispatcher is a baseline requirement
+--------------------------------------------------------------
+AdministrationSafetyService provides transaction locks and state checks;
+BusinessMutationInterceptor gates writes on maintenance_state; IdempotencyService
+provides selected command claim/result atomicity. Existing business provenance is
+retained. These mechanisms do not implement a complete API attempt/result/read/
+denial/login audit ledger, and this verification does not add one or require its
+failure to block dispatch. Optional future additions remain KB section 26 only.
+The ordinary API commands exercised here succeed/reject through the current guards.
+
+Execution, evidence and scope
+----------------------------
+Fresh marked PostgreSQL 17.11, actual Flyway V1-V46 and loopback HTTPS/Spring Boot;
+fresh compilation: 310 main/109 test sources. Random fixture identities/passwords;
+only owned fixture users/roles are seeded/retired, with business rows preserved.
+Order/payment/task draft setup uses current services; claims/outcomes/admin changes
+use actual HTTPS routes. The cluster is stopped and retained; no live restore,
+host launch, protected production credential read or approved roster provision occurs.
+All 627 application/frontend/renderer/deployment hashes match before/after;
+pinned KB, build guard, frozen archives, HEAD and earlier test assets are unchanged.
+
+Fixture: C:\RowadBuildCache\disposable\admin-task-races\4792db0758044d36bc9915572a9f382a
+Runner: tests/release/manager-active-task-concurrency.Tests.ps1
+Java: backend/src/test/java/com/rowad/identity/ManagerAndActiveTaskConcurrencyApiTests.java
+Raw result: ../../production-records/MANAGER_ACTIVE_TASK_CONCURRENCY_RESULTS.json
+Independent check: ../../production-records/verify_manager_active_task_concurrency.py
+Reviewed record: ../../production-records/MANAGER_ACTIVE_TASK_CONCURRENCY.json
+Initial test compilation error evidence is retained separately, never called PASS.
+Approved production roster/destination/operator remain pending (instruction 18).
+Full installed acceptance/host administrator recovery remain NOT RUN. F03 OPEN.

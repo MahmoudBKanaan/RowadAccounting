@@ -1,0 +1,113 @@
+ROWAD WINDOWS CI POSTGRESQL PREREQUISITE — INSTRUCTION 28
+=======================================================
+Result: PASS_CI_POSTGRES_PREREQUISITE_LOCAL_QUALIFICATION
+CI full-suite fix: .github/workflows/ci.yml
+New provisioner: deployment/scripts/Install-CiPostgres.ps1
+Regression runner: tests/release/ci-postgres-prerequisite.Tests.ps1
+Detailed local proof: production-records/CI_POSTGRES.json and CI_POSTGRES_RESULTS.json
+Owned qualification fixture: C:\RowadBuildCache\disposable\ci-postgres\d06fb298ba9f4a18ab9c647742631a7c
+The real local PostgreSQL smoke server is stopped. Production remains untouched.
+
+Problem and resulting behavior
+The windows-2025 full-suite job previously checked PGBIN/pg_config without any
+step installing PostgreSQL. A hosted image's incidental PostgreSQL installation
+or caller-supplied PGBIN cannot prove availability of the tested exact version.
+The job now invokes Install-CiPostgres.ps1 after Java/Node setup and before the
+guarded suite. It reads the single postgres archive/version from the existing
+deployment/build-toolchain.json; no pin or declared version is changed.
+
+Exact artifact
+Version: PostgreSQL 17.11, EDB Windows x64 binaries build 17.11-1
+URL: https://get.enterprisedb.com/postgresql/postgresql-17.11-1-windows-x64-binaries.zip
+SHA-256: 6eabdf00d2893713b75db4336a23c3fdf505f056e217ec6e2e95d901750cfea3
+This is the reviewed archive hash independently byte-compared with fresh EDB
+HTTPS downloads in instructions 25/26 and twice in this qualification. It is not
+described as a publisher-signed or separately published EDB checksum.
+The complete archive is extracted, retaining DLLs and copyright/license material.
+Seven native tool outputs must match 17.11 exactly, with successful exit codes:
+pg_config, postgres, initdb, pg_ctl, psql, pg_dump and pg_restore.
+
+Runner inputs and operation
+- Windows x64 and PowerShell 7 (workflow shell pwsh, runs-on windows-2025).
+- Standard GitHub RUNNER_TEMP and GITHUB_ENV environment file are supplied by
+  GitHub Actions. Setup uses a fresh rowad-postgres-<GUID> directory below that
+  temporary root; it does not depend on preinstalled PostgreSQL/PGBIN/PATH.
+- Connected access to the exact EDB HTTPS artifact and enough temporary space
+  for its 340,719,294-byte ZIP plus full extraction are required. Existing full
+  suite already requests ConnectedDependencies for Maven/npm/browser inputs.
+- Native tools must load on the runner OS; all seven are executed during setup
+  so an unavailable DLL/runtime fails before the suite. Local Windows execution
+  is recorded separately from unexecuted hosted windows-2025 qualification.
+- Existing destinations and linked destination ancestors are refused. Archive
+  hash and every required tool are validated before any environment publication.
+  Failure leaves no new usable PGBIN export; the failing step stops the job.
+- Successful setup writes PGBIN and ROWAD_CI_PG_BIN to GITHUB_ENV in UTF-8 and
+  sets them for same-process local callers. Subsequent CI steps receive these
+  values via the runner. The current pg_config version guard remains intact,
+  then ROWAD_CI_PG_BIN is consumed by unchanged deployment/scripts/test.ps1.
+- A postgres-install.json receipt retains acquisition mode, exact ZIP/config
+  and executable hashes, version outputs and path. The existing always-upload
+  step now includes these receipts alongside test summaries, not raw archives,
+  environment files, credentials or database dumps.
+- Setup only provisions native files. It creates no database/service, edits no
+  machine PATH, and does not change an existing Windows PostgreSQL installation.
+  The existing marked disposable-cluster and last-manager/application guards
+  remain unchanged. Its test suite owns its test database, not the installer.
+
+Local executed evidence
+1. Default vendor download into an explicit owned qualification destination:
+   SHA-256 pin matched, all seven actual native executables returned 17.11.
+2. Eleven actual regression checks PASS: pinned archive/executables; GitHub
+   PGBIN/ROWAD_CI_PG_BIN exports; current workflow provisioning order; original
+   workflow rejected because it has no provisioning; corrupt archive rejected
+   before extraction/export; existing destination kept; junction parent refused;
+   wrong declared native version refused before export; fresh loopback initdb/
+   server version and physical-directory check; psql/pg_dump/pg_restore custom
+   archive round trip in fresh databases; owned smoke server stopped.
+   Negative cases preserve environment files and pre-existing PGBIN values.
+   Qualification SQL is a small tool probe, not fabricated production transactions.
+3. Parsed actual workflow YAML. Executed its exact provisioning run block in a
+   fresh PowerShell process with RUNNER_TEMP and GITHUB_ENV, deliberately invalid
+   inherited PGBIN, and no explicit destination/archive overrides. This performed
+   a second fresh EDB download into the default temporary GUID location. Loaded
+   its exported values into a separate next-step process and ran the exact
+   consumer PostgreSQL preflight block: both actual exit codes zero. The remaining
+   full-suite commands are outside this targeted qualification and NOT RUN.
+4. PowerShell syntax PASS for all 86 deployment/release scripts. YAML parser is
+   private PyYAML 6.0.3 source, obtained from primary PyPI metadata with matching
+   archive SHA-256 and retained MIT license. It is a verification-only tool;
+   no application dependency, lockfile or shared Python install was changed.
+5. Initial test harness used Workflow, a PowerShell reserved keyword. Its parser
+   failure and exact source were retained, then the function was renamed to
+   Assert-CiWorkflow and the full test executed. No application failure was hidden.
+
+Repeat locally after an owned connected provision
+$root = Join-Path 'C:\RowadBuildCache\disposable\ci-postgres' ([guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $root -Force | Out-Null
+Set-Content -LiteralPath (Join-Path $root 'ROWAD_CI_POSTGRES_QUALIFICATION.marker') -Value 'ROWAD_CI_POSTGRES_QUALIFICATION_ONLY_V1'
+$env:GITHUB_ENV = Join-Path $root 'github-env'
+& ./deployment/scripts/Install-CiPostgres.ps1 -Destination (Join-Path $root 'tools')
+& ./tests/release/ci-postgres-prerequisite.Tests.ps1 -FixtureRoot $root
+Outside GitHub the provisioner also accepts -ArchivePath for a local copy of the
+exact pinned vendor archive; checksum and tool validation remain mandatory. An
+optional HistoricalWorkflowPath lets the test prove the original workflow fails
+its provisioning-order regression. With that original supplied, this run has
+11 checks; without it, the repeat performs 10. Fixture files are retained.
+
+Review boundary and status
+Installer SHA-256: a444aa8f165baaeade2829ffbe4d089eb42a11983837b9337eeda4479baf0807
+Workflow SHA-256: 04a7ea67de87f545b37ea444c539555f1c57416edd4ec69ba1968d7c6ba777b3
+Test SHA-256: 7a7479ff7989cd6b4347efc873aeb3cfc8ed444f656aa397c064aeb26a06ef2a
+Existing test.ps1 and build-toolchain.json bytes are unchanged. Uploaded archive,
+Git HEAD, KB bytes and guarded build remain preserved. App/business logic, roles,
+credentials, installed host service and live database are unchanged.
+Hosted GitHub workflow: NOT RUN. Entire CI/full application suite for this fix:
+NOT RUN. This does not certify every Windows platform or claim CI is all green.
+F03 remains OPEN; all 83 installed acceptance criteria remain NOT RUN. Previously
+identified media rights, named operating responsibilities and launch approval
+stay pending. Offline release NOT FROZEN; launch NOT APPROVED.
+
+Primary references
+https://www.postgresql.org/download/windows/
+https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#setting-an-environment-variable
+https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-Readme.md

@@ -1,0 +1,93 @@
+OWNER RECOVERY DECISION: SAME-PC BACKUP FAILURE BOUNDARY — INSTRUCTION 151
+========================================================================
+Recorded 2026-10-08 from the project owner's instructions in this conversation.
+Owner: the user directing this project; no separate legal name/signature supplied.
+Windows hosting/backup identity: DESKTOP-SLO5H96\Neo.
+
+ACCEPTED SCOPE AND DECISION EVIDENCE
+-----------------------------------
+When asked in instruction 146 for a recovery password/private-key destination
+outside this PC and its custodian, the owner replied: "keep them in this pc".
+Instruction 151 directs recording the accepted whole-PC/disk-loss exposure and
+making a separate physical/offline destination conditional on approval.
+These instructions establish the current local-only decision. This record is
+not a newly signed risk waiver, an approval to export secrets or a recovery test.
+
+Canonical planned encrypted repository:
+  C:\Users\Neo\Desktop\نسخ_رواد_الاحتياطية
+Protected operational configuration/credentials:
+  C:\RowadData\config and C:\RowadData\secrets
+Protected local recovery-material location:
+  C:\RowadRecovery
+Private keys/passwords stay outside the project and ordinary shared folders.
+The public CA certificate can be distributed to clients; it is not a substitute
+for private recovery keys or the restic unlock password.
+
+Current read-only host observation confirms local Desktop C:\Users\Neo\Desktop
+and C: on physical Disk 1, partition 2, fixed NTFS. All three Windows path roots
+above share C:. The repository is still absent; the local recovery directory
+exists, but the guarded password recovery copy and production TLS identity have
+not been created. No production recovery point or working restoration is claimed.
+See SAME_PC_BOUNDARY_151_HOST_OBSERVATION.json and earlier 145–150 records.
+
+WHAT THIS BASELINE CAN AND CANNOT COVER
+--------------------------------------
+A complete verified local snapshot can support logical/application/container
+recovery only while the repository, its data and required unlock/configuration
+material survive and are usable. Actual installation, initial snapshot and
+isolated application recovery qualification are still required.
+
+The owner accepts that the current baseline provides no demonstrated recovery
+from loss of the whole PC or the C: physical disk holding the repository and
+recovery material. Disk failure, theft, destruction or a shared host incident
+can remove the application, snapshots and their only usable credentials together.
+An attacker/malware with sufficient host access can also destroy accessible
+local backups. Restic encryption protects confidentiality; it does not create
+another physical copy or protect against loss of the only storage device.
+
+Separate folders on C: do not provide disk independence. A second internal disk
+can reduce one disk's media-failure exposure only when it actually holds a
+verified usable copy and required credentials survive; it still shares the PC's
+theft/fire/power/administrative exposure. A connected external drive is not an
+offline copy. No such additional copy is configured or verified by this record.
+
+The absence of an extra destination is ACCEPTED RESIDUAL EXPOSURE under the
+owner's chosen baseline. It is not an unimplemented mandatory feature, new
+deployment dependency, backup-code defect or independent release blocker.
+It must remain visible in operator/recovery instructions. Existing defects,
+missing verified local backups and required installation/recovery tests remain
+separate open work; accepting this boundary does not waive those requirements.
+The earlier instruction-146 phrase "outside-PC escrow unfulfilled" is a
+historical observation, superseded as a requirement classification by this
+owner decision. Preserve that original evidence; do not claim escrow occurred.
+
+RECOMMENDED OPTIONAL IMPROVEMENT — NOT APPROVED OR CONFIGURED
+-----------------------------------------------------------
+Recommend an independently verified encrypted copy on a separate physical
+device, such as a removable drive disconnected after verification and stored
+apart from the host. Preserve sufficient recovery material for that copy to
+remain unlockable if this PC is unavailable; the only password must not be
+stored solely inside the encrypted backup it unlocks. Keep private material
+protected and limit access to the owner's appointed recovery custodian.
+
+If the owner later approves this addition, first record the exact destination,
+device identity, custodian, copy frequency and handling of recovery credentials.
+Use a tested encrypted copy/export workflow from a completed verified point,
+with no concurrent repository mutation. Keep the existing canonical local
+repository and guards; do not redirect them to a removable/cloud path or copy
+a changing repository without a tested consistency procedure.
+
+Before calling the additional copy usable, verify destination integrity and
+point identity, then recover in isolation USING THAT DEVICE and independently
+available credentials: PostgreSQL, all referenced finalized task/complaint
+files and protected recovery configuration. Confirm hashes/required business
+state, record only non-secret evidence, disconnect and store the device apart,
+and repeat verification after updates on the approved cadence. An untested
+file copy or a second copy lacking an independently recoverable password is
+not demonstrated whole-PC-loss recovery. Additional-device configuration and
+this recovery rehearsal begin only after explicit owner approval.
+
+No export, extra destination, cloud service, schedule, credential transfer,
+key issuance or runtime guard change was performed for instruction 151.
+Documentation of the accepted boundary is complete; production readiness
+remains subject to the existing separate release and recovery gates.

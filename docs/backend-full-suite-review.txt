@@ -1,0 +1,121 @@
+ROWAD COMPLETE BACKEND SOURCE QUALIFICATION â€” INSTRUCTION 29
+============================================================
+Result: FAIL_BACKEND_QUALIFICATION
+All 108 annotated backend JUnit classes executed at least once.
+Current distinct executed cases: 530 total; 524 PASS, 6 FAIL, 0 ERROR.
+Overall qualification fails. F03 remains OPEN; launch NOT APPROVED.
+
+Authoritative detailed record: production-records/BACKEND_FULL_SUITE.json
+Original full invocation: production-records/BACKEND_FULL_BASELINE_RESULTS.json
+Reviewed focused rerun: production-records/BACKEND_HARNESS_RECHECK.json
+Reviewed source diff/hashes: production-records/BACKEND_TEST_HARNESS_REVIEW.diff/.json
+Fresh full-suite root: C:\RowadBuildCache\disposable\backend-full-suite\6c656d30fad846288a72353c6f8082c5
+Fresh current source/recheck root: C:\RowadBuildCache\disposable\backend-harness-recheck\4e8b141e5d8e4d1ea4d8788b27170be0
+Initial source manifest SHA-256: 407c2e8fc1cf62d630b8d65c32f9f0f716bf515daa59a097ac572c1109124084
+Current source manifest SHA-256: a523ff528aef57f07ad0c6cd0c33fee1946f97163b1d08070e939550b8242783
+
+Execution and required coverage
+The full uploaded/current working tree was copied from the filesystem, including
+untracked uploaded changes, not checked out from HEAD. No target/node_modules/dist
+was imported. The uploaded integrity-pinned wrapper used private verified Maven
+3.9.16, Java 21.0.12.1+1 and the reviewed licensed dependency closure. It first
+packaged a new native PDF renderer, then clean-compiled 310 main/111 test sources
+and ran every discovered JUnit class by explicit complete class inventory.
+PostgreSQL 17.11 native vendor tools were checksum-verified and freshly extracted.
+Fresh loopback-only clusters have owned markers, actual server-directory/version
+verification, fresh named test databases, dedicated migration/runtime identities
+and the shared test-port mutex. Each owned native server is stopped after use.
+The complaint recovery uses a separately labelled, digest-pinned PostgreSQL 17.11
+source/restored container pair and verifies that its original source and blob are
+unavailable before the authorized recovered attachment download. Owned containers
+and their private network are removed; unrelated services are not targeted.
+
+Baseline raw result: 478 tests; 434 PASS, 1 FAIL, 0 ERROR, 43 SKIP; Maven exit 1.
+The snapshot probe failure rejected the new marked cluster because the helper
+hardcoded C:/RowadBuildCache/disposable/02-05-postgres. Its test-only repair calls
+DisposableDatabaseGuard.verifyEnvironmentAndServer(), which checks the fixed URL,
+allowed cache root, marker, migration identity and actual connected data directory.
+The fresh reader keeps its URL/schema/output restrictions and only test classes
+plus the PostgreSQL driver on its classpath; no app templates/assets are added.
+Existing guard tests now exercise a fresh GUID path as well as production-path
+rejections. Fresh database recheck of snapshot (11), guard (3), invoice (3) PASS.
+InvoiceIT (three existing tests) was absent from default Surefire includes. Its
+explicit include was added, and all 108 annotated classes match default discovery.
+No application implementation, fiscal semantics, schema or role behavior changed.
+The initial review and operations browser cases in the focused source copy failed
+because that copy had no Playwright installation or generated frontend output.
+Both failed JUnit reports, runner failures and browser ERR_MODULE_NOT_FOUND logs
+are retained. The fixture was repaired with offline lockfile npm ci (33 frontend
+packages, three e2e packages), a fresh production build and passing bundle checks.
+Installed metadata/integrities match the locks and the actual Chromium executable
+matches the vendor-verified input vault. Both affected suites then ran anew in
+fresh destinations; application/test sources were unchanged by this setup repair.
+See production-records/BACKEND_BROWSER_INPUTS.json for exact verified dependencies.
+Passing baseline classes were not rerun solely for the test-helper repair; the
+complete original run and all failing/affected classes' fresh rerun are retained.
+
+Conditionally guarded suites
+Manager safeguards, administrative/task concurrency, protected/delegated grants,
+manual price review, operations commands, account administration, business
+provenance recovery and complaint-only recovery ran through their unchanged guarded
+drivers against fresh destinations. Two legitimate managers are tested alongside
+last-manager cases. The drivers' compile/API/real-backup/restore failures propagate;
+the aggregate continues independent suites to obtain complete coverage.
+Account-administration identities/passwords are disposable test fixtures only;
+actual approved production provisioning remains pending. BACKUP/RESTORE_VERIFY are
+the implemented operations. Recovery never replaces the live database. Business
+provenance does not claim generic logging of every read, denial or login attempt.
+
+Requested coverage (overlapping families; do not add these counts)
+schema upgrades and migration integrity: 49 distinct cases, 49 PASS, 0 FAIL, 0 ERROR.
+financial constraints, installments and refunds: 70 distinct cases, 70 PASS, 0 FAIL, 0 ERROR.
+authorization and protected administration: 133 distinct cases, 127 PASS, 6 FAIL, 0 ERROR.
+file upload, finalization, authorized download and attachment links: 67 distinct cases, 67 PASS, 0 FAIL, 0 ERROR.
+complaints and complaint-only recovery: 4 distinct cases, 4 PASS, 0 FAIL, 0 ERROR.
+reports and native exports: 41 distinct cases, 41 PASS, 0 FAIL, 0 ERROR.
+database-backed concurrency: 61 distinct cases, 58 PASS, 3 FAIL, 0 ERROR.
+
+Raw execution total: 636 reported cases, 593 executed;
+584 PASS, 9 FAIL, 0 ERROR, 43 original SKIP.
+Three historical harness/setup failures are resolved by recorded fresh reruns. The
+current class/display-name count is 530, including 6 unresolved failures.
+Repeated execution of a standard class and source/restored recovery phases remains
+separate raw evidence. Each of the eight skipped fixture classes has real executed
+JUnit results; none remains uncovered or is credited merely for being discovered.
+
+Failure implications
+The manager API suite has 3 failed assertions and the administrative concurrency
+suite has 3, all F03. With an expired second manager, normal login refuses that
+identity, but live protections still count its active protected assignment. They
+permit deactivation (200), unassignment (200), or deletion (204) of the only usable
+manager instead of rejecting (409). Zero usable managers can result. These remain
+red regressions; no exactly-one-manager restriction, audit table or new migration
+was added. The application fix is not claimed by this VERIFY instruction.
+
+Repeat after reviewing the current working tree
+pwsh -NoProfile -File tests/release/backend-full-suite.Tests.ps1 -ResultPath <absolute-result.json>
+$b = Get-Content -LiteralPath <absolute-result.json> -Raw | ConvertFrom-Json
+$nodeHome = Join-Path $b.fixtureRoot 'tools/node/node-v24.19.0-win-x64'
+$env:Path = $nodeHome + ';' + $env:Path
+$node = Join-Path $nodeHome 'node.exe'
+$npmCli = Join-Path $nodeHome 'node_modules/npm/bin/npm-cli.js'
+& $node $npmCli --prefix (Join-Path $b.sourceCopy 'frontend') run build
+& $node $npmCli --prefix (Join-Path $b.sourceCopy 'frontend') run verify:bundle
+pwsh -NoProfile -File <workspace>/production-records/run_backend_supplements.ps1 -BaselineResult <absolute-result.json>
+The full baseline runner installs both lockfiles; these two explicit frontend
+commands prepare fresh dist before its browser-bearing guarded supplements. Fail
+on either build/bundle command's nonzero exit. All paths refer to the owned copy.
+The corrected current helper needs no original-failure recheck to repeat from now
+on. For this recorded run, a fresh focused source copy containing the repair was
+selected with SourceOverride; its marker and passing/stopped result were checked.
+Independent verifier: production-records/verify_backend_full_suite.py. It checks
+every class, every JUnit count/checksum, H2 absence, both source manifests, exactly
+the reviewed three-file test/POM delta, and the actual eight supplement results.
+
+Operating boundary
+No production users, credentials, installed worker, live data, business logic or
+dependency pins were changed. rowad.zip, embedded Git HEAD, adopted KB and guarded
+build hash remain preserved. All 83 installed-release AT/NFR outcomes remain NOT
+RUN. Hosted workflow, approved production setup, offline final packaging, media
+rights and operating-owner/launch approvals remain separate pending work. This
+failed source qualification does not authorize launch or fiscal replacement.

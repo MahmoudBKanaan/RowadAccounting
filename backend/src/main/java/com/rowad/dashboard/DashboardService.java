@@ -185,7 +185,7 @@ public class DashboardService {
     private OrderValues orders(Actor actor, Instant monthStart, Instant now) {
         String where = actor.has("orders.read.all") ? "" : " WHERE o.created_by=?";
         String sql = "SELECT count(*),"
-                + "count(*) FILTER (WHERE o.status IN ('PENDING_PAYMENT','PARTIALLY_PAID')) ,"
+                + "count(*) FILTER (WHERE o.status='PENDING_PAYMENT') ,"
                 + "count(*) FILTER (WHERE o.status='PAID'),"
                 + "count(*) FILTER (WHERE o.status='REFUNDED'),"
                 + "count(*) FILTER (WHERE o.created_at>=? AND o.created_at<=?),"

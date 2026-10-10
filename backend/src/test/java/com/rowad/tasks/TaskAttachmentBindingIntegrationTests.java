@@ -203,7 +203,8 @@ class TaskAttachmentBindingIntegrationTests {
         assertTrue(ownDetail.availableActions().stream().filter(action ->
                 !action.name().equals("UPDATE") && !action.name().equals("DELETE"))
                 .noneMatch(TaskDetailService.ActionHint::permitted));
-        assertFalse(json.writeValueAsString(ownDetail).contains("orderId"));
+        assertEquals(null, ownDetail.orderId());
+        assertTrue(ownDetail.items().isEmpty());
         assertFalse(json.writeValueAsString(ownDetail).contains("grossTotal"));
         assertEquals(1, queries.list(TaskListQuery.parse(Map.of("search",
                 ownDetail.displayNumber()))).totalElements());
@@ -763,7 +764,7 @@ class TaskAttachmentBindingIntegrationTests {
         assertTrue(Files.isRegularFile(root.resolve("final").resolve(key.toString())
                 .resolve("blob")));
         java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
-        downloads.download(file).getBody().writeTo(bytes);
+        try (var input = downloads.download(file).getBody().getInputStream()) { input.transferTo(bytes); }
         assertArrayEquals(PDF, bytes.toByteArray());
     }
 
@@ -824,7 +825,7 @@ class TaskAttachmentBindingIntegrationTests {
         assertTrue(Files.isRegularFile(root.resolve("final").resolve(designKey.toString())
                 .resolve("blob")));
         java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
-        downloads.download(designFile).getBody().writeTo(bytes);
+        try (var input = downloads.download(designFile).getBody().getInputStream()) { input.transferTo(bytes); }
         assertArrayEquals(PDF, bytes.toByteArray());
     }
 
@@ -868,7 +869,7 @@ class TaskAttachmentBindingIntegrationTests {
             assertTrue(Files.isRegularFile(file));
             assertEquals(1L, count("SELECT count(*) FROM temporary_upload WHERE id=?", staged));
             java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
-            downloads.download(retainedFile).getBody().writeTo(bytes);
+            try (var input = downloads.download(retainedFile).getBody().getInputStream()) { input.transferTo(bytes); }
             assertArrayEquals(PDF, bytes.toByteArray());
         } finally { maintenance.release(token, true); }
         cleanup.runOnce();

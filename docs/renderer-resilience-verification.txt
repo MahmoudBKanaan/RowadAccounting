@@ -1,0 +1,132 @@
+INSTRUCTION 71 - RENDERER CONCURRENCY AND FAILURE QUALIFICATION
+============================================================
+Qualification: FAIL - 11 PASS / 2 FAIL; mandatory module native exit 1.
+Evidence validation: PASS. This is a failed qualification, not a release approval.
+Fixture: C:\RowadBuildCache\disposable\renderer-resilience\f8f291d263c34a62bc732d0f1ab3fd12
+Application, KB, migrations, production data and configuration unchanged.
+All 555 production input files/file sets match the reviewed dirty working-tree
+candidate. Exact frozen archive and embedded HEAD identity remain in result.json.
+
+Open findings
+-------------
+Abrupt-helper crash stress PASS: five real helper crashes are rejected; each
+caller finishes and no child or scratch survives the five-second post-caller
+observation. C71-R01 is not an open finding from this final stress. An earlier
+single trial recorded PIDs alive at two seconds without full process-state
+diagnostics; another single trial passed. That earlier observation is retained
+as historical evidence and cannot alone establish a persistent process leak.
+
+See process-crash.log. Docker init is enabled, matching production Compose.
+
+C71-R02: Cancellation while HTML stdin is blocked strands the worker and child.
+The controlled child deliberately does not read its input. Original renderer
+bytecode writes the complete trusted HTML into the native pipe before entering
+the 90-second wait. Interrupting the caller returns an interrupted failure but
+does not release the worker, child or scratch directory. Observed active workers:
+1; retained scratch:
+1.
+This synthetic child isolates the blocking-input failure; it emits no PDF and
+is never saved as a business document. The caller's cancellation is genuine.
+The test kills its owned child after recording the failure, to avoid leakage.
+
+C71-R03: Shutdown abandons the queued caller's future.
+One active controlled child and one queued request are established before
+calling original renderer.close(). The active caller completes, but the queued
+caller remains blocked after a three-second join, followed by the two-second
+cleanup observation. shutdownNow() drains the queue without cancelling its
+FutureTask. The original caller timeout is 185 seconds. The test then interrupts
+that owned caller for cleanup; it does not claim to wait the whole 185 seconds.
+
+Passing qualification
+---------------------
+Three synchronized eight-caller waves use the real helper/Chromium and original
+LocalPdfRenderer: 6 valid PDFs and
+18 explicit busy rejections, no unexpected result.
+Peak helper JVMs: 1; browser roots:
+1; waiting slots:
+1. Chrome utility processes are
+legitimate descendants; browser roots are identified from actual /proc command
+arguments excluding --type utility processes, with PID/parent metadata retained.
+Children and scratch are removed after the successful bursts.
+Ten concurrent direct quotation API requests return valid PDFs or Arabic errors
+and leave complete financial/document identities, jobs and sequences unchanged.
+Valid scheduling can return all 200 responses; overload rejection is separately
+proven by the synchronized native renderer stress.
+
+The actual 90-second OneShotPdfProcess timeout around a controlled non-returning
+child occurs in 90360 ms, fails the request,
+terminates the child tree and cleans scratch. Ordinary active-call interruption
+after input consumption also frees the worker and children. These two fault
+helpers are controlled synthetic subprocesses around original release bytecode,
+not claims of a natural Chromium hang or artificial financial records.
+
+Real Chromium rejects full disk and partially writable output, deletes partial
+PDF/scratch and successfully renders after owned filler removal using the same
+renderer. Direct subprocess containers use network none, read-only root, init,
+non-root user, dropped capabilities, 768 MiB memory and 160 PID limit. Disk
+pressure uses a separate 256 KiB tmpfs. Normal native failures cannot qualify as
+successful PDFs; failures emit native 1 and retain JSON/command/output evidence.
+
+Real application job/API/browser tests fill only the fixture app /tmp (256 MiB),
+then verify five bounded failed attempts for an invoice and installment receipt,
+RETRY intervals 5/30/120/600 seconds, terminal FAILED state, Arabic status and
+safe retry. A test-only fixture trigger captures the actual calculated delay
+atomically before deferring the next attempt by one hour. After both observed
+jobs finish each round, the test advances only private fixture next_attempt_at.
+This avoids a prior observation race and does not claim to wait those intervals.
+No test edits the
+production backoff, deadline or attempt constants.
+The actual failed receipt screen shows Arabic failure and explains that failed
+printing does not undo issuance or saved payment, with the authorized retry
+button. Its actual screenshot was visually reviewed and hashed separately.
+FAILED downloads return 409 DOCUMENT_PDF_FAILED.
+Eight simultaneous retries per failed document reuse its existing job/document,
+reset bounded attempts, and succeed after disk space is restored. Anonymous
+retry fails; ready-document retry conflicts. Complete immutable commercial
+snapshots, financial records, provenance, job identities and numbering agree
+before/after. No duplicate issuance/payment/document/job or new number appears.
+
+An actual helper is paused during a claimed real application job; the owned app
+container is killed and restarted. The durable claim remains RUNNING at first,
+then is reclaimed and succeeds with attempt two on the same job/document.
+Only the isolated fixture lease is moved into the past; this verifies actual
+reclaim logic, not a measured 180-second real-time lease wait. No OOM occurred.
+There is no existing browser document-cancel API; cancellation above exercises
+the internal thread/process boundary without adding a new feature.
+
+Evidence and limits
+-------------------
+13 cases and seven direct process probes; JUnit failures and all native exits
+agree with qualification FAIL. 35 release evidence guards PASS; mandatory gate
+now 73 modules including renderer-resilience. PowerShell parsing and Node syntax
+PASS. Main run is deliberately retained with native 1, never relabelled success.
+Prior 70/69 seals: 2537 file entries rehashed unchanged.
+All owned containers/networks/volumes and private TLS/env inputs removed. The
+eight pre-existing containers remain unchanged; no live destination was touched.
+
+Five earlier Main runs are retained: initial Jackson namespace compilation
+failure, then fixture attempt-observation/missing-HTML cascades, then eight PASS /
+five FAIL before correcting browser-root counting and an unjustified mandatory
+HTTP-overload assumption, then a retry observation race that allowed a later
+attempt to start before its predecessor's delay was read. That fourth failed
+run is retained; final fixture observations are captured atomically. Exact
+executed sources are retained where modified. The fifth run failed because its
+synthetic observation table omitted INSERT permission for the restricted runtime
+role; a read-only native diagnostic confirms that missing permission. The final
+fixture grants INSERT only on that private test table and also allows the actual
+90-second native timeout plus transport overhead in its observation bound.
+Initial preparation/static and two optional live-monitor attempts also failed;
+the optional monitors are not qualification evidence. The first independent
+verifier also failed because the last probe's OOM property was persisted before
+it was assigned. Its failed command/log and executed verifier are retained;
+the corrected verifier reads actual native final container inspections for all
+seven probes, without changing module evidence or application code.
+Runtime configurations
+are captured in the final module's checked native Docker inspections.
+
+Actual release branch/tag full gate and installed production acceptance NOT RUN.
+Open findings C71-R02, C71-R03 require remediation and fresh qualification. C69-R01 Arabic
+search and physical printed samples remain OPEN/NOT RUN; company/artwork and
+commercial approvals and other prior launch blockers remain unresolved.
+Tax-style previews are not cleared/reported fiscal documents; official
+accounting/invoicing remain external. Launch NOT APPROVED.

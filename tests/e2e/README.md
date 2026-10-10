@@ -1,36 +1,22 @@
-# Browser tests
+# Browser acceptance and test coverage
 
-`contexts.spec.mjs` opens four independent Microsoft Edge browser contexts at
-once, labelled employee, cashier, manager and technician. It checks separate
-cookies and local storage on a tiny loopback test server. These synthetic actor
-labels are **not** authenticated Rowad accounts and do not prove authorization.
-Never turn a synthetic browser check into an authorization pass.
+Reconciled 2026-10-04 against the complete frozen rowad.zip working tree.
+Authority: latest explicit user instructions, then executable source, then
+docs/KNOWLEDGE_BASE.md revision 2.1 as its description. Old proposals do not
+override implemented behavior. Source presence is not production acceptance.
 
-`real-auth.spec.mjs` uses four independent HTTPS browser contexts against the
-actual Spring session/CSRF API and the marked disposable PostgreSQL database.
-It verifies role-scoped Arabic navigation and direct API denials,
-logout/session-loss handling, and forced and voluntary password changes. The
-fixed `real-auth-seed.sql` credentials are disposable test data, not approved
-staff identities. The user and role editor specs still simulate API responses
-for focused UI interactions; their backend commands are tested separately
-against disposable PostgreSQL and HTTPS.
+`contexts.spec.mjs` synthetic context isolation does not prove Rowad account
+authorization. Real-service session/CSRF tests use disposable test accounts
+and marked PostgreSQL resources; their credentials are not staff accounts.
 
-`auth-and-roles.spec.ts` adds the two manager+employee and manager+cashier
-combinations. It checks the exact effective grants for all six accounts,
-protected admin endpoints, CSRF rejection, a guessed user ID, and that
-unreleased financial/report routes remain closed. `real-service.mjs` supplies
-the local same-origin HTTPS test proxy to both real-service specs.
+Business routes, report APIs and SSE are implemented in this upload. Review
+existing assertions against required customer/buyer fields, configured
+pricing, installments, eligible order-linked tasks, complaints/replies,
+price reviews and dashboards. Older fixtures may assume previous behavior.
 
-The `fixtures/accounts.example.json` shape reserves four disposable account
-slots for future LAN acceptance. Real staff credentials belong only in ignored
-`fixtures/accounts.local.json` or protected test-only configuration, never in
-source or business accounts. Later LAN acceptance must use separate staff
-sessions at the actual local Rowad origin and check server-side permissions
-and concurrent writes without importing these fixture credentials.
-
-The exact Playwright 1.63.0 npm lock is local. The browser test uses the
-installed Microsoft Edge channel and does not download a browser or require a
-cloud service. Run the full suites through `deployment/scripts/test.ps1 -FreshDatabase`.
-`-BrowserOnly` may rerun browser checks against the already
-migrated marked test database; it cannot recreate the database or substitute
-for the full suite. Reports are written beneath ignored `tests/evidence/`.
+Use `deployment/scripts/test.ps1 -FreshDatabase` for the full guarded suite.
+`-BrowserOnly` is a scoped rerun, not full database/build acceptance. Specs
+requiring real origins/accounts/certificates must record skips honestly.
+LAN/Arabic/PDF/sound/backup acceptance requires exact candidate and host
+evidence. All 83 criteria in `tests/acceptance-matrix.txt` remain UNRUN in
+this documentation pass. No full or browser suite was run here.

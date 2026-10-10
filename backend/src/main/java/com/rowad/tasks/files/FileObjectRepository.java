@@ -23,12 +23,17 @@ public class FileObjectRepository {
     }
 
     public void insert(UUID id, FileStore.Blob blob, UUID uploaderId, Instant verifiedAt) {
+        insert(id, blob, uploaderId, verifiedAt, verifiedAt);
+    }
+
+    public void insert(UUID id, FileStore.Blob blob, UUID uploaderId, Instant verifiedAt,
+            Instant uploadedAt) {
         Timestamp time = Timestamp.from(verifiedAt);
         jdbc.update("INSERT INTO file_object(id,storage_key,original_name,byte_size,"
-                + "mime_classification,sha256,uploader_id,created_at,verified_at) "
-                + "VALUES (?,?,?,?,?,?,?,?,?)", id, blob.storageKey(), blob.originalName(),
+                + "mime_classification,sha256,uploader_id,created_at,verified_at,uploaded_at) "
+                + "VALUES (?,?,?,?,?,?,?,?,?,?)", id, blob.storageKey(), blob.originalName(),
                 blob.byteSize(), blob.mimeClassification(), blob.sha256(), uploaderId,
-                time, time);
+                time, time, Timestamp.from(uploadedAt));
     }
 
     public FileObject find(UUID id, UUID uploaderId) {

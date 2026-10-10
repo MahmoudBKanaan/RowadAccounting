@@ -1,0 +1,112 @@
+INSTRUCTION 72 - CURRENT DOCUMENT AND COMPLETED-JOB AUTHORIZATION
+================================================================
+Qualification: PASS; 15 PASS / 0 FAIL.
+Mandatory module native exit: 0. Evidence integrity: PASS.
+Fixture: C:\RowadBuildCache\disposable\document-access\abc4b041362e47b2b26c94fbb7271ad4
+Exact reviewed release app/web images, PostgreSQL 17.11, genuine V1-V46 migrations,
+production Nginx and private synthetic data. Application, KB, migrations and
+production configuration/data unchanged; 555 production inputs still match the
+reviewed dirty working-tree candidate. This is not launch approval.
+
+Executable coverage
+-------------------
+15 direct API cases; 384 individually recorded access checks.
+HTTP statuses: {"200": 121, "401": 124, "403": 69, "404": 64, "409": 6}.
+Routes covered:
+GET /api/v1/orders/{id}/quotation/pdf
+GET /api/v1/invoices/{id}/pdf
+GET /api/v1/receipts/{id}/pdf
+GET /api/v1/invoices/{id}/render
+GET /api/v1/receipts/{id}/render
+POST /api/v1/invoices/{id}/render-retry
+POST /api/v1/receipts/{id}/render-retry
+POST /api/v1/orders/preview
+GET /api/v1/files/{id}/download
+GET /api/v1/files/{id}/thumbnail
+GET /api/v1/complaints/{id}/files/{id}
+GET /api/v1/admin/brand-assets/{id}
+POST /api/v1/report-jobs
+GET /api/v1/report-jobs/{id}
+GET /api/v1/report-jobs/{id}/download
+GET /api/v1/reports/{type} for all eight actual report families:
+order-register, current-financial-position, payment-refund-activity, sales-by-employee, products-services, internal-vat, task-overview, technician-activity.
+Frontend preview/download/print links use these authenticated PDF GET routes;
+there is no additional public print endpoint. Legacy receipt rerendering is
+behind the same receipt authorization before its rendering branch.
+
+Two separate creator accounts own real quotations, issued legacy invoices,
+installment and final-payment receipts, task design files, complaint-only files,
+and completed PDF report jobs. A distinct cashier records payments. Roles and
+users are created through the current admin API in this private fixture.
+Own print grants permit owned PDF/status access and READY retry conflicts;
+foreign document and render/retry IDs return 404. Order-read permission alone
+does not confer print permission. Explicit print-all delegation and two valid
+protected managers are exercised. No exactly-one-manager maximum is added.
+Saved-order price preview uses current edit scope; new preview needs create.
+Task files and thumbnails use task grants and parent scope. Complaint download
+uses submitter identity or protected complaint-review authority and requires
+matching complaint/file membership. Task-all delegation alone cannot view
+another submitter's complaint. Brand image previews require settings.manage.
+
+All eight report families honor reports.read. That explicit grant intentionally
+permits global reports, independently of own-order scope. Export admission,
+completed job status and completed artifact download require reports.export.
+Only the original job requester can read that job; protected managers and other
+delegated exporters cannot impersonate a different requester with copied URLs.
+
+Anonymous copied URLs, authenticated guessed IDs, foreign IDs and mismatched
+parent/file IDs are probed directly. Denials are checked for absence of PDF,
+image and private document identifiers. Protected successful responses require
+no-store. Retained metadata includes status, type, byte count and SHA-256, without
+persisting passwords, session cookies or CSRF tokens.
+
+Role edits revoke existing sessions. Fresh sessions after print removal, all-to-
+own downgrade, report-read/export removal, task-read removal and settings removal
+are tested against the same previously completed resources. Report and document
+grants remain independent. Complaint submitter access remains identity-based.
+Password reset invalidates prior sessions; forced-change sessions cannot open
+private URLs; access is retested after an actual password change. Disabling an
+account, real JDBC session expiry, logout and replay of the original cookie are
+also exercised. Session expiry and artifact expiry are advanced only in the
+isolated fixture; these are server-side expiry tests, not elapsed-time claims.
+Expired completed reports expose no download URL and download returns 404.
+For the deadline test only, the genuine READY report's related timestamps are
+shifted together by 25 hours in one private-fixture transaction. Its request
+immutability trigger is temporarily disabled within that transaction and enabled
+again before commit; the test checks it is enabled. All CHECK constraints remain
+active, including expiry exactly 24 hours after completion. Production triggers,
+application clocks and TTL constants are untouched. This is a controlled aging
+fixture and does not prove that production permits editing immutable timestamps.
+Financial/document records and all four numbering sequences are compared around
+read/denial probes; admin auth-change events are excluded from that unchanged
+business comparison because those changes legitimately write their provenance.
+
+Evidence and limitations
+------------------------
+PowerShell parsing, Node syntax and 74-module registration PASS. All 35 release
+evidence guards PASS. 1105 instruction-71 sealed file
+entries rehashed unchanged. Owned containers, networks and volumes removed;
+synthetic TLS/credential inputs removed; eight pre-existing containers unchanged.
+The first Main run failed because readiness queried owner A's invoice through
+owner B's own-only session. That correct 404 caused fixture failures. The failed
+native exit, raw records and executed source are retained. Corrected readiness
+uses a protected print-all manager; actual test subjects and denial expectations
+remain unchanged. Preparation and guard wrapper path failures are historical
+failures with their original native exits retained separately.
+The second Main run retained 13 PASS / 2 FAIL: its saved-line preview unnecessarily
+supplied catalogVersion without a requested catalog refresh (correctly 422), and
+its isolated expiry update changed expires_at alone (correctly native PostgreSQL
+exit 3 because expiry must equal completed_at + 24 hours). The corrected request
+uses the saved snapshot, and the controlled aging fixture preserves related time
+constraints. Exact second-run source, native exits and raw results are retained.
+The final run also tests denied preview/retry/export POSTs for anonymous, revoked,
+reset, forced-change, disabled, expired and logged-out sessions, plus guessed
+preview and retry IDs. Successful file downloads compare actual uploaded bytes
+and SHA-256, not HTTP status alone.
+
+Earlier attachment delivery, Arabic native PDF search, renderer cancellation/
+shutdown and other launch findings remain open. Company/artwork and commercial
+approvals remain pending. Installed production proxy acceptance, physical print
+samples and complete gate on the actual release branch/tag are NOT RUN.
+Tax-style previews are not cleared/reported fiscal documents; official accounting
+and invoicing remain external. Launch NOT APPROVED.

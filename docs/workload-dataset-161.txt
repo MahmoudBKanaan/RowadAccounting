@@ -1,0 +1,58 @@
+Instruction 161 - representative disposable workload inputs
+Prepared 2026-10-08. Status: PENDING OWNER WORKLOAD CONFIRMATION; NOT LOADED.
+
+The current request specifies 36,500 orders, 18,250 tasks and ten users,
+including realistic installments, documents, complaints, reviews and design
+files. Its explicit requirement to confirm the workload with the owner is
+still pending. No business dataset, test account or API traffic was created
+for this instruction. The real Rowad application remains stopped.
+
+Reviewable input contract: docs/workload-inputs-161.json.
+The proposed one-year period and role mix (one manager, three employees,
+two cashiers, four technicians) are proposals, not recorded owner approval.
+Business/file distributions remain unset until the owner supplies them or
+requests a proposed profile for confirmation. No owner-confirmation timestamp
+or approved profile digest has been invented.
+
+Existing fixture assessment
+
+tests/load/seed-history.sql has the headline volume and ten role-specific
+accounts, but every seeded order is PENDING_PAYMENT. It does not populate
+installments, invoices/receipts, complaints or review history. Its historical
+task data lacks the current task/order-line resource relationships.
+tests/load/materialize-designs.mjs writes tiny PDF-looking text buffers;
+these do not establish realistic valid design-file workload coverage.
+The historical evidence describes large opaque Adobe size fixtures and a
+different local source/host run. It is not fresh evidence for instruction 161.
+
+The newer ProductionScaleIntegrityTests/production-scale-batch.sql fixture
+uses 100,000 orders, 50,000 tasks, additional users, shared tiny files and
+internal placeholder document snapshots. Its recorded instruction-40 owner
+baseline is a different scope. Reusing that recorded approval or relabelling
+its placeholder documents as realistic instruction-161 inputs is unsuitable.
+
+Current UploadPolicy.MAX_FILE_BYTES is 20,000,000. The old load-upload test
+used 100,000,000-byte files. Those old sizes must not be silently adopted as
+the current accepted design-file workload. Sanitized real design samples are
+not present in tests/fixtures (only the fixture requirements README exists).
+
+Execution and evidence boundary
+
+Use a new marked run directory under
+C:\RowadBuildCache\disposable\workload-161\ and a fresh physically owned
+PostgreSQL database migrated from the production-preparation V1-V46 sources.
+Populate using the runtime role with all constraints/triggers active; retain
+current-schema ownership, installment allocations, document snapshots, review
+history, complaint decision replies and permanent task-line claims.
+Verify every stored file's byte count and SHA-256 and report both the actual
+distribution and provenance of synthetic versus sanitized real inputs.
+
+Only the confirmed, hash-bound profile can establish representativeness.
+No API-audit traffic or generic audit rows are a workload prerequisite.
+Ordinary application auditing, if invoked by an actual business workflow,
+must not be confused with a hypothetical universal API-audit requirement.
+
+Dataset loading does not certify ten-client concurrency, latency, PDF/backup
+peak capacity or production launch. Those measurements require their own
+scoped verification after this dataset is loaded and checked. Item 161 must
+remain pending until owner confirmation, successful load and recorded checks.

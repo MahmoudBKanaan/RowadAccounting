@@ -180,6 +180,8 @@ export function OrderEditor() {
     queryFn: ({ signal }) => getOrder(id!, signal), enabled: editing, retry: false });
   const [draft, setDraft] = useState<Draft>(blank);
   const [loadedId, setLoadedId] = useState<string | null>(null);
+  // Keep editable fields, preview and If-Match on the same acknowledged snapshot.
+  const [loadedDetail, setLoadedDetail] = useState<OrderDetail | null>(null);
   const catalog = useQuery({ queryKey: ["order-editor-catalog"],
     queryFn: async ({ signal }) => {
       const first = await listCatalogItems(0, 100, "", "active", signal);
@@ -201,11 +203,13 @@ export function OrderEditor() {
 
   useEffect(() => {
     if (id && saved.data && loadedId !== id) {
-      setDraft(fromSaved(saved.data)); setLoadedId(id);
+      setDraft(fromSaved(saved.data)); setLoadedDetail(saved.data); setLoadedId(id);
     }
   }, [id, saved.data, loadedId]);
-  const detail = editing ? saved.data : undefined;
-  const editable = !editing || detail?.availableActions.some((action) =>
+  const detail = editing && loadedId === id ? loadedDetail ?? undefined : undefined;
+  const latest = editing ? saved.data : undefined;
+  const stale = Boolean(detail && latest && String(detail.version) !== String(latest.version));
+  const editable = !editing || latest?.availableActions.some((action) =>
     action.name === "UPDATE" && action.permitted) === true;
   const selectedCatalog = useMemo(() => (catalog.data ?? []).filter((item) => item.active
     && item.grossPrice !== null), [catalog.data]);
@@ -215,11 +219,11 @@ export function OrderEditor() {
   const currentPreviewError = previewKey && previewError?.key === previewKey
     ? previewError.message : "";
   const uncertainCreate = command.current?.state.kind === "uncertain";
-  const formLocked = busy || uncertainCreate || uncertainEdit;
-  const saveBlocked = formLocked || connection !== "online";
+  const formLocked = busy || uncertainCreate || uncertainEdit || stale || !editable;
+  const saveBlocked = formLocked || connection !== "online" || editing && saved.isError;
 
   useEffect(() => {
-    if (!previewDraft || !previewKey || !editable || editing && loadedId !== id) return;
+    if (!previewDraft || !previewKey || !editable || stale || connection !== "online" || editing && loadedId !== id) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       void fetchOrderPreview(previewDraft, controller.signal).then((value) => {
@@ -231,7 +235,7 @@ export function OrderEditor() {
       });
     }, 300);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [previewKey, editable, editing, loadedId, id]);
+  }, [previewKey, editable, stale, connection, editing, loadedId, id]);
 
   function change(update: (old: Draft) => Draft) {
     if (uncertainCreate || uncertainEdit) return;
@@ -307,13 +311,13 @@ export function OrderEditor() {
         }
       }
     } catch (failure) {
-      if (failure instanceof ApiError) {
+      if (detail && uncertainMutationFailure(failure)) {
+        setUncertainEdit(true);
+        setError("أُرسل التعديل لكن نتيجته غير مؤكدة. لا تُعد الحفظ؛ افحص الطلب المحفوظ أولاً.");
+      } else if (failure instanceof ApiError) {
         setFieldErrors(failure.detail.fieldErrors ?? {});
         setError(failure.status === 409 ? `${failure.message} راجع البيانات أو حمّل النسخة الأحدث.`
           : failure.message);
-      } else if (detail && uncertainMutationFailure(failure)) {
-        setUncertainEdit(true);
-        setError("أُرسل التعديل لكن نتيجته غير مؤكدة. لا تُعد الحفظ؛ افحص الطلب المحفوظ أولاً.");
       } else setError(failure instanceof Error ? failure.message : "تعذر حفظ الطلب.");
     } finally { setBusy(false); }
   }
@@ -331,15 +335,12 @@ export function OrderEditor() {
   if (editing && (saved.isPending || loadedId !== id && saved.data)) {
     return <section className="order-editor" role="status">جارٍ تحميل الطلب…</section>;
   }
-  if (editing && saved.isError) return <section className="order-editor" role="alert">
+  if (editing && saved.isError && !detail) return <section className="order-editor" role="alert">
     <h1>تعذر تحميل الطلب للتعديل</h1>
     <p>{saved.error instanceof ApiError ? saved.error.message : "تعذر تحميل الطلب من الخادم المحلي."}</p>
     <button type="button" onClick={() => { void saved.refetch(); }}>إعادة المحاولة</button>
   </section>;
-  if (editing && detail && !editable) return <section className="order-editor">
-    <h1>تعديل الطلب</h1><p role="alert">{detail.availableActions.find((action) =>
-      action.name === "UPDATE")?.reason ?? "هذا الطلب غير متاح للتعديل."}</p>
-  </section>;
+
 
   return <section className="order-editor" aria-labelledby="order-editor-title">
     <p className="eyebrow">{editing ? "تعديل مسودة الطلب" : "طلب جديد"}</p>
@@ -347,6 +348,15 @@ export function OrderEditor() {
       : "إنشاء طلب"}</h1>
     <p>الأسعار والإجماليات من الخادم. لا يُنشأ رقم طلب حتى ينجح الحفظ.</p>
     {catalog.isError && <p role="alert">تعذر تحميل الكتالوج النشط. أعد المحاولة قبل إضافة بند جديد.</p>}
+    {editing && detail && saved.isError && <p role="alert">
+      تعذر تحديث السجل. النص غير المحفوظ باقٍ؛ افحص الاتصال ثم أعد قراءة السجل قبل الحفظ.
+      <button type="button" onClick={() => { void saved.refetch(); }}>إعادة قراءة السجل (مع الاحتفاظ بالنص)</button>
+    </p>}
+    {stale && <p className="order-editor__error" role="alert">
+      تغير الطلب في جلسة أخرى. النص غير المحفوظ باقٍ؛ حمّل النسخة الأحدث قبل الحفظ.
+    </p>}
+    {editing && detail && !editable && <p role="alert">{latest?.availableActions.find((action) =>
+      action.name === "UPDATE")?.reason ?? "هذا الطلب غير متاح للتعديل."} النص غير المحفوظ باقٍ للرجوع إليه.</p>}
     <form noValidate onSubmit={(event) => { void save(event); }}>
       <fieldset disabled={formLocked} className="order-editor__customer"
         aria-labelledby="order-editor-customer-title">
@@ -463,9 +473,9 @@ export function OrderEditor() {
         onClick={() => { void reconcileCreate(); }}>التحقق من نتيجة الإنشاء بالمفتاح نفسه</button>}
       {uncertainEdit && detail && <a href={`/orders/${encodeURIComponent(detail.id)}`}>
         عرض الطلب المحفوظ للتحقق من نتيجة التعديل</a>}
-      {editing && error && !uncertainEdit && <button type="button"
+      {editing && (error || stale || !editable) && !uncertainEdit && <button type="button" disabled={busy || connection !== "online"}
         onClick={() => { void saved.refetch().then((result) => {
-          if (result.data) { setDraft(fromSaved(result.data)); setError(""); setFieldErrors({}); }
+          if (result.isSuccess && result.data) { setDraft(fromSaved(result.data)); setLoadedDetail(result.data); setError(""); setFieldErrors({}); }
         }); }}>تحميل أحدث نسخة (سيُستبدل النص غير المحفوظ)</button>}
       <button type="submit" disabled={saveBlocked || !confirmed}>
         {busy ? "جارٍ الحفظ…" : editing ? "حفظ التعديلات" : "إنشاء الطلب"}</button>

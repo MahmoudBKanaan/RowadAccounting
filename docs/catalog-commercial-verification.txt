@@ -1,0 +1,45 @@
+Instruction 49 catalog commercial reconciliation - 2026-10-06 Asia/Riyadh
+
+Scoped fresh PostgreSQL / production API verification PASS. Real commercial
+configuration approval PENDING; no values applied and launch NOT APPROVED.
+Approved production target/lineage and installed acceptance remain NOT RUN.
+
+Fresh V1-V46: {'categories': 19, 'items': 88, 'options': 50, 'activeItems': 58, 'selectableItems': 58, 'inactiveItems': 30, 'unpricedItems': 30, 'units': {'القطعة': 33, 'المتر الطولي': 7, 'المتر المربع': 18, 'خدمة': 5, 'قطعة': 13, 'متر مربع': 12}, 'optionRules': {'ITEM_ADD': 2, 'PERCENT': 11, 'UNIT_ADD': 15, 'UNIT_REPLACE': 22}}
+Current read-only DEVELOPMENT export: {'categories': 19, 'items': 89, 'options': 50, 'activeItems': 58, 'selectableItems': 58, 'inactiveItems': 31, 'unpricedItems': 27, 'units': {'القطعة': 33, 'المتر الطولي': 8, 'المتر المربع': 18, 'خدمة': 5, 'قطعة': 13, 'متر مربع': 12}, 'optionRules': {'ITEM_ADD': 2, 'PERCENT': 11, 'UNIT_ADD': 15, 'UNIT_REPLACE': 22}}
+No active/unpriced assumption was made. V11 has 30 inactive/unpriced starters;
+V22 has 58 distinct active/priced AA01-AA58 rows. V41 adds three mutually exclusive
+AA37 thickness options and increments its version. SQL fields and all options
+were independently compared with the actual fresh database.
+
+Seven real HTTPS/API cases passed: full pagination and values; every workbook
+item's configured unit/base/VAT preview; four option rules and thickness choices;
+invalid dimensions/quantity/options; stale catalog versions; supported admin
+edits and activation prerequisites; saved order snapshot preservation; inactive
+item/category behavior and exact implemented retirement/deletion rules;
+read-only exports and explicit synthetic edit reconciliation with approval pending.
+
+Current database is existing rowad-dev-db-1 / rowad_dev; the query was a REPEATABLE
+READ READ ONLY transaction and contained no user/customer/credential tables.
+It contains V1-V48; frozen release source remains V1-V46. V47 single-manager and
+V48 user-action-audit history are observed development lineage, not new release
+requirements or adopted source. Additional versions, common-history differences,
+added/removed/edited item/category/option fields are recorded in the reconciliation.
+Resolve lineage/source selection before approval. No existing database was upgraded,
+seed migration edited, option endpoint added or commercial configuration applied.
+
+Historical unit spellings are retained exactly. Similar wording can use the count
+formula instead of area/length. Review real agency jobs and quantities, discounts,
+manual prices and printed samples before approving values. Option metadata not
+editable by the current API needs a separately reviewed forward change if requested.
+
+See catalog-commercial-approval.md for the complete item/category/option values,
+catalog-commercial-reconciliation.json for field differences and source hashes,
+and catalog-commercial-approval-register.json for PENDING approval/source/target.
+
+Existing launch/security/schema/manager findings remain OPEN. Full release-ref
+and hosted CI / installed acceptance NOT RUN. KB hash guard, source migrations,
+production main code and existing Docker resources unchanged. Failed harness
+attempts are retained with native failures; no guard was weakened.
+
+Raw fixture: C:\RowadBuildCache\disposable\catalog-commercial-config\062fc8af1d55489bb079cc54657254a9
+Machine result: C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\CATALOG_COMMERCIAL.json

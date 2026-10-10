@@ -1,0 +1,101 @@
+INSTRUCTION 85 - UPLOAD AND ATTACHMENT PROCESS-CRASH BOUNDARIES
+=============================================================
+Overall NOT QUALIFIED: 14 cases PASS / 1 FAIL;
+Main native exit 1. Independent evidence validation
+PASS; all 35 release-evidence guards PASS. Mandatory complete gate: 88 modules.
+Fixture: C:\RowadBuildCache\disposable\upload-crash\e73ceec6c1a94631afa2ae52202b2843
+Original frozen working-tree app/web images, production Nginx, fresh real
+PostgreSQL 17.11 / V1-V46, WAN disabled. All 555 executable inputs unchanged.
+Original backend JAR SHA-256:
+35969f134df827d5b5a11bcebaaeb73dc1df35075327d8209be35db2ccd804b4
+No application, KB, migration, production account or live-data change.
+
+Actual crash method and boundaries
+----------------------------------
+Twelve actual SIGKILLs stopped the original labelled application container at
+JDI debugger line breakpoints or an original method-exit event. Every crash
+record includes class/method/line/code index/thread, suspend-all evidence, actual
+VM disconnect, container exit 137 (OOM false), MVCC database snapshots, physical
+file sizes/hashes, pending HTTP outcome, original-image restart and JAR checksum.
+No source or application bytecode was rewritten. The debugger merely suspended
+the executing JVM. A fixed-destination test relay exposed app:5005 on host loopback
+only; the application stayed on its original private networks with unpublished
+ports. Debugger activation/relay exist only in this disposable fixture and are
+absent from production configuration. Test-only host debugger/probes are compiled
+separately using the verified Java 21 toolset and original JAR classes/libraries.
+Background cleanup was delayed one day only in the fixture so artificial expiry
+could be checked explicitly. Original FileCleanupWorker ran with a fixed clock
+through unchanged executable classes and the real rowad_runtime database role.
+
+STAGING insert before validation: committed incomplete temporary row, no .part,
+no file object or business attachment. Mid-copy of a 20,000,000-byte inert PDF
+fixture: partial .part only, no accepted metadata or reference. Full validation
+and fsync before STAGED metadata update: complete bytes but state stayed STAGING,
+so no successful upload was advertised. Abrupt kill bypassed Java finally blocks.
+
+Before atomic move: an empty reserved final directory and intact staged original
+survived; same-key task retry completed once. After atomic move before metadata:
+staging disappeared but complete final bytes and retained final key survived;
+same-key retry inspected the orphan and committed one task/file/claim. After
+file-object INSERT before VERIFIED update: metadata transaction rolled back,
+final bytes remained identified by the original reserved key; complaint retry
+bound the verified original. After VERIFIED commit before complaint transaction:
+file object and VERIFIED row survived without a complaint and were retryable.
+
+After task attachment INSERT before consumption: outer task transaction rolled
+back parent, claim, attachment and metadata; reserved final bytes were recovered
+on same-key retry. After complaint attachment INSERT before consumption: complaint
+parent/attachment rolled back while prior independently committed VERIFIED file
+survived and retry consumed it once. After task commit before HTTP response:
+one committed task/reference/claim survived; same idempotency key returned the
+same task without another write. After complaint commit before HTTP response:
+the committed complaint was read by its owner; blind consumed-upload replay was
+rejected 409 UPLOAD_NOT_STAGED. Complaint submission has no financial-command
+idempotency wrapper; no generic deduplication guarantee is claimed.
+
+A moved, uncommitted upload was deliberately abandoned without retry. Expiry
+cleanup removed it using the stored final key, all incomplete staging/temporary
+rows and queued cleanup jobs. Independent read-only database/filesystem reference
+reconciliation included task_attachment AND complaint_attachment. Every retained
+original kept its metadata, size, SHA-256 and authorized download bytes.
+Final durable inventory: 4 tasks, 4 task files,
+4 complaints, 4 complaint files,
+8 file objects; no temporary rows or file-cleanup jobs.
+
+Abandoned multipart spool result
+--------------------------------
+Remaining after restart and original expiry cleanup:
+3 files / 20000366 bytes.
+C85-T01 OPEN / BLOCKING: abrupt kills during ordinary multipart upload leave
+untracked servlet spool files under protected multipart-temp. Original cleanup
+enumerates known temporary_upload/file_cleanup_job rows; it does not discover
+these orphan servlet spool files. Actual paths, bytes and SHA-256 are retained
+in the final failed case and checks. Referenced task/complaint originals were
+preserved; the failure concerns safe removal of abandoned temporary content.
+No generic orphan-spool reconciler was added to satisfy this VERIFY instruction.
+
+Scope and evidence
+------------------
+These are process SIGKILL/restart tests, not physical power-loss or Docker/WSL
+host-loss tests; those storage durability scenarios are NOT RUN. The large PDF
+fixture tests byte copying and is not claimed as a fully rendered business PDF.
+Three native attempts failed harness initialization and qualified no crash
+boundaries: an
+internal Docker network did not publish the debugger port; then the version-probe
+helper JVM inherited debugger settings and tried to reuse the occupied port;
+then the renderer JVM inherited the same settings and could not generate receipts.
+Their roots, commands, logs, native exit 1 and source copies remain historical
+and unqualified. A fixed-target loopback relay and isolated helper JVM options
+and application-only debugger command-line activation corrected those harness
+issues, followed by a fresh complete run. An empty-spool result from a failed
+initialization is retained only as historical, not qualified cleanup evidence.
+A fourth attempt reached the STAGING breakpoint and killed the app, but the
+fixed debugger relay withheld socket EOF while joining its upstream thread.
+Native debugger completion timed out and subsequent checks were unqualified.
+The test-only relay now forwards EOF before joining; the original application
+and its executable inputs remain unchanged. All fourth-attempt records remain
+sealed as historical evidence, with owned-resource cleanup verified.
+All owned resources and synthetic credentials/TLS keys removed; eight existing
+containers unchanged. Prior instruction-84 sealed 2,310 files independently
+rehashed unchanged. Full actual-release-ref gate and installed acceptance NOT RUN.
+All previous blockers remain OPEN. Launch NOT APPROVED.

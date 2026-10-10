@@ -1,0 +1,236 @@
+Instruction 51 configured counts dimensions options and calculations - 2026-10-06 Asia/Riyadh
+
+Qualification FAIL: 9 PASS / 3 FAIL.
+Evidence integrity and cleanup PASS. Launch NOT APPROVED.
+Installed acceptance, complete release-ref gate and hosted CI NOT RUN.
+Instruction 49 named commercial/source/target approval PENDING.
+
+Executed 363 recorded HTTPS requests through the unchanged production
+Nginx configuration and reviewed production application/web images against fresh
+PostgreSQL 17.11. The unchanged V1-V46 migrations applied. All 555 executable
+working-tree inputs match the candidate build; application implementation,
+migrations, KB and build hash guard were preserved. Eight synthetic items and
+ten synthetic options existed only in the physically guarded disposable database.
+Two usable protected managers plus an employee were synthetic test identities.
+
+Canonical cases:
+  [PASS] fresh full migrations retain real AA37 versions units prices and grouped thickness options
+  [PASS] independent integer linear and area examples validate centimetres rounding and submitted equality
+  [FAIL] item count is an integer in range and fractions must not silently truncate
+  [PASS] dimension and quantity wire formats reject negative zero oversized malformed and incompatible combinations
+  [PASS] option references enforce ownership uniqueness three maximum and thickness group exclusivity
+  [PASS] replacement percentages unit additions and per-item additions precede discount and VAT
+  [PASS] AA37 thickness 6 8 and 10 mm apply independently calculated 2 2.7 and 3 multipliers
+  [PASS] stale versions retired items deleted options and unsupported configurations fail selection
+  [PASS] quantity unit line and order upper bounds reject oversize and nonpositive calculations
+  [PASS] valid configured preview create and update retain measured and option snapshots with SQL totals
+  [FAIL] fractional counts must be rejected by preview create and update rather than saved as smaller integers
+  [FAIL] strict configured shape line limits unknown fields and unsupported combinations are rejected
+
+Independent calculations use integer fixed-point arithmetic without importing
+production pricing code, plus hand-calculated examples. A separate Python
+Decimal oracle validates real seeded AA37 response quantities, option prices,
+discount, net and VAT for 11 recorded successful examples.
+
+Integer item counts: 1..100000; count-based quantity equals count. Exact units
+select formulas: linear = lengthCm * count / 100; square = lengthCm * widthCm
+* count / 10000, HALF_UP to three decimals. Both dimensions are in centimetres,
+positive, with exactly three decimal places on the JSON wire, <=100000.000.
+Quantity is positive <=100000.000 and must equal the recomputed rounded value.
+Historical unit spelling is retained: "متر مربع" selects count semantics, while
+"المتر المربع" selects the area formula; no automatic unit normalization.
+
+Hand-calculated quantity examples:
+  3 x 125.000 cm linear = 3.750 m
+  3 x 33.333 cm linear = 0.99999 -> 1.000 m
+  2 x 125.000 x 200.000 cm = 5.000 square metres
+  2 x 12.345 x 67.890 cm = 0.16762041 -> 0.168 square metres
+  1 x 0.050 cm linear = 0.0005 -> 0.001 m
+  1 x 1.000 x 5.000 cm area = 0.0005 -> 0.001 square metres
+Zero after rounding, dimension overflow, quantity mismatch and missing or
+extraneous dimensions are rejected. Negative, zero, malformed, scalar/nonstring,
+wrong-precision and oversized dimension/quantity inputs are covered.
+
+Option IDs must belong to the chosen item, be distinct and at most three.
+Grouped thickness choices are exclusive; a manual price cannot bypass validity.
+Null/omitted option list means empty; null members and malformed UUIDs reject.
+Deleted/stale option references reject. Replacement occurs before percentages,
+each percentage rounds to cents, unit additions and count-based fixed additions
+follow, then max(line/general) discount once and inclusive VAT extraction.
+Request option ordering does not override catalog position/rule-pass ordering.
+
+Independent option examples:
+  replacement 80 x 1.25 + unit add 15 = 115; x quantity 5 = 575;
+  10% discount = 517.50 gross.
+  (70 x 1.25 + 15) x 5 + per-item 2.50 x count 2 = 517.50;
+  max(5%,10%) gives 465.75 gross.
+  0.01 x 1.5 -> 0.02; x 1.5 -> 0.03; + 0.01 = 0.04.
+  manual 81.23 x quantity 5 removes per-item add-ons = 406.15;
+  10% discount rounds 40.62 -> 365.53 gross.
+
+AA37 full fresh catalog: base 600.00, exact linear-metre unit, version 1.
+  Thickness    Multiplier    Unit      Gross for count 2 / length 125 cm
+  6 mm         2             1200.00   3000.00
+  8 mm         2.7           1620.00   4050.00
+  10 mm        3             1800.00   4500.00
+Logo percentage 50% then thickness, followed by lighting 150, yields units
+1950.00 / 2580.00 / 2850.00. General/line discount precedence and VAT are
+checked on these combined examples. These checks do not approve selling prices.
+
+Boundary unit 1000000.00 x quantity 100 = line/order gross 100000000.00
+is accepted; oversized unit, line and order totals and nonpositive/rounded-zero
+computed amounts reject. Mixed configured/unconfigured lines, MANUAL mode with
+configuration, raw unit overrides, unknown fields and >100 lines reject.
+Stale versions and inactive items reject. Synthetic catalog changes do not
+modify already-applied seed migrations or any production commercial values.
+Four legitimate configured orders check preview/create/update snapshots and
+SQL gross/net/VAT. Invalid quantity updates preserve order/line/sequence state.
+Fractional counts are separately checked across preview/create/update, retaining
+any accepted and persisted invalid state as qualification failure.
+
+C51-R01 OPEN / BLOCKING: fractional item counts silently truncate.
+[
+  {
+    "supplied": 1.1,
+    "status": 200,
+    "normalized": 1,
+    "gross": "0.01"
+  },
+  {
+    "supplied": 1.9,
+    "status": 200,
+    "normalized": 1,
+    "gross": "0.01"
+  },
+  {
+    "supplied": 2.9,
+    "status": 200,
+    "normalized": 2,
+    "gross": "0.02"
+  },
+  {
+    "supplied": 100000.9,
+    "status": 200,
+    "normalized": 100000,
+    "gross": "1000.00"
+  }
+]
+Cross-command persistence violations:
+[
+  {
+    "label": "preview count",
+    "status": 200,
+    "normalizedCount": 1,
+    "persisted": null
+  },
+  {
+    "label": "create count",
+    "status": 201,
+    "normalizedCount": 1,
+    "persisted": {
+      "orderId": "4115fba9-56c2-4157-a72c-edec29da1f26",
+      "count": 1,
+      "quantity": "1.000",
+      "gross": "100.00"
+    }
+  },
+  {
+    "label": "update count",
+    "status": 200,
+    "normalizedCount": 1,
+    "persisted": {
+      "orderId": "fc937165-e72e-4e8b-93b9-57d71245e6ad",
+      "count": 1,
+      "quantity": "1.000",
+      "gross": "100.00"
+    }
+  },
+  {
+    "label": "preview linear",
+    "status": 200,
+    "normalizedCount": 2,
+    "persisted": null
+  },
+  {
+    "label": "create linear",
+    "status": 201,
+    "normalizedCount": 2,
+    "persisted": {
+      "orderId": "60558d1b-aa48-4b7c-98de-6bb735835881",
+      "count": 2,
+      "quantity": "2.500",
+      "gross": "125.00"
+    }
+  },
+  {
+    "label": "update linear",
+    "status": 200,
+    "normalizedCount": 2,
+    "persisted": {
+      "orderId": "f3e6c6b1-2d9b-440e-a4cf-73ff0355ed5b",
+      "count": 2,
+      "quantity": "2.500",
+      "gross": "125.00"
+    }
+  },
+  {
+    "label": "preview area",
+    "status": 200,
+    "normalizedCount": 2,
+    "persisted": null
+  },
+  {
+    "label": "create area",
+    "status": 201,
+    "normalizedCount": 2,
+    "persisted": {
+      "orderId": "efd338ac-a77e-4429-9d48-a362976df53f",
+      "count": 2,
+      "quantity": "5.000",
+      "gross": "350.00"
+    }
+  },
+  {
+    "label": "update area",
+    "status": 200,
+    "normalizedCount": 2,
+    "persisted": {
+      "orderId": "3f2e2dbd-6865-4135-a424-6165de830f43",
+      "count": 2,
+      "quantity": "5.000",
+      "gross": "350.00"
+    }
+  }
+]
+This shares the request coercion weakness found in C50-R01. Neither finding
+has been fixed or waived; a reviewed fix and regression retest remain required.
+
+C51-R02 OPEN / BLOCKING: a null line in preview returns HTTP 500.
+Create and update reject the same null-line shape with 422 ORDER_LINE_INVALID.
+[
+  {
+    "label": "null line preview",
+    "status": 500,
+    "code": "INTERNAL_ERROR"
+  }
+]
+Business/order/line/number-sequence state remained unchanged. Error responses
+were sanitized, but an INTERNAL_ERROR is not controlled input validation.
+These statuses are retained as qualification failures; production fix NOT APPLIED.
+
+The first run is retained in CONFIGURED_INPUTS_ATTEMPT1.json/.log. It also
+contained an incorrect harness expectation: quantity 100000.001 correctly
+rejected at the wire upper bound as INVALID_QUANTITY before equality checking.
+The reviewed harness now submits an in-range unequal value at the maximum.
+The rerun retains all actual fractional-count and malformed-input failures.
+
+The mandatory gate now has 55 modules, including configured-inputs. The 35
+evidence validator guards PASS; this is not execution of the complete release
+gate on an actual release ref. Existing findings and pending operating owners,
+credentials, commercial approval, installed/LAN acceptance and launch gates remain.
+All owned Docker containers/networks/volume and credential/TLS inputs were
+removed. The existing eight containers remained unchanged.
+
+Fixture: C:\RowadBuildCache\disposable\configured-inputs\7ab0c2a41ef743588bfe1a3ed970143b
+Result: C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\CONFIGURED_INPUTS.json
+Independent check: C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\CONFIGURED_INPUTS_VERIFICATION.json

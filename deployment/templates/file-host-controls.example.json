@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "state": "PROPOSED_NOT_INSTALLED",
+  "hostOperator": "PENDING_NAME",
+  "backupOwner": "PENDING_NAME",
+  "recoveryDecisionMaker": "PENDING_NAME",
+  "capacityApproval": "PENDING_MEASURED_CAPACITY_AND_OWNER_APPROVAL",
+  "planningBaseline": {"orders": 100000, "tasks": 50000, "years": 1},
+  "sourceDefaults": {
+    "ROWAD_STORAGE_HOST_RESERVE_BYTES": 50000000000,
+    "ROWAD_STORAGE_BACKUP_FORECAST_BYTES": 21474836480,
+    "ROWAD_STORAGE_DATABASE_BUDGET_BYTES": 10737418240,
+    "ROWAD_STORAGE_DATABASE_FORECAST_BYTES": 1048576,
+    "twoTransientUploadBytes": 82000000,
+    "requiredFreeBytes": 71556836480
+  },
+  "operatorMonitoring": {
+    "shiftStartRequired": true,
+    "duringIntakeMaximumIntervalMinutes": 15,
+    "warningAcknowledgeMinutes": 15,
+    "criticalAcknowledgeMinutes": 5,
+    "blockedResponse": "STOP_NEW_UPLOADS_NOTIFY_HOST_OPERATOR_AND_BACKUP_OWNER",
+    "localEvidenceRoot": "C:\\RowadData\\logs\\file-incidents",
+    "automaticRemoteNotification": "NOT_IMPLEMENTED"
+  },
+  "localMalwarePolicy": {
+    "signatureAgeMaximumHours": 48,
+    "MAPSReporting": 0,
+    "SubmitSamplesConsent": 2,
+    "customerCloudSubmissionAllowed": false,
+    "customScanArguments": ["-Scan", "-ScanType", "3", "-DisableRemediation", "-File", "APPROVED_ISOLATED_SYNTHETIC_SAMPLE"],
+    "referencedOriginalAutomaticRemediationAllowed": false,
+    "referenceAwareAntivirusRemediation": "NOT_IMPLEMENTED",
+    "defenderQuarantineRoot": "DEFENDER_MANAGED_DO_NOT_EDIT_DIRECTLY",
+    "unreferencedIncidentCopyRoot": "C:\\RowadData\\file-quarantine",
+    "incidentRootApplicationMountAllowed": false,
+    "detectionAndPrivacyQualification": "NOT RUN"
+  },
+  "retention": {
+    "referencedFileAutomaticDeleteAllowed": false,
+    "unreferencedQuarantinePurge": "MANUAL_AFTER_INCIDENT_RESOLUTION_AND_APPROVED_RETENTION",
+    "retentionDays": null,
+    "rejectedTemporaryFiles": "EXISTING_FAILED_OR_EXPIRED_UPLOAD_CLEANUP_ONLY",
+    "quarantineAndRejectedBytesCountAgainstDiskReserve": true
+  }
+}

@@ -1,0 +1,105 @@
+INSTRUCTION 76 - TASK DEADLINES SPECIFICATIONS AND RESOURCE PRESERVATION
+======================================================================
+Qualification FAIL: 18 PASS / 2 FAIL; Main native exit 1.
+Evidence integrity PASS; failed checks remain FAIL and cannot approve launch.
+38 independently retained rejected-command observations;
+11 real runtime-role PostgreSQL sessions, including 8 expected SQL rejections.
+Fixture: C:\RowadBuildCache\disposable\task-resources\4c512a7f528046dbaed2f5c6f104f43a
+Original reviewed app/web images, production Nginx, PostgreSQL 17.11 and real
+V1-V46 migration chain. All 555 executable production inputs match the reviewed
+dirty working-tree build. Application/KB/migrations/live data/config unchanged.
+
+Executed behavior
+-----------------
+Current create API requires deliveryHours. Minimum 1 and maximum 8760 succeed;
+omitted/null, zero/negative/over-limit, malformed decimal strings and integer
+overflow are tested. PostgreSQL independently checks the hours range and the
+nullable hours/deadline pair. Exact SQL timestamp equality checks verify each
+API-created or edited deadline equals original created_at plus delivery_hours.
+Later edits do not restart the deadline from updated_at. Allowed CREATED edits
+change title/description/conditions and delivery hours with current If-Match,
+preserving creator, creation time, saved selected lines and order values. Omitted
+or null update hours preserve an existing deadline pair. Stale versions, foreign
+creators, line reordering, changed order/line selection and unlinking are rejected.
+
+Application options are production labels rather than priced catalog options.
+Per-line selections and retained-file line/position swaps are tested. Existing
+attachment attached_at/attached_by provenance survives replacement. Authorized
+downloads are hashed against the original 183-byte synthetic PNG. Duplicate,
+unselected, invalid and unknown application-option selections fail without
+changing task/link/claim/option/attachment/task-event/command state. Renamed or
+inactive definitions do not rewrite retained Arabic label snapshots; adding a
+previously unselected inactive option fails. Definition edits occur only in the
+private fixture and no applied migration or production catalog is changed.
+
+Attachment tests cover zero/eleven files, mockup-only selections, bad/duplicate
+positions, duplicate files, unselected lines, foreign uploads, unknown retained
+IDs, another task's retained ID and new unassigned global files. A ten-file task
+with one DESIGN across two selected lines succeeds; there is no additional
+mandatory DESIGN for every line. The DTO/service's actual task-wide design rule
+is preserved. Rejected commands compare complete recorded business state while
+allowing legitimate staging/finalization side effects on unbound uploads.
+
+Synthetic historical unlinked and linked tasks use nullable delivery fields,
+selected task-wide FOREX options, finalized same-creator global DESIGN files and
+all original constraints enabled. Reads and allowed edits preserve original
+selected labels, file identities, attached timestamps and null line ownership.
+An unlinked historical edit retains null hours/deadline. A linked historical
+edit may set hours using its original 2025 creation time and add new line-specific
+resources. It cannot add new task-wide options/files as a substitute. These are
+private pre-V33/V40-shaped fixtures, not upgrades of unavailable old databases.
+Preservation refers to retained selected resources; no new ban on deliberate
+removal or new automatic migration of legacy resources is introduced.
+
+A real protected-manager full refund is performed after linked tasks exist on
+a fully paid order. Existing task/link/claim/resource state and order-line
+snapshots survive. Saved task reads/downloads remain authorized and unchanged;
+eligible CREATED metadata edits continue to work without revalidating the order
+as a new admission. New creation from that refunded order is rejected and it
+leaves the eligibility picker. Task items copy the current saved order-line
+projection, including the configured AA37 item count 2, length 75 cm, quantity
+1.500, saved priced-option labels and gross amount. No separate commercial
+task values, pricing engine or financial ledger is created.
+
+A genuine technician claim prevents API deadline/specification edits. Direct
+runtime specification, attachment and application-option mutations are checked
+against existing PostgreSQL lifecycle guards. Separate fractional-hours and
+direct-runtime deadline probes retain their observed results as regressions.
+The SQL deadline probe uses an exception-catching transaction and ROLLBACK; its
+native exit 0 means the probe completed, not that the requested protection passed.
+Any permitted deadline mutation is recorded before rollback and asserted FAIL.
+
+Findings
+--------
+[
+  {
+    "id": "C76-I01",
+    "problem": "Fractional JSON deliveryHours silently coerced to an integer",
+    "observed": [
+      "create accepted 1.5 as 1",
+      "update accepted 1.5 as 1"
+    ]
+  },
+  {
+    "id": "C76-D01",
+    "problem": "Runtime SQL can change deadline/hours on an IN_PROGRESS task without a version or metadata update",
+    "taskId": "d64a5efb-106d-4b6d-a301-4b9f822a7392",
+    "oldHours": 24,
+    "observedHours": 25
+  }
+]
+Failed case details are retained in TASK_RESOURCES_VERIFICATION.json and the
+original JUnit/spec/native logs. No application change masks a failed check.
+
+Evidence and limits
+-------------------
+Twenty cases; JUnit, raw facts and native exit agree. Fresh npm ci, verified
+lockfiles/runtime/browser inputs, Node syntax and Windows PowerShell parsing
+PASS. Browser assets are verified inputs; this module drives the real API.
+Mandatory complete gate: 78 modules including task-resources. 35 evidence guard
+tests PASS. 912 instruction-75 sealed entries rehashed unchanged.
+Only owned fixture containers/networks/volumes are removed. Private credentials
+and TLS inputs are removed; eight pre-existing containers and live data unchanged.
+Actual release-ref full gate and installed production acceptance remain NOT RUN.
+Earlier blockers remain unresolved; findings above remain OPEN unless absent.
+External official accounting/invoicing retained. Launch NOT APPROVED.

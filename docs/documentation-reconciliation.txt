@@ -1,0 +1,437 @@
+KB ADOPTION AND DOCUMENTATION RECONCILIATION — 2026-10-04
+========================================================
+The supplied revision 2.0 KB was adopted byte-for-byte. Active revision 2.1
+adds instruction 5 documentation corrections at docs/KNOWLEDGE_BASE.md.
+Latest explicit human instructions, then executable source, then consistent
+documentation determine behavior. A description never replaces the code.
+
+Production preparation uses production-work/rowad, a complete writable copy of
+the verified uploaded working tree, with nested components expanded. Embedded
+HEAD is f766f2a707ce336fdc6f4cc8cf7593511aab155a; HEAD alone omits uploaded work.
+Original archive SHA-256:
+cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43
+The frozen archive/tree and the separate existing development folder are intact.
+
+Preserved executable behavior / corrected old statements
+-------------------------------------------------------
+- Customer name and normalized Saudi mobile are required for current commands;
+  CUSTOMER/COMPANY billing validation and historical reads remain as implemented.
+- Configured counts/centimetre dimensions/options/manual lines and 0/5/10
+  discounts remain. Distinguish whole-order manual from manual configured lines.
+- Four financial states and multiple installments remain, with one receipt per
+  payment, final full-order preview and full refund after fully paid.
+- New tasks use creator-owned eligible order lines, delivery hours and task-wide
+  design; permanent line claims and legacy unlinked reads remain.
+- Complaints, required manager decision replies, anonymous-display limits,
+  complaint files, price-review history and review revisions remain.
+- Six chosen dashboard metrics, eight reports, explicit delegated report grants
+  and current installment/monthly-sales calculation rules remain.
+- File limits are 20,000,000/file and 21,000,000/request. Event delivery exists;
+  non-final installments rely on normal 15-second tracking polling.
+- V1–V46, multiple protected managers and last-manager protection remain
+  the uploaded baseline. Future additions are recorded only in optional KB 26.
+
+The separate development folder has additional local implementations and 73
+differences on uploaded paths; its code is not reverted or silently mixed into
+this production baseline. Their launch inclusion requires an explicit scope
+decision. Old documents are preserved as provenance in the frozen snapshot.
+
+Corrections cover README, KB, decisions, validation, model/source map, staff/UI
+instructions, setup/storage assumptions, release gates and acceptance fixtures.
+Generated API documentation is regenerated from the source catalog and DTOs.
+API generator descriptions/state are corrected for aggregate refunds, partial
+receipts, implemented reports and task/order guards, without controller or
+service changes. Source controllers/services remain authoritative.
+
+Historical docs/evidence and generated outputs retain their original context.
+Source presence, historical PASS, file existence and this reconciliation do not
+constitute current acceptance. All 83 current criteria remain UNRUN.
+
+Historical instruction 8 status (later instruction records below supersede it):
+Separate release work then remained: F01 complaint-file recovery, F02 installment-aware
+restore invariants, legitimate empty recovery,
+CI prerequisites, updated acceptance ledger/audit tooling (old runner expects
+50 AT rows), release/package provenance, real host configuration and executed
+backup/restore/acceptance. Only documentation and OpenApiCatalog description/state
+metadata are changed; no business logic, controller, migration, dependency lock
+or host state changes. Operating names remain pending input.
+
+
+Additional explicit release-scope instruction — 2026-10-04:
+Local LAN order/payment-status/production-task/reporting operations retain the
+external official accounting/invoicing process. Internal tax-invoice-style
+previews must not be represented as cleared or reported fiscal documents.
+See docs/release-boundary.txt. This clarification changes release documents
+only; existing workflows, PDF templates, saved documents and source stay intact.
+
+
+Instruction 5 documentation correction — 2026-10-04:
+Mandatory completion/acceptance uses current manager safeguards, financial
+and order-review provenance, and isolated RESTORE_VERIFY. Optional future scope
+is centralized only in KB section 26, matching ToDo items 201–203. No code,
+migration or feature is added; existing recovery fixes remain required. The
+original adopted KB revision 2.0 is preserved in production-records/provenance.
+
+
+Instruction 6 baseline review — 2026-10-04:
+The final adopted KB SHA-256 is 781418518cff358f950f7116816e1f70a76bcf70ceb8d63c99417e5e9facb951.
+Only the build.ps1 expected hash literal was refreshed. The original checksum
+comparison/throw and build failure/publication guards are preserved. Four
+actual-script disposable guard cases passed; see docs/kb-baseline-review.txt.
+This closes the checksum-refresh item. Full build and release acceptance remain
+separate; no code is required to match superseded KB behavior.
+
+Instruction 7 API description review — 2026-10-04:
+See docs/api-contract-review.txt and regenerated docs/openapi.yaml. Current
+request fields, installments/aggregate refunds, task creation/update links,
+document JSON/PDF responses and actual access/state guards are described from
+controllers/services. Backup and isolated restore-verify remain implemented.
+The focused contract checks compare all 77 compiled business controller mappings
+and named query/header parameters. No business source behavior is changed.
+The adopted KB and its reviewed build hash remain unchanged.
+
+Instruction 9 finalized-file discovery fix — 2026-10-04:
+Durable task_attachment and complaint_attachment links feed the production
+reference export. Unique file IDs/storage keys are included once; per-file and
+aggregate reference types/counts remain recorded. Manifest construction and
+restored-count checks reconcile both types and reject modern task-only inventories.
+Four real-PostgreSQL cases and eight manifest cases passed on disposable targets.
+See docs/finalized-file-discovery-review.txt and production-records technical evidence.
+The frozen upload, current KB and build guard remain unchanged. Full recovery,
+current candidate acceptance and launch remain NOT RUN / NOT APPROVED.
+
+Instruction 10 coordinated recovery formats and completeness — 2026-10-04:
+The recovery manifest and reference index now require version 2; the manifest
+binds facts/CSV/index/include-list hashes and declares their formats. The plain
+include list retains the restic text format, version 1, under inventory version 2.
+Snapshot validation and staged/runtime/host restore compare all inventory artifacts.
+Snapshot health and restored databases independently reconstruct exact file IDs,
+keys, sizes, hashes and per-type links using file_object plus separate parent queries.
+Publication requires new independent-verification health evidence. Legacy task-only
+facts/manifests must be regenerated and requalified; instruction 9 compatibility
+is superseded. Focused disposable results appear in docs/recovery-completeness-review.txt.
+The KB/hash guard and frozen upload remain unchanged; installed recovery and AT63
+remain NOT RUN and production launch remains NOT APPROVED.
+
+Instruction 11 complaint-only recovery regression — 2026-10-05 local:
+Actual upload/complaint creation, production maintenance dump with read-only backup
+role, encrypted restic snapshot, fresh DB/file destination and authorized HTTPS
+download passed. The source DB and original blob are unavailable during restored
+downloads; owner/manager hashes match the original and access denials are checked.
+See docs/complaint-only-recovery-review.txt and production-records for bound evidence.
+The test exposed real TOC-list validation, stripped source ACLs and temporary-server
+readiness defects; fixes retain existing roles and source grants, archive/hash guards
+and the reviewed KB guard. No business feature or application role is added.
+Source regression coverage for AT63 is PASS. The synthetic protected bundle fixture
+does not qualify an installed production package/host; all 83 release-bound criteria
+remain NOT RUN and launch NOT APPROVED. Historical instruction-10 NOT RUN evidence
+retains its original context. F02 remains unchanged and separate.
+
+Instruction 12 installment-aware financial restore fix — 2026-10-05 local:
+Restore-Host AssertBusinessInvariants now aggregates installment net/VAT/gross per
+order before checking state and refund relationships. Each payment has exactly one
+correctly linked receipt; a full refund equals the whole collected aggregate rather
+than the linked final installment. All four financial states, cent allocations and
+retained task guards pass 43 actual PostgreSQL cases, including fresh representative
+archive restoration. The superseded validator rejects the valid installment sample.
+See docs/restore-financial-invariants-review.txt and production-records for scope,
+before/after/evidence hashes and SQL fixtures. Relaxed test constraints permit corrupt
+snapshots; this does not qualify a full migrated/installed production candidate.
+F02 source correction is complete; installed F01/F02 qualification remains NOT RUN.
+KB/hash guard, frozen upload, business source/migrations and task validation remain
+unchanged. All 83 release-bound criteria stay NOT RUN and launch NOT APPROVED.
+
+Instruction 13 full refund aggregate and independent designated link — 2026-10-05 local:
+The instruction-12 fix already removed the obsolete joined-installment comparisons.
+The refund subquery now explicitly compares net/VAT/gross with both the complete
+refunded order and payment aggregate, and checks payment_id separately through
+same-order existence. No installment is forced to equal the full refund; only the
+designated payment is validated as the link. Expanded 49-case actual PostgreSQL
+regression passes, including three-installment full refund and corrupt link/amount
+cases. See docs/restored-refund-validation-review.txt and production-records.
+Current payment/receipt/state/task guards, business code, schema and application
+roles remain unchanged. KB/hash guard and frozen archive are preserved. Prior
+43-case results stay historical; installed recovery/83 acceptance criteria remain
+NOT RUN and launch NOT APPROVED.
+
+Instruction 14 per-scenario restored financial-state verification — 2026-10-05 local:
+Every valid and invalid financial test case is now built in the source fixture,
+archived and restored into a unique fresh database before the actual production
+validator runs. Archived identity/current_database markers and independent literal
+cent expectations prove the target and its restored balances. All 53 cases pass:
+16 valid cases accepted, 37 invalid cases rejected. Requested unpaid, small initial,
+several/final installments, full refund, legacy one-payment and cent-rounding states
+are explicitly covered. See docs/restored-financial-states-review.txt and records.
+Production code is unchanged. Relaxed fixture constraints allow invalid archived
+data to reach verification; this does not qualify a complete migrated/installed app
+or host restore. Prior 43/49-case evidence retains its original scope. All 83
+candidate criteria remain NOT RUN, launch NOT APPROVED, and KB/hash/freeze unchanged.
+
+Instruction 15 restored business state — 2026-10-05 local:
+Current-schema read-only guards cover complaint decisions/files, task claims and
+deleted-task tombstones/resources, saved commercial/document snapshots, review
+history and at least one active protected manager. Multiple managers, inactive
+historical actors, reset history, refunded historical links and legacy documents
+remain valid. No generic audit or exactly-one-manager rule/schema is added.
+65 independent source-archive/fresh-restore cases PASS (10 accepted, 55 rejected),
+plus one SHA-bound actual V46 complaint archive compatibility restore. Complete
+row fingerprints prove retained history/content across these restores. See
+docs/restored-business-state-review.txt for boundaries and before/after hashes.
+The existing financial validator is unchanged. All 83 candidate criteria stay
+NOT RUN and launch NOT APPROVED; full installed-host/package/wrapper qualification
+is NOT RUN. Frozen upload, KB/hash guard and application/migrations are unchanged.
+
+Instruction 16 scoped recovery qualification — 2026-10-05 local:
+SNAPSHOT_RECOVERY checks actual restored inventory, including zero business rows,
+without samples, account seeding or business transactions. REPRESENTATIVE retains
+rich workflow qualification for the release. Schema-2 markers/result/workflow hashes
+separate those proofs, and activation combines same-release representative evidence
+with exact-snapshot recovery evidence. Neither absent samples nor an empty valid
+installation implies a need for artificial production transactions. Four actual
+fresh restores and 28 scope checks PASS; full wrapper/browser/package/Flyway/host
+qualification NOT RUN. See docs/recovery-drill-scopes-review.txt. Earlier empty-file
+fixtures retain their narrower historical scope. All 83 candidate criteria stay
+NOT RUN, launch NOT APPROVED, and frozen source/KB/build guard remain unchanged.
+
+Instruction 17 protected-manager verification — 2026-10-05 local:
+30 real PostgreSQL/API regressions executed: 27 PASS, 3 FAIL, no errors/skips.
+Multiple managers (four through API), protected role/core grants, session revocation
+and nine lock-observed API races passed. F03: an expired temporary-credential manager
+still counts as active, allowing the only login-usable manager to be deactivated,
+unassigned or deleted. The stronger last-usable-manager claim is not qualified.
+See docs/protected-manager-safeguards-review.txt. No application/role/schema changes;
+KB/hash guard/frozen source unchanged. All 83 candidate rows remain NOT RUN and
+launch NOT APPROVED. This failed source safeguard requires resolution or an explicit
+reviewed decision; it is not an optional KB-only feature-completion demand.
+
+Instruction 18 approved production-user configuration — 2026-10-05 local:
+Production provisioning NOT RUN: approved roster/role assignments, identified
+production HTTPS destination/installed release and responsible manager/operator
+remain pending. Blank docs/production-user-approval-register.json contains no
+accounts/passwords; no development identities or credentials are promoted.
+One real HTTPS/PostgreSQL current-flow regression with five scenario checks PASS:
+random isolated users/roles, first use, recovery through a second usable manager,
+last-active/self-reset safeguards, and denied access/repeated bootstrap after last
+administrator access loss. Safe denial is not a qualified host recovery path.
+F03 remains OPEN; no application/migration/manager-count policy change was made.
+See docs/production-user-provisioning-review.txt. All 83 candidate rows stay
+NOT RUN; production untouched and launch NOT APPROVED.
+
+Instruction 19 business provenance verification — 2026-10-05 local:
+Source and fresh restored JVM regressions PASS against real PostgreSQL 17.11 and
+Flyway V1-V46. Nine known distinct actors cover creator, document issuer, installment
+cashiers, full-refund actor, technician claim/outcome, complaint submitter/decider
+and order-review ACCEPT/RESET/INVESTIGATE history. Eight business-table records,
+21-table full-row fingerprint, saved labels after five actor name/role/activity
+changes, actor FKs, two task files and a complaint-only file survive recovery.
+Current business/financial restore verifiers PASS. This is scoped authenticated
+service/database/archive recovery; installed release/host/browser acceptance NOT RUN.
+It is not a complete history of API reads, denials or login attempts. No application,
+role or migration change. See docs/business-provenance-recovery-review.txt.
+F03 remains OPEN, approved production users/destination remain pending, all 83
+candidate rows remain NOT RUN and launch NOT APPROVED.
+
+Instruction 20 protected/delegated capability verification — 2026-10-05 local:
+15 real HTTPS/PostgreSQL regressions PASS, zero failures/errors/skips. All six
+protected groups require SYSTEM_MANAGER membership plus their explicit grant:
+refund, users, roles, price review, complaint review and operations. User creation
+and role assignment additionally require both users.manage and roles.manage.
+Grant-only custom roles and manager membership without grant deny direct requests;
+forbidden refund/review/complaint delegation is rejected on role CREATE and UPDATE.
+Four one-grant delegated catalog/settings/report-read/report-export roles work
+without manager membership; current grant removal revokes sessions and denies fresh
+requests. Denied business/identity writes and command queues remain unchanged.
+222 recorded API assertions plus 10 existing client route/refetch tests PASS.
+Only test operations queue files are written; host backup/restore workers NOT RUN.
+See docs/protected-delegated-capabilities-review.txt. No application/schema changes;
+F03 remains OPEN, production provisioning pending, all 83 candidate rows NOT RUN,
+launch NOT APPROVED. This is authorization verification, not universal API auditing.
+
+Instruction 21 manager/active-task concurrency verification — 2026-10-05 local:
+34 actual HTTPS/PostgreSQL cases: 31 PASS, 3 FAIL, zero errors/skips. 32 races
+have observed runtime locks: simultaneous user/role/core and non-core grant edits,
+role deletion, active-task guards and claim-first administrative interleavings.
+Passing cases preserve fresh manager login/admin access; legitimate equivalent
+technician grants and first-use password recovery preserve task outcomes/attribution.
+F03 remains OPEN: expiry plus concurrent removal leaves zero login-eligible managers
+(deactivate 200, unassign 200, delete 204); the three expected safety regressions
+stay red. Current active-assignment checks do not prove login usability. AT31 and
+full release qualification have NOT passed. No generic-audit fail-closed dispatcher
+is required or added. See docs/manager-active-task-concurrency-review.txt.
+No application/schema/production data changes; all 83 candidate rows NOT RUN,
+approved provisioning pending and launch NOT APPROVED.
+
+Instruction 22 existing manual-price review verification — 2026-10-05 local:
+15 real HTTPS/PostgreSQL cases including Chromium page workflow, four existing
+service/database cases and one existing client API-contract test PASS, no final
+failures/errors/skips. ACCEPT/INVESTIGATE, required reason, independent review
+revision, stale refetch, draft RESET and runtime append-only history checked.
+Review decisions preserve commercial/financial/document/task locks; payment and
+linked task start/completion work while PENDING or INVESTIGATING, with no ACCEPT
+prerequisite. No application/schema/KB change. See
+docs/manual-price-review-verification.txt. Earlier failed fixture evidence retained.
+All 83 candidate rows remain NOT RUN; launch NOT APPROVED; F03 remains OPEN and
+approved production provisioning pending. These are targeted source/page checks.
+
+Instruction 23 manager Backup/Restore verification — 2026-10-05 local:
+Nine actual HTTPS/PostgreSQL cases (including rendered Chromium controls and actual
+restic/fresh-database recovery primitives) and eight host contract/dispatch checks
+PASS. Only BACKUP and RESTORE_VERIFY are queued. Restore uses a separate stage and
+fresh no-network database; surviving post-backup source rows/files and repository
+hashes remain intact. No restore-live mapping or application change is added.
+Host dispatch/argument checks use explicit boundary stubs; installed protected
+worker/ACL/scheduler/LAN qualification is NOT RUN. See
+docs/operations-restore-verification.txt. All 83 candidate rows remain NOT RUN;
+launch NOT APPROVED, F03 OPEN and approved production provisioning pending.
+
+Instruction 24 administrative regression qualification — 2026-10-05 local:
+Added explicit two-valid-manager API regression and a scoped mandatory runner/catalog
+for protections, delegation, review history and finite operation boundaries.
+108 fresh database/API cases: 102 PASS/6 F03 FAIL, zero errors/skips. Both valid
+managers retain independent fresh admin access; multiple-manager assignment allowed.
+Eight host contract and eleven client cases PASS. Sequential/concurrent expiry
+tests stay red and qualification returns nonzero; last login-usable safety has NOT
+passed. Generic API-audit/fail-closed, manager maximum-one and browser replacement
+features are excluded from mandatory qualification. See
+docs/administrative-regressions-review.txt. Test/documentation changes only;
+production untouched, F03 OPEN, all 83 candidate rows NOT RUN, launch NOT APPROVED.
+
+Instruction 25 clean build environment — 2026-10-05 local:
+Preserved declared Java 21, Node 24.19.0, npm 11.17.0 and PostgreSQL 17.11.
+Actual fresh tools report Temurin 21.0.12.1+1, Node 24.19.0, npm 11.17.0,
+PostgreSQL 17.11 and wrapper-pinned Maven 3.9.16. Vendor availability was checked
+independently; Java/Node archives match upstream SHA-256, Maven matches upstream
+SHA-512 and wrapper SHA-256, PostgreSQL matches a fresh EDB HTTPS download
+(not a claimed separately published checksum). npm's Node engine range accepts
+this Node version. See docs/build-environment-review.txt and
+deployment/build-toolchain.json. Repeat with
+pwsh -NoProfile -File tests/release/clean-build-environment.Tests.ps1.
+Fresh working-tree input copy, extracted tools, private seeded download caches,
+npm ci installations, outputs and marked loopback PostgreSQL: 36 selected
+Java/database tests, 68 frontend cases, 2 bundle checks,
+typecheck and backend/frontend/renderer packaging PASS. This is build compatibility,
+not a full passing qualification. Initial 67/68 frontend run retained; corrected
+only its superseded all-labels-in-KB assertion, preserving executable labels and
+the KB hash. No production changes or artifact publication; F03 remains OPEN,
+all 83 installed candidate rows NOT RUN, approved provisioning pending and launch
+NOT APPROVED. Existing build.ps1 and its KB guard remain unchanged.
+
+Instruction 26 controlled connected acquisition — 2026-10-05 local:
+Verified vendor availability/provenance, package license evidence and integrity
+before an offline freeze: Maven wrapper/distribution, 1,142 licensed Maven
+JAR/POM inputs, 80 lock-verified npm packages, six Windows browser/runtime ZIPs,
+Java/Node/PostgreSQL tools, Windows/Linux restic and three pinned Linux base images.
+Fresh app/web/maintenance images and all three bases exported; their payload blob
+hashes verified. Private-cache offline builds, 68 frontend cases and two bundle
+checks PASS. Windows Chromium/Firefox/WebKit and the actual Linux Java/Chromium
+Arabic PDF helper execute offline. Twelve input/freeze guard checks PASS.
+See docs/connected-inputs-review.txt and docs/dependency-inputs.json; retain original
+licenses/notices and corresponding source evidence with the selected inputs.
+Final packaging now checks this catalog before output mutation and selects its
+licensed caches and artifact/license handoff. Development packaging and historical
+bundle verification retain their existing behavior. No KB/toolchain/lock changes.
+Do not freeze yet: supplied logo/icon/audio redistribution rights are pending and
+F03 qualification failures remain OPEN. License evidence is not blanket approval.
+All 83 installed acceptance rows remain NOT RUN. Production users/credentials,
+installed services, live data and the frozen uploaded snapshot are unchanged;
+release NOT FROZEN, launch NOT APPROVED. No KB-only feature requirement added.
+
+Instruction 27 fresh lockfile installations and builds — 2026-10-05 local:
+Both frontend and browser-test npm ci installations PASS in a fresh working-tree
+copy, with private verified caches and Node 24.19.0/npm 11.17.0. Uploaded Maven
+wrapper 3.3.4 uses its verified private Maven 3.9.16 distribution and Java 21;
+clean backend/renderer package and compilation of 310 main/111 test sources PASS.
+Frontend 68 unit tests, typecheck, production build and two bundle checks PASS
+against newly generated dist. No old node_modules, target or dist imported;
+lockfiles, source, KB and existing production guards unchanged. Repeat with
+pwsh -NoProfile -File tests/release/fresh-working-tree-build.Tests.ps1.
+See docs/working-tree-build-review.txt for commands, output hashes and scope.
+Backend test execution and browser scenarios are NOT RUN in this build step;
+-DskipTests is explicit and does not qualify F03. All 83 installed acceptance
+rows remain NOT RUN. Media rights pending, offline release NOT FROZEN, production
+untouched and launch NOT APPROVED. No implemented behavior or dependency pin change.
+
+Instruction 28 declared Windows CI PostgreSQL prerequisite — 2026-10-05 local:
+CI full-suite now provisions the exact reviewed PostgreSQL 17.11 EDB Windows x64
+archive before consuming PGBIN. Install-CiPostgres.ps1 downloads into a fresh
+RUNNER_TEMP directory, checks the build-toolchain SHA-256 pin, extracts native
+DLLs/notices, verifies seven executable versions and exports PGBIN plus
+ROWAD_CI_PG_BIN through GITHUB_ENV only after success. Existing suite/version
+guards stay intact; no machine service or production database is installed.
+Eleven regressions and fresh local database dump/restore PASS. Actual workflow
+setup body and next-process PostgreSQL preflight also PASS locally; YAML and all
+86 deployment/release PowerShell scripts parse. See docs/ci-postgres-prerequisite-review.txt.
+Hosted GitHub execution and the full suite for this prerequisite-only fix are
+NOT RUN. F03 stays OPEN, all 83 installed acceptance rows NOT RUN; existing
+release/rights/ownership approvals pending. Production untouched, launch NOT APPROVED.
+
+Instruction 29 complete backend source qualification — 2026-10-05 local:
+EXECUTED, FAILED QUALIFICATION (F03). All 108 annotated Java test classes
+executed against real disposable PostgreSQL 17.11 where database integration is
+required; no H2 dependency or substitute appears on any recorded test classpath.
+Current distinct executed cases: 524 PASS, 6 FAIL, 0 ERROR. The six
+failures reproduce expired-second-manager/last-usable-manager protection defects
+in the manager API and administrative concurrency suites. Multiple valid managers
+remain permitted. The application/schema/grants were not modified to mask failures.
+Original full invocation: 478 discovered cases, 434 PASS, 1 test-helper path FAIL,
+43 conditional SKIP. The old helper hardcoded one cached cluster path; its reviewed
+test-only repair uses the existing marker and physical-server guard. Fresh isolated
+recheck of all 17 affected snapshot/guard/invoice tests PASS. All eight conditionally
+guarded source test classes were then executed in genuine fresh administration or
+source/restored recovery fixtures; their initial skips remain in raw evidence.
+Raw totals across baseline/recheck/supplements: 593 executed cases,
+584 PASS, 9 FAIL (three resolved historical harness/setup failures),
+0 ERROR, 43 original conditional SKIP. Repeated class runs and the
+two recovery phases are separate raw executions; distinct current counts deduplicate
+class/test display names, and never silently convert a skipped test into a pass.
+Schema upgrades, finance, authorization, files, complaints, reports/native PDF,
+database concurrency and actual isolated recovery ran. Two browser-bearing guarded
+attempts initially lacked Playwright in the focused copy; their raw failures remain.
+Lockfile npm ci, fresh frontend build/bundle checks and verified Chromium corrected
+the fixture, then both suites ran again in fresh destinations with unchanged code.
+InvoiceIT is now registered in default Surefire discovery.
+See docs/backend-full-suite-review.txt and retained
+production-records/BACKEND_FULL_SUITE.json. KB/build hash guards and frozen archive
+remain intact. All 83 installed-release acceptance rows remain NOT RUN; hosted CI
+NOT RUN, offline release NOT FROZEN, production untouched, launch NOT APPROVED.
+
+Instruction 30 — Windows PowerShell release/recovery guard qualification — 2026-10-05:
+EXECUTED, PASS on Windows 10.0.19045 x64 / PowerShell 7.6.5. All 93 current
+deployment/test/operator PS1 sources plus four historical fixture PS1 sources
+parse: 97 PASS, 0 errors. Historical fixtures were parsed, not executed.
+All 21 selected current release/recovery guard suites PASS in a fresh filesystem
+copy of current source inputs; no HEAD-only build or old generated output was used.
+Twelve native/binary/interruption cases PASS, with an independent byte-for-byte
+1 MiB golden comparison. Complete output with exit 37 remains FAILED; captured
+exit 23 cannot be masked by a later exit 0. All success states reject failed runs.
+Terminated native writers leave FAILED and partial bytes. Abrupt host termination
+leaves RUNNING, partial output and an abandoned mutex requiring review; RUNNING
+is not success. Interrupted host-command processing markers block replay.
+The installed maintenance mutex/worker and production stores were not exercised.
+The release audit was reviewed and aligned to 68 AT + 15 NFR, schema version 2.
+Eight fresh cases pass, including rejection of the old 65-row ledger, duplicate,
+NOT RUN, different-candidate, missing added-criterion evidence and incomplete KB
+inputs. Historical progress flags no longer impose obsolete feature demands.
+The earlier 65-row fixture acceptance and before/after guard sources are retained.
+The native regression is wired into the existing Windows CI guard job, with its
+own result path and mandatory nonzero-exit rejection. YAML and four effective
+PowerShell run blocks parse; hosted CI remains NOT RUN. PostgreSQL provisioning
+and the backend CI job retain the instruction 28 prerequisite correction.
+All 21 suites also passed in the first attempt, but the qualification wrapper's
+final inventory comparison had an operator-precedence error. That wrapper exited
+1 and wrote no success index; its failed orchestration and complete raw suite
+evidence remain intact. The comparison was corrected, equal/changed inventories
+were tested, before/after inventories were persisted, and the entire 21-suite
+qualification reran in a second fresh source copy. The latest run is PASS.
+Windows PowerShell 5.1 rejects the operator helper before mutation. Its first
+file invocation was blocked by existing Restricted policy, then the same trusted
+source was evaluated in memory to exercise the application runtime guard.
+Neither runtime's execution policy was changed. Source tests do not certify
+other PowerShell minor versions, packaged/installed production or hosted CI.
+Full current archive/file inventory, restored financial/business validation,
+empty-installation scope, last-good backup preservation and packaging guards ran.
+See docs/windows-guard-qualification.txt and production-records/WINDOWS_GUARD_QUALIFICATION.json.
+The instruction 29 six F03 last-usable-manager failures remain OPEN. Current
+83 installed-release acceptance rows remain NOT RUN; hosted CI NOT RUN,
+offline release NOT FROZEN, launch NOT APPROVED. KB/build and uploaded archive
+SHA-256 pins are unchanged. No application business logic or migration changed.

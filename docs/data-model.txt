@@ -1,90 +1,88 @@
-ROWAD DATA MODEL — instruction 03.09 (2026-09-22)
+ROWAD CURRENT DATA MODEL
+========================
 
-Source of truth: frozen docs/KNOWLEDGE_BASE.md, SHA-256
-BA60C4C2EC5803172F5EB7486E7A62812986DE98A0E2AA81808AD4E16AF62F07.
-This is an implementation map, not a replacement business specification.
+Reconciled 2026-10-04 against the complete frozen rowad.zip working tree.
+Authority: latest explicit user instructions, then executable source, then
+docs/KNOWLEDGE_BASE.md revision 2.1 as its description. Old proposals do not
+override implemented behavior. Source presence is not production acceptance.
 
-Flyway chain: V1 session; V2 identity/company/brand; V3 catalog/orders; V4
-documents/payments/refunds; V5 independent tasks/files/options; V6 events,
-jobs, idempotency and maintenance; V7 sequence contract; V8 money guards;
-V9 task/history guards; V10 supplementary indexes; V11 initial permission,
-role and unpriced catalog seeds; V12 event dispatch, V13 manager bootstrap,
-V14 identity throttle/reset and V15 catalog-version line provenance.
-V001/V009/V010 are not used because Flyway
-normalizes leading zeroes and their numeric versions already exist.
+# 14. Database schema and integrity rules
 
-Identity: app_user -> user_role -> app_role -> role_permission -> permission.
-Permission keys are migration-managed. Four seed roles have exact KB 5.1
-grants; cashier grants are direct, not inherited. The protected manager role
-and the three manager-protected scopes are distinct. No app_user/password is
-seeded. Company identity was seeded in V2; brand_asset versions are immutable.
+## 14.1 Persistence and migration authority
 
-Catalog and finance: catalog_category -> catalog_item -> order_line ->
-sales_order. Each order line stores category, kind, name, unit, catalog price,
-applied price, quantity, rate and amounts as sale-time snapshots. V15 also
-records the verified catalog version on newly captured lines; old rows keep
-NULL rather than claiming a present-day version was their sale-time version.
-An order has
-at most one invoice and payment; a payment at most one receipt and a paid order
-at most one full refund. Document snapshots/PDF caches are database-stored;
-large design files are not. Financial status is Pending/Paid/Refunded only.
+The current migration chain is **V1 through V46**. New migration work is required only for an actual implementation change; documentation adoption preserves the existing migration chain.
 
-Tasks: production_task is independent of sales_order. Its selected
-application_option codes have Arabic label snapshots, and attachments point
-to verified file_object records. Temporary uploads are separate staging rows.
-No order-task foreign key or inferred title/creator linkage exists.
+Spring uses PostgreSQL, Flyway validation/migration, Hibernate `ddl-auto=validate`, no SQL initialization and no automatic Spring Session table creation. Separate administrative, migrator, runtime and backup database identities exist in the deployment design. Runtime application credentials must not become unrestricted recovery credentials.
 
-Operations: domain_event, document_job, report_job, idempotency_record and
-maintenance_state are durable coordination tables, not a generic audit log.
-Report API/export remain blocked pending the owner decision under 00.02.
+## 14.2 Main persisted structures
 
-KB 14.4 index-to-query map (existing V3–V6 unless marked V10):
-  Orders date/ID: sales_order_created_at_idx; creator/date:
-    sales_order_creator_created_idx; state/date:
-    sales_order_status_created_idx; phone: sales_order_mobile_idx;
-    business number: unique sales_order_number_value_key.
-  Catalog-line lookup: order_line_catalog_item_idx and V10
-    order_line_catalog_order_idx; parent line positions: unique
-    order_line_position_once.
-  Payments date/actor: order_payment_paid_at_actor_idx; V10 actor/date:
-    order_payment_actor_paid_idx. Refunds date/actor:
-    order_refund_refunded_at_actor_idx; V10 actor/date:
-    order_refund_actor_refunded_idx.
-  Tasks queue: production_task_state_created_idx; creator/date:
-    production_task_creator_created_idx; assignee/state:
-    production_task_assignee_state_idx; end time:
-    production_task_ended_at_idx; V10 terminal state/end:
-    production_task_state_ended_idx.
-  Events: primary event_id plus owner/user/role replay and created_at indexes.
-  Workers: document_job_due_idx/document_job_lease_idx and
-    report_job_due_idx/report_job_lease_idx/report_job_expiry_idx.
+| Area | Current source tables / important relationships |
+| --- | --- |
+| Identity | `app_user`, `app_role`, `permission`, `user_role`, `role_permission`, session tables, manager bootstrap and throttle/reset support. |
+| Company/brand | `company_settings`, `brand_asset`, preserved asset versions/snapshots. |
+| Catalog | `catalog_category`, `catalog_item`, `catalog_option`, catalog item/category usage tables. |
+| Orders | `sales_order`, `order_line`, structured buyer fields, configured line count/dimensions/options/price flags, review status/revision. |
+| Price provenance | `order_review_event` preserves manager price-review decisions and their history. |
+| Finance/documents | `invoice`, `order_payment`, `order_refund`, `receipt`, document snapshots/PDF bytes and durable render jobs. |
+| Task linkage | `production_task`, `task_order_line`, `task_order_line_claim`, `task_application_option`, `task_line_application_option`, delivery-hours/deadline fields. |
+| Files | `file_object`, `temporary_upload`, `task_attachment`, `complaint_attachment`, file cleanup queue; task attachments can refer to an order line. |
+| Complaints | `complaint`, `complaint_attachment`, versioned pending/accepted/rejected decision/reply fields. |
+| Dashboard | `user_dashboard_preference`. |
+| Events/jobs | `domain_event`, event dispatch/retention metadata, report jobs and materialized datasets/parts. |
+| Operational safety | `maintenance_state`, `idempotency_record`, and supporting worker metadata. |
 
-V11 seed provenance:
-  - 26 permission keys/Arabic names: KB 5.2. The description repeats the name
-    as I013 provisional display copy; it is not a separately provided string.
-  - Four role labels/grants: KB 5.1, with I013 stable technical role codes.
-  - Company identity: KB Appendix A, already in V2; no contacts/logo invented.
-  - Seven task options: KB Appendix A, already in V5; upgrade does not rewrite.
-  - P001–P030 names and units: KB 23. All are inactive, gross_price NULL.
-    P001–P016 are portfolio-derived, P017–P030 proposed general additions.
-    Deterministic 8400 UUID final ordinal corresponds to P-number; no separate
-    seed code column is added to catalog_item.
+Large finalized customer files live in mounted filesystem storage; retained invoice/receipt PDF bytes are in PostgreSQL. A database dump therefore does not contain all complaint/task file bytes. Temporary upload/report output is not a substitute for permanent storage.
 
-Provisional I013 category/kind mappings, not owner-approved source facts:
-  PRINTING / PRODUCT: P001 P004 P008 P017 P018 P019 P020 P021 P022 P023
-  SIGNAGE / PRODUCT: P002 P003 P009 P024
-  PROMOTIONAL / PRODUCT: P007 P010 P013 P014 P016
-  FABRICATION / PRODUCT: P006 P011 P012
-  DESIGN / SERVICE: P015 P027
-  FABRICATION / SERVICE: P025 P026
-  PRINTING / SERVICE: P028
-  INSTALLATION / SERVICE: P005 P029 P030
-No initial item has a real price; manager review is required before activation.
-Later edits change current catalog metadata only, never historical line
-snapshots. Report grouping uses historical category snapshots per I004.
+## 14.3 Implemented financial invariants
 
-Verification: CompleteSchemaTests on marked disposable PostgreSQL checks all
-fresh seeds, grants, index definitions/planner eligibility, runtime restrictions
-and a V9-to-V11 upgrade fixture that retains modified company/option rows.
-EXPLAIN with sequential scan disabled shows an index is eligible on a small
-fixture; it is not a claim that production-sized plans or latency are proven.
+The old unique-one-payment-per-order rule is removed by V42. One order can have several payments; each payment retains its own unique receipt. A full refund remains unique per order and references a payment from that order while carrying total aggregate amounts.
+
+PENDING_PAYMENT has no payment/refund. PARTIALLY_PAID has a positive collected aggregate below total and no refund. PAID has collected aggregate equal to order totals and no refund. REFUNDED preserves complete original collection and its full refund. Validate net/VAT/gross at the aggregate and individual receipt-link levels. Instructions 12-15 corrected the restore aggregate/refund/business validators; their disposable qualification is recorded separately from installed-host acceptance.
+
+Immutable commercial/document/financial guards are implemented through service transactions and database triggers/constraints. V39 permits review metadata updates on otherwise locked orders without relaxing their commercial locks. Catalog/manual/configured price guards and current status vocabularies must be tested through direct SQL/API boundaries.
+
+## 14.4 Task, complaint and concurrency invariants
+
+Task status/assignee/time/failure fields follow the four-state model. Current task-order linkage is explicit and one-time; claims survive ordinary task deletion. Paid-order eligibility is checked at link insertion. Complaint decisions require a pending state, matching version and reply; the decision becomes immutable through its lifecycle constraints.
+
+Commands use row locks for order finance and technician transitions; edits use expected versions. Database foreign keys, unique constraints and deferred checks are not substitutes for authorization, and UI checks are not substitutes for either.
+
+Domain events are written transactionally for implemented event-producing actions. **Do not claim that every mutation emits a domain event**: non-final payment and complaint workflows do not automatically inherit event/idempotency behavior from other modules. Their observed refresh/retry paths are documented separately.
+
+## 14.5 Recovery invariants
+
+Recovery must preserve the migration version, retained documents/hashes, every finalized reference, installment/refund aggregates, order-line claim tombstones, complaint decisions, role assignments and number high-water marks. Correct the known production count/reference and financial-validator defects; never edit historical rows merely to satisfy an obsolete check. Supported older snapshots require deliberate version-aware validation and upgrade testing.
+
+Sources: migrations V1–V46, [S03–S10], [S13–S17].
+
+Validate installed schema independently. Preserve the V1–V46 migration bytes;
+do not add V47/V48 to satisfy historical proposals. Existing financial
+records preserve their implemented financial and review provenance.
+
+## 14.6 Business attribution and retained history
+
+Order/task created_by/created_at, invoice/receipt issued_by/issued_at,
+payment confirmed_by/paid_at and refund confirmed_by/refunded_at retain existing
+actors and times. Saved document JSON/HTML retain original issuer/cashier labels;
+ordinary joined display names reflect current app_user values. Receipts match the
+individual payment/actor; a full refund retains aggregate amounts and a designated
+payment link. Technician assignment/start plus terminal state/end/failure reason
+identify the assignee's outcome through the guarded close workflow; no separate
+ended_by or complete attempted-transition ledger exists.
+
+Complaint submitted_by remains stored for anonymous display. Required final
+decisions retain decided_by/decided_at/reply/status. Order review retains current
+reviewed_by/time/note plus order_review_event actor/action/note/version/time for
+decisions and eligible-edit RESET events. Actor FKs protect retained identity links.
+Renaming, role changes and deactivation do not rewrite original actor IDs or saved
+document labels. Event owner/recipient fields are notification routing; selected
+idempotency records and security/session state are not universal access auditing.
+
+Instruction 19 source/fresh-restored authenticated-service verification PASS:
+nine known actors, full rows in eight business tables, a 21-table fingerprint,
+four review events, two task outcomes, two complaint decisions and three final
+files survive a complete native archive/fresh restore. Business and financial
+restore checks also PASS. See docs/business-provenance-recovery-review.txt.
+This is not a complete record of every API read, denial or login attempt.
+Installed-candidate acceptance remains NOT RUN; F03 and pending user approvals
+are unchanged. No new schema/application role or generic audit feature was added.

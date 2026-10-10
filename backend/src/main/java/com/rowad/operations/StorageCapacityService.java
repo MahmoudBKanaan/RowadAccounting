@@ -56,7 +56,7 @@ public final class StorageCapacityService {
             Long staged = jdbc.queryForObject("SELECT COALESCE(SUM(byte_size),0) "
                     + "FROM temporary_upload WHERE state IN ('STAGING','STAGED')", Long.class);
             Long finalized = jdbc.queryForObject("SELECT COALESCE(SUM(byte_size),0) "
-                    + "FROM file_object", Long.class);
+                    + "FROM file_object WHERE purged_at IS NULL", Long.class);
             Long database = jdbc.queryForObject("SELECT pg_database_size(current_database())",
                     Long.class);
             if (staged == null || finalized == null || database == null) {

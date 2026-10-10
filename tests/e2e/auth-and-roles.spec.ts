@@ -10,7 +10,7 @@ const cashier = ["orders.create", "orders.read.all", "orders.update.own", "order
   "tasks.read.all", "tasks.update.own", "tasks.delete.own"];
 const manager = ["orders.read.all", "documents.print.all", "refunds.confirm", "tasks.read.all",
   "reports.read", "reports.export", "users.manage", "roles.manage", "catalog.manage",
-  "settings.manage", "operations.read"];
+  "settings.manage", "operations.read", "complaints.read", "orders.review"];
 const technician = ["tasks.read.all", "tasks.start", "tasks.complete.assigned", "tasks.fail.assigned"];
 const union = (...sets: string[][]) => [...new Set(sets.flat())].sort();
 const actors = [
@@ -57,7 +57,7 @@ test("six real sessions preserve the KB grant union and protected role boundary"
       await expect(nav.getByRole("link", { name: "حالة النظام" }))
         .toHaveCount(actor.protectedManager ? 1 : 0);
       if (actor.orderLabel) {
-        await expect(nav.locator(".navigation__item").filter({ hasText: actor.orderLabel }))
+        await expect(nav.getByRole("link", { name: actor.orderLabel, exact: true }))
           .toBeVisible();
       } else {
         await expect(nav.locator(".navigation__item").filter({ hasText: "الطلبات" }))
@@ -106,7 +106,7 @@ test("six real sessions preserve the KB grant union and protected role boundary"
           await expect(page.getByRole("heading", { name: "غير مصرح بالوصول" })).toBeVisible();
         }
         await page.goto(service.origin);
-        await expect(page.getByText("مساحة مهام الفني")).toBeVisible();
+        await expect(page.getByRole("heading", { name: "بيانات العمل" })).toBeVisible();
         await expect(page.locator(".navigation__item").filter({ hasText: "الطلبات" })).toHaveCount(0);
         if (process.env.ROWAD_TEST_EVIDENCE_DIR) {
           await page.screenshot({ path: join(process.env.ROWAD_TEST_EVIDENCE_DIR,
@@ -128,7 +128,7 @@ test("six real sessions preserve the KB grant union and protected role boundary"
       }
       if (actor.username === "e2e_manager") {
         await page.goto(service.origin);
-        await expect(page.getByText("مساحة الإدارة")).toBeVisible();
+        await expect(page.getByRole("heading", { name: "بيانات العمل" })).toBeVisible();
         if (process.env.ROWAD_TEST_EVIDENCE_DIR) {
           await page.screenshot({ path: join(process.env.ROWAD_TEST_EVIDENCE_DIR,
             "browser-artifacts", "06.05-manager-home.png"), fullPage: true });

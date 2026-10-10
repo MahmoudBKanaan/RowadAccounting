@@ -1,0 +1,155 @@
+PRODUCTION PRIVATE-SERVICE / EXTERNAL-INGRESS VERIFICATION — INSTRUCTION 134
+2026-10-08 | SOURCE CHECKS PASS; DEPLOYED CLIENT/ROUTER ACCEPTANCE INCOMPLETE
+
+Measured installation, not assumed from historical records
+---------------------------------------------------------
+Docker Desktop's Linux engine is now reachable (29.8.2 on linux/amd64). At this
+observation docker ps -aq returns no containers, including stopped containers;
+there are no deployed production, maintenance or restore containers to inspect.
+Only default bridge/host/none networks exist. The current absence of containers
+or private-port listeners is an inventory observation, not installed isolation.
+No host listener was found on 80,443,5432,8080,9090,8443,18080,2375 or 2376.
+No production CA/server certificate is issued and no HTTPS positive control exists.
+Normal-client verification is NOT RUN; 192.168.1.3 supplied under 133 is this
+production host, not a separate workstation. No running service was stopped,
+started, restored or modified by this verification.
+
+The selected Wi-Fi interface has 192.168.1.3/24 and global IPv6 addresses as well
+as link-local IPv6. IPv4 NAT/port-forwarding rules cannot prove IPv6 ingress
+protection. Windows effective profiles were enabled/default inbound Block in 133,
+but ActiveStore rule inventory is denied to this non-elevated session and the
+interface still uses Public profile. Existing rule exceptions remain unverified.
+
+Router at http://192.168.1.1/ identifies as Huawei LG8245X6-10 and shows the
+administrator login page. The owner explicitly confirmed router administration
+is unavailable now. Port forwarding, port triggering, UPnP/dynamic mappings,
+DMZ/exposed host, WAN management and IPv6 inbound firewall/pinholes are UNKNOWN.
+No login, setting change, forwarding rule, NAT mapping, firewall change or WAN
+probe was performed. No statement that router forwarding is disabled is made.
+No private IP or WAN-ping result is treated as proof against external access.
+
+Verified source boundaries
+---------------------------
+* Production Compose publishes only web: host 192.168.1.3 TCP 443 -> web 8443.
+  PostgreSQL has no published port and only the internal database network.
+  Backend has no published port; its 0.0.0.0:8080 is INSIDE its container, joining
+  private application/database networks. No host networking or Docker socket.
+* Management binds 127.0.0.1:9090 inside the backend, health endpoints only and
+  show-details never. It is not a host/LAN bind. Proxy explicitly returns 404
+  for /internal, /actuator and versioned internal/actuator/maintenance/diagnostics
+  exact paths and prefixes. Other unversioned /api paths are not proxied.
+* Maintenance control is invoked by host Docker exec to container-local
+  http://127.0.0.1:8080/internal/maintenance. The controller requires loopback
+  remote AND local destination addresses plus a constant-time checked local
+  secret of at least 32 characters. It never relies on an ordinary user session
+  or a LAN-available control port. No real maintenance secret was read/logged.
+* Offline maintenance tasks publish no ports. Versions/archive tasks use network
+  none; DumpList and References join only rowad_database. A corrected dry-run
+  display now reports References' actual private database network; container
+  argument construction and access controls are unchanged by that correction.
+* Restore-RuntimeStage's three Docker run commands (empty-volume check, ownership
+  initializer and temporary PostgreSQL) use network none and no publish flags.
+  Backup-SnapshotHealth's temporary PostgreSQL also uses network none. Its
+  trust-mode initialization is confined to that isolated disposable container;
+  it must never become a LAN database. Restore-Host Prepare starts only db under
+  a distinct rowad-restore project; db has no publication in the production
+  model. Hydration uses that project's private database network and no ports.
+  An eventual approved activation is a separate guarded operation.
+
+Executed qualification
+-----------------------
+30 production-isolation source/tool checks PASS, including proxy route denials,
+loopback diagnostics/controller policy, private host-control path, exact restore
+run AST checks and rejection of --publish, --publish=, --publish-all, -p, -P and
+host-network mutations. Exact maintenance dry-runs execute with only hardcoded
+host paths redirected into an owned disposable fixture; no Docker task runs.
+The fixtures contain no real password/key and were removed after verification.
+18 client route expectations accept only 404 for private paths, including encoded
+variants; HTML 200, 401 login walls, redirects and errors cannot masquerade as
+successful isolation. This validates the checker, not deployed Nginx behavior.
+Native production Compose/topology qualification is executed separately (29
+checks), plus restore-runtime guard checks and current source/evidence guards.
+No application rebuild, full backend suite, real normal-client, installed restore
+lifecycle, router-setting or external-network acceptance is implied by these runs.
+Evidence is under production-records/PRODUCTION_ISOLATION_*.json and *.log.
+Topology fixtures now use the complete gate's approved disposable evidence root
+instead of OS Temp, with link checks; this corrects evidence collection without
+changing production topology. Earlier topology records remain historical.
+
+Normal-client verification after genuine deployment
+---------------------------------------------------
+1. Complete actual production LAN/address/TLS/firewall prerequisites under 129–133.
+   Use the canonical production stack, approved local images and existing external
+   database volume. A distinct normal LAN PC is required. Retain public CA
+   installation and fingerprint verification without any TLS bypass.
+2. On the HOST, enumerate all containers (including stopped), names/project/service
+   identities, HostConfig.NetworkMode, HostConfig.PortBindings and actual
+   NetworkSettings.Ports. Inspect network Internal and membership for production
+   and any rowad-restore / backup-health / maintenance/drill resources. Capture
+   only those selected metadata fields, never entire inspect environment/secrets.
+   Require no database/backend/diagnostic/temporary-service publication, no host
+   networking, and exactly the selected production HTTPS binding. Record any
+   unexpected mapping as a finding, even if a firewall currently blocks it.
+3. Copy Test-ProductionLanClient.ps1 AND Production-NetworkPolicy.ps1 to a DIFFERENT
+   Windows LAN workstation, or use their copies in project-root production-ca-client.
+   Run PowerShell 7 there using actual independently verified public fingerprints:
+     ./Test-ProductionLanClient.ps1 -ExpectedCaSha256 <actual-ca-DER-sha256> -ExpectedServerSha256 <actual-leaf-DER-sha256> -ResultPath ./rowad-lan-isolation.json
+   The checker requires positive HTTPS 443, closed 80/5432/8080/9090/8443/18080/
+   2375/2376, normal installed OS CA/name validation, exact served CA/leaf and
+   a valid public web response. It then opens fresh validated TLS connections
+   for 18 private/encoded route probes, each requiring HTTP 404. No cookies,
+   maintenance secret, login credentials or mutation requests are transmitted.
+   Same-host execution is refused before probes. Missing HTTPS is failure.
+4. For any additional private/temporary mapped host ports observed in inventory,
+   supply -AdditionalBlockedPorts (for example a comma-separated actual port list).
+   Do not invent a fixed restore port or assume standard ports cover random
+   publication. An unexpected published port already fails host review.
+5. Require privateRoutesVerified=true, 19 HTTPS-route results (public root plus
+   18 private probes), all expected port results and exact source IP. Separately
+   verify a real browser/login and repeat denied routes from ordinary authorized
+   sessions where appropriate; this script's unauthenticated GET checks do not
+   replace authenticated authorization tests. No warning bypass or insecure flags.
+6. Repeat the normal-client port/route check before, during and after an existing
+   approved restore verification/maintenance lifecycle while real temporary
+   resources are alive. Observe actual bindings through their full lifecycle.
+   Do not restore live business data just to obtain network evidence, start an
+   alternate public test listener, or promote a staged database for this check.
+   Record any unexecuted phase as NOT RUN.
+
+Router and unsolicited external-access verification when access is available
+---------------------------------------------------------------------------
+Inspect the actual router's settings; menu names vary. Keep Rowad forwarding and
+port triggering absent/disabled, DMZ/exposed-host off, UPnP and other dynamic
+port-mapping mechanisms disabled for this deployment with no Rowad mapping,
+and router remote administration from WAN disabled. Verify every WAN connection
+and upstream router where applicable. Preserve unrelated settings; do not
+introduce a temporary Internet forward for testing. Keep the router firewall on.
+For global IPv6, verify stateful established/related return traffic is allowed
+while unsolicited inbound traffic/pinholes to this host are denied. Do not assume
+IPv4 NAT supplies this policy or disable all IPv6 as an improvised substitute.
+
+Retain a dated redacted settings record and observed mapping table. An empty
+dynamic table alone is not proof that future UPnP mappings cannot be created.
+From an authorized external network (for example a separately controlled cellular
+device with LAN Wi-Fi disconnected), test the actual WAN/host addresses only:
+HTTPS and all private/temporary mapped ports must not expose this application.
+Include IPv6 where routed. A successful TCP connection is a finding even if
+authentication follows. A timeout by itself does not locate the blocking control;
+correlate it with router policy and host/client evidence. Keep actual public
+addresses in protected operator evidence; no third-party scanning service is
+required. Test no unrelated Internet hosts and never change forwarding to make
+a positive external connection possible. Repeat after reboot/router changes.
+
+Completion rule
+---------------
+This item remains INCOMPLETE until actual deployed bindings, normal-client
+private-service denial (including live temporary services) and router/external
+IPv4/IPv6 ingress evidence exist. Empty runtime, source guards, localhost checks,
+private IP addressing or inaccessible router administration cannot close it.
+Earlier security/recovery/product blockers remain OPEN; launch NOT APPROVED.
+
+Primary references
+-------------------
+https://docs.docker.com/engine/network/port-publishing/
+https://docs.docker.com/compose/how-tos/networking/
+https://consumer.huawei.com/en/support/content/en-us15806329/

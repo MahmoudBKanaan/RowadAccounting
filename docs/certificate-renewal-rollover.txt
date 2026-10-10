@@ -1,0 +1,195 @@
+PRODUCTION CERTIFICATE EXPIRY, RENEWAL AND CA ROLLOVER — INSTRUCTION 132
+2026-10-08 | tooling qualified; installed PC/Android/browser acceptance NOT RUN
+
+Current installation state
+--------------------------
+The approved endpoint remains https://192.168.1.3:443/. No DNS name has been
+approved. Item 129 still lacks exclusive-address/conflict-resolution evidence;
+item 130 has not issued this host's production CA/server certificates. Do not
+assert ReservationVerified until that prerequisite is actually resolved.
+The owner authorizes any PC or Android phone on the LAN as a potential client.
+Each client still needs public-CA installation, normal browser trust verification
+and an authorized application login. LAN membership does not grant app privileges.
+No production certificate, trust store, proxy or recovery material was changed
+by this qualification. The historical bundled CA is not an approved current CA.
+
+Expiry visibility
+-----------------
+Run PowerShell 7 on the host from the approved release source directory:
+  ./deployment/scripts/Manage-ProductionTls.ps1 -Operation Status -ResultPath C:\RowadData\config\pki-public\tls-status.json
+The command reads PUBLIC certificates and issuance metadata, not private keys.
+It checks the actual certificate dates, CA/leaf fingerprints, exact IP SAN,
+certificate roles and offline signature chain against the supplied local CA.
+The JSON shows observedAtUtc, CA/server expiry, daysRemaining and renewByUtc.
+State is MISSING, INVALID, NOT_YET_VALID, EXPIRED, CA_ROLLOVER_DUE (90-day lead),
+SERVER_RENEWAL_DUE (30-day lead) or OK. Day rounding may warn slightly earlier.
+CA rollover takes priority over leaf renewal. The current host result is MISSING.
+No CRL/OCSP service exists in this offline local CA design; this check validates
+signatures/validity against that CA and does not claim online revocation checking.
+
+The host operator must run/read this check each operating day and before any
+certificate change, and record renewal dates in the operating calendar. A saved
+file is a snapshot: inspect observedAtUtc; absent/stale results are UNKNOWN.
+This is host/operator visibility, not a manager dashboard or an installed alert
+service. No scheduled job was registered. Do not use ReferenceTimeUtc in normal
+operation; it exists for deterministic STATUS qualification only and is rejected
+for renewal. Correct host/client clocks before diagnosing validity failures.
+Local OK does not prove what Nginx serves or what clients trust: those flags stay
+false until the separate client acceptance record documents the actual test.
+Keep this snapshot in config\pki-public, not status\: first-install guards treat
+unrecognized status files as possible surviving installation/recovery state.
+
+Recovery material: preserve before changing anything
+---------------------------------------------------
+Keep C:\RowadData\secrets\pki-ca\rowad-local-ca.pfx (encrypted CA private key),
+its separately escrowed password, secrets\tls-server\privkey.pem and fullchain.pem,
+and config\pki-public\rowad-local-ca.crt plus issuance.json. Preserve all existing
+generations. Directory inheritance must be disabled; access is restricted to the
+hosting identity, SYSTEM and Administrators. No links, Desktop/shared/synced
+private-key folders, chat passwords or password command literals are permitted.
+The server PEM key is needed by Nginx; its protection is storage access control,
+not PFX encryption. The CA signing key is not mounted in production Compose.
+
+Before activation, create a fresh generation-labelled protected recovery directory
+under C:\RowadData\secrets, using common.ps1/New-RowadProtectedDirectory. Copy the
+five files above into protected ca/server/public subdirectories; verify SHA-256
+file hashes against the originals and verify every copied file's ACL. Keep a
+separate encrypted offline recovery copy IF the owner approves that additional
+destination; instruction 151 records the current local-only choice and accepted
+whole-PC/disk-loss exposure (same-pc-backup-boundary-151.txt). Preserve a separately
+recoverable password in the protected local recovery arrangement meanwhile;
+this does not provide whole-PC-loss recovery. Do not overwrite a previous
+backup, replace the original CA PFX, or remove an old server key. Test restoration
+to fresh protected directories, then stage a leaf there using the escrowed CA
+password: successful PFX loading, original key matching and a new signed leaf
+prove recoverability without activating the restored generation or importing trust.
+Record only fingerprints/hashes/results; never private bytes or passwords.
+
+Routine server renewal under the SAME CA
+----------------------------------------
+1. Resolve the address prerequisite, check clocks, read expiry status, preserve
+   the recovery generation and arrange a maintenance window with clients closed.
+   Do not attempt same-CA renewal for INVALID/EXPIRED/CA_ROLLOVER_DUE sources;
+   repair/recover or use the CA rollover procedure. No warning bypass is allowed.
+2. Stage into a fresh directory (replace the example generation label):
+     ./deployment/scripts/Manage-ProductionTls.ps1 -Operation StageRenewal -CandidateDirectory C:\RowadData\secrets\tls-renewal-YYYYMMDD -ReservationVerified
+   Enter the existing escrowed CA password at the SecureString prompt. The tool
+   checks source ACLs, CA recovery key and old server key matching, generates a
+   new RSA server key and leaf with SAN IP:192.168.1.3, caps validity at 397 days
+   and before CA expiry, and hashes the five originals before/after. It writes
+   candidate server/public subdirectories and renewal.json with STAGED_ONLY.
+   It never replaces the original CA PFX/key/chain or changes client trust.
+   On failure, inspect any protected partial candidate; never activate it.
+3. Check the candidate with Status -ServerDirectory <candidate>\server
+   -PublicDirectory <candidate>\public. Require OK, correct new leaf fingerprint,
+   unchanged CA fingerprint, matching key/chain and originalsUnchanged=true.
+   Run isolated strict TLS qualification, then actual-client acceptance below.
+4. For installed activation, use the installed production project only:
+     . ./deployment/scripts/common.ps1
+     $tlsMutex = Enter-RowadMaintenanceMutex
+     $tlsProject = @('compose','--project-directory','C:\RowadData\config\release','--env-file','C:\RowadData\config\release\production.env','-p','rowad','-f','C:\RowadData\config\release\compose.yaml')
+   Hold the mutex until success or rollback; release in a finally block with
+   Exit-RowadMaintenanceMutex $tlsMutex. Refuse an active/abandoned recovery
+   operation. Confirm the installed identity and existing maintenance status.
+   Stop ONLY web: docker @tlsProject stop web. Check its exit code and stopped
+   state. While stopped, copy the candidate privkey.pem/fullchain.pem to the
+   existing protected tls-server directory, then the matching public CA and
+   issuance.json into pki-public. Keep destination ACLs protected and verify
+   hashes/key matching. The original CA PFX stays at its original path unchanged.
+   Do not rename a mounted directory, swap a live key/chain one file at a time,
+   change Compose/env/ports, start a development stack, or touch database volumes.
+5. Check config/key loading using the approved already-loaded web image:
+     docker @tlsProject run --rm --no-deps web nginx -t
+   Require native exit code 0. This is config/key loading, not a TLS trust test.
+   Start only web with: docker @tlsProject up -d --no-deps --pull never web
+   Require exit 0 and health/readiness, then perform actual clients below before
+   reopening business. Nginx loads the new certificate on this fresh start.
+6. If ANY check/client fails, keep business closed, stop web and restore the old
+   server pair plus old public CA/issuance metadata TOGETHER from protected
+   recovery. Recheck nginx -t, restart only web and verify the old served leaf
+   and browser trust. Preserve both generations and failure evidence. A valid
+   old certificate can support rollback; an expired/compromised one cannot be
+   made acceptable by disabling validation. Escalate instead of forcing startup.
+7. After success, refresh expiry status and the public-only project export.
+   Same-CA renewal needs no new root installation on previously verified clients.
+
+CA rollover with overlapping trust
+----------------------------------
+Start at least 90 days before CA expiry (earlier if needed to reach all devices).
+Preserve the complete old CA/server recovery generation and separate passwords.
+Create NEW protected ca/server/public directories under a fresh secrets generation
+with New-RowadProtectedDirectory; run existing New-ProductionTls.ps1 with those
+three directory arguments, -ReservedIp 192.168.1.3 and -ReservationVerified after
+real allocation verification. Choose and separately escrow a new CA PFX password.
+Never run it against existing output files or overwrite the active CA PFX.
+
+Check the new generation's chain/SAN/dates/key/fingerprints. Export ONLY its public
+CA using Export-OperatingPcCertificate.ps1 with both -PublicDirectory and
+-ServerDirectory pointing to the new generation and a separate public output.
+Compare its fingerprint independently on every PC/Android phone, install the new
+PUBLIC root alongside the old public root, and record readiness per device.
+No CA/server private key or PFX goes to a client or the project export folder.
+Use the maintenance activation/client-test/rollback steps above, with the new
+generation and its matching public metadata. The old CA PFX stays protected at
+the original path for rollback. After all clients pass, the operator deliberately
+selects the new protected CaDirectory for future StageRenewal; do not overwrite
+the old PFX to reuse its pathname. Record this signing-directory selection.
+Keep both public roots for the documented rollback window, but retire old client
+trust when the owner closes that window and no active service depends on it.
+Do not erase protected recovery keys/passwords as part of trust retirement.
+For suspected CA-key compromise, overlapping old trust is not safe: isolate and
+use incident recovery with explicit removal of the compromised public root.
+
+Actual Windows and Android client acceptance
+--------------------------------------------
+Use docs/client-ca-windows-android.txt. For each target device/browser after the
+controlled cutover, open a fresh connection to https://192.168.1.3/ with ordinary
+TLS validation. Require no certificate interstitial, correct IP SAN, new expected
+leaf fingerprint, expected CA chain and valid dates; verify app login and a basic
+authorized page. Installation prompts for intentionally trusting a verified CA
+are distinct from bypassing an HTTPS certificate warning. Never use insecure
+browser flags, SkipCertificateCheck, ignoreHTTPSErrors or disabled validation.
+If that browser has its own trust store, follow its supported CA-installation
+procedure and verify there too. OS trust installation alone is not a browser test.
+Record device, OS/browser versions, time, CA/leaf fingerprints, no-warning outcome,
+login outcome and rollback result if exercised. New devices must pass on enrollment;
+LAN authorization does not imply that every untested device already passed.
+
+Executed qualification and remaining work
+-----------------------------------------
+tests/release/certificate-lifecycle.Tests.ps1: 18 lifecycle checks PASS, including
+server/CA expiry states, reservation and clock guards, wrong password/wrong CA
+rejection, new leaf/key under unchanged CA, overwrite refusal, verified public-only
+export, mismatched-generation rejection and unchanged original recovery hashes.
+certificate-renewal-client.py: 6 real loopback TLS handshakes PASS, with certificate
+verification REQUIRED and hostname validation enabled: old/same-CA renewed leaf
+accepted; wrong CA and wrong IP rejected; rollover rejected before new trust and
+accepted with new trust. The synthetic issuer flag applies only to disposable
+fixtures; no OS root import occurs. All fixture private keys were removed.
+The CA-warning test uses a synthetic public long-lived leaf solely to reach the
+CA warning date without an already-expired 397-day leaf; it is never deployed.
+
+Release qualification requires Windows PowerShell 7 and Python 3.10+ with ssl.
+Set ROWAD_TEST_PYTHON to the prepared interpreter or supply -Python; otherwise
+python must resolve to an actual interpreter on PATH. No pip packages/downloads.
+Python is a qualification dependency, not a production service/runtime addition.
+The module is mandatory in Release-TestEvidence; its protected fixtures are
+deleted and their result evidence embedded, not collected as release artifacts.
+Evidence: production-records/CERTIFICATE_LIFECYCLE_VERIFICATION.json.
+Two earlier failed harness attempts are retained as CERTIFICATE_LIFECYCLE_ATTEMPT1
+and ATTEMPT2.json: corrected a PowerShell argument binding error and handled the
+expected peer reset following an explicit client certificate-verification error.
+Negative TLS cases still require SSLCertVerificationError; no validation was
+weakened. Both failed attempts also removed their disposable private fixtures.
+Actual Windows/Android/browser tests, installed Nginx cutover/rollback and genuine
+protected production recovery restoration have NOT RUN. Item 132 is INCOMPLETE
+pending items 129–131 and actual-client evidence. Production launch remains false.
+
+Primary references for the procedure
+-------------------------------------
+Nginx certificate chain and matching key:
+  https://nginx.org/en/docs/http/configuring_https_servers.html
+Nginx configuration checks/reload behavior:
+  https://nginx.org/en/docs/beginners_guide.html
+Android settings/credential management:
+  https://support.google.com/pixelphone/answer/2844832?hl=en-GB

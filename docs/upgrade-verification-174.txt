@@ -1,0 +1,39 @@
+INSTRUCTION 174 — RESTORED-COPY RELEASE UPGRADE / ROLLBACK
+Status: BLOCKED / NOT RUN. Zero end-to-end scenarios executed or passed.
+Observed UTC: 2026-10-08T18:07:04.6519495+00:00
+Evidence: C:\Users\Neo\Desktop\Accounting App\production-records\upgrade-verification-174\dff72a6aee2c43798095e2aca6b2fc45
+
+Fresh update-preflight safety suite: 7/7 individual checks pass; native exit 0.
+Actual Apply call: exit 1; explicit ROWAD_UPDATE_BLOCKED refusal verified: True.
+Actual PreflightOnly call: exit 1; missing protected update-run.json refusal verified: True.
+These are helper/negative safety checks, not executed migration, upgrade, browser, backup, rollback or DR acceptance.
+Current application activation/rollback is explicitly not implemented or proven. Do not infer support from image staging.
+Installed current bundle, approved candidate bundle, installation identity, update/backup config and repository are absent.
+Exact old/new release identities and selected snapshot/restored copy have been requested from the owner.
+
+U01 | Release upgrade on restored production-like copy | BLOCKED_NOT_RUN
+  No selected restored source or distinct approved old/new bundles. Activation is explicitly blocked by current source.
+  Required execution: Record exact source snapshot/cutoff, old/new release and image hashes, configs and full restore verification. Keep an immutable survivor and isolate the copy. Run only a supported reviewed activation procedure.
+U02 | Schema compatibility | BLOCKED_NOT_RUN
+  No actual old/new release pair or selected data-bearing source. Fixture append-only inventory checks are not SQL migration qualification.
+  Required execution: Compare all old migration checksums and versions, execute actual candidate migrations on the restored copy, verify Flyway/JPA/runtime grants/constraints, preserve all business states and repeat startup with no extra migration. Test the old app against new schema only if explicitly supported.
+U03 | Stale browser tabs across release change | BLOCKED_NOT_RUN
+  No old and new approved UI/API runtimes. Current reload instructions document absent generic version negotiation and missing-chunk recovery.
+  Required execution: Keep authenticated old tabs open through upgrade; exercise old loaded code, missing lazy assets, permissions, pending payment/refund same-key recovery and unsaved edits. Resolve uncertain mutations before reload, then verify no duplicate effects and current-code login/read-back.
+U04 | Data and original-file persistence | BLOCKED_NOT_RUN
+  No selected restored baseline or actual release transition.
+  Required execution: Before/after compare orders, configured pricing, installments/refunds, immutable document bytes, linked task state/files, complaints including complaint-only files, reviews/provenance, sequences and exact stored/download hashes. Preserve survivor bytes and identities.
+U05 | New coherent backup after upgrade | BLOCKED_NOT_RUN
+  No upgraded runtime, approved backup config or initialized production repository.
+  Required execution: Run current coordinated backup against the upgraded disposable deployment; prove a fresh full snapshot and cutoff bound to candidate schema/images/config/files. Restore that exact new snapshot independently and verify business state/original bytes. Old snapshots or pg_dump alone do not qualify.
+U06 | Supported application rollback | UNSUPPORTED_CURRENT_IMPLEMENTATION_NOT_RUN
+  update.ps1 -Action Apply unconditionally refuses: activation and rollback are not implemented or proven. No supported application rollback command is supplied.
+  Required execution: Identify or implement a separately scoped supported rollback procedure and its explicit schema compatibility contract. Do not run old images against incompatible migrated schema. Preserve writes after cutoff; uncertain cutover must keep access/writes closed.
+U07 | Disaster recovery to fresh volume | BLOCKED_NOT_RUN
+  A guarded missing-volume recovery path exists, but no selected real snapshot, matching offline old bundle, fresh destination or independent recovery target is configured. Surviving-volume switch/rollback is not supported by that helper.
+  Required execution: On a separate disposable recovery target, retain failed upgraded state, restore exact pre-upgrade snapshot to a new volume with matching old images/config/certificates/files, validate all finances/links/provenance/sequence decisions and closed-access acceptance before supported activation. Record cutoff and any post-cutoff reconciliation; never silently discard newer writes.
+
+No product code, migrations, installed configuration, images, containers, volumes or protected status changed.
+The preflight fixture creates only uniquely owned disposable text files and removes them through its existing path/marker guard.
+No older tests/results/bundles are counted as current upgrade passes. All previous acceptance failures remain open.
+Full qualification and launch remain FALSE. JSON retains arguments, native exits/log hashes, measured source copies/hashes and resource comparisons.

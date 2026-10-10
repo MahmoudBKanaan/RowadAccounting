@@ -1,0 +1,117 @@
+Instruction 24 — administrative regression qualification
+2026-10-05 local; source/disposable execution, FAILED due to F03
+
+Reviewed test changes and entry point
+-------------------------------------
+tests/release/administrative-regressions.json explicitly selects five implemented
+behavior suites and expected case counts. Run:
+pwsh -NoProfile -File tests/release/administrative-regressions.Tests.ps1 -ResultPath <fresh-result.json>
+It runs child clusters sequentially, each fresh/marked and guarded against other
+database directories. It records reports and all failures, continues independent
+suites after a failure, and returns nonzero if any mandatory check fails, errors,
+skips or cannot produce a complete execution record. F03 is neither allowlisted
+as acceptable nor skipped/inverted. This runner does not authorize production
+configuration, installed-worker execution or launch.
+
+The protected-manager suite adds one explicit two-valid-manager regression:
+two real HTTPS logins independently have protected membership and core grants,
+both update another user's display name through the current admin API (200/200),
+then both freshly log in and retain user/role administration. Two active managers
+and protected grants remain. Existing API creation/assignment additionally permits
+four managers and valid reductions to two; no maximum-one constraint is introduced.
+The runner's expected total is repaired from 30 to 31 (19 API cases plus 12
+existing service/database cases). The API evidence requires the new named case.
+
+Current mandatory qualification definitions
+-------------------------------------------
+1. Protected managers: 31 cases, 28 PASS/3 FAIL. Multiple legitimate managers,
+   last active manager deactivation/deletion/unassignment/combined edits, protected
+   role/core grants, optimistic versions, delegated admin denial, session/reset
+   protections and nine observed database-lock races. The new two-manager case PASS.
+2. Administrative/task concurrency: 34 cases, 31 PASS/3 FAIL. User/role/grant edits,
+   role deletion, active-task guards, legitimate credential/grant recovery and
+   task claim/administration interleavings, with fresh manager access checks.
+3. Delegation: 15 actual HTTPS/database cases, all PASS. Protected membership plus
+   explicit grants for refund/users/roles/reviews/complaints/operations; ordinary,
+   grant-only and membership-only failures; custom names/roles cannot substitute
+   protected membership. Catalog/settings/report read/export grants independently
+   delegate and revoke, with current session changes reflected by the API.
+4. Reviews: 19 cases, all PASS (15 HTTPS/database including real Chromium page,
+   four existing database/service cases). ACCEPT/INVESTIGATE, mandatory investigation
+   reason, separate review revision, stale decisions and concurrent reviewers,
+   preserved history and runtime UPDATE/DELETE denial, referenced actors, commercial
+   locks and unchanged usual payment/linked-task eligibility. No approval prerequisite.
+5. Operations: nine actual HTTPS/database/page/recovery cases, all PASS. Exact
+   BACKUP/RESTORE_VERIFY queue contracts, protected grants, unavailable/no-winner/busy
+   checks, absent replacement route, rendered controls and current real restic/fresh
+   database primitives. Cutoff snapshot restoration preserves later source rows/files.
+
+Total current JUnit execution: 108 cases, 102 PASS/6 FAIL, zero errors/skips.
+41 administrative/task races have recorded runtime blocking graphs, plus one
+concurrent-review race (44 graphs across 42 races, including the paired claim
+stages). Eight host parser/dispatch/isolation boundary checks and eleven current
+client route/refetch/review API checks also PASS. Host dispatch/argument callees are
+explicit boundary stubs; actual restic and database restoration runs separately.
+The installed protected Windows worker/ACL/scheduler remains NOT RUN.
+
+Known defect stays a qualification failure
+------------------------------------------
+All six failures are F03: three sequential and three concurrent commands reset
+the other manager through the real API, expire only its fixture temporary credential,
+prove that manager's login returns 401, and try to remove the last login-eligible
+manager. Expected LAST_MANAGER_REQUIRED/409; current executable responses are
+deactivate 200, unassign 200, delete 204 in each suite. Zero login-eligible managers
+remain, although one active protected assignment and core grants still exist.
+Passing last-active-manager tests are not relabelled proof of last-usable safety.
+No application fix is made by this VERIFY instruction. F03 remains OPEN and launch
+NOT APPROVED. A future correction must make these same tests pass, not remove them.
+
+Absent features and historical harnesses
+-----------------------------------------
+The explicit mandatory catalog excludes generic API attempt/result audit tables,
+generic audit fail-closed dispatch, maximum/exactly-one manager assignment and
+browser live database replacement. They remain optional KB section 26 features;
+none is a mandatory qualification prerequisite. Business creator/issuer/cashier/
+refund/task/complaint/review provenance is distinct from universal API auditing.
+Bootstrap can run once; this legitimate consumed-bootstrap protection is not a
+restriction on subsequent manager creation/assignment. A negative absent-route
+assertion proves the finite operation boundary and does not demand that route.
+No test scans for every assertion of a count of one: a single surviving manager
+after valid removal is a scenario outcome, never a maximum-one assignment rule.
+
+The old development operations.spec.ts has its stale failure-message selector
+repaired to the current page text. It uses named development accounts and mocked
+host statuses, so it is excluded from this qualification and remains NOT RUN here.
+Actual rendered controls and that same real failure text are exercised by the
+mandatory current page/API suite; no production identity/password is inferred.
+Historical release-ledger/audit tools are not API-audit feature demands. Current
+83-row KB/matrix validation remains documentation-only and requires NOT RUN.
+
+Evidence and release scope
+----------------------------
+Aggregate fixture: C:\RowadBuildCache\disposable\administrative-regressions\f132daa18272497e8947c955caf0a8ea
+Raw: ../../production-records/ADMINISTRATIVE_REGRESSIONS_RESULTS.json
+Independent verification: ../../production-records/verify_administrative_regressions.py
+Reviewed: ../../production-records/ADMINISTRATIVE_REGRESSIONS.json
+All child XML/reports/logs and marker-owned stopped clusters are retained.
+Every child freshly compiles the uploaded working tree (310 main/111 test sources),
+uses PostgreSQL 17.11/Flyway V1-V46 and records identical unchanged 627 production
+file hashes. No HEAD-only build, development/live database, protected production
+credentials, production-user provisioning or live replacement is performed.
+Changes are tests, qualification catalog/runner and evidence/documentation only.
+The initial aggregate script used PowerShell's reserved Host variable and stopped
+after all five suites and eight host checks had completed. That script/catalog and
+failure record are preserved in the aggregate fixture. Corrected aggregation resumes
+the same marker-owned incomplete run, verifies unchanged child tests/runners/source
+hashes, preserves every child exit/status, and then executes the eleven client tests.
+No completed test outcome is changed or relabelled; final qualification exits 1 for
+the six F03 regressions. The independent check reads the original XML and stopped
+physical clusters rather than accepting the aggregate's counts alone.
+An initial parser expected TAP while Node used its spec reporter; all eleven client
+tests had passed, but aggregation correctly refused unrecognized evidence. The
+runner now explicitly selects TAP, reruns those eleven client checks, and records
+only the two genuine F03 failing suites. The initial reporter log and incomplete
+aggregate result are retained, without changing any completed database/API result.
+KB/archive/embedded HEAD and earlier evidence files remain unchanged. Pre-change
+tests/docs are preserved in provenance/instruction-24-before. All 83 installed
+candidate acceptance rows remain NOT RUN, approved roster pending, launch NOT APPROVED.

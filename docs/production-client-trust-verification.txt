@@ -1,0 +1,69 @@
+INSTRUCTION 131 — PUBLIC CA CLIENT TRUST PREFLIGHT
+2026-10-08 (Asia/Riyadh) | INCOMPLETE — production issuance/browser tests pending
+
+Owner scope clarification, 8 October: ANY PC or Android phone on the LAN is
+authorized as a potential client. Client inventory is no longer awaiting owner
+selection; record each device/browser as it is enrolled and tested. The new
+project-root production-ca-client directory holds instructions and is reserved
+for the verified public CA after actual issuance, not the historical bundled CA.
+Export-OperatingPcCertificate.ps1 now also checks the actual matching server
+generation before public-only export. See client-ca-windows-android.txt,
+certificate-renewal-rollover.txt and PRODUCTION_CLIENT_SCOPE.json.
+
+No client trust certificate was installed or distributed. No CA private key,
+server private key, PFX or password was exported. TLS validation, certificate
+warnings and browser security settings were not bypassed or disabled.
+
+Current evidence
+----------------
+Instruction 130 prepared protected storage but did not issue production CA/server
+certificates because instruction 129 address exclusivity remains unresolved.
+The protected C:\RowadData\config\pki-public\rowad-local-ca.crt and issuance.json
+are absent. The existing Export-OperatingPcCertificate.ps1 was invoked with an
+isolated public-only output destination; its missing-CA guard rejected before
+copying or creating output. That rejection is a preflight result, not completed
+trust distribution. No HTTPS listener is currently present on TCP 443.
+
+The bundled operating-pc-certificate/rowad-local-ca.crt is a public-only historical
+CA (CN=Rowad Local Root CA), valid 2026-09-24 through 2036-09-24. Its DER SHA-256:
+  E849AEC782E01AE0B6B429C5D2FAC272D41AD00A8CEDFD5F96AE1657B74E701B
+HasPrivateKey=false and CA basic constraints are present. Those properties do
+not prove that it matches the selected current host's production server chain.
+It was neither replaced nor installed. CurrentUser\Root and LocalMachine\Root
+on DESKTOP-SLO5H96 contain no certificate with that Rowad CA subject. Read-only
+inspection is not authorization to import any legacy or generated test CA.
+
+The original preflight was taken before the owner's LAN-wide scope clarification.
+That historical JSON's inventory-pending state is superseded by the scope above.
+Selection of this PC as production HOST remains separate from client enrollment.
+No remote client access or trust test is claimed.
+
+Completion procedure after actual production issuance
+-----------------------------------------------------
+1. Identify each LAN client/device at enrollment and the administrator executing its
+   trust installation. Use only the actual protected host's public CA export.
+2. Export through Export-OperatingPcCertificate.ps1 after it verifies the actual
+   CA fingerprint against protected issuance.json and the production endpoint.
+3. Independently compare the CA DER SHA-256 through a trusted channel on each
+   client. Confirm one public CA certificate, CA=true, valid dates and no key.
+   Do not transfer pki-ca, tls-server, rowad-local-ca.pfx, privkey.pem or secrets.
+4. An authorized client administrator installs only the verified public .crt
+   into the intended Windows/Android trust store using client-ca-windows-android.txt. Any
+   browser with a separate trust store requires its own supported verification.
+5. From that real client, open https://192.168.1.3/ with normal TLS validation.
+   Verify IP SAN, expected server/CA chain, validity and the served leaf against
+   the actual issuance record; verify browser login without any warning.
+6. Record device/browser/version/date, verified fingerprints, trust-store
+   installation and browser outcome per client. Stop and investigate on any
+   warning; do not continue through an interstitial or use insecure test flags.
+
+Public CA installation alone cannot prove production browser trust while the
+server certificate/listener is absent. No ignoreHTTPSErrors, insecure browser
+flag, SkipCertificateCheck or equivalent workaround was used by this item.
+Existing generic/public trust instructions remain conditional on real issuance.
+
+Evidence: production-records/PRODUCTION_CLIENT_TRUST_PREFLIGHT.json contains
+the public-only fingerprint/metadata, read-only local store observations,
+protected-file checks, export rejection and no-listener result. No secrets are
+included. Instruction 131 remains incomplete; installed client acceptance
+NOT RUN and earlier launch blockers remain OPEN; launch NOT APPROVED.

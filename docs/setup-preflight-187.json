@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "instruction": 187,
+  "state": "PREFLIGHT_FAILED_APPROVED_INPUTS_UNAVAILABLE",
+  "recordedAtUtc": "2026-10-08T20:04:37.2054033+00:00",
+  "windowsIdentity": "DESKTOP-SLO5H96\\Neo",
+  "elevated": false,
+  "evidenceRoot": "C:\\RowadData\\config\\setup-preflight-187\\9030490b515145dbb3562c38379665a9",
+  "command": [
+    "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+    "-NoProfile",
+    "-File",
+    "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\setup.ps1",
+    "-ConfigPath",
+    "C:\\RowadData\\config\\setup-preflight-187\\setup.pending.json",
+    "-PreflightOnly"
+  ],
+  "configPath": "C:\\RowadData\\config\\setup-preflight-187\\setup.pending.json",
+  "configApproved": false,
+  "executionFromApprovedBundle": false,
+  "nativeExitCode": 1,
+  "nativeFailure": "Missing setup config field: bundlePath",
+  "nativeFirstFailureOnly": true,
+  "nativeRunDirectory": "C:\\RowadData\\runs\\setup-a5a1868c98874645850d7a5ea1cf57c8",
+  "nativeStatus": {
+    "schemaVersion": 1,
+    "operation": "setup",
+    "runId": "a5a1868c98874645850d7a5ea1cf57c8",
+    "state": "FAILED",
+    "step": "setup-exception",
+    "exitCode": 1,
+    "startedAtUtc": "2026-10-08T20:04:35.4763004+00:00",
+    "updatedAtUtc": "2026-10-08T20:04:35.6293769+00:00"
+  },
+  "missingConfigurationFields": [
+    "bundlePath",
+    "approvedManifestSha256"
+  ],
+  "requestedUsername": "systemadmin@rowad.com",
+  "installedSetupAcceptsRequestedUsername": false,
+  "separatelyObserved": {
+    "tlsFilesState": "OK",
+    "composeVersion": "5.5.1",
+    "prefixLength": 24,
+    "composeExitCode": 0,
+    "minimumFreeGiB": 245,
+    "lanAddress": "192.168.1.3",
+    "installationMarkerPresent": false,
+    "freeBytes": 880768180224,
+    "interfaceIndex": 18,
+    "diskGuardPass": true,
+    "classificationState": "PENDING_OWNER_AND_PROVENANCE_REVIEW",
+    "profile": "Public",
+    "approvedBundlePresent": false,
+    "docker": {
+      "networks": [
+        "0060c02505884c6e21bb90b280adee7b7d747dc67333c3b03e997188cc17dc3e|host",
+        "04d7943bc2548634f338733ce16e111c1826b51649a29e6ea1716269212e1b99|none",
+        "40842b06f2ffac712c0101315320d49d5cee8225d476e174016660d38301af08|bridge"
+      ],
+      "engine": "32073a37-2cd5-4c65-b904-4cf6002e4d01|linux|x86_64",
+      "containers": [],
+      "context": "desktop-linux",
+      "volumes": [
+        "015e294a991995633968bfb508aa111b9dc2d0a08e77ee848120d54836887267",
+        "1787bb338e18cdb561934d15334bf8e9e9784cfa3a159f80ce522a7fa76e8ff3",
+        "1cc995e0ce88f17e49da5f6ac691411d850c9374ea198464ff3d2a88eb2da82c",
+        "30a825f0580ca80aaa040ac2d9bac66a86adff2fcf7d87b3e598cae95633a124",
+        "3d40741396ecb61f9d6dfbfa6342a47fe1f2d2bc862a34a9f0be3475bb53eeb7",
+        "41ecf627974e38b3bc6dd0b7f0f2ff745292e0f255336738a25060f2bc61c5d0",
+        "4c2587b6387c7114a974f433df2f47e56436f054eebbdf31b3b4f5ffd00c9d31",
+        "52dee47fc192b28782d61dc7b65e7e61e9c64db3fe85bc6c9f9bd4817211cd47",
+        "5ad3ea0d1a144f86409352c385a925d856e75ae7108c3c49baa71e3be7cb338a",
+        "601b38b5cf0635833b45ce7fc503b83278ed4ba1fcd94710176cad495f52f07d",
+        "6403f257c7d5e8a2015776f592f56d04b29c63855e2cf4256d51a2d43671b355",
+        "6e846ac2edd0eb991b079079bc2cd2a4a43082dd465a4644d926811115ef243e",
+        "77403e8bc02dbeff1c1df9da4cefe5959fd7dcfc87f9056f5fdf675883cffdb7",
+        "7d44b5dab63e8f9b73018ec51f9a6c482eff683169b87ceb99ec698f7c2c5670",
+        "89c879141cfefb05c14f4b957d658e5e6e3e24afbaa6cc922fb9fae29b4974c0",
+        "95c51bfc7af746d7932513a69942b0033748efd0ce109fa3bfa12bbf922f87bf",
+        "968bff03e139bc0691ebca26e77c7276d409e38366de7d231ee8fa6736eec486",
+        "97b1a1e475b895661113d55d1bb212658fe8212f22a28b573b54640ee69e5e8e",
+        "9a692a53cc383fc31f7ab202ca0930be5a98baad252cf77634edf2487ad79788",
+        "9ca5effeb508aa9416bddfa31438a2dc254773081326f5c58a4033054928035a",
+        "a0c9f1dda12898634d267e09ebf9a04de41ccc0938a97916d49b263ae5d7d9a9",
+        "a0f4169f8bc3da76cf45fedebfa34a683ee123c243dd06afef05cd1020fa0cf5",
+        "a76ffdec7f7c8788b41a70aea8bac14adb04a9f741dfe8db2e869ac73dc745bc",
+        "a7db959b923b70a93451e5fe8b5e96c43d1871636f90d72f3cce1c0f5adbfe7f",
+        "af577575fac014fb09cf609cbf6f4278ebfcb68ec79e2a5a016a308e31162f44",
+        "b1f3144a12261d5d3ac4be52abf45c6dd5952ee2e5069363fb33de9441757286",
+        "c1896b0fd1991c80b86417994fa8851acf184840a9aff6b78f40a9b4b3e7e13d",
+        "c1c65ad71eb3c433f74a1ee1fc3edd4c57d02307269063dc45f809a5ff4e8771",
+        "c323e021dbd7d5103faeec414b13f8ed1c04b4020f9802295eaff049f1d622e8",
+        "c352df73762086bb3b4c3e1a8c4e0485658e14b3ad857aa36eed6bda61803c83",
+        "ca70266151f7a060144b5d3bedb74e1938b63ef82017a2cab7080cf6b0abc9c2",
+        "cba2278d6bd0208e82d5e650a24a5fa2836fb4136b601762afdfdb0e6432d621",
+        "cde60099d267d766cca6a84d531d02b20a4d099b98a2445bc023d25840ef65b3",
+        "d093fba14b47f3a1c058f3bc24bbf305d89146efc85229e2c33583e2caa53b4d",
+        "d5a7622790321b3e410be824d47e034daf23dd27c9491a1d726e602a8c6417a1",
+        "e5502961e7006ec051475e7c878a41eb68c830c08bf4625b589514ea305c8311",
+        "e8d37e2452b5ed84e9aedebb42be444ed068bbf271c2c43bbde30cfed63ec2aa",
+        "f0c8ec5492b8aafcc64c820b256676e43b2017c71ff6a19d2880df13495d7271",
+        "fa80044ce4f779f018799130f423fc30a23a578768b13abdbfb43ebc866e88d8",
+        "ffddfe311c0645f0e898773db7bea8115cb438c4f5a5a2d572c169aeb92b64d0",
+        "fff4b3e20e056a963fd665de36d64adab112be8fb645ed7accd3296c090d35a0",
+        "rowad-rehearsal180-6c87ae972134-pgdata"
+      ],
+      "endpoint": "npipe:////./pipe/dockerDesktopLinuxEngine"
+    }
+  },
+  "unreachedNativeChecks": [
+    "Bundle inventory, archive identities and approved manifest match",
+    "Execution from exact bundle setup copy",
+    "Protected credential format and private-key/certificate pairing",
+    "Native reserved Private LAN validation",
+    "Native drive reserve / Docker / Compose / production volume-network checks",
+    "First-install data-classification and storage assertions"
+  ],
+  "additionalBlockers": [
+    {
+      "finding": "No approved setup config, selected final bundle or independent approved manifest hash. Owner previously confirmed no approved candidate. Release directory remains empty.",
+      "resolution": "Complete and qualify a final offline release, obtain exact candidate approval/hash, and copy verified bytes to a fresh protected release-ID directory. Do not treat a source ZIP or developer workspace as that bundle.",
+      "id": "187-01",
+      "state": "BLOCKED_OWNER_APPROVAL_AND_RELEASE"
+    },
+    {
+      "finding": "Requested systemadmin@rowad.com fails the installed setup username regex. Backend UsernameNormalizer supports validated email usernames.",
+      "resolution": "Reconcile this implementation mismatch in a reviewed, tested candidate. Keep the requested identity and do not locally relax the production setup guard to obtain a pass.",
+      "id": "187-03",
+      "state": "BLOCKED_VALIDATION_MISMATCH"
+    },
+    {
+      "finding": "Current production LAN profile is Public.",
+      "resolution": "Complete the prepared elevated item 186 host network/trust procedure, inspect its result, then perform required separate LAN checks.",
+      "id": "187-04",
+      "state": "BLOCKED_HOST_NETWORK"
+    },
+    {
+      "finding": "Actual classification status: PENDING_OWNER_AND_PROVENANCE_REVIEW",
+      "resolution": "Complete explicit provenance/owner review and preserve existing data; do not approve a fresh install, wipe or disposable storage path by inference.",
+      "id": "187-05",
+      "state": "BLOCKED_DATA_CLASSIFICATION"
+    },
+    {
+      "finding": "No bundle copy of setup.ps1 exists to run. This native refusal used the current workspace script against the pending draft.",
+      "resolution": "Run the qualifying preflight from the exact approved bundle inventory/deployment/scripts/setup.ps1, using the approved protected configuration.",
+      "id": "187-06",
+      "state": "BLOCKED_EXECUTION_PROVENANCE"
+    }
+  ],
+  "preservation": {
+    "restoreSelectionUnchanged": true,
+    "installationMarkerStillAbsent": true,
+    "statusMutation": "Approved native preflight writes protected setup run and last-run status; prior last-run status captured before execution. Native diagnostic retention is not disabled.",
+    "releaseRootEmpty": true,
+    "setupAndCommonUnchanged": true,
+    "removedOldDiagnosticRunNames": [],
+    "dockerInventoriesUnchanged": true,
+    "classificationUnchanged": true,
+    "configUnchanged": true
+  },
+  "approvedConfigurationCreated": false,
+  "guardrailsChanged": false,
+  "disposableOrBypassSwitchesUsed": false,
+  "credentialsChanged": false,
+  "installationPerformed": false,
+  "businessDataChanged": false,
+  "launchAllowed": false,
+  "resolvedConfigurationItems": [
+    {
+      "finding": "Owner-selected display name is present: System Administrator",
+      "resolution": "Record the approved bootstrap display name in the protected candidate-bound configuration; this does not approve the candidate or create a user.",
+      "id": "187-02",
+      "state": "RESOLVED_PENDING_CONFIG_ONLY"
+    }
+  ]
+}

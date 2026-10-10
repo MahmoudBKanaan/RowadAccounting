@@ -1,0 +1,142 @@
+INSTRUCTION 66 - COMPANY AND DOCUMENT CONFIGURATION
+==================================================
+2026-10-06, Asia/Riyadh
+State: PENDING PRODUCTION CONFIGURATION / BUSINESS INPUTS.
+Document contract recheck: PASS. This does not approve company identity,
+artwork rights, production settings, fiscal status or launch.
+
+Approval input register
+-----------------------
+production-records/COMPANY_DOCUMENT_APPROVAL_INPUTS.json records supplied seed
+values separately from approved values. The business approver, approval evidence,
+approved company values and approved document logo inputs remain unset.
+
+Exact proposed seed values, preserved without spelling corrections:
+  legalName: شركة رواد التقدم للدعاية و الإعلان
+  commercialRegistration: 1009047542
+  vatRegistration: 312329387200003
+  address: الرياض, صاحية اللبن, شارع حائل, ١٣٧٦٢
+  phone/email/website: unset in V2; no approved additional contacts supplied.
+  currency/timeZone: SAR / Asia/Riyadh (current implementation constants).
+
+V2's source-approved seed comment describes supplied source data. It is not a
+named business approver's production sign-off or independent registry validation.
+No actual production company-settings readback was performed. Later authorized
+database settings must be compared with approved inputs rather than overwritten
+from the seed. Do not edit an applied migration to change company configuration.
+
+Artwork finding C66-I01: incompatible supplied document-logo input
+----------------------------------------------------------------
+frontend/public/assets/logos/rowad-mark.png is the supplied colored monogram,
+1254 x 1254, 8-bit RGBA, 565247 bytes.
+SHA-256: a33df59ace8cb9d9ef2f96b4c2bf01f6f0165aa7378ea933a161f39523bbbf30
+The PNG has valid CRCs and decodes, but contains a 23654-byte caBX chunk.
+The exact current built SafeLogoPng validator rejects it with
+LOGO_PNG_INVALID / HTTP 422 because this chunk is outside its allowed set.
+This is a missing compatible input, not a reason to weaken the intake guard.
+
+The probe used the existing candidate backend JAR, unchanged:
+35969f134df827d5b5a11bcebaaeb73dc1df35075327d8209be35db2ccd804b4
+Only its original validator classes and Spring HTTP library were extracted to
+the owned evidence directory. Native probe exit 0 means the rejection was
+confirmed; it does not mean the artwork was accepted for upload.
+
+The frontend monogram remains byte-for-byte unchanged. It is not automatically
+the company's selected document logo. V2 leaves active_logo_asset_id/version
+unset, and DocumentTemplateV1 renders no image when its logo input is null.
+No test logo was added to application resources or production configuration.
+The isolated instruction-65 artwork remains explicitly synthetic test input.
+No full-color full wordmark or monochrome file is currently supplied. The live
+implementation accepts FULL_COLOR, MONOCHROME or MONOGRAM; this instruction does
+not add a new mandatory logo variant. A compatible export must preserve the
+approved artwork and have its own exact-byte approval and reproduction rights.
+No conversion, metadata stripping or new approval manifest was performed here.
+
+Executed read-only verification
+------------------------------
+The verifier rehashed all 1354 instruction-65 sealed inputs/evidence files and
+all 567 recorded source/guard entries, including the unchanged executable and
+KB baseline. Seven stored documents (six receipts, one legacy invoice) were
+checked against their actual disposable PostgreSQL order/payment records:
+  - copied company identity, buyer name/mobile/type/identifier/address;
+  - Decimal order net/VAT/gross, discount and before-discount totals;
+  - receipt payment net/VAT/gross and collected-plus-remaining reconciliation;
+  - stored logo ID/version and exact embedded PNG checksum;
+  - original UTC issue timestamp rendered as UTC+03:00 Riyadh minute in both
+    stored HTML and the authorized downloaded historical PDF;
+  - R-/I- identifiers and full-payment TI-{orderNumber} presentation.
+All twenty downloaded PDF identifiers were independently rechecked.
+Additional checks verify all seven company headers and customer name/mobile
+in stored HTML, company identifiers in their downloaded PDFs, partial receipt
+balance fields, and both quotation PDFs' created-time Riyadh dates/totals/mobile.
+The first closure probe mistakenly expected three quotation PDFs; the actual
+sealed fixture has two because the company order was paid before its first
+print. The count expectation was corrected; original helper/log/exit-1 command
+are retained. No executable behavior was changed.
+Earlier instruction-65 evidence includes all twenty rendered pages visually inspected
+for Arabic readability and layout. Those company values, buyers and logo are
+synthetic evidence only; they do not verify approved production branding.
+
+Document behavior retained
+-------------------------
+Pending quotation: Q-{orderNumber}, current saved order/company configuration,
+order-created time; no payment or legacy invoice issuance event is created.
+Partial payment: R- receipt, this installment and cumulative/remaining balances.
+Final payment: TI-{orderNumber} tax-style preview of the whole order, issued at
+the final payment time, retaining the distinct underlying R- receipt identity.
+Explicit legacy invoice: independently allocated I- identifier and issue time.
+Task/order/I-/R- uniqueness, concurrency, recovery and allowed sequence gaps
+were qualified in instruction 39; numbers must not be reset to match a sample.
+The stored commercial/company/logo snapshots remain historical after changes.
+Optional phone/email/website are copied into snapshots; current templates do
+not print these optional company contact fields. Partial receipts show customer
+name/mobile and payment summary rather than full company-buyer line details.
+
+Customer/buyer qualification remains scoped by instruction 52: Saudi mobile
+normalization and COMPANY identifiers/structured address cases passed, while
+C52-R01 numeric/boolean customer-name coercion remains OPEN (13 PASS / 1 FAIL).
+This record does not promote that failed qualification to PASS. Buyer data is
+collected for separate official invoicing. A local tax-style preview or QR does
+not establish fiscal clearance/reporting; external official accounting remains.
+
+Prepared current configuration flow - NOT EXECUTED ON PRODUCTION
+--------------------------------------------------------------
+1. Record the named approver, exact company values, evidence of approval and
+   the chosen Arabic logo variant/file/checksum with reproduction authorization.
+   Confirm optional contact blanks deliberately; do not invent replacements.
+2. Validate the approved file against the unchanged SafeLogoPng intake. If a
+   compatible export is needed, approve that export's exact bytes separately.
+3. The Windows host operator stores the approved checksum/variant manifest
+   outside source control in the protected ROWAD_CONFIG_ROOT/approved-logos.txt.
+   Existing Compose mounts it read-only at /etc/rowad/approved-logos.txt.
+   The executable environment variable is ROWAD_LOGO_APPROVAL_MANIFEST.
+   Format is lowercase SHA-256, one space, FULL_COLOR|MONOCHROME|MONOGRAM.
+4. Use the existing authenticated settings.manage administration flow, with
+   current session/CSRF and quoted numeric If-Match version. GET/PUT
+   /api/v1/admin/company uses legalName, commercialRegistration,
+   vatRegistration, address, phone, email and website. GET fresh version after
+   an update; never reuse a stale expected version for the next operation.
+5. Existing POST /api/v1/admin/brand-assets?variant=...&filename=... receives
+   raw image/png with current If-Match. Upload activates the approved asset;
+   no new role or direct database write is required. Read back current settings
+   and GET /api/v1/admin/brand-assets/{activeId}; compare exact bytes/checksum.
+6. Qualify the approved template in an isolated destination using synthetic
+   customer/transaction data, verifying Arabic layout, identifiers, totals,
+   Riyadh dates and historical preservation. Do not create fake production
+   payments or invoices for template testing. Physical print acceptance and
+   actual production readback must retain their own dated evidence.
+
+Still pending / NOT RUN
+-----------------------
+Named business approval, approved company values, approved compatible Arabic
+document artwork and rights, identified production destination, production
+configuration/readback and approved-logo visual/physical print acceptance.
+No business approval or production write is inferred from elapsed waiting time.
+Application, KB, migrations, supplied logo and existing containers are unchanged.
+Complete release-bound gate, installed acceptance and launch remain NOT RUN /
+NOT APPROVED. Earlier release blockers remain open.
+
+Reproducible verifier: provenance/instruction-66-verify.py (native exit 0).
+Command/log: production-records/COMPANY_DOCUMENT_CONFIG_COMMAND.json and
+COMPANY_DOCUMENT_CONFIG_CHECK.log. Detailed checks and input inventory are
+retained under the fixtureRoot in COMPANY_DOCUMENT_CONFIG_VERIFICATION.json.

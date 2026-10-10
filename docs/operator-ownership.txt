@@ -2,14 +2,22 @@ ROWAD OWNERSHIP AND OPERATING RESPONSIBILITIES
 ==============================================
 
 Current status:
-  BLOCKED - responsible people have not been named by the project owner.
+  Recovery accountability assigned by owner on 2026-10-08 to systemadmin@rowad.com.
+  Account provisioning, installed acceptance and broader appointments remain open.
+  Canonical recovery procedure: docs/operator-recovery-runbook-160.txt.
 
 Live-event and browser-sound operating instructions:
   docs/operator-live-notifications.md
 
-The same person may hold multiple roles, but every role below requires an explicit
-name and acknowledgement. Codex/automation is not recorded as the accountable
-human developer, operator or approver.
+For backup/recovery there is one responsible application account: systemadmin@rowad.com.
+Its existing protected role is SYSTEM_MANAGER with operations.read. The same
+administrator operates and separately records cutoff/data-loss, identifier,
+cutover, rollback and reopen approvals. No second recovery account or mandatory
+independent witness is imposed. This is assigned responsibility, not a username
+allowlist; current authorization also permits other protected managers with the grant.
+The account is not provisioned; setup's email-name guard mismatch C160-R01 is open.
+No password belongs in this document. Codex is not an accountable human approver.
+Broader roles below still need names/acknowledgement where marked missing.
 
 NAMED OWNERS
 ------------
@@ -19,25 +27,30 @@ Developer / technical maintainer
   Acceptance: [MISSING]
 
 Windows host operator
-  Name: [MISSING]
+  Recovery responsibility: systemadmin@rowad.com (application identity).
+  Windows hosting sign-in: Neo, explicitly chosen by owner; no new Windows account.
+  Person/display name: [MISSING]
   Contact/escalation route: [MISSING]
   Acceptance: [MISSING]
 
 Production configuration approver
   Name: [MISSING]
+  Recovery snapshot/destination/live-switch approvals: systemadmin@rowad.com.
+  Assignment is not approval of any particular snapshot, destination or outage.
   Authority: approves host/LAN/TLS paths, company/logo settings, staff assignments,
              catalog prices/units, backup destination and production activation.
   Acceptance: [MISSING]
 
 Business-rule decision approver / project owner
   Name: [MISSING]
+  Recovery cutoff/data-loss and identifier decisions: systemadmin@rowad.com.
   Authority: resolves KB conflicts and approves changes to confirmed requirements
              or documented defaults, including report/delegation authorization.
   Acceptance: [MISSING]
 
 Backup/restore drill witness
-  Name: [MISSING]
-  Acceptance: [MISSING]
+  Optional observer: [UNASSIGNED]; no second responsible account required.
+  Administrator records observations and evidence even when working alone.
 
 RESPONSIBILITY BOUNDARIES
 -------------------------
@@ -49,7 +62,7 @@ Developer / technical maintainer
   - Escalates ambiguous business/security rules instead of silently choosing them.
 
 Windows host operator
-  - Protects the dedicated Windows account, local CA material and secret files.
+  - Protects the selected Neo Windows account, local CA material and secret files.
   - Maintains reserved LAN address, private firewall scope and client TLS trust.
   - Starts/verifies Docker after reboot using the tested runbook; does not assume a
     Compose restart policy starts Docker before Windows login.
@@ -83,7 +96,8 @@ Production identifiers must be recorded before implementation testing begins:
   Production database volume:       rowad_pgdata (reserved; never a test target)
   Production upload root:           C:\RowadData\uploads (reserved)
   Production config/secrets roots:  C:\RowadData\config / secrets (reserved)
-  Production backup repository:     [MISSING - resolve real local Desktop path]
+  Production backup repository:     C:\Users\Neo\Desktop\نسخ_رواد_الاحتياطية
+                                   Selected path; absent, not initialized/verified.
 
 Disposable test identifiers:
   Must have an obvious rowad-test/disposable name, separate database volume,
@@ -131,7 +145,8 @@ checked. Preserve logs and surviving data; never destroy the only evidence/copy.
 OWNERSHIP APPROVAL
 ------------------
 Developer:                         [MISSING]  Date: [MISSING]
-Windows host operator:             [MISSING]  Date: [MISSING]
+Recovery responsible account:      systemadmin@rowad.com; assigned 2026-10-08
+Windows hosting identity:          Neo; particular recovery approval not yet given
 Production configuration approver: [MISSING]  Date: [MISSING]
 Business-rule approver:            [MISSING]  Date: [MISSING]
-Backup/restore witness:            [MISSING]  Date: [MISSING]
+Backup/restore observer:           OPTIONAL / UNASSIGNED

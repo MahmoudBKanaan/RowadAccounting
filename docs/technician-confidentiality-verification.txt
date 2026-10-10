@@ -1,0 +1,118 @@
+Instruction 45 — technician financial-data boundaries
+Status: latest 26-case regression execution PASS; the unqualified requirement
+that a technician can never obtain any commercial amount is NOT MET for
+uploader-controlled task text/files. C45-R01 remains OPEN/BLOCKING.
+Production launch NOT APPROVED; production touched: false.
+
+Executed on Windows x64 / PowerShell 7.6.5, Java 21.0.12.1, native PostgreSQL
+17.11 and the uploaded Maven wrapper / offline 3.9.16 dependency closure.
+The complete current backend working tree is copied into a new marked fixture,
+compiled cleanly (310 main / 123 test Java files), and started with V1–V46.
+Real HTTPS requests, session cookies/CSRF, controllers/services and native
+database-backed authorization are used; there is no H2 substitution.
+Run:
+  pwsh -NoProfile -File tests/release/technician-confidentiality.Tests.ps1 -ResultPath <new-result.json>
+This host used the additional -ReuseVerifiedHostTools switch. Every one of
+20,873 extracted Java/PostgreSQL vendor files was byte/SHA-256 compared against
+its pinned, catalog-verified archive; exact inventories were required. Tools
+were rehashed independently after the run. No storage reserve was lowered;
+existing tool trees were read, while Maven/source/database destinations were
+fresh. Default qualification continues to extract private tool trees. This
+verification does not constitute a new vendor, license or vulnerability review.
+
+Latest fixture: C:\RowadBuildCache\disposable\technician-confidentiality\e1a66502d929482f9abbeee5c6f8de9f
+Latest native exit: 0; JUnit: 26 PASS, zero failures/errors/skips.
+Recorded asserted HTTP cells: 412; status counts: {"200": 160, "403": 167, "422": 22, "400": 42, "404": 19, "202": 2}.
+These are recorded assertions, not a claim to capture every API request.
+
+Six technician combinations: plain TECHNICIAN; TECHNICIAN + reports.read;
+TECHNICIAN + reports.export; TECHNICIAN + orders.read.own; TECHNICIAN +
+orders.read.own + reports.read/export; TECHNICIAN + orders.read.all.
+All have actual TECHNICIAN production-task grants. None has orders.create,
+catalog.manage or document grants. Explicit catalog.manage, orders.create
+and protected-manager catalog access have their own deliberate catalog-price
+boundary; ordinary technician membership does not supply those grants.
+
+Task projections: all nine linked task details, list and attachment metadata
+were checked. Structured grossAmount is null without order grants; OWN reveals
+only the saved order creator's amounts, ALL reveals permitted foreign amounts.
+Report grants alone do not unlock task amounts. Positive controls assert the
+saved 8123.47 line amount. File metadata and download filenames expose neither
+storage keys nor backend financial values for clean design inputs. Authorized
+PDF and PNG downloads match original SHA-256; a real PNG thumbnail has the
+expected 64x64 pixels. PDF thumbnails correctly fail with 422 rather than
+pretending to implement PDF previews. Missing files/thumbnails fail with 404.
+
+Dashboards: plain and report-only technicians receive task counts and no SAR,
+ORDERS_* or SALES_* metrics. Selecting a forbidden financial metric returns
+422. Explicit OWN and ALL order grants produce the correct 32493.88 and
+97481.64 sales totals and scope labels. Report grants do not widen dashboard
+scope. Task search matches display number, but cannot search saved commercial
+amounts, customer phone, wildcard escapes or injected SQL. Direct order,
+catalog and task order-picker searches obey their current explicit guards.
+
+Financial documents/errors: every technician combination is denied all fifteen
+existing invoice/receipt PDF/render and quotation requests in the fixture.
+Document grants remain independent from order/report grants. Malformed UUID,
+cursor, duplicate filter, unsupported sort, financial filter and page-size
+errors, missing tasks, unassigned completion/failure and commercial-preview
+denials were checked for financial canaries, storage paths and SQL/stack detail.
+Malformed syntax returns 400; an out-of-range page size returns 422.
+
+SSE: four real authenticated streams consumed replay and live actual business
+events through /api/v1/events?after=0. Live invoice issue/payment and HTTPS task
+start/completion supplied positive controls and a bounded completion sentinel.
+Every serialized change has exactly eventId, type, entityId, entityVersion;
+there are no amounts. Plain/report-read technicians receive task hints only;
+OWN order hints remain creator-scoped; ALL legitimately receives foreign
+invoice/payment hints. Delivered notices: {"plain": 21, "read": 21, "own": 26, "all": 39}.
+
+Delegated reports: all eight read families were exercised. reports.read
+deliberately grants ALL report data, including independently tracked foreign
+orders and amounts, even when ordinary orders.read.own still returns 404 for
+that order. reports.export separately materializes the actual complete report
+dataset, including foreign financial values; export-only does not require or
+imply reports.read. Ready-artifact bytes are synthetic fixtures used only to
+prove authorized download and ordinary-technician 403. They do not prove the
+production report renderer or fiscal issuance. Report grants do not unlock
+ordinary task amount projections, financial documents or dashboard money.
+
+C45-R01 — content boundary counterexample (OPEN/BLOCKING): an ordinary technician
+without order/report/catalog grants can read an uploader-provided 8123.47 SAR
+in task description and an authorized attached PDF. Download SHA-256 equals
+the uploaded PDF and extracted text contains the price, while system-derived
+task grossAmount remains null. The implementation does not redact arbitrary
+business text or uploaded files. Consequently, this verification supports
+restricted system-financial projections and explicit report delegation; it
+cannot support an unconditional promise that task/files contain no prices.
+Required disposition: accept the accurately described content boundary and
+operating controls through the business approver, or authorize separately
+scoped changes and retest. No new feature or role was added by this instruction.
+
+The first attempt is preserved: 26 cases, 13 PASS / 13 assertion failures,
+native exit 1, fresh database stopped. Test expectations incorrectly required
+200 PDF thumbnails (seven cases) and 400 out-of-range pagination (six cases).
+The second attempt is also preserved: 26 cases, 20 PASS / six preview request-
+shape assertion failures, native exit 1, fresh database stopped. The order
+creation body had unknown customer fields for the preview endpoint; its 400
+was correct and preceded the expected authorization check. The final regression
+uses the current preview request contract for the 403 check, separately checks
+the malformed 400, and fixes the exact expected grants for all six principals.
+Only regression fixture/assertions were corrected and a real PNG preview
+control added; the application, adopted KB, build hash guard, all main sources
+and the 46 applied migrations remain unchanged. The current native exit 0
+does not erase the failed attempt. Raw original source, commands and JUnit
+reports remain available. All three owned PostgreSQL destinations are stopped.
+
+Current complete gate has 49 mandatory modules, including technician-
+confidentiality. PowerShell parsing and 35 release-evidence guard cases PASS.
+The complete clean release-ref gate, installed LAN/proxy/browser qualification
+for these scenarios and production acceptance remain NOT RUN. This is a
+synthetic isolated qualification, not production user provisioning or a launch.
+C44-R01 streaming failure, F03 manager concurrency, C35-R01 readiness,
+C38-R01 same-transaction commercial locking, migration/security dispositions
+and other recorded launch blockers remain OPEN. No application fix was made.
+
+Evidence: production-records/TECHNICIAN_CONFIDENTIALITY*.json/.log,
+fresh fixture database-evidence/technician-confidentiality and JUnit XML,
+independent verification and immutable final seal with reviewed input copies.

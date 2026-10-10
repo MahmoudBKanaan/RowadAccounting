@@ -1,0 +1,831 @@
+{
+  "instruction": 40,
+  "state": "MEASURED_EXISTING_INDEXES_NO_MIGRATION_ADDED",
+  "baseline": {
+    "orders": 100000,
+    "lines": 200000,
+    "tasks": 50000,
+    "invoices": 56250,
+    "payments": 125000,
+    "receipts": 125000,
+    "refunds": 25000,
+    "reviews": 10000,
+    "complaints": 10000,
+    "claims": 50000
+  },
+  "foreignKeys": 61,
+  "validIndexes": 149,
+  "queryShapes": 27,
+  "samplesPerShape": 7,
+  "totalSamples": 189,
+  "querySummaries": [
+    {
+      "label": "orders-creator-item",
+      "rows": 0,
+      "medianExecutionMs": 0.047,
+      "minExecutionMs": 0.043,
+      "maxExecutionMs": 0.049,
+      "medianSharedHitBlocks": 3,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Index Only Scan",
+        "Index Scan",
+        "Nested Loop",
+        "Sort"
+      ],
+      "indexes": [
+        "invoice_identity_order",
+        "order_line_catalog_order_idx",
+        "sales_order_creator_created_idx"
+      ],
+      "sha256": "640181c36800837b926ed76c49f5f070ac77ce3dd976158b702f0806690e027b"
+    },
+    {
+      "label": "orders-day",
+      "rows": 3337,
+      "medianExecutionMs": 18.671,
+      "minExecutionMs": 17.624,
+      "maxExecutionMs": 24.134,
+      "medianSharedHitBlocks": 5069,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Hash",
+        "Hash Join",
+        "Seq Scan",
+        "Sort"
+      ],
+      "indexes": [
+        "sales_order_created_at_idx"
+      ],
+      "sha256": "6ab6eee504d99aae438935f39f8fb71518707d0fb8e4e2a7c32d28b230d77610"
+    },
+    {
+      "label": "orders-month",
+      "rows": 26576,
+      "medianExecutionMs": 58.454,
+      "minExecutionMs": 55.499,
+      "maxExecutionMs": 77.738,
+      "medianSharedHitBlocks": 5628,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Hash",
+        "Hash Join",
+        "Seq Scan",
+        "Sort"
+      ],
+      "indexes": [],
+      "sha256": "9b1112a5c4f572f03f61373c4194fb870cb2eaa1055a9b2ff696fa5382170bd6"
+    },
+    {
+      "label": "orders-year",
+      "rows": 98924,
+      "medianExecutionMs": 146.345,
+      "minExecutionMs": 144.539,
+      "maxExecutionMs": 162.468,
+      "medianSharedHitBlocks": 5628,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Hash",
+        "Hash Join",
+        "Seq Scan",
+        "Sort"
+      ],
+      "indexes": [],
+      "sha256": "1cbbf451a8012a5473adbde9cefdca551ed2191e8ec72992a2f74fa025084cbc"
+    },
+    {
+      "label": "products-CREATION",
+      "rows": 11,
+      "medianExecutionMs": 80.881,
+      "minExecutionMs": 77.866,
+      "maxExecutionMs": 94.892,
+      "medianSharedHitBlocks": 5301,
+      "sharedReadBlocks": [
+        4239,
+        4175,
+        4079,
+        3983,
+        3887,
+        3791,
+        3695
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Gather Merge",
+        "Hash",
+        "Hash Join",
+        "Seq Scan",
+        "Sort"
+      ],
+      "indexes": [
+        "sales_order_created_at_idx"
+      ],
+      "sha256": "42a64a74c75c3848f34899588ee823a70c3846ca00f3100db22b817e94246d52"
+    },
+    {
+      "label": "products-ISSUE",
+      "rows": 15,
+      "medianExecutionMs": 69.716,
+      "minExecutionMs": 57.925,
+      "maxExecutionMs": 157.335,
+      "medianSharedHitBlocks": 22052,
+      "sharedReadBlocks": [
+        876,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Gather Merge",
+        "Hash",
+        "Hash Join",
+        "Index Scan",
+        "Nested Loop",
+        "Seq Scan",
+        "Sort"
+      ],
+      "indexes": [
+        "invoice_issued_at_idx",
+        "order_line_position_once"
+      ],
+      "sha256": "15df577d9717297a7c83a73c646b82a3239079ad16466b240db3ed15d5ed437d"
+    },
+    {
+      "label": "screen-orders-creator-item-rows",
+      "rows": 0,
+      "medianExecutionMs": 0.112,
+      "minExecutionMs": 0.096,
+      "maxExecutionMs": 0.199,
+      "medianSharedHitBlocks": 3,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Index Only Scan",
+        "Index Scan",
+        "Limit",
+        "Nested Loop",
+        "Seq Scan",
+        "Sort"
+      ],
+      "indexes": [
+        "invoice_identity_order",
+        "order_line_catalog_order_idx",
+        "order_payment_order_paid_idx",
+        "sales_order_creator_created_idx"
+      ],
+      "sha256": "3e78bedcf1ab81126a76f3c2ebb41a2cf75eba7a9bc05653c81425c078ee04b3"
+    },
+    {
+      "label": "screen-orders-creator-item-totals",
+      "rows": 1,
+      "medianExecutionMs": 0.064,
+      "minExecutionMs": 0.056,
+      "maxExecutionMs": 0.091,
+      "medianSharedHitBlocks": 3,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Index Only Scan",
+        "Nested Loop"
+      ],
+      "indexes": [
+        "order_line_catalog_order_idx",
+        "order_payment_order_paid_idx",
+        "sales_order_creator_created_idx"
+      ],
+      "sha256": "6cdd717239595230e86c59f47f371b241fd6965986cd6fb528230e671b8a58dc"
+    },
+    {
+      "label": "screen-orders-day-rows",
+      "rows": 25,
+      "medianExecutionMs": 0.508,
+      "minExecutionMs": 0.473,
+      "maxExecutionMs": 0.576,
+      "medianSharedHitBlocks": 322,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Index Scan",
+        "Limit",
+        "Nested Loop"
+      ],
+      "indexes": [
+        "app_user_pkey",
+        "invoice_pkey",
+        "order_payment_order_paid_idx",
+        "sales_order_created_at_idx"
+      ],
+      "sha256": "24cd24da30371f5fa1a63e025470823a24a25d8ced7194b29f66f38380ea64fb"
+    },
+    {
+      "label": "screen-orders-day-totals",
+      "rows": 1,
+      "medianExecutionMs": 35.755,
+      "minExecutionMs": 34.649,
+      "maxExecutionMs": 47.106,
+      "medianSharedHitBlocks": 19991,
+      "sharedReadBlocks": [
+        906,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Nested Loop"
+      ],
+      "indexes": [
+        "order_payment_order_paid_idx",
+        "sales_order_created_at_idx"
+      ],
+      "sha256": "c4dc5457af63051e7adb58a633f2a2ab86b0a01541191eef422e4e914bef5ebe"
+    },
+    {
+      "label": "screen-orders-month-rows",
+      "rows": 25,
+      "medianExecutionMs": 0.48,
+      "minExecutionMs": 0.461,
+      "maxExecutionMs": 0.669,
+      "medianSharedHitBlocks": 294,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Index Scan",
+        "Limit",
+        "Memoize",
+        "Nested Loop"
+      ],
+      "indexes": [
+        "app_user_pkey",
+        "invoice_pkey",
+        "order_payment_order_paid_idx",
+        "sales_order_created_at_idx"
+      ],
+      "sha256": "78b755822f8a1d9cab6343b3d6460171478056aff90b0e025766c88e2288e6fb"
+    },
+    {
+      "label": "screen-orders-month-totals",
+      "rows": 1,
+      "medianExecutionMs": 266.36,
+      "minExecutionMs": 247.635,
+      "maxExecutionMs": 385.838,
+      "medianSharedHitBlocks": 116816,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Nested Loop",
+        "Seq Scan"
+      ],
+      "indexes": [
+        "order_payment_order_paid_idx"
+      ],
+      "sha256": "6342967b198d9bf88a434750534d9bea8ad22db52fc8a171cbf51f6745dbbc3b"
+    },
+    {
+      "label": "screen-orders-year-rows",
+      "rows": 25,
+      "medianExecutionMs": 1.105,
+      "minExecutionMs": 1.067,
+      "maxExecutionMs": 1.223,
+      "medianSharedHitBlocks": 294,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Index Scan",
+        "Limit",
+        "Memoize",
+        "Nested Loop"
+      ],
+      "indexes": [
+        "app_user_pkey",
+        "invoice_pkey",
+        "order_payment_order_paid_idx",
+        "sales_order_created_at_idx"
+      ],
+      "sha256": "2704a1ca04706b41c3961d609f14918514fb891240ca63b7ec2160a7bfd723d0"
+    },
+    {
+      "label": "screen-orders-year-totals",
+      "rows": 1,
+      "medianExecutionMs": 966.544,
+      "minExecutionMs": 887.674,
+      "maxExecutionMs": 1059.006,
+      "medianSharedHitBlocks": 424292,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Nested Loop",
+        "Seq Scan"
+      ],
+      "indexes": [
+        "order_payment_order_paid_idx"
+      ],
+      "sha256": "ff7779296f5b1c6cbcb7d23215b14651b5bbd0080d449188f3704c4e0476d2d8"
+    },
+    {
+      "label": "screen-tasks-creation",
+      "rows": 1559,
+      "medianExecutionMs": 19.612,
+      "minExecutionMs": 17.939,
+      "maxExecutionMs": 23.149,
+      "medianSharedHitBlocks": 1366,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Hash",
+        "Hash Join",
+        "Index Scan",
+        "Memoize",
+        "Nested Loop",
+        "Seq Scan",
+        "Sort"
+      ],
+      "indexes": [
+        "app_user_pkey"
+      ],
+      "sha256": "416dcde6a17abd5bb2f117644cce5e4635b21665404eb6ad2a8fba66381742e5"
+    },
+    {
+      "label": "screen-tasks-finish",
+      "rows": 726,
+      "medianExecutionMs": 5.895,
+      "minExecutionMs": 5.637,
+      "maxExecutionMs": 7.128,
+      "medianSharedHitBlocks": 638,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Hash",
+        "Hash Join",
+        "Index Scan",
+        "Memoize",
+        "Nested Loop",
+        "Seq Scan",
+        "Sort"
+      ],
+      "indexes": [
+        "app_user_pkey",
+        "production_task_ended_at_idx"
+      ],
+      "sha256": "35864c4df34dfd707fc519fab86a7f5e98cdc073672db4b09b83497fb0b680cd"
+    },
+    {
+      "label": "screen-tasks-start",
+      "rows": 759,
+      "medianExecutionMs": 12.813,
+      "minExecutionMs": 11.749,
+      "maxExecutionMs": 15.624,
+      "medianSharedHitBlocks": 1391,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Index Scan",
+        "Memoize",
+        "Nested Loop",
+        "Seq Scan",
+        "Sort"
+      ],
+      "indexes": [
+        "app_user_pkey"
+      ],
+      "sha256": "de4cfcb2c33ecf06352e5c3209ede98ecf6ccfd567290b7aa5da64af87af7833"
+    },
+    {
+      "label": "screen-tasks-technician",
+      "rows": 0,
+      "medianExecutionMs": 1.349,
+      "minExecutionMs": 1.295,
+      "maxExecutionMs": 1.528,
+      "medianSharedHitBlocks": 970,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Hash",
+        "Hash Join",
+        "Materialize",
+        "Nested Loop",
+        "Seq Scan",
+        "Sort"
+      ],
+      "indexes": [
+        "production_task_assignee_state_idx"
+      ],
+      "sha256": "d87bdc0bdcc5b611d5d173e81334ac19fbcc800025361601f537f2cd3e4c5362"
+    },
+    {
+      "label": "tasks-CREATION",
+      "rows": 1559,
+      "medianExecutionMs": 7.119,
+      "minExecutionMs": 7.0,
+      "maxExecutionMs": 7.799,
+      "medianSharedHitBlocks": 1353,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Seq Scan",
+        "Sort"
+      ],
+      "indexes": [],
+      "sha256": "a4eb42d0b9cf87da6a9d2c014b35c54df39ea3ae7d24248b0c9bfdd64dd6d8d9"
+    },
+    {
+      "label": "tasks-TASK_END",
+      "rows": 726,
+      "medianExecutionMs": 0.839,
+      "minExecutionMs": 0.796,
+      "maxExecutionMs": 1.217,
+      "medianSharedHitBlocks": 625,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Sort"
+      ],
+      "indexes": [
+        "production_task_ended_at_idx"
+      ],
+      "sha256": "5fbcf95c730563913daa64f41cb7c793f5570472ee40793cc1d41777bfca0443"
+    },
+    {
+      "label": "tasks-TASK_START",
+      "rows": 759,
+      "medianExecutionMs": 6.024,
+      "minExecutionMs": 5.861,
+      "maxExecutionMs": 7.403,
+      "medianSharedHitBlocks": 1353,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Seq Scan",
+        "Sort"
+      ],
+      "indexes": [],
+      "sha256": "9ef3e1f76516c318fce90fc4e32b4cf44e9e3cd28682c342fc4282178fb3a520"
+    },
+    {
+      "label": "tasks-technician",
+      "rows": 0,
+      "medianExecutionMs": 1.055,
+      "minExecutionMs": 0.997,
+      "maxExecutionMs": 1.168,
+      "medianSharedHitBlocks": 965,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Sort"
+      ],
+      "indexes": [
+        "production_task_assignee_state_idx"
+      ],
+      "sha256": "b6c3d1c240be883cdf2a4122151102312e4e1189e117ef43ec4e72b2cbd79a63"
+    },
+    {
+      "label": "positive-orders-creator-item",
+      "rows": 334,
+      "medianExecutionMs": 6.212,
+      "minExecutionMs": 5.816,
+      "maxExecutionMs": 11.874,
+      "medianSharedHitBlocks": 2880,
+      "sharedReadBlocks": [
+        562,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Index Only Scan",
+        "Index Scan",
+        "Nested Loop",
+        "Sort"
+      ],
+      "indexes": [
+        "invoice_identity_order",
+        "order_line_catalog_order_idx",
+        "sales_order_creator_created_idx"
+      ],
+      "sha256": "7a83258443001b053530fd0f5fa72125331a1a03b0e874a70133cfdb387f175c"
+    },
+    {
+      "label": "positive-screen-orders-creator-item-rows",
+      "rows": 25,
+      "medianExecutionMs": 19.068,
+      "minExecutionMs": 17.475,
+      "maxExecutionMs": 28.224,
+      "medianSharedHitBlocks": 6220,
+      "sharedReadBlocks": [
+        962,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Index Only Scan",
+        "Index Scan",
+        "Limit",
+        "Nested Loop",
+        "Seq Scan",
+        "Sort"
+      ],
+      "indexes": [
+        "invoice_identity_order",
+        "order_line_catalog_order_idx",
+        "order_payment_order_paid_idx",
+        "sales_order_creator_created_idx"
+      ],
+      "sha256": "a47d246056aa06f42000c8b23824b1a2cbdc189d120b7477a7f462207921c700"
+    },
+    {
+      "label": "positive-screen-orders-creator-item-totals",
+      "rows": 1,
+      "medianExecutionMs": 10.337,
+      "minExecutionMs": 9.888,
+      "maxExecutionMs": 11.436,
+      "medianSharedHitBlocks": 3208,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Index Only Scan",
+        "Nested Loop"
+      ],
+      "indexes": [
+        "order_line_catalog_order_idx",
+        "order_payment_order_paid_idx",
+        "sales_order_creator_created_idx"
+      ],
+      "sha256": "4cb08e1d5bf73585005becb58b3bfaa0640128e19effb9939ce0a7e121743f4b"
+    },
+    {
+      "label": "positive-tasks-technician",
+      "rows": 743,
+      "medianExecutionMs": 5.098,
+      "minExecutionMs": 4.625,
+      "maxExecutionMs": 5.545,
+      "medianSharedHitBlocks": 971,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Sort"
+      ],
+      "indexes": [
+        "production_task_assignee_state_idx"
+      ],
+      "sha256": "5797c7402024959842b90c4050f1c00fb1e237ccc9de531661e93418b6c8cccc"
+    },
+    {
+      "label": "positive-screen-tasks-technician",
+      "rows": 743,
+      "medianExecutionMs": 10.118,
+      "minExecutionMs": 9.711,
+      "maxExecutionMs": 10.586,
+      "medianSharedHitBlocks": 984,
+      "sharedReadBlocks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "nodeTypes": [
+        "Aggregate",
+        "Bitmap Heap Scan",
+        "Bitmap Index Scan",
+        "Hash",
+        "Hash Join",
+        "Materialize",
+        "Nested Loop",
+        "Seq Scan",
+        "Sort"
+      ],
+      "indexes": [
+        "production_task_assignee_state_idx"
+      ],
+      "sha256": "8f35adb3061839b883a6665dd85a1c7d5b70c858645f2660de7b0d9ee8f6e7da"
+    }
+  ],
+  "productionTouched": false,
+  "indexDdlExecuted": false,
+  "newMigrationAdded": false,
+  "appliedMigrationsEdited": false,
+  "performanceBudgetApproved": false,
+  "actualProductionHostSlo": "NOT RUN",
+  "coldCacheAndMultiuserLoad": "NOT RUN",
+  "decision": "Retain the current indexes. Archive the measured whole-year scans, selective indexed paths and task-start scan; this local warm-cache planning run has no approved latency budget and does not establish a production performance breach requiring a new index. Any later justified index must be benchmarked and introduced by a forward Flyway migration."
+}

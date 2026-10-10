@@ -28,11 +28,13 @@ export function AttachmentList({ files, disabled, onChange, onCancel, onRetry }:
       {file.state === "staged" && <small role="status">
         رُفع مؤقتاً فقط. لن يصبح مرفق مهمة حتى ينجح حفظ المهمة.
       </small>}
-      {file.state === "retained" && <small>مرفق محفوظ؛ أي تغيير ينتظر حفظ المهمة.</small>}
+      {file.state === "retained" && <small>{file.expired
+        ? "انتهت صلاحية المرفق بعد ٢٥ يوماً. أزله وأرفق نسخة جديدة."
+        : "مرفق محفوظ؛ يُحذف تلقائياً بعد ٢٥ يوماً من الرفع."}</small>}
       {file.state === "error" && <small role="alert">{file.error}</small>}
     </div>
     <div className="upload-list__actions">
-      {file.state === "retained" && file.retainedFileId &&
+      {file.state === "retained" && !file.expired && file.retainedFileId &&
         <a href={attachmentDownloadPath(file.retainedFileId)}>تنزيل النسخة المحمية</a>}
       {file.state === "error" && !disabled && <button type="button"
         onClick={() => onRetry(file)}>إعادة الرفع</button>}

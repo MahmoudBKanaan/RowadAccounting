@@ -30,7 +30,9 @@ public class LocalMaintenanceControl {
 
     private void authenticate(HttpServletRequest request) {
         String supplied = request.getHeader("X-Rowad-Maintenance-Key");
-        if (!loopback(request.getRemoteAddr()) || !loopback(request.getLocalAddr())
+        Object socket = request.getAttribute(com.rowad.identity.TrustedProxyHeadersFilter.SOCKET_ADDRESS);
+        String peer = socket instanceof String value ? value : request.getRemoteAddr();
+        if (!loopback(peer) || !loopback(request.getLocalAddr())
                 || configuredSecret.length() < 32 || supplied == null
                 || !MessageDigest.isEqual(configuredSecret.getBytes(StandardCharsets.UTF_8),
                         supplied.getBytes(StandardCharsets.UTF_8))) {

@@ -1,0 +1,54 @@
+ROWAD RELEASE BOUNDARY — explicit owner instruction, 2026-10-04
+================================================================
+
+Release scope
+-------------
+Local authenticated LAN operations for orders, payment status, production tasks
+and reporting. Preserve the implemented customer/billing inputs, configured
+pricing, installments, linked tasks, complaints, price reviews, dashboards and
+administration that support these workflows.
+
+Official accounting and invoicing
+--------------------------------
+Retain the external official accounting/invoicing system and its operating
+process. The uploaded code does not implement their full replacement. ROWAD's
+reports and internal records do not replace that system's official records.
+Payment/refund commands record declarations about money handled outside ROWAD;
+they do not process or independently verify settlement.
+
+Document wording
+----------------
+The tax-invoice-style preview is a local internal preview. Do not describe it
+as cleared, reported, authority-approved, or an official replacement invoice.
+VAT amounts, buyer fields, document numbers, PDF generation and a text QR are
+not evidence that clearance or reporting occurred. Legacy internal issuance
+and partial-payment receipts retain their implemented behavior and history.
+
+Arabic operating wording:
+  هذه معاينة داخلية بطابع فاتورة ضريبية، ولا تثبت التخليص أو التبليغ لدى
+  هيئة الزكاة والضريبة والجمارك. تستمر المحاسبة والفوترة الرسمية في النظام
+  المعتمد خارج التطبيق.
+
+Implementation boundary
+-----------------------
+OrderEditor already directs users to the approved official invoicing system.
+InvoiceTemplateV2.LEGAL_FOOTER says internal copies do not replace the approved
+system invoice; TAX_FOOTER states there is no Fatoora linkage or clearance.
+Keep these existing boundaries. No fiscal connector, full accounting module or
+document-history rewrite is added by this release-scope instruction.
+
+This scope record does not approve production launch. It applies to release
+descriptions, staff handover and acceptance wording for this preparation copy.
+
+Instruction 62 — payment processing boundary, 2026-10-06
+-------------------------------------------------------
+Payment processing stays outside ROWAD unless the project owner explicitly
+approves an expanded scope. Recording payment is a cashier declaration of an
+externally verified event. It cannot charge a card, initiate or move money,
+query a bank to confirm settlement, or automatically reconcile bank statements.
+PAID, a receipt/PDF and a successful API response prove the recorded application
+event, not independent payment-provider or bank settlement. Reconcile with the
+approved external process and retain official accounting/invoicing outside ROWAD.
+No gateway, payment-method field or bank integration is added by this instruction.
+Staff handover: docs/cashier-payment-training.md. Delivery and acknowledgement
+remain NOT RUN; the business approver/trainer names are pending, not inferred.

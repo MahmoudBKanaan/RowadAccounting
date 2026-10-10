@@ -1,0 +1,213 @@
+INSTRUCTION 122 - WINDOWS SERVICING AND DOCKER SUPPORT VERIFICATION
+=================================================================
+2026-10-08, Asia/Riyadh
+Verification performed. Remediation INCOMPLETE. Production launch BLOCKED.
+
+Scope and evidence
+------------------
+Permanent host: DESKTOP-SLO5H96, confirmed by the user in instruction 121.
+Fresh selected OS, hotfix, licensing, ESU status and signed executable evidence:
+  production-records/SERVICING_SUPPORT_122_LOCAL.json
+Vendor-policy assessment, sources, closure requirements and evidence hashes:
+  production-records/SERVICING_SUPPORT_122_VERIFICATION.json
+Earlier measured WSL/engine/hardware facts remain in HOST_INVENTORY_121.json;
+they are timestamped supporting observations, not substitutes for this check.
+User-confirmed deployment: LAN PCs only, at most 10 employees, hosted permanently
+on this PC. No cloud dependency or internet-facing publication is requested.
+The employee count fits the Desktop free-tier employee threshold; business annual
+revenue and any parent-organization applicability have not been established.
+No supplied historical host details, source version declarations or old installer
+were treated as current servicing/support evidence. No system change was made.
+
+Finding S122-W01 - Windows servicing coverage NOT ESTABLISHED
+-----------------------------------------------------------
+Fresh host registry: Windows 10 Pro 22H2 x64, 19045.6466.
+Professional RETAIL license reports LicenseStatus=1. The enumerated commercial
+Client-ESU-Year1, Year2 and Year3 MAK/KMS add-ons all report LicenseStatus=0.
+Selected ESU registry observations: commercial Azure=0, commercial key-based=0,
+consumer status=2. No official status-code interpretation for that last value
+was established. It must not be treated as proof of purchased coverage.
+No commercial entitlement, coverage dates or vendor exception has been supplied.
+Absence of a licensed add-on does not prove that no license was purchased;
+it establishes that the required local activation evidence was not found.
+
+Microsoft's current release information states that ordinary Windows 10 support
+ended October 14, 2025. Its 22H2 table lists 19045.7727 (2026-09-14 OOB,
+KB5129236) as the latest ESU build when checked. Installed 19045.6466 maps to
+KB5071959, the November 11, 2025 OOB release. Installing that old cumulative
+update on October 7, 2026 does not make the cumulative baseline current.
+Installed KB5126256 is an ESU licensing preparation package, not a license.
+
+Microsoft's commercial ESU instructions require eligible 22H2 prerequisites,
+administrative access, an acquired commercial entitlement and activation of its
+ESU key; verification must show the corresponding ESU program as Licensed.
+The published enablement article still names KB5072653 as a prerequisite.
+No supersedence/applicability conclusion for that package is inferred solely
+from the presence of the newer licensing-preparation package on this host.
+Use current official package applicability/supersedence and Windows Update when
+performing authorized activation and patching; do not install old prerequisites
+blindly. ESU supplies limited security updates, not ordinary full OS support.
+
+The current Microsoft consumer page explicitly excludes commercial scenarios.
+ROWAD's permanent business host therefore cannot use consumer enrollment as
+the commercial servicing solution, regardless of whether its UI/status appears
+enrolled. The currently advertised consumer end date is October 12, 2027;
+that date does not establish this business host's entitlement or coverage dates.
+
+Closure if Windows is retained:
+1. Establish the applicable commercial entitlement and actual coverage dates
+   for this physical PC; plan renewal/replacement before that period expires.
+2. An authorized administrator applies current prerequisites and activates the
+   applicable licensed program through the official process. Keep keys private.
+3. Capture a sanitized corresponding ESU Licensed status. Verify current
+   applicable security updates through Microsoft servicing, install them,
+   reboot in an agreed maintenance window, then collect the effective build,
+   successful update results and reboot state again. A version-number comparison
+   alone cannot prove every applicable update is installed or receipt continues.
+4. Establish eligibility under Docker's Windows servicing requirement separately;
+   ESU security coverage must not be silently equated to full vendor support.
+None of these closure conditions has been completed by this verification.
+
+Finding S122-D01 - release current; deployment support NOT SATISFIED
+------------------------------------------------------------------
+Fresh installed C:\Program Files\Docker\Docker\Docker Desktop.exe reports
+4.94.0.241994 and a Valid Authenticode signature from Docker Inc.
+Docker's official release notes list 4.94.0, released October 5, 2026, as the
+latest release at verification time; the notes list Engine 29.8.2, matching the
+responding engine in instruction 121. No obsolete-Desktop downgrade is proposed.
+The installed executable/signature identify what is present, not support rights.
+
+The current official Windows WSL2 installation requirements list Windows 10
+Pro/Enterprise/Education 22H2 build 19045, WSL >=2.1.5, >=8 GB RAM, enabled
+hardware virtualization/SLAT and enabled WSL2. LanmanServer must be Automatic.
+Measured WSL 3.0.1, 16 GiB installed RAM and Running/Automatic LanmanServer meet
+those respective checks. The active WSL2 Linux/amd64 engine shows virtualization
+functionality; masked CPU flags are not a reason to claim BIOS virtualization is
+disabled. These installation facts do not waive the servicing condition.
+Docker also limits Windows support to Microsoft's servicing timeline and does
+not support Docker Desktop on Windows Server. Moving Desktop to Windows Server
+or bypassing Windows 11 hardware eligibility is not a support resolution.
+
+Most decisively, Docker's current support policy excludes:
+  "Desktop as a production runtime"
+The user has confirmed this machine will permanently host ROWAD. Applying that
+published exclusion to this deployment means the selected Desktop runtime does
+not meet the requested vendor-support requirement even if Windows is patched.
+This is a support-scope finding, not a claim that running it is license-prohibited.
+
+Docker Pro/Team support is limited to the latest Desktop version. Business covers
+versions within six months of the latest, with fixes applied only to the latest.
+Neither standard tier removes the stated production-runtime exclusion. No paid
+subscription or separately negotiated production-coverage agreement is evidenced.
+Installing current Desktop, retaining an old working installer, passing Compose
+config validation or seeing containers run cannot close this support finding.
+An unverified paid tier must not be presented as a solution to the exclusion.
+
+Licensing cost is separate from support coverage
+------------------------------------------------
+The user asked: "I thought docker desktop is free always?"
+Docker's current licensing page allows free Desktop use by small businesses
+with fewer than 250 employees AND less than US$10 million annual revenue,
+as well as personal use, education and noncommercial open-source work.
+Larger commercial organizations and government entities require a paid tier.
+No assertion is made about this business's size/revenue; those facts were not
+supplied. A qualifying small business may owe no Desktop subscription fee.
+Paid support availability and the production-runtime exclusion are separate
+from free-use eligibility. This task does not conclude that a Docker purchase
+is necessary for ROWAD or that free-tier production use is prohibited.
+The open Windows commercial ESU requirement is independent of Docker pricing.
+
+Daily restart question
+----------------------
+The user asked whether restarting the app every 24 hours resolves these issues.
+It does not change Windows patch/entitlement state or Desktop's support scope.
+No daily restart, scheduled automation or reboot was configured. Restarts may
+be part of an actual update/maintenance procedure; they do not establish support
+coverage or replace security updates. The permanent business use remains the
+same regardless of a daily process restart.
+
+Concrete remediation choices for review
+---------------------------------------
+A. Keep this Windows + Desktop production architecture ONLY if actual vendor
+   documentation/agreement explicitly covers this permanent production use and
+   exact post-support Windows/ESU combination. The published standard policy
+   does not do so. Also complete all Windows servicing closure conditions above.
+   No such special agreement is known to exist; acquiring a standard Desktop
+   subscription alone will not qualify this path.
+
+B. Recommended architecture candidate: a maintained Ubuntu Server 24.04 LTS
+   amd64 installation with Docker Engine from Docker's official stable packages
+   and the Compose plugin, running locally on this same physical PC. Docker's
+   current Engine installation page explicitly lists Ubuntu 24.04 LTS/amd64;
+   Canonical lists its standard security-maintenance period through May 2029.
+   This establishes a maintained platform candidate, not a purchased support SLA.
+   Agree who owns OS/Engine patching; obtain contractual break/fix coverage if
+   that is required. Docker's packages and Ubuntu repository coverage are separate.
+
+   Same-PC bare-metal migration would replace the current Windows environment
+   and requires an explicit platform decision, a verified recovery image of BOTH
+   boot-dependent SSDs, backup/export and restore proof for any real business
+   stores, downtime and an agreed rollback point BEFORE touching partitions.
+   The Kingston disk contains the EFI System partition; it is not disposable.
+   A Linux VM would preserve Windows but retain Windows servicing obligations
+   and add hypervisor, automatic boot, LAN and recovery qualification. It is not
+   assumed to remove those obligations or to have been approved here.
+
+   Existing production host tooling is Windows-specific: setup/start/update,
+   ACLs, certificate/firewall operations, Task Scheduler, backup/restore command
+   dispatch, packaging and launcher. These require a reviewed Linux equivalent
+   and full qualification. Existing Windows paths/scripts cannot simply be
+   declared valid on Ubuntu. Preserve the four-service Compose topology, private
+   database/backend, sole LAN HTTPS boundary, external PostgreSQL data storage,
+   offline images and separate maintenance operations during that work.
+
+   After the platform decision: qualify hardware/network/storage and power;
+   stage the selected signed/verified OS/runtime packages; adapt host tooling;
+   prove protected paths, restore and boot/restart behavior; exercise all actual
+   release gates and installed acceptance; recheck current vendor lifecycle and
+   package security state at cutover. This plan is not a migration execution.
+
+Approval and task status
+-----------------------
+The unverified commercial Windows coverage/outdated patch baseline blocks launch.
+Instruction 122 remains INCOMPLETE until the servicing gap is actually resolved.
+Standard Desktop production-support coverage is excluded by the policy; LAN-only
+use by 10 employees does not establish an exception. No paid support SLA was
+specified by the user. A decision to operate with community/internal support is
+distinct from claiming vendor-covered production; it must be stated explicitly
+if the vendor-coverage criterion is changed. Neither free-tier eligibility nor
+a standard paid subscription proves vendor-covered production hosting.
+The Linux candidate is a review option, not a mandatory OS migration or purchase.
+Launch is still not approved; an OS migration or future licensing claim does
+not become approved by this document. The release-gate record carries the open
+findings; it is a documentary gate, not a newly wired executable startup guard.
+No OS replacement, license purchase/activation, update installation, reboot,
+Docker change, data migration or contact with any vendor was performed.
+The user's pricing question and LAN/10-employee clarification supplied no
+commercial Windows entitlement or special runtime-coverage proof.
+Owner entitlement information is pending. Destructive OS replacement requires
+explicit user authorization because it changes the confirmed host installation
+and can remove its current OS/data; no local skill imposed an approval flow.
+
+Official sources checked October 8, 2026
+----------------------------------------
+Windows release information / current installed-build comparison:
+https://learn.microsoft.com/en-us/windows/release-health/release-information
+Commercial ESU scope and annual coverage:
+https://learn.microsoft.com/en-us/windows/whats-new/extended-security-updates
+Commercial activation and licensed-status verification:
+https://learn.microsoft.com/en-us/windows/whats-new/enable-extended-security-updates
+Consumer scope, prerequisites and current deadline:
+https://www.microsoft.com/en-us/windows/extended-security-updates
+Selected release 4.94.0 and date:
+https://docs.docker.com/desktop/release-notes/#4940
+Windows installation/servicing requirements:
+https://docs.docker.com/desktop/setup/install/windows-install/
+Desktop support scope and supported-version windows:
+https://docs.docker.com/support/#docker-desktop-support
+Free-use eligibility and paid-license conditions:
+https://docs.docker.com/subscription-billing/desktop-license/
+Maintained runtime candidate OS/architecture and official packages:
+https://docs.docker.com/engine/install/ubuntu/
+Candidate OS security-maintenance lifecycle:
+https://ubuntu.com/about/release-cycle

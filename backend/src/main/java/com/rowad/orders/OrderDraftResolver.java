@@ -39,6 +39,9 @@ public class OrderDraftResolver {
 
     @Transactional
     public PreviewResponse preview(OrderPreviewRequest request) {
+        if (request.items() == null || request.items().stream().anyMatch(java.util.Objects::isNull)) {
+            throw BusinessRuleException.invalidInput("ORDER_LINE_INVALID", "بند الطلب غير صالح.");
+        }
         if (request.orderId() == null && request.orderVersion() != null
                 || request.orderId() != null && request.orderVersion() == null) {
             throw BusinessRuleException.invalidInput("PREVIEW_ORDER_REFERENCE_INVALID",

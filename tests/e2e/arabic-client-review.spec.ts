@@ -42,6 +42,8 @@ test("Arabic custom pages and eight reports stay Arabic in English-locale client
               timeout: 20_000 });
           }
           await expect(page.locator("main")).toBeVisible({ timeout: 20_000 });
+          const showFilters = page.getByRole("button", { name: "عرض عوامل التصفية" });
+          if (await showFilters.isVisible()) await showFilters.click();
           expect(await page.locator("html").getAttribute("lang"), path).toBe("ar");
           expect(await page.locator("html").getAttribute("dir"), path).toBe("rtl");
           await page.evaluate(() => document.fonts.load("400 16px Almarai"));

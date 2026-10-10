@@ -1,273 +1,387 @@
-ROWAD VALIDATION AND COMMAND CONTRACT
-=====================================
+ROWAD CURRENT VALIDATION AND COMMAND CONTRACT
+=============================================
 
-Status: implementation defaults for KB-unspecified details
-Authority: docs/KNOWLEDGE_BASE.md remains authoritative
-Decision source: docs/implementation-decisions.md, I001-I007
+Reconciled 2026-10-04 against the complete frozen rowad.zip working tree.
+Authority: latest explicit user instructions, then executable source, then
+docs/KNOWLEDGE_BASE.md revision 2.1 as its description. Old proposals do not
+override implemented behavior. Source presence is not production acceptance.
 
-GENERAL TEXT RULES
-------------------
-- Count Unicode code points after the field's stated normalization and trimming.
-- Reject NUL, isolated surrogate values, disallowed control characters and bidi
-  override/isolate controls in ordinary user-entered text.
-- Preserve accepted Arabic and mixed-language display text; do not reverse text.
-- Optional text is stored as null when blank after trimming.
-- Validation messages exposed to users are Arabic.
+The DTOs, validators and services named in KB source groups are executable
+authority. This document does not add validation rules or change code.
 
-IDENTIFIERS AND USER FIELDS
----------------------------
-taskDisplayNumber
-  Format: T-[0-9]{8}
-  Range: T-00000001 through T-99999999
-  Allocation: dedicated non-cycling backend sequence; gaps allowed; never reused
+# 6. Order lifecycle, customer data and numbering
 
-username
-  Required; 3-64 code points after normalization.
-  Normalize: trim Unicode whitespace; Arabic/Persian digits to ASCII; NFKC;
-  lowercase using Locale.ROOT.
-  Allowed: Unicode letters/digits plus dot, underscore and hyphen; one @ is
-  allowed in an email-shaped username with a dotted domain.
-  First/last: letter or digit. Internal whitespace and format/control characters
-  are rejected. normalized_username is unique.
+## 6.1 Order and buyer input
 
-displayName
-  Required; 1-200 code points after trimming.
+An order stores UUID, business number, creator, timestamps, optimistic version, required current customer name/mobile, pricing mode/discount, line snapshots, totals, financial state and separate invoice/review metadata. Existing historical rows may have empty optional fields that the current create/update API no longer accepts.
 
-ORDER AND BUYER FIELDS
-----------------------
-customerName
-  Required for order creation and draft updates; 1-200 code points after trimming.
+Current `billingType` distinguishes `CUSTOMER` and `COMPANY`. Explicit CUSTOMER input discards company identifiers/address fields; omitted type follows a backward-compatible customer path. COMPANY requires the structured identity and Saudi address validated by `BuyerBilling.normalize`:
 
-customerPhone
-  Required for order creation and draft updates; normalize supported digit
-  shapes to ASCII and match ^05[0-9]{8}$ exactly. Owner amendment 00.04.
+| Field | Implemented validation |
+| --- | --- |
+| Customer/company display name | Required; current customer field limit 200 code points. |
+| Mobile | Required, normalized ten-digit `05xxxxxxxx`. |
+| VAT identity | `buyerIdType=VAT`; fifteen digits beginning and ending with 3. |
+| Alternative identity | One of `TIN, CRN, MOM, MLS, 700, SAG, NAT, GCC, IQA, PAS, OTH`; 1–30 ASCII letters/digits. |
+| Street / district / city | Required for company billing; limits 200 / 100 / 100 characters in the normalizer. |
+| Building / postal code | Four / five digits. |
+| Country | `SA`; defaults to SA if omitted in company normalization. |
+| Flattened address | Assembled from the structured fields; maximum 500 code points. |
 
-buyerVatNumber
-  Optional; if present, 1-30 characters after digit normalization and trimming.
-  Allowed characters: Unicode letters/digits, ASCII space, hyphen and slash.
-  This is a presentation reference, not a legal-validity determination.
+These are implemented local input rules, not a statement that they satisfy every fiscal requirement. There is no separate customer-account or payment-method module.
 
-buyerAddress
-  Optional; if present, 1-500 code points after trimming.
+## 6.2 Financial state machine
 
-orderLineNote
-  Optional; if present, 1-500 code points after trimming.
+```text
+PENDING_PAYMENT --partial amount--> PARTIALLY_PAID --further partial--> PARTIALLY_PAID
+PENDING_PAYMENT --full balance-------------------------------------> PAID
+PARTIALLY_PAID  --remaining balance--------------------------------> PAID
+PAID           --one full refund----------------------------------> REFUNDED
+```
 
-Order numbering, line counts, discount choices, quantity/money precision and
-maximums remain exactly as specified in KB §§6-7.
+Invoice issuance and price-review status are separate metadata, not additional financial statuses. Refunds are available only for PAID, not for PARTIALLY_PAID. Payment confirmation may precede legacy invoice issuance; after any payment, new legacy invoice issuance is rejected by the pending-state guard.
 
-CATALOG FIELDS
---------------
-catalogItemName
-  Required Arabic display name; 1-200 code points after trimming.
+## 6.3 Commercial edit/delete guards
 
-catalogUnit
-  Required; 1-50 code points after trimming.
+Current commercial editing requires all of: creator identity, corresponding own permission, PENDING_PAYMENT, no issued invoice, no `task_order_line_claim`, and the supplied current version. Deletion also rejects an order with `order_review_event` history. Preserving old task claims after task deletion means a previously linked order is not silently unlocked.
 
-catalogKind
-  Required enum: PRODUCT or SERVICE.
-  Arabic labels: منتج or خدمة.
+Commercial locks cover customer/billing fields, quantities, price/specification data and totals. Authorized payment/refund state changes, document rendering metadata and price-review decisions remain separate allowed operations. A review decision on a paid/linked order does not reopen commercial content. There is no cancel/void state or ordinary unpaid-issued-invoice correction route.
 
-catalogGrossPrice
-  VAT-inclusive fixed price; null only while inactive. If present, greater
-  than zero, at most 1,000,000.00 SAR, and no more than two decimal places.
-  Activation requires a configured valid price; a stale If-Match is 409.
+## 6.4 Business numbers
 
-catalogActive
-  New entries default to inactive when omitted. Full PUT replacement requires
-  an explicit active flag. Linked and P001-P030 seed entries are retired, not
-  hard-deleted, by a successful DELETE.
+Order numbers use the PostgreSQL sequence contract: eight zero-padded digits, starting at `00000000`, maximum `99999999`, no cycling. Store/return the display number as a string. Failed/deleted allocations may leave gaps; creation does not use row counts. Invoices and receipts have separate `I-` and `R-` namespaces; tasks use `T-`. A quotation `Q-<orderNumber>` and tax-preview filename `TI-<orderNumber>` are display/file identities, not new fiscal counters.
 
-categoryName
-  Required Arabic display name; 1-100 code points after trimming.
+On recovery, reconcile each number sequence with restored records and any surviving proof of identifiers used after the backup. The original source's ordinary guarded number allocation remains authoritative; an older restored high-water mark is not proof that later numbers were never used.
 
-categoryIdentity
-  UUID primary identity plus immutable stable code. Seed codes are PRINTING,
-  SIGNAGE, PROMOTIONAL, DESIGN, FABRICATION, INSTALLATION and OTHER. Categories
-  are active/retired records and are not hard-deleted when referenced.
+## 6.5 Manual-price review workflow
 
-Historical order lines snapshot category identity/code/name and catalog kind.
-Historical product reports use those snapshots, not the live catalog values.
-For a new order line, the server locks the active item and category, compares
-the client's observed catalog version and inclusive price, and stores the
-verified version together with the sale-time name/unit/category/kind/price.
-Legacy lines may have a null catalog-version snapshot; their past version
-must not be guessed from the current item. A catalog price/version change is
-a 409 requiring refresh before a new line is added.
+A whole-order manual price or configured manual line flags the order for review. `review_status`, `review_version`, reviewer/time/note and `order_review_event` implement a distinct workflow. The manager with `orders.review` can ACCEPT or INVESTIGATE; investigation requires a reason, and the review revision prevents lost concurrent decisions. A duplicate ACCEPT on an already accepted state is rejected. Review history is retained and prevents ordinary deletion.
 
-TASK TEXT FIELDS
-----------------
-title
-  KB rule unchanged: required; 1-200 code points after trimming.
+The code allows financial/task locking and review decisions to coexist. Do not add a payment-blocking approval prerequisite or an edit-all manager power that the implementation does not enforce.
 
-description
-  KB rule unchanged: optional; maximum 5,000 code points.
+Sources: [S03–S05], [S07], [S10]; migrations V7, V25/V28, V30–V32, V35/V37–V39 and V42.
 
-conditions
-  KB rule unchanged: optional; maximum 2,000 code points.
+# 7. Prices, dimensions, discounts and VAT calculations
 
-failureReason
-  KB rule unchanged: required for FAILED; meaningful nonblank text; 1-2,000
-  code points after trimming.
+## 7.1 Two implemented pricing paths
 
-FILE FIELDS AND ZIP POLICY
---------------------------
-originalFilename
-  Required; 1-255 code points after filename sanitization, including extension.
+The application retains the simple CATALOG/MANUAL calculator and adds a configured-line calculator. These are deliberately documented separately: they do **not** use the same discount-allocation algorithm.
 
-ZIP is disabled by default. When explicitly enabled, only .zip is accepted and
-it remains an opaque authenticated download. Validate signature/central directory
-without extraction; reject encryption, multi-disk, nesting, path traversal,
-duplicate normalized entry names, forbidden executable/script entries, malformed
-archives and more than 1,000 entries. The outer file maximum remains exactly
-100,000,000 bytes. Never extract or preview archive contents on the server.
+In the simple path, CATALOG uses validated catalog snapshots and permits 0%, 5% or 10% general discount. MANUAL accepts a positive line unit price and requires general discount zero. A raw `unitPriceGross` is not accepted as an unstructured override in CATALOG mode.
 
-OPTIONAL REFUND NOTE
---------------------
-refundNote
-  Optional; if present, 1-1,000 code points after trimming.
+When any line has `configuration`, **every line must have configuration**, overall mode must be CATALOG, and the old top-level line `unitPriceGross` must not also be sent. `configuration.manualUnitGross` is the implemented per-line override. Mixed catalog-derived and manually overridden configured lines are therefore supported within one order. The server records manual usage for review.
 
-HTTP VALIDATION SPLIT
----------------------
-400 Bad Request
-  The request contract cannot be interpreted: malformed JSON/multipart, invalid
-  UTF-8, wrong JSON primitive type, duplicate JSON keys, malformed UUID/date/query,
-  or missing/invalid required Idempotency-Key or If-Match header.
+## 7.2 Configured quantities and priced options
 
-422 Unprocessable Content
-  The request is syntactically/type-valid but violates field or business-input
-  validation: blank required value, length/pattern/range error, invalid enum,
-  cross-field incompatibility, zero-value order, missing design, or equivalent
-  validation that is not a current-state conflict.
+Each configured line supplies integer `itemCount` from 1 to 100,000, optional centimetre dimensions (up to three decimals, positive, maximum 100,000.000), selected catalog option UUIDs, a line discount and optional manual unit gross.
 
-409 Conflict
-  Stale version, same idempotency key with a different hash, uniqueness conflict,
-  invalid lifecycle transition, already-applied command under another key, or a
-  lost concurrent technician claim. Existing KB authorization and inaccessible-
-  entity behavior remains 401/403/404 as applicable.
+| Catalog unit | Required input | Server quantity |
+| --- | --- | --- |
+| `المتر الطولي` | Length only; no width | `round(itemCount × lengthCm / 100, 3)` |
+| `المتر المربع` | Length and width | `round(itemCount × lengthCm × widthCm / 10000, 3)` |
+| Other count/service units | No length/width | `itemCount`, expressed to three decimals |
 
-DUPLICATE COMMANDS
-------------------
-- Same Idempotency-Key + same request hash: replay original status/body/location;
-  perform no new side effect.
-- Same key + different request hash: 409 IDEMPOTENCY_KEY_REUSED.
-- Invoice issue repeated under another key: 200 with existing invoice.
-- Payment/refund/start/complete/fail repeated under another key: 409
-  COMMAND_ALREADY_APPLIED with current resource reference; no side effect.
-- Versioned draft-order DELETE has no Idempotency-Key: a successful commit is
-  204, stale If-Match while present is 409, and repeat after removal is 404.
-  A lost response requires a fresh authorized read before any new action.
-  Replaying the original create key returns its recorded response but does not
-  recreate the deleted draft.
-- Create order/task with a new key: a new create command, subject to normal rules.
+The submitted `quantity` must exactly equal this computed value. Selection may contain up to three distinct catalog options; options must belong to the selected item and mutually exclusive `group_key` values cannot be chosen together.
 
-LAST USABLE MANAGER
--------------------
-- Protected manager role always contains users.manage and roles.manage.
-- After any relevant proposed mutation, at least one active user with that role
-  and a valid local credential must remain.
-- Evaluate under database locking in the same transaction, including self-edits.
-- Reject a violating mutation with 409 LAST_USABLE_MANAGER.
-- This invariant grants no edit-all, task takeover or unresolved report access.
+Option processing is source-defined: UNIT_REPLACE establishes a replacement unit value; PERCENT modifies that value; UNIT_ADD adds to unit price; ITEM_ADD adds a fixed amount per item count. The configured line's pre-discount gross is `round(unit × quantity + itemAddon × itemCount, 2)`. A manual override replaces the calculated unit and zeroes item add-ons, while selected specifications are still recorded.
 
-UNRESOLVED SOURCE CONFLICTS
----------------------------
-- Report authorization remains blocked under instruction 00.02.
-- Catalog/settings/operations delegation remains unresolved.
-- Refunds and user/role administration remain manager-protected.
+For `AA37` / `اكريليك`, V41 adds mutually exclusive 6 mm, 8 mm and 10 mm conditions using +100%, +170% and +200%, equivalent to 2×, 2.7× and 3× the applicable unit value before later add-ons. The seeded base is SAR 600.00; existing saved amounts are not retroactively repriced. Source [S16] contains the exact option IDs and rules.
 
-04.01 TRANSPORT IMPLEMENTATION DEFAULTS (I014)
--------------------------------------------
-- Server-issued requestId also appears as X-Request-Id. Caller-supplied IDs
-  are ignored. Error bodies always contain code, Arabic message, fieldErrors
-  (possibly empty) and requestId, including security-filter denials.
-- Money and quantity response values are exact decimal strings, not JSON
-  numbers. The order number is an eight-character string; timestamps use
-  UTC ISO 8601 with Z. Unknown input fields, duplicate JSON keys, scalar
-  coercion and trailing JSON tokens fail as malformed input.
-- Idempotency-Key and If-Match syntax, and order-list filter/sort names, are
-  implementation defaults detailed in I014. Scope enforcement belongs to
-  authenticated services and is not supplied by query parameters.
-- docs/openapi.yaml lists planned and blocked routes without activating them.
-  No current business controller implements those paths. Regenerate via
-  deployment/scripts/generate-openapi.ps1 when DTO/route contracts change.
+## 7.3 Discount precedence — preserve the implementation
 
-04.02 POLICY IMPLEMENTATION DEFAULTS (I015)
-----------------------------------------
-- Actor ID is obtained from a server-created authenticated session principal,
-  never from a creator ID in a request. An inactive account or changed
-  auth_version invalidates that session; effective grants are read live.
-- A missing grant, different creator, or different assigned technician is
-  forbidden (403). A stale version or otherwise ineligible lifecycle state
-  conflicts (409). Missing and own-scope-inaccessible UUIDs both produce 404.
-- Order/task action hints include stable action names and Arabic unavailable
-  reasons. The hints do not authorize commands: a transactional command guard
-  locks the current row and rechecks the same decision.
-- Own/all predicates are part of order/task/file/document SQL reads. All
-  report reads and exports stay blocked pending owner instruction 00.02.
+For configured lines, line and general discounts each permit **0, 5 or 10**. The applied percent is `max(lineDiscountPercent, generalDiscountPercent)`, applied once per line and rounded to cents. They are not added or compounded.
 
-04.03 COMMAND IMPLEMENTATION DEFAULTS (I016)
------------------------------------------
-- A fixed backend command operation, actor session, required key, target UUID
-  for non-create operations and canonical normalized payload identify a retry.
-  Same key/payload replays the stored successful status/body/location/resource;
-  changed payload or target returns Arabic 409 IDEMPOTENCY_KEY_REUSED.
-- Every attempt rechecks active session, operation minimum grant and an
-  action-specific authorization callback before consulting the key. Refunds
-  additionally require protected system-manager membership.
-- The claim, business database changes, durable events and completed response
-  share one transaction. Exceptions roll all of them back. A committed
-  IN_PROGRESS anomaly returns 409 COMMAND_IN_PROGRESS for reconciliation.
-- Current implementation offers transaction-mandatory order locking and an
-  atomic Created-task claim helper. Real command services/routes remain to be
-  built and tested before 04.03's full acceptance condition can be checked.
+A manual configured line cannot also specify a nonzero **line** discount. However, its **general** discount still applies. Example from `ConfiguredOrderPricingTests`: gross lines 100 with 10% line discount; 100 with no line discount; and manual 80 with zero line discount, under general 5%, produce 90 + 95 + 76 = **261.00**, with total discount **19.00**. This is current code behavior, not a new pricing recommendation. Do not restore the old blanket “manual and every discount are mutually exclusive” rule.
 
-04.04 EVENT/OUTBOX IMPLEMENTATION DEFAULTS (I017)
-----------------------------------------------
-- Business services must call DomainEventWriter within their existing command
-  transaction. The V12 trigger writes the dispatch row atomically; a worker
-  sees only committed rows. Rollback leaves no committed event or queue row.
-- Dispatch uses PostgreSQL SKIP LOCKED, a 30-second claim lease and bounded
-  retry delay. It is at-least-once: clients must deduplicate by event ID.
-- A recipient scope is never itself an authorization grant. Before a send or
-  replay, recheck active session, live role membership, own/all read grant and
-  current entity ownership; unknown event types are denied. No authenticated
-  SSE gateway exists yet, so production polling leaves events pending.
-- Event-body detail, SSE replay/heartbeat/polling fallback, cleanup and seven-
-  day retention await Section 16. Report notification access remains blocked.
+For the simple/non-configured calculator, the order discount is computed on total pre-discount gross and allocated by largest fractional remainder, with line position as tie-breaker. Changing that old path into configured per-line rounding could alter cents; test both explicitly.
 
-04.05 MAINTENANCE IMPLEMENTATION DEFAULTS (I018)
----------------------------------------------
-- At the start of every business mutation transaction, take a shared lock on
-  the maintenance singleton; reject non-IDLE state as Arabic 503. Maintenance
-  preparation takes the conflicting update lock, waits for admitted DB work,
-  sets PREPARING, then waits for longer local-work tickets before QUIESCED.
-- Upload/file/output/expiry code must enroll in the local-work registry across
-  any filesystem activity and before the first side effect. Current event
-  dispatch does so; other workers are not implemented yet.
-- Heartbeat expiry never unlocks writes. Stale leases require explicit local
-  controlled recovery after confirming the backup reader stopped; normal
-  release needs a current token and the same confirmation.
-- Control is authenticated by a separate 32+ character protected secret and
-  accepts only container-loopback connections. Public API/proxy routes do not
-  offer maintenance controls. Reads and necessary session/control writes can
-  continue while business/file writes are blocked.
+## 7.4 Decimal and snapshot rules
 
-04.06 LOCAL DIAGNOSTICS IMPLEMENTATION DEFAULTS (I019)
----------------------------------------------------
-- Generate and return a server-owned UUID request ID for application HTTP requests;
-  ignore incoming IDs and clear MDC after dispatch. Failure logging uses code,
-  status, method, safe route template, exception class and SQLSTATE only.
-  Never log raw URL/body, exception message or a credential/token/design.
-- Persist business timestamps as UTC instants/timestamptz. Observe the host
-  wall clock against monotonic elapsed time and database clock, retaining an
-  in-memory high-water/anomaly warning without rewriting history or needing
-  an external time service.
-- Business readiness is DOWN if database, migration or maintenance checks
-  fail; liveness is separate. Sanitized health is on the loopback management
-  port. Secret-authenticated local operations summary reports unknown backup
-  state honestly; manager-facing operations access remains blocked under
-  unresolved authorization instruction 00.02.
-- Production app file logs rotate at 10 MB with three archives. The protected
-  production log volume and web/database container rotation are later host
-  deployment checks, not proven by a source file alone.
+Money uses `BigDecimal`/PostgreSQL NUMERIC; money inputs permit at most two decimals and positive unit values up to 1,000,000.00. Quantities permit at most three decimals up to 100,000.000. Current total limit is 100,000,000.00. Use HALF_UP rounding where the source calculator specifies it.
+
+For each final line gross: `net = round(gross / 1.15, 2)` and `vat = gross − net`. Order totals sum line results. Never substitute a separately rounded order-level VAT calculation that changes the saved result. Example: 115.00 × 2 with 10% discount gives gross 207.00, net 180.00 and VAT 27.00. Manual 80.00 without a discount gives net 69.57 and VAT 10.43. These are arithmetic fixtures, not invented sales prices.
+
+The server validates catalog version and saves item/name/unit/base/applied-price/options/dimension snapshots. Refreshing an eligible saved catalog line is explicit. New catalog settings do not rewrite issued financial history. Use the current configured preview endpoint for totals rather than trusting a frontend calculation or supplied actor/total.
+
+Sources: [S04], [S16]; migrations V22–V24, V26–V29 and V41.
+
+# 9. Installment payment confirmation and full refunds
+
+## 9.1 Payment command
+
+The cashier-capable account records an externally received amount through `POST /api/v1/orders/{id}/payment` with CSRF and an `Idempotency-Key`. With a body, the JSON is `{"amount":"57.50"}`; a body lacking `amount` is invalid. With **no body**, the backward-compatible command pays the entire current remaining balance. This is not the same as submitting an empty JSON object.
+
+The backend locks the order and accepts only PENDING_PAYMENT or PARTIALLY_PAID. It calculates collected totals from all existing payment rows; the requested amount must be greater than zero and no greater than the remaining gross. It inserts the installment, creates a receipt snapshot and render request, and updates order state/version in the command transaction. Non-final payment gives PARTIALLY_PAID; exact completion gives PAID.
+
+## 9.2 Net/VAT allocation
+
+Allocation uses cumulative order proportions, not an independently rounded tax split for each installment. Compute the new cumulative paid gross, round its proportional share of original net to two decimals, then subtract already-paid net. The final payment uses the exact remaining original net. Installment VAT is received gross minus allocated net. Thus the final aggregate reconciles to original net/VAT/gross without cumulative rounding drift.
+
+Example: an order with gross 115.00, net 100.00 and VAT 15.00 may have two installments of gross 57.50, net 50.00 and VAT 7.50. Two payment records and two receipt records are valid; requiring each payment to equal 115.00 is incorrect.
+
+## 9.3 Full refund
+
+Refund requires protected manager membership plus `refunds.confirm`, an idempotency key, and a PAID order. `RefundRepository` sums **all** payment amounts and references the most recent payment by paid time/ID. The one refund records full order/aggregate amounts; it is not restricted to the amount of the linked final installment.
+
+The optional normalized note has a 1,000-character limit. The action records actor/time and changes order state to REFUNDED while retaining all installments and receipts. There is no partial refund, refund from PARTIALLY_PAID, payment unconfirm, refund reversal, or money transfer.
+
+## 9.4 Concurrency, events and recovery boundary
+
+Per-order locking, lifecycle checks, unique constraints and idempotency protect repeated or concurrent commands. The frontend must treat a lost response as ambiguous and retry the same intent with the same key rather than create a second installment. Different intended installments require distinct command keys.
+
+Current `PaymentService` writes `ORDER_PAID` only when the balance is completed; it emits no durable event for a non-final installment. Refund emits `ORDER_REFUNDED`. This is current behavior, not a promised two-second refresh for every installment. Section 16 documents the 15-second follow-up polling.
+
+**Open recovery defect:** production restore validation still compares each installment with the whole order and compares a full refund with each joined payment. Repair the recovery validator to support this implemented model; do not remove partial payments to make old recovery checks pass. [S14]
+
+Sources: [S05], [S06], [S12], [S14], `payments/PaymentController.java`, `payments/RefundService.java`.
+
+# 10. Order-linked tasks, ownership and state transitions
+
+## 10.1 New task input and eligibility
+
+A new task through `POST /api/v1/tasks` must include one `orderId`, 1–100 distinct saved `orderLineIds` from that order, and `deliveryHours`. The selected order must belong to the task creator and be PARTIALLY_PAID or PAID. Unpaid/refunded orders, foreign-owned lines and permanently claimed lines are rejected. The availability check is repeated under the order lock, with database trigger protection for linked-line insertions.
+
+The task stores a required title (up to 200 code points), optional description (5,000) and conditions (2,000), creator, number, timestamps/version, technician state, order-line links and delivery deadline. `deliveryHours` is an integer from 1 to 8,760 for current HTTP creation. Deadline derives from task creation time plus the hours; editing hours does not restart the clock from edit time.
+
+Saved order-line identity, quantity, prices and configured specifications are read from the source line. Task users do not enter independent line prices. Technicians receive permitted production details without unauthorized commercial amounts. A subsequent order refund does not erase historical task links.
+
+## 10.2 Permanent claims and line-specific resources
+
+`task_order_line` stores current task links; `task_order_line_claim` retains a permanent claim/tombstone when an eligible CREATED task is deleted. Deleting a task therefore does not make the same order line available for another task or unlock the order. Retrying a failed job requires a genuinely eligible new line/order rather than silently reusing the consumed line.
+
+Current newly linked tasks attach each file and application-option selection to a selected order line. They cannot create unassigned global files/options as a substitute for line resources. At least one DESIGN is required across the task's 1–10 files; there is no implemented “one mandatory design for every selected line” rule. Old unlinked tasks and old global resources have preservation/read compatibility paths; that does not make unlinked HTTP task creation available again.
+
+Application-option labels are snapshotted. Initial options are:
+
+| Code | Arabic label |
+| --- | --- |
+| CLEAR_ACRYLIC | تطبيق على أكريليك شفاف |
+| METAL_BOARD | تطبيق على لوح معدني |
+| CUSTOMER_WALL | تطبيق على جدار في موقع العميل |
+| VINYL_BOARD | تطبيق على لوح فينيل |
+| FOREX | تطبيق على فوركس |
+| WHITE_ACRYLIC | تطبيق على أكريليك أبيض |
+| BLACK_ACRYLIC | تطبيق على أكريليك أسود |
+
+These production options are separate from catalog price options. Their presence does not recalculate the saved order.
+
+## 10.3 Task state machine and ownership
+
+```text
+CREATED -> IN_PROGRESS -> COMPLETED
+                      -> FAILED (reason required)
+```
+
+Only the creator with the relevant permission may edit/delete a CREATED task. A technician claims atomically; exactly one claimant becomes assignee. Only that assignee with the corresponding execution grant may complete/fail the IN_PROGRESS task. Claim and terminal commands are idempotent. Failure requires meaningful text (up to 2,000 characters under the task validation contract).
+
+After claim, disallowed specification/file edits fail, including edits that began uploading before the claim. There is no implemented direct CREATED-to-terminal action, reassignment, manager takeover, reopening or cancellation state. Multiple concurrent active tasks per technician are permitted.
+
+## 10.4 Views and legacy compatibility
+
+Task queue/detail include own/all read scope, state/creator/technician/date filters, delivery deadline/overdue information and line-specific resources. Legacy saved tasks without order links remain readable and retain supported draft-edit paths; the controller's new-create boundary is stricter than some backward-compatible service constructors. Do not infer public API behavior from a compatibility constructor alone.
+
+Sources: [S07–S08], [S18], `tasks/TaskPolicy.java`, `tasks/TaskExecutionService.java`; migrations V30–V33, V40 and V43.
+
+# 11. Attachments and Adobe-format handling
+
+## 11.1 Actual limits and supported formats
+
+`UploadPolicy` sets 20,000,000 bytes per file, 21,000,000 bytes per multipart request, ten task attachments and two active upload streams. Spring configuration uses the same byte limits. A complaint accepts zero to ten optional uploads through the shared finalized-file infrastructure. The old 100 MB limit is superseded throughout this KB.
+
+The bundled allowlist is:
+
+```text
+pdf, ai, ait, eps, epsf, psd, psb, tif, tiff, jpg, jpeg, png, gif,
+bmp, webp, svg, heic, heif, dng, raw, cr2, cr3, nef, arw, indd,
+idml, indt, xd, aep, aepx, aet, prproj, prtl, mogrt, sesx, fla,
+xfl, obj, mtl, fbx, stl, mp4, mov, avi, mxf, wav, aif, aiff, mp3
+```
+
+Denied extensions include `exe, dll, bat, cmd, ps1, vbs, js, jsx, jsxbin, msi`. ZIP linked-asset support is configurable but **disabled in the supplied policy**; enabled ZIP support is opaque storage, not server extraction. The backend stores native design/project formats; it does not require Adobe applications, edit them, or promise native previews. Current PNG/JPEG thumbnails are separately bounded: 20 million decoded pixels, 512-pixel maximum edge and 2,000,000 output bytes in `ThumbnailService`.
+
+## 11.2 Upload and access flow
+
+Upload one file per request. Temporary uploads belong to the authenticated uploader, use opaque identifiers and safe filenames/storage keys, and are finalized/verified before being consumed by a task or complaint. Current upload access supports authenticated complaint submitters as well as task creators; do not restore the old task-creator-only rule.
+
+The application records file size, classification and SHA-256 and does not expose finalized uploads as an anonymous static directory. Task-file endpoints authorize via parent task; complaint downloads use `GET /complaints/{id}/files/{fileId}` and complaint-specific ownership/manager checks. File UUID knowledge is not permission. Safe download headers, forced attachment disposition for opaque files, traversal protection and type/signature handling remain release-test responsibilities.
+
+## 11.3 Lifecycle and permanent storage
+
+Finalized file bytes reside under the protected mounted upload root, outside container writable layers. The upload state machine, durable metadata, file reconciliation and cleanup queue must keep successful references from pointing at partial files. Replacement uses a new immutable key rather than overwriting a retained blob. Temporary/abandoned uploads and expiring report artifacts are not permanent business attachments.
+
+`FileCleanupWorker` checks both task and complaint references before deleting an orphan. Backup reference enumeration currently does not do so; this is a distinct defect, documented in section 19. Keep cleanup, manifests and restored validation aligned with every durable parent type.
+
+The ten-file cap is per parent, not a limit for the database or the full lifetime of the installation. At 50 tasks/day and two 20,000,000-byte files each, illustrative intake is 2,000,000,000 bytes/day (2 decimal GB), or 60 GB per 30 days before backups. This is a capacity scenario, not a measured forecast or approved deletion policy.
+
+Sources: [S08–S09], [S14], `tasks/files/ThumbnailService.java`, `deployment/nginx/production.conf`.
+
+# 15. API contract
+
+## 15.1 Common conventions
+
+Business routes are under `/api/v1`, with same-origin sessions and CSRF for browser mutations. English identifiers/JSON property names are technical data; user-visible text is Arabic. Money/quantities use exact decimal-string value types, order numbers remain zero-padded strings, and timestamps use UTC/ISO forms.
+
+The implemented idempotency namespaces cover order creation, legacy invoice issue, payment/refund, task creation/start/complete/fail and report export. They do not automatically cover every POST. Complaint creation/decision uses its own service/transaction/version behavior. Ordinary edits use `If-Match`; price-review decisions use `reviewVersion` and complaint decisions carry their version in the request body.
+
+Current business input errors, permissions, missing resources, stale state, oversized files, throttling and unavailable dependencies have structured Arabic error responses. Use actual DTOs/validators and controller status handling rather than old example JSON that omits required customer/task fields. No client-provided actor, financial state, number or total is authoritative.
+
+## 15.2 Explicit controller endpoint inventory
+
+This table contains the 77 explicit `/api/v1` method/path mappings found in current controller annotations. It excludes implicit HEAD/OPTIONS, static assets and Actuator. Handler names are trace pointers, not exhaustive security contracts: guards and lifecycle requirements are described in sections 5–14 and the implementing services.
+
+| Method | Path relative to `/api/v1` | Implemented controller and source line |
+| --- | --- | --- |
+| POST | `/admin/brand-assets` | `BrandAssetAdminController:27` |
+| GET | `/admin/brand-assets/{id}` | `BrandAssetAdminController:38` |
+| POST | `/admin/catalog/items` | `CatalogAdminController:24` |
+| DELETE | `/admin/catalog/items/{id}` | `CatalogAdminController:38` |
+| PUT | `/admin/catalog/items/{id}` | `CatalogAdminController:30` |
+| GET | `/admin/company` | `CompanyAdminController:21` |
+| PUT | `/admin/company` | `CompanyAdminController:26` |
+| GET | `/admin/operations` | `OperationsController:23` |
+| POST | `/admin/operations/backup` | `OperationsController:29` |
+| POST | `/admin/operations/restore-verify` | `OperationsController:36` |
+| GET | `/admin/permissions` | `RoleAdminController:51` |
+| GET | `/admin/roles` | `RoleAdminController:26` |
+| POST | `/admin/roles` | `RoleAdminController:31` |
+| DELETE | `/admin/roles/{id}` | `RoleAdminController:44` |
+| PUT | `/admin/roles/{id}` | `RoleAdminController:36` |
+| GET | `/admin/users` | `UserAdminController:30` |
+| POST | `/admin/users` | `UserAdminController:39` |
+| DELETE | `/admin/users/{id}` | `UserAdminController:54` |
+| PATCH | `/admin/users/{id}` | `UserAdminController:46` |
+| POST | `/admin/users/{id}/reset-password` | `UserAdminController:61` |
+| POST | `/auth/change-password` | `AuthController:112` |
+| GET | `/auth/csrf` | `AuthController:63` |
+| POST | `/auth/login` | `AuthController:69` |
+| POST | `/auth/logout` | `AuthController:98` |
+| GET | `/auth/me` | `AuthController:106` |
+| GET | `/catalog/categories` | `CatalogController:30` |
+| GET | `/catalog/items` | `CatalogController:18` |
+| GET | `/complaints` | `ComplaintController:51` |
+| POST | `/complaints` | `ComplaintController:44` |
+| GET | `/complaints/mine` | `ComplaintController:66` |
+| GET | `/complaints/types` | `ComplaintController:36` |
+| GET | `/complaints/{id}` | `ComplaintController:76` |
+| POST | `/complaints/{id}/decision` | `ComplaintController:82` |
+| GET | `/complaints/{id}/files/{fileId}` | `ComplaintController:89` |
+| GET | `/dashboard` | `DashboardController:20` |
+| PUT | `/dashboard/preferences` | `DashboardController:25` |
+| GET | `/events` | `EventStreamController:63` |
+| GET | `/files/{id}/download` | `FileDownloadController:32` |
+| GET | `/files/{id}/thumbnail` | `FileDownloadController:49` |
+| GET | `/invoices/{id}/pdf` | `DocumentPdfController:28` |
+| GET | `/invoices/{id}/render` | `DocumentRenderController:19` |
+| POST | `/invoices/{id}/render-retry` | `DocumentRenderController:24` |
+| GET | `/order-reviews` | `OrderReviewController:24` |
+| GET | `/order-reviews/{id}` | `OrderReviewController:33` |
+| POST | `/order-reviews/{id}/decision` | `OrderReviewController:38` |
+| GET | `/orders` | `OrderController:40` |
+| POST | `/orders` | `OrderController:73` |
+| POST | `/orders/preview` | `OrderPreviewController:18` |
+| DELETE | `/orders/{id}` | `OrderController:66` |
+| GET | `/orders/{id}` | `OrderController:53` |
+| PUT | `/orders/{id}` | `OrderController:58` |
+| POST | `/orders/{id}/invoice` | `InvoiceIssueController:22` |
+| POST | `/orders/{id}/payment` | `PaymentController:27` |
+| GET | `/orders/{id}/quotation/pdf` | `OrderQuotationController:23` |
+| POST | `/orders/{id}/refund` | `RefundController:24` |
+| GET | `/receipts/{id}/pdf` | `DocumentPdfController:34` |
+| GET | `/receipts/{id}/render` | `DocumentRenderController:29` |
+| POST | `/receipts/{id}/render-retry` | `DocumentRenderController:34` |
+| POST | `/report-jobs` | `ReportJobController:33` |
+| GET | `/report-jobs/{id}` | `ReportJobController:43` |
+| GET | `/report-jobs/{id}/download` | `ReportJobController:48` |
+| GET | `/reports/{type}` | `ReportController:30` |
+| GET | `/system/notices` | `SystemNoticeController:34` |
+| GET | `/tasks` | `TaskDetailController:48` |
+| POST | `/tasks` | `TaskDetailController:79` |
+| GET | `/tasks/eligible-orders` | `TaskDetailController:72` |
+| GET | `/tasks/options` | `TaskOptionController:19` |
+| GET | `/tasks/order-items` | `TaskDetailController:66` |
+| DELETE | `/tasks/{id}` | `TaskDetailController:103` |
+| GET | `/tasks/{id}` | `TaskDetailController:61` |
+| PUT | `/tasks/{id}` | `TaskDetailController:95` |
+| POST | `/tasks/{id}/complete` | `TaskDetailController:121` |
+| POST | `/tasks/{id}/fail` | `TaskDetailController:132` |
+| POST | `/tasks/{id}/start` | `TaskDetailController:110` |
+| POST | `/uploads` | `UploadController:43` |
+| GET | `/uploads/capacity` | `UploadController:37` |
+| DELETE | `/uploads/{id}` | `UploadController:61` |
+
+
+Publish the existing controller mappings and DTO/service contracts. Regenerate and compare API descriptions with executable services; descriptions remain lower authority than actual route and business guards.
+
+Instruction 7 review: docs/api-contract-review.txt records request and response
+meanings and guards, including installments, immutable task links, compatibility
+on task updates and internal document status. docs/openapi.yaml is regenerated;
+ApiContractTests compares all 77 controller mappings and named query/header
+parameters against it. The adopted KB hash is unchanged by this review.
+
+Private `/internal/maintenance` routes expose finite host coordination operations (status, summary, prepare, quiesce, heartbeat, phase, release and recover) under their separate protected local boundary. They are not general LAN business APIs and do not provide arbitrary commands. Keep them blocked at the public proxy.
+
+## 15.3 Current request examples
+
+A configured order uses fetched catalog IDs/versions. The following illustrates one square-metre line; substitute the actual selected UUID/version and omit unsupported fields rather than inventing totals:
+
+```json
+{
+  "customerName": "عميل تجريبي",
+  "customerPhone": "0512345678",
+  "billingType": "CUSTOMER",
+  "pricingMode": "CATALOG",
+  "discountPercent": 5,
+  "items": [{
+    "catalogItemId": "<selected-catalog-uuid>",
+    "catalogVersion": 0,
+    "quantity": "2.000",
+    "note": "مقاس متفق عليه",
+    "configuration": {
+      "itemCount": 1,
+      "lengthCm": "200.000",
+      "widthCm": "100.000",
+      "selectedOptionIds": [],
+      "discountPercent": 0,
+      "manualUnitGross": null
+    }
+  }]
+}
+```
+
+`catalogVersion: 0` is an illustrative fetched value, not a value to hard-code. Company billing additionally supplies the fields and identity/address rules in section 6. Catalog dimensions apply only to the selected catalog unit.
+
+A new linked task references a saved eligible order and one of its unclaimed lines:
+
+```json
+{
+  "title": "طباعة ملصق واجهة",
+  "description": "مطابقة التصميم المعتمد",
+  "conditions": "مراجعة المقاس قبل التنفيذ",
+  "orderId": "<saved-eligible-order-uuid>",
+  "orderLineIds": ["<saved-unclaimed-order-line-uuid>"],
+  "deliveryHours": 24,
+  "applicationOptions": [],
+  "lineOptions": [{
+    "orderLineId": "<saved-unclaimed-order-line-uuid>",
+    "optionCodes": ["CLEAR_ACRYLIC"]
+  }],
+  "attachments": [{
+    "uploadId": "<own-verified-upload-uuid>",
+    "retainedFileId": null,
+    "kind": "DESIGN",
+    "position": 1,
+    "orderLineId": "<saved-unclaimed-order-line-uuid>"
+  }]
+}
+```
+
+The eligible order must already have a recorded partial/full payment. No separate task-item quantity/price is submitted. The UUID placeholders are explanatory and must be replaced with real returned values.
+
+Installment request: `{"amount":"57.50"}` with a new idempotency key for a new intended installment. Complaint submission: `{"anonymous":true,"typeCode":"OTHER","title":"عنوان الشكوى","body":"وصف الشكوى","uploadIds":[]}`. Complaint decision: `{"status":"ACCEPTED","reply":"رد المدير","version":0}` using the fetched version.
+
+Sources: actual controller mappings; [S03], [S05], [S07–S09], [S13], [S17–S18].
+
+Reports use delegated explicit grants. The authenticated SSE gateway and
+business services already exist. Non-final installments do not emit
+ORDER_PAID; payment tracking polls every 15 seconds. Complaints use their
+actual service/version rules, not a universal financial-command contract.

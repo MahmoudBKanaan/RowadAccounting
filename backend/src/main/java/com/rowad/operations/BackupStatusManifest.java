@@ -13,12 +13,20 @@ import java.util.Map;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Fixed, non-secret status fields from a host-owned file; never a repository browser. */
 @Component
 public final class BackupStatusManifest {
     private static final long MAX_BYTES = 2048;
     private static final Duration OVERDUE = Duration.ofHours(26);
+    private static final Duration TOLERATED_LOSS = Duration.ofHours(24);
+    private static final Duration APPROACHING_LOSS = Duration.ofHours(22);
+    private static final Set<String> FAILURE_CODES = Set.of("STATUS_UNAVAILABLE",
+            "DOCKER_UNAVAILABLE", "BACKUP_FAILED", "NEW_POINT_NOT_VERIFIED", "RETENTION_FAILED");
+    private static final JsonMapper JSON = JsonMapper.builder()
+            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build();
     private static final Duration RUNNING_STALE = Duration.ofHours(6);
     private static final Set<String> KEYS = Set.of("schemaVersion", "backupState",
             "lastAttemptAtUtc", "lastSuccessfulAtUtc", "restoreTestState",
@@ -35,7 +43,11 @@ public final class BackupStatusManifest {
             String restoreTestState,
             Instant lastRestoreTestAtUtc, Long lastRestoreTestDurationSeconds,
             Instant lastRestoreTestCutoffUtc, String lastRestoreTestOperator,
-            Instant nextRestoreTestAtUtc, String nextRestoreTestOwner) {}
+            Instant nextRestoreTestAtUtc, String nextRestoreTestOwner,
+            Instant lastVerifiedCutoffUtc, String lastVerifiedSnapshotId,
+            Long backupAgeSeconds, long toleratedDataLossSeconds,
+            boolean approachingTolerance, boolean toleranceExceeded,
+            String failureReasonCode, Instant failureAtUtc, boolean restoreVerificationOverdue) {}
 
     public BackupStatusManifest(@Value("${rowad.backup.status-manifest:}") String configured,
             Clock clock) {
@@ -116,15 +128,63 @@ public final class BackupStatusManifest {
                     && Duration.between(attempt, now).compareTo(RUNNING_STALE) > 0)
                 backup = "STALE";
             Duration successAge = success == null ? null : Duration.between(success, now);
+            Duration backupAge = hasSnapshot ? Duration.between(cutoff, now) : null;
+            Failure failure = failure(backup, attempt, success, now);
             return new Status(backup, attempt, success,
                     successAge == null ? null : Math.max(0, successAge.getSeconds()),
-                    successAge != null && successAge.compareTo(OVERDUE) > 0,
+                    backupAge != null && backupAge.compareTo(OVERDUE) > 0,
                     restore, restored, restoreDuration, restoreCutoff,
                     values.get("lastRestoreTestOperator"), nextRestore,
-                    values.get("nextRestoreTestOwner"));
+                    values.get("nextRestoreTestOwner"), hasSnapshot ? cutoff : null,
+                    hasSnapshot ? values.get("lastSuccessfulSnapshotId") : null,
+                    backupAge == null ? null : Math.max(0, backupAge.getSeconds()),
+                    TOLERATED_LOSS.getSeconds(),
+                    backupAge != null && backupAge.compareTo(APPROACHING_LOSS) >= 0
+                            && backupAge.compareTo(TOLERATED_LOSS) <= 0,
+                    backupAge != null && backupAge.compareTo(TOLERATED_LOSS) > 0,
+                    failure.code(), failure.at(), nextRestore != null && now.isAfter(nextRestore));
         } catch (IOException | RuntimeException invalid) {
             // No file path, parser exception, or host command output crosses this boundary.
             return empty("UNAVAILABLE");
+        }
+    }
+
+    private record Failure(String code, Instant at) {}
+
+    private Failure failure(String backup, Instant attempt, Instant success, Instant now) {
+        Failure fallback = new Failure(backup.equals("FAILED") ? "BACKUP_FAILED_DETAILS_UNAVAILABLE"
+                : backup.equals("STALE") ? "BACKUP_RUNNING_STALE" : null,
+                Set.of("FAILED", "STALE").contains(backup) ? attempt : null);
+        Path scheduled = path.resolveSibling("scheduled-backup-last-run.json");
+        if (!Files.exists(scheduled, LinkOption.NOFOLLOW_LINKS)) return fallback;
+        try {
+            if (!Files.isRegularFile(scheduled, LinkOption.NOFOLLOW_LINKS)
+                    || Files.size(scheduled) > MAX_BYTES) return new Failure("STATUS_UNAVAILABLE", null);
+            byte[] bytes;
+            try (var input = Files.newInputStream(scheduled)) { bytes = input.readNBytes((int) MAX_BYTES + 1); }
+            if (bytes.length > MAX_BYTES) return new Failure("STATUS_UNAVAILABLE", null);
+            var value = JSON.readTree(bytes);
+            Set<String> fields = Set.of("schemaVersion", "operation", "runId", "state", "step",
+                    "exitCode", "startedAtUtc", "updatedAtUtc", "failureCode");
+            if (!value.isObject() || !fields.containsAll(value.propertyNames())
+                    || value.path("schemaVersion").asInt(-1) != 1
+                    || !value.path("operation").asText().equals("scheduled-backup")
+                    || !value.path("runId").asText().matches("[a-f0-9]{32}")
+                    || !Set.of("RUNNING", "FAILED", "SUCCEEDED").contains(value.path("state").asText())
+                    || !value.path("step").asText().matches("[A-Za-z0-9_.-]{1,64}"))
+                return new Failure("STATUS_UNAVAILABLE", null);
+            Instant started = Instant.parse(value.path("startedAtUtc").asText());
+            Instant updated = Instant.parse(value.path("updatedAtUtc").asText());
+            if (started.isAfter(updated) || future(updated, now)) return new Failure("STATUS_UNAVAILABLE", null);
+            if (!value.path("state").asText().equals("FAILED")) return fallback;
+            String code = value.path("failureCode").asText();
+            if (!FAILURE_CODES.contains(code) || value.path("exitCode").asInt(0) == 0)
+                return new Failure("STATUS_UNAVAILABLE", updated);
+            if ((success != null && !updated.isAfter(success))
+                    || (attempt != null && updated.isBefore(attempt))) return fallback;
+            return new Failure(code, updated);
+        } catch (Exception invalid) {
+            return new Failure("STATUS_UNAVAILABLE", null);
         }
     }
 
@@ -147,11 +207,16 @@ public final class BackupStatusManifest {
     }
 
     private static boolean operatorName(String raw) {
-        return raw != null && raw.matches("[\\p{L}0-9 ._-]{3,100}");
+        return raw != null && raw.matches("[\\p{L}0-9 ._@-]{3,100}");
     }
 
-    private static Status empty(String state) {
+    private Status empty(String state) {
+        Failure failure = path != null && path.isAbsolute()
+                && path.getFileName().toString().equals("rowad-backup-status.properties")
+                ? failure(state, null, null, clock.instant()) : new Failure(null, null);
         return new Status(state, null, null, null, false, "NOT_PERFORMED", null,
-                null, null, null, null, null);
+                null, null, null, null, null, null, null, null,
+                TOLERATED_LOSS.getSeconds(), false, false,
+                failure.code() == null ? "STATUS_UNAVAILABLE" : failure.code(), failure.at(), false);
     }
 }

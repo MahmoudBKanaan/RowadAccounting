@@ -108,9 +108,16 @@ try {
     Assert-DisposableCluster
     & (Join-Path $pgBin 'pg_ctl.exe') status -D $cluster *> $null
     if ($LASTEXITCODE -ne 0) {
-        & (Join-Path $pgBin 'pg_ctl.exe') -D $cluster -o '-h 127.0.0.1 -p 55435' `
-            -l (Join-Path $evidence 'postgres.log') -w start
-        Assert-LastExit 'start disposable PostgreSQL'
+        # PostgreSQL inherits pg_ctl's handles on Windows. Give it files instead
+        # of this runner's pipes, which otherwise stay open and hang the suite.
+        $launcher = Start-Process -FilePath (Join-Path $pgBin 'pg_ctl.exe') `
+            -ArgumentList @('-D',$cluster,'-o','"-h 127.0.0.1 -p 55435"',
+                '-l',('"' + (Join-Path $evidence 'postgres.log') + '"'),'-w','start') `
+            -WindowStyle Hidden -PassThru `
+            -RedirectStandardOutput (Join-Path $evidence 'postgres-start.log') `
+            -RedirectStandardError (Join-Path $evidence 'postgres-start-error.log')
+        $launcher.WaitForExit()
+        if ($launcher.ExitCode -ne 0) { throw "start disposable PostgreSQL failed: $($launcher.ExitCode)" }
         $startedPostgres = $true
     }
     $actualDirectory = Invoke-Psql 'postgres' 'SHOW data_directory'
@@ -334,15 +341,23 @@ try {
         & $npm ci @npmMode --cache $npmCache --ignore-scripts --no-audit --no-fund 2>&1 |
             Tee-Object -FilePath (Join-Path $evidence 'browser-install.log')
         Assert-LastExit 'browser offline npm ci'
+        # Invoke Playwright's Node entry point directly. npm.cmd/cmd.exe can
+        # interpret pipes and parentheses in a test selection as shell commands.
+        $browserCli = Join-Path $browserDirectory 'node_modules/@playwright/test/cli.js'
+        if (-not (Test-Path -LiteralPath $browserCli -PathType Leaf)) {
+            throw 'Locked Playwright entry point is missing after npm ci.'
+        }
         if ($BrowserSpec -and $BrowserGrep) {
-            & $npm test -- $BrowserSpec --grep $BrowserGrep 2>&1 |
+            & (Join-Path $node 'node.exe') $browserCli test $BrowserSpec --grep $BrowserGrep 2>&1 |
                 Tee-Object -FilePath (Join-Path $evidence 'browser-test.log')
         } elseif ($BrowserSpec) {
-            & $npm test -- $BrowserSpec 2>&1 | Tee-Object -FilePath (Join-Path $evidence 'browser-test.log')
+            & (Join-Path $node 'node.exe') $browserCli test $BrowserSpec 2>&1 | Tee-Object -FilePath (Join-Path $evidence 'browser-test.log')
         } else {
-            & $npm test 2>&1 | Tee-Object -FilePath (Join-Path $evidence 'browser-test.log')
+            & (Join-Path $node 'node.exe') $browserCli test 2>&1 | Tee-Object -FilePath (Join-Path $evidence 'browser-test.log')
         }
         Assert-LastExit 'browser context tests'
+        & (Join-Path $PSScriptRoot 'Assert-BrowserResults.ps1') `
+            -ReportPath (Join-Path $evidence 'browser-junit.xml')
     } finally { Pop-Location }
     }
 } catch {

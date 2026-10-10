@@ -1,0 +1,87 @@
+Instruction 9 — finalized business-file discovery
+Reviewed and tested: 2026-10-04; production preparation copy only.
+Technical reviewer: Codex under explicit user instruction 9.
+
+Historical step record: instruction 10 supersedes the outer manifest version,
+legacy compatibility and remaining database-to-index verification described here.
+Current formats and independent completeness checks are documented in
+docs/recovery-completeness-review.txt (relative to the repository root).
+
+Executable change
+-----------------
+The maintenance references command unions task_attachment and complaint_attachment
+with UNION ALL, retaining every durable parent link and its reference type. It
+groups by file ID and immutable file metadata to export each referenced file once.
+file_object.storage_key is unique in the executable schema. Manifest construction
+also rejects duplicate IDs/keys instead of accepting a corrupt alias. Repeated
+legitimate parent links therefore produce one indexed blob and one backup include,
+while their individual references are counted. Unreferenced file objects are excluded.
+LEFT JOIN preserves orphan link IDs for fail-closed metadata validation rather than
+silently omitting them. Existing blob length, SHA-256 and protected-path checks remain.
+
+Schema inspection finds exactly these two durable business-parent tables referring
+to finalized file_object blobs. temporary_upload, file_cleanup_job and report export
+results are transient lifecycle data and are not durable business-file parents.
+Company branding and saved invoice/receipt PDF bytes remain in the database dump;
+their existing database counts/hash checks remain separate from finalized blob counts.
+
+Recorded formats
+----------------
+references.csv columns:
+file_id,storage_key,byte_size,sha256,attachment_count,task_attachment_count,complaint_attachment_count
+
+database-facts.json reference schema version 2 records referenceTypes for both
+tables, distinct file IDs, distinct storage keys, total parent links and referenceCounts
+keyed by task_attachment and complaint_attachment, including zero counts.
+file-references.jsonl records each blob's identity/hash/bytes, total links, nonzero
+referenceTypes and both keyed counts. recovery-manifest.json retains outer schema
+version 1 and adds finalizedFiles.referenceSchemaVersion, uniqueStorageKeyCount,
+referenceTypes and referenceCounts. The index and source CSV remain hash-bound.
+The builder reconciles per-row sums, aggregate type counts, unique counts and facts.
+Restore-Host AssertCounts independently queries both tables and unique storage keys
+in the restored database, comparing each count with the manifest.
+
+Legacy reference schema 1 (five-column task-only CSV) is accepted only for database
+migrations before 44, when complaint attachments did not exist. Both manifest
+construction and host count verification reject such task-only inventories for
+migration 44 or later. Modern backups require the updated maintenance script/image
+and matching host scripts; no installed production image was rebuilt or deployed.
+
+Executed evidence — scoped PASS, disposable targets only
+-------------------------------------------------------
+tests/release/recovery-references.Tests.ps1 executed the actual shell export against
+real PostgreSQL 17.11 using the read-only backup role. Four cases passed:
+  mixed:          2 unique files/keys, 2 task links, 2 complaint links
+  complaint-only: 1 unique file/key,  0 task links, 1 complaint link
+  task-only:      1 unique file/key,  2 task links, 0 complaint links
+  empty:          0 unique files/keys and links
+Each case verified CSV/facts and the actual restored-count function; an incorrect
+complaint count was rejected. The mixed case shares one file across two task links
+and one complaint link, plus a complaint-only blob. An unreferenced blob is excluded.
+Transient-metadata reset also passed against the disposable fixture. An initial
+harness run stopped after the four cases because its fixture lacked maintenance_state;
+the fixture was corrected and the complete rerun passed. No earlier failure is a PASS.
+
+tests/release/recovery-manifest.Tests.ps1 passed eight cases: mixed shared/complaint-only
+inventory with exact encrypted-restic blob includes; tampered complaint-only blob
+rejection; pre-complaint legacy compatibility; empty current inventory; incorrect
+aggregate type totals; incorrect row type counts; duplicate storage key; modern
+task-only legacy rejection. The actual builder ran against protected local fixtures.
+PowerShell parsing passed for the two changed host scripts and two test scripts.
+The changed maintenance shell script passed sh -n.
+
+Machine-readable results and reviewed file hashes:
+../../../production-records/FINALIZED_FILE_DISCOVERY_SQL_RESULTS.json
+../../../production-records/FINALIZED_FILE_DISCOVERY_MANIFEST_RESULTS.json
+../../../production-records/FINALIZED_FILE_DISCOVERY.json
+
+Qualification boundaries
+------------------------
+This completes instruction 9 discovery, inclusion and count recording. It does
+not mark all of F01, AT63 or a whole release gate PASS. Independent restored
+database-to-index identity/parent validation, full complaint-file restored API
+access, installed-image qualification, complete coherent backup/restore rehearsal
+and live launch remain NOT RUN. F02 installment-aware restore invariants remain
+pending and were not changed by this instruction. No business controller/service,
+financial behavior, database migration or required customer workflow was changed.
+The adopted KB/hash guard and immutable uploaded snapshot remain unchanged.

@@ -1,0 +1,139 @@
+ROWAD CONNECTED INPUTS — INSTRUCTION 26
+======================================
+Status: VERIFIED_SOFTWARE_INPUTS_PENDING_SUPPLIED_ASSET_RIGHTS_AND_RELEASE_QUALIFICATION
+Controlled Windows acquisition/build host; fresh marked private vault:
+C:\RowadBuildCache\disposable\connected-inputs\b6ed1f0ca18641c195d00137e5090c74
+Input catalog: docs/dependency-inputs.json
+SHA-256: 0476a9c4e1487159b50c38b6d79c0901ffb9d70a3d29f1b1d3a54cb59169de13
+Selected files: 3852; bytes: 3763347592
+This acquisition inventory is not a frozen or approved production release.
+
+Complete implementation identity
+Uploaded rowad.zip SHA-256: cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43
+Embedded/active Git HEAD: f766f2a707ce336fdc6f4cc8cf7593511aab155a
+Adopted KB SHA-256: 781418518cff358f950f7116816e1f70a76bcf70ceb8d63c99417e5e9facb951
+Builds use uploaded filesystem working-tree sources, including uploaded changes,
+not a checkout of HEAD. Original and correctly expanded nested archives stay frozen.
+Java 21, Node 24.19.0, npm 11.17.0, PostgreSQL 17.11 declarations remain unchanged.
+Instruction 25 actual fresh tool execution and vendor evidence remain historical
+evidence for that run; this step deliberately changes only package-release.ps1
+plus a new checksum/freeze helper, scoped tests and documentation/input manifests.
+build.ps1 and its adopted-KB hash guard remain unchanged.
+
+Acquisition, provenance and checksums
+1. Fresh Maven Central HTTPS requests obtained all 1,164 cached JAR/POM artifacts;
+   every body SHA-256 matches the dependency bytes used by the uploaded build.
+   Wrapper JAR 3.3.4 and Maven ZIP 3.9.16 match both source hard pins. Java/Node
+   archives and checksum evidence from connected instruction 25 are revalidated
+   and copied into this vault, along with Maven and PostgreSQL vendor ZIPs.
+   PostgreSQL's EDB ZIP matches a separate vendor HTTPS download; no independently
+   published or signed EDB checksum is claimed. Runtime pg_dump/pg_restore 17.11
+   are also executed from the actual Linux maintenance image.
+2. All 80 distinct uploaded-lock npm tarballs are fetched fresh from the npm
+   registry. SHA-512 SRI matches the uploaded lock and vendor dist.integrity.
+   Vendor version metadata and tarball LICENSE/NOTICE material are retained.
+   Fresh private cacache is seeded from those tarballs and npm ci is offline with
+   engine-strict. No development node_modules is imported.
+3. Playwright 1.63 actual CLI metadata supplies six Windows archives: Chromium
+   1243 / 153.0.8010.12, headless shell 1243, Firefox 1543 / 155, WebKit 2359 / 26.6,
+   ffmpeg 1011 and winldd 1007. Fresh HTTPS ZIP bytes pass CRC and extracted-file
+   comparisons with matching runtime cache files; local SHA-256 records exact
+   bytes. These endpoints do not supply a separately published archive checksum.
+   Chromium, Firefox and WebKit launch using these privately extracted archives;
+   Arabic fonts load and screenshots/PDF are captured with network routes blocked.
+4. All three declared OCI index pins and their Linux/amd64 child manifests are
+   independently fetched from Docker Hub and digest-compared with the uploaded
+   Dockerfile pins. No token is saved. Fresh secret-free contexts use complete
+   filesystem build output; connected builds install actual Linux browser and
+   operating system dependencies. Unique qualification images are retained.
+   App/web/maintenance plus three bases are exported. Six OCI archives validate
+   every blobs/sha256 payload; exact archive SHA-256 and image IDs are recorded.
+   Rootfs inventories retain installed package/source-package versions, license
+   notices and Java legal material. Ubuntu InRelease GPG signatures PASS against
+   the image's trusted keyring. Actual Java/Chromium helper renders an Arabic PDF
+   as user 10001 with network disabled and a read-only rootfs. No business API,
+   database mount, live credential or installed service is used.
+5. Restic 0.19.1 Windows/Linux vendor archives match fresh upstream SHA256SUMS;
+   extracted binaries match existing source pins. Windows and Linux version
+   execution PASS. Restic SHA256SUMS GPG signature verification is NOT RUN;
+   HTTPS/checksum provenance is not described as signature verification.
+   BSD-2-Clause project license retained. Actual binary Go build-info identifies
+   82 unique dependency modules: all fresh module source ZIPs match embedded Go h1
+   hashes and retain licenses. Go standard-library license versions are retained.
+
+License evidence and selected closure
+Maven inheritance and original bundled/header/source license notices are examined;
+npm declared licenses are checked against official SPDX identifiers and tarball
+notices preserved. Twenty-five Maven cache entries initially lacked evidence.
+An initial offline build excluding all 25 failed because a Sonatype forge parent
+POM remained necessary; that failed log/result is retained. Three exact publisher
+forge-parent 4/5/6 tagged source POMs explicitly carry Apache-2.0 source comments
+omitted from published metadata. Each tagged source's canonical XML equals the
+published POM, excluding only comments/insignificant surrounding text whitespace.
+No downloaded/source POM is rewritten and no later-version license is guessed.
+Final licensed-only fresh Maven compile/package and test compilation PASS with
+1,142 artifacts. The other 22 historical cache artifacts are enumerated in the
+catalog and retained in raw acquisition quarantine, excluded from final handoff.
+This scope proves compile/package/test-source resolution, not every hypothetical
+test profile. It does not claim execution of the full Java test suite.
+
+711 original Windows tool archive notices are retained,
+plus image/browser/Maven/npm/Go licenses and corresponding module source archives.
+Redistribution requires preservation of the applicable original notices/terms;
+the selected-artifact archive carries this material. This is provenance and
+license evidence, not a blanket legal authorization or vendor certification.
+Almarai Regular/Bold/OFL text match current upstream Google Fonts bytes exactly;
+font duplicates in document templates match the same licensed supplied bytes.
+Three alarm WAVs, company PNG and info.svg have unconfirmed supplied rights.
+The supplied original MP3 is also preserved only as controlled acquisition input.
+User ownership/redistribution confirmation is pending; supplying a file does not
+identify its copyright owner or grant third-party redistribution rights.
+
+Executed checks and preserved failures
+Private fresh vendor Maven/npm offline builds PASS. Maven compiles 310 production
+and 111 test sources and packages backend plus standalone renderer; package replay
+uses -DskipTests and explicitly marks full Java execution NOT RUN. Instruction 25
+36 database compatibility cases remain their own historical run. Current replay:
+68 frontend tests, typecheck, Vite build, two bundle tests and fresh e2e npm ci PASS.
+Windows three-browser offline checks, actual Linux renderer, five native image
+checks and six OCI blob archive checks PASS. No production deployment is implied.
+Initial helper failures (DefinitelyTyped tar root, old POM HTML entity, Maven
+launcher MAVEN_CONFIG path, Go binary sentinel, Windows long notice paths, native
+version-output assertion) and the too-small Maven closure failure are preserved.
+Their tooling/parsing fixes do not alter uploaded application behavior, package
+versions, dependency bytes or red F03 mandatory assertions.
+
+Reviewed packaging change and repeatable guard
+New deployment/scripts/Assert-OfflineDependencyInputs.ps1 checks catalog version,
+availability/provenance/license-validation state, path bounds, duplicates, linked
+ancestors, missing files, byte lengths and SHA-256. RequireFreezeEligible rejects
+pending rights or qualification before any build/output mutation.
+package-release.ps1 invokes it first for Mode Final; verified licensed Maven and
+vendor-seeded npm caches replace generic cache selection in that mode. Final
+Windows compiler handover contains the verified vendor ZIPs under tool-archives;
+extract those original archives when preparing a new clean build host. The runtime
+maintenance node.exe is taken directly from the verified Node archive, rather
+than an unrelated installed tool directory. The final
+handoff includes catalog-listed dependency archives, licenses, source notices and
+vendor records, plus the catalog itself and review document. Raw quarantine and
+unrelated host files are not imported. Existing Final approval/build requirements
+still apply. Development and VerifyOnly historical-bundle branches remain intact.
+Repeat checks (all 12 PASS, including full 3852-file checksum scan):
+pwsh -NoProfile -File tests/release/dependency-inputs.Tests.ps1
+Tests include positive eligibility, pending rights, same-size tampering, size,
+missing artifacts, traversal, case-insensitive duplicates, intermediate junction,
+unverified evidence, empty catalog, real full catalog and actual blocked Final
+entry point. Release directory/file SHA-256 state is identical before/after the
+blocked package attempt. Fixture is retained and entirely disposable.
+
+Outstanding release boundary
+Do not toggle releaseFreezeEligible merely to bypass the guard. Supply evidenced
+logo/icon/audio rights and resolve/retest actual F03 last-login-usable-manager
+failures before recording qualification eligibility. Required named operating
+owners, approved production users, credentials and launch authorization remain
+pending in their existing registers; no new application role is introduced.
+All 83 installed acceptance rows stay NOT RUN. Retain LAN operations scope,
+external official accounting/invoicing and non-fiscal preview descriptions.
+No live database replacement, API-audit table, exactly-one-manager amendment or
+unimplemented approval prerequisite is required. Production untouched.
+Release NOT FROZEN; launch NOT APPROVED.

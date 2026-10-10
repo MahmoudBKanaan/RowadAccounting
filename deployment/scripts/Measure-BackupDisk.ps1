@@ -20,6 +20,12 @@ $config = Get-Content -LiteralPath $expectedConfig -Raw | ConvertFrom-Json -AsHa
 if ($config.expectedWindowsIdentity -ne [Security.Principal.WindowsIdentity]::GetCurrent().Name) {
     throw 'Run the disk check as the approved hosting/backup account.'
 }
+# The existing 15-minute disk task also refreshes local certificate expiry.
+# A certificate-probe failure must not suppress the independent disk measurement.
+try {
+    & (Join-Path $PSScriptRoot 'Measure-CertificateStatus.ps1') `
+        -ExpectedWindowsIdentity ([string]$config.expectedWindowsIdentity) | Out-Null
+} catch { Write-Warning 'Certificate status could not be published; inspect protected host logs and status age.' }
 $repository = Assert-RowadLocalBackupPath ([string]$config.repositoryPath) 'Repository'
 $staging = Assert-RowadLocalBackupPath ([string]$config.backupStagingPath) 'Staging'
 $desktop = Assert-RowadLocalBackupPath ([Environment]::GetFolderPath('DesktopDirectory')) 'Desktop'

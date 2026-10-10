@@ -1,0 +1,82 @@
+PRODUCTION RESTIC INITIALIZATION — INSTRUCTION 146
+=================================================
+2026-10-08 | Production initialization refused by the installed-identity guard.
+Instruction incomplete; repository and approval record do not exist.
+
+ACCOUNT AND PROTECTED INPUTS
+----------------------------
+Selected Windows account: DESKTOP-SLO5H96\Neo.
+Repository: C:\Users\Neo\Desktop\نسخ_رواد_الاحتياطية.
+Prepared configuration: C:\RowadData\config\backup-repository.config.json.
+It uses the same exact repository path as instruction 145 and contains file
+references, never the password itself. Config and existing repository password
+pass protected ACL checks. The existing password satisfies the initializer's
+48-byte hex format; its value is not printed or included in public evidence.
+
+Pinned local executable: C:\RowadOperatorTools\restic\0.19.1\restic.exe.
+SHA-256: b0dd1fd21eea5d8fe1325f55f7118213c21f36de8a261e04c0624a5ab9fd7830.
+This matches the initializer/build pin; no download or executable substitution.
+Protected local recovery staging directory prepared: C:\RowadRecovery.
+Intended separate password copy: C:\RowadRecovery\restic-recovery-secret.txt.
+That file does not exist yet: the guarded initializer creates it only after its
+installation check passes. Creating it beforehand would trigger reinit refusal.
+
+ACTUAL GUARDED ATTEMPT
+----------------------
+Initialize-BackupRepository.ps1 was invoked with the prepared protected config.
+All path/input/password/pinned-executable checks passed; it acquired the existing
+maintenance mutex, then called Assert-RowadInstallationIdentity -Mode Running.
+The required C:\RowadData\config\installation.json is absent. No installed
+release directory/configuration or running production containers were observed.
+The actual error was: Protected host file is missing or is a reparse point.
+This observation identifies the missing installation marker, not a found link.
+
+The initializer refused before copying recovery secrets, invoking restic init,
+creating the repository, or writing backup-repository-path.txt. Do not invent
+an installation marker, suppress identity checking or use disposable-probe mode
+against the production path to force this step to pass. Complete the approved
+installation with its verified running database identity first. Once its guards
+pass, use the installed package's guarded backup.ps1 -InitializeRepository entry
+point with this configuration. Refusal/partial-state errors require review;
+never delete repository, recovery or approval state to make a retry pass.
+
+LOCAL RECOVERY PREFERENCE AND ACCEPTED FAILURE BOUNDARY
+-------------------------------------------------------
+When asked for an outside-PC destination/custodian, the user explicitly replied
+"keep them in this pc". No external export is authorized by that later choice.
+Accordingly, recovery material stays in protected local locations outside the
+project folder, normal shares, container mounts and encrypted repository.
+Local separation can unlock a surviving repository when its normal password
+file is unavailable. It cannot recover material after loss of the whole PC.
+No off-PC escrow, custodian handover or independent-device unlock occurred.
+Instruction 151 records this as the owner's accepted whole-PC/disk-loss
+exposure, not an unimplemented mandatory extra destination or independent
+release blocker. See same-pc-backup-boundary-151.txt. The missing installed
+identity/repository initialization remains a separate open requirement.
+
+Essential continuity material, when issued/installed, includes the repository
+password, CA encrypted PFX and its separately recoverable password, server TLS
+private key/chain, and the installed recovery configuration and credentials.
+The production CA/server identity has not been issued; absent keys must never
+be replaced with disposable fixture keys. Only the public CA belongs in the
+project's client-install folder. Private keys/passwords remain protected.
+These recovery inputs remain visible for a later approved external copy; no
+claim that encrypted backups containing their only unlock password can recover
+themselves, and no claim of whole-PC-loss recovery readiness.
+
+VERIFICATION AND EVIDENCE
+-------------------------
+tests/release/backup-repository.Tests.ps1 now accepts -ResticExecutable and
+defaults to the pinned local operator-tool path instead of a stale test release.
+It passed on a marked disposable GUID repository only: foreign Desktop refusal,
+real restic init/check, exact approval path, restricted repository/recovery ACLs,
+separate recovery-copy equality/unlock and repeat-initialization refusal with
+unchanged repository config bytes. Synthetic fixture secrets remain protected
+in the disposable test tree; none are production or TLS keys.
+
+Actual refusal: production-records/BACKUP_REPOSITORY_146_INIT_ATTEMPT.json.
+Disposable result/log and prerequisite/ACL state:
+  production-records/BACKUP_REPOSITORY_146_VERIFICATION.json
+  production-records/BACKUP_REPOSITORY_146_TESTS.log
+No real backup/restore, task registration or production readiness demonstrated.
+Earlier deployment blockers remain open; launch approval remains false.

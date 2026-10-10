@@ -1,0 +1,190 @@
+INSTRUCTION 128 - REAL WINDOWS IDENTITY / SESSION AVAILABILITY
+=============================================================
+2026-10-08, Asia/Riyadh. INCOMPLETE: current Neo engine observed; required
+boot/sign-in/lock/logoff/power-recovery application matrix NOT RUN.
+
+Owner selection and scope
+-------------------------
+The owner explicitly replied "use Neo account instead" during this instruction.
+Selected real hosting identity is now DESKTOP-SLO5H96\Neo, SID
+S-1-5-21-2414911386-406608017-4276950127-1001, profile C:\Users\Neo.
+Current selection: deployment/hosting-identity.json. This supersedes the pending
+RowadHost account choice in items 124/126/127; do not run the old RowadHost
+creation/resume command. Earlier hash-bound reports remain historical evidence.
+The staging README now warns that its old account-creation procedure is retired.
+
+Neo already belongs to local Administrators. No account was created, demoted,
+renamed, password-reset or granted additional privileges. Owner selection does
+not make Neo a dedicated standard account or complete item 124's remaining
+operator-tool/ACL checks. Do not give staff Neo credentials or host/Docker
+administration access. This task did not inspect or store the account password.
+
+Item 126's 5 GiB / four logical CPU / 2 GiB swap cap is already applied to the
+newly selected hosting identity's own profile. A RowadHost profile transfer is
+no longer required. The remaining combined workload/capacity tests are still
+open, as are applicable Windows servicing and physical protection/LAN gates.
+GetFolderPath under Neo reports C:\Users\Neo\Desktop; no backup repository path
+or cloud-redirection qualification was fabricated from that one path readback.
+
+Fresh current-state observations
+--------------------------------
+Raw read-only capture: production-records/HOSTING_SESSION_128_BASELINE.json.
+Collector: deployment/scripts/Get-HostingSessionObservation.ps1, machine
+PowerShell 7.6.6 x64. It does not start/stop Docker or an app, lock/log off,
+reboot, change settings, access passwords, or infer transition PASS from a phase
+parameter. It reads current session state through documented WTSInfoEx and
+records process owners rather than assuming engine access proves ownership.
+
+Windows last boot: 2026-10-08 14:34:46 +03:00; Neo's current RDP session began
+about 14:36. Session 2 is Active/UNLOCKED at capture. Docker Desktop and both
+backend processes report owner DESKTOP-SLO5H96\Neo, session 2. Engine responds
+through local desktop-linux named pipe, Linux x86_64, Engine 29.8.2, four CPUs,
+5,160,316,928 usable guest bytes. Item 126 separately recorded a clean manual
+Desktop stop/WSL shutdown/start under Neo at 15:51; this is not a Windows boot.
+
+Neo's selected Desktop settings: AutoStart=false, WslEngineEnabled=true.
+com.docker.service is Stopped/Manual, while LanmanServer is Running/Automatic.
+The former is a privileged helper, not proof that the WSL engine is stopped;
+the engine was independently responsive. No Docker/ROWAD scheduled task was
+returned by the corrected collector's query. These settings do not prove
+pre-login or post-logoff availability. Do not change the helper to Automatic
+and call that a tested Desktop startup solution.
+
+Winlogon AutoAdminLogon='0', ForceAutoLogon absent, DefaultPassword value name
+absent. Password values and LSA secrets were never read; no auto-logon/saved
+credentials mechanism was enabled. This is a scoped registry observation, not
+a forensic audit of every third-party credential storage mechanism.
+
+C:\RowadApp and C:\RowadData\config\installation.json are absent. No Compose
+project rowad containers or app/DB/web listener on 443/8443/8080/5432/9090 was
+observed. Production application availability is NOT PRESENT, not PASS. Source
+code, old disposable app test results and restart: unless-stopped declarations
+are not an installed application under this identity.
+
+Actual verification matrix
+--------------------------
+Case                              Engine result       Application result
+Current Neo unlocked RDP session  OBSERVED RESPONDING  NOT INSTALLED
+Cold boot before Neo login        NOT RUN             NOT RUN
+Fresh Neo sign-in, before start   NOT RUN             NOT RUN
+Fresh sign-in + operator start    NOT RUN             NOT RUN
+Neo session locked                NOT RUN             NOT RUN
+Neo unlock / RDP reconnect         NOT RUN             NOT RUN
+Neo logoff, before next sign-in    NOT RUN             NOT RUN
+Neo sign-in after logoff           NOT RUN             NOT RUN
+Controlled power recovery          NOT RUN             NOT RUN
+
+Only the first row is a current observation. WTS UNLOCKED at baseline cannot
+qualify lock behavior. An RDP disconnect is not logoff, and the scheduled task
+or process started inside Neo's session cannot prove availability after that
+session ends. A host-side sampler also cannot observe while the host is off.
+The operator was asked about local recovery access and a second LAN PC; their
+availability has not yet been confirmed. No disruptive session transition was
+triggered while the app prerequisite is absent and recovery/witness is pending.
+
+Required operator login/start steps for the selected setup
+----------------------------------------------------------
+1. After a normal boot or restored power, an authorized operator must sign in
+   to Windows as Neo. Pre-login service availability has not been established.
+   Do not use password-based auto-logon as a substitute for a verified model.
+2. In Neo's session, start Docker Desktop manually (its current start-at-sign-in
+   setting is off). The GUI Start menu or installed Desktop CLI can be used:
+     docker desktop start --timeout 60
+     docker --context desktop-linux info --format '{{.OSType}}/{{.Architecture}}'
+     docker --context desktop-linux compose version
+   Verify the expected local endpoint/owner and effective item-126 limits.
+   A CLI timeout or engine error is a failed start requiring diagnosis, not a
+   reason to reset Docker, delete a volume or expose a TCP engine socket.
+3. Only after an approved offline application installation and its prerequisites
+   are complete, run start.ps1 from that exact approved installed bundle using
+   the protected actual setup config. Do not start from this working-tree copy
+   as if it were an approved release, and do not invent a config path:
+     & 'C:\Program Files\PowerShell\7\pwsh.exe' -NoProfile -File '<approved-bundle>\inventory\deployment\scripts\start.ps1' -ConfigPath '<actual-protected-setup-config>'
+   Resolve those two paths at installation. The wrapper validates release,
+   production identity/volume/schema, readiness, maintenance and HTTPS. Preserve
+   failed exits; never clear a backup/restore lease simply to get a green start.
+   A manually stopped unless-stopped container may still need this explicit
+   start after engine restart. Container restart policy does not launch Desktop.
+4. From a separate LAN PC with the correct public CA trusted, verify the actual
+   HTTPS login page without a certificate exception, then authorized login and
+   allowed read/write on disposable rehearsal data. The host startup wrapper's
+   local reachability check uses SkipCertificateCheck; it does not prove client
+   certificate trust. Keep passwords/cookies/session tokens out of evidence.
+5. Lock Neo's Windows session after availability is confirmed. Do not routinely
+   log off or quit Desktop while hosting; post-logoff behavior is unknown. A
+   verified lock test is still required before calling locked operation ready.
+   Never assume closing an RDP window signs out or guarantees persistence.
+
+Controlled verification procedure once prerequisites are met
+------------------------------------------------------------
+Use an approved disposable installation with exact release/manifest/image/SID/
+volume identities recorded and verified independent recovery copies. Resolve
+items 122, 124's remaining tool/ACL work, 126 capacity, and 127's power/network
+prerequisites. An operator must be able to recover local login independently
+of the agent's current RDP/Codex session. Use the selected Friday 06:00-08:00
+Riyadh maintenance window for Windows stop/start tests after staff/backup checks.
+
+Start a timed HTTPS observer on a separate LAN PC before each transition. Record
+UTC/Riyadh timestamps, client identity, host boot ID/time, Neo SID/session ID,
+Docker owners/start times/local endpoint/version, app container IDs/health,
+wrapper exit and readiness, certificate validation, per-sample result and all
+manual recovery steps. Measure actual outage/recovery durations; choose and
+record the observation window (at least five minutes for steady locked/logoff
+observation), sample interval and operator-defined acceptable downtime. Do not
+equate one successful page fetch with sustained availability or authorized app
+readiness. Independent observer must remain running through logoff and reboot.
+
+For cold boot, perform clean app/DB/Desktop/Windows shutdown as qualified in
+127, power the machine on normally and measure before any Neo sign-in, then
+after sign-in before Desktop start, then after the explicit operator steps.
+An ordinary restart is a separate case; hibernation/Fast Startup is not a cold
+boot substitute. Do not cut power to create the cold-boot case.
+
+For lock/unlock, capture BASELINE, start background read-only host observations
+and LAN HTTPS sampling, lock using the operator's normal Windows control, verify
+WTS actually reports LOCKED and monitor before unlocking. Capture AFTER_UNLOCK.
+For RDP disconnect/reconnect, record that distinct transition separately. Do
+not label an unlocked or disconnected sample as locked merely from its phase.
+
+For logoff, save other host work, quiesce fixture writes and confirm recovery
+access. Maintain only the independent LAN observer across actual Windows Sign
+out. Record engine/application behavior before a fresh Neo login; sign back in,
+record which manual steps restored service, and compare retained data hashes.
+Do not claim a Neo-owned background job survived logoff merely because it ran
+before it. An absence of replies must be recorded as outage, not hidden/skipped.
+
+For power recovery, use the qualified UPS's supported simulation or a separate
+disposable host/load and verified copies. Measure orderly shutdown, restoration,
+firmware power-return behavior, operator sign-in/start and integrity checks.
+Do not unplug power, force-reset or corrupt the only live copy. Item 127's
+software fixture is a prerequisite rehearsal, not physical power-recovery proof.
+
+To capture a single host observation under Neo, use a fresh protected/local
+result path for every run (placeholders below are not an executed test):
+  & 'C:\Program Files\PowerShell\7\pwsh.exe' -NoProfile -File '<approved-copy>\Get-HostingSessionObservation.ps1' -ExpectedAccount Neo -Phase AFTER_SIGNIN -ResultPath '<fresh-observation.json>'
+The collector deliberately never certifies a transition itself; combine its
+observed lock/boot/session/process data with independent timed client evidence.
+Actual authenticated app readiness remains the installed wrapper/operator check.
+
+Outcome
+--------
+Neo identity selection recorded; actual unlocked-session engine ownership/access
+verified. Manual operator sign-in/Desktop/app-start requirement documented.
+No auto-logon, login task, engine setting, Windows session/power or application
+data was changed by this verification. Full transition matrix and launch remain
+OPEN. Initial collector attempts are preserved: one had a SID serialization
+depth warning; the next still marked a non-Exec scheduled-action query unavailable.
+The corrected canonical capture serializes SID as text and handles those tasks;
+neither earlier attempt is used to invent a transition PASS.
+
+Official references checked 2026-10-08
+------------------------------------
+Desktop start-at-sign-in setting and WSL resources:
+https://docs.docker.com/desktop/settings-and-maintenance/settings/
+Windows helper/launching-user pipe permissions:
+https://docs.docker.com/desktop/setup/install/windows-permission-requirements/
+Container restart-policy limits and manually stopped containers:
+https://docs.docker.com/engine/containers/start-containers-automatically/
+Documented session-state observations:
+https://learn.microsoft.com/en-us/windows/win32/api/wtsapi32/ns-wtsapi32-wtsinfoexw
+https://learn.microsoft.com/en-us/windows/win32/api/wtsapi32/ns-wtsapi32-wtsinfoex_level1_w

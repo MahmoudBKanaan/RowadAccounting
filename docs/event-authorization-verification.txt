@@ -1,0 +1,133 @@
+EVENT AUTHORIZATION AND SESSION CLEANUP — INSTRUCTION108
+2026-10-07 | PASS10/10 real HTTPS/PostgreSQL/browser scenarios on rebuilt candidate.
+
+Scope and source
+Independent CASHIER, EMPLOYEE/creator, protected manager and a custom-grant user
+ran the actual frontend behind Nginx with JDBC sessions in a fresh marked V1–V46
+PostgreSQL17.11 database. A second protected usable manager remained present.
+Running executable/assets/image digests and557 current production inputs match
+the fresh working-tree build. Three frontend source files changed;554 inputs,
+all migrations, dependencies, grants, event types and server idle policy are
+unchanged. Original archive/embedded HEAD identities remain recorded separately.
+No uploaded changes were discarded or replaced by a HEAD-only build.
+
+Real idle/background observations
+Actual native EventSource streams and additional authorized wire probes capture
+real20second heartbeat comments. Identity checks and15second payment-tracking
+reads continue through a65second observation; an owned-app restart then forces
+real SSE failure and at least32seconds of fallback polling. JDBC last_access
+advances, while serialized humanAt and loginAt bytes remain unchanged. A genuine
+human-header request separately renews humanAt without renewing loginAt.
+The complete60minute/12hour waits were NOT RUN: only stored timestamps in the
+owned fixture were aged. Windows/container clocks and application limits were
+not accelerated. This proves enforcement at those stored deadline boundaries,
+not elapsed-hour or production-host acceptance.
+
+Authorization and prompt private-data cleanup
+Aged human-idle and absolute-login deadlines close already-open wire streams.
+Native app reconnect receives401 and removes identity, query/mutation caches,
+private DOM content, event cursors, sound activation and active native sources.
+Subsequent protected event/order reads deny expired sessions. A later genuine
+financial event is not delivered to the expired creator stream.
+Current administration APIs reassign a creator to TECHNICIAN and remove custom
+role grants. Existing streams close and old sessions require login; fresh
+technician sessions deny commercial orders/financial hints, and fresh grantless
+sessions receive403 from events and orders. Multiple managers remain permitted.
+Ordinary UI logout clears actual application caches/cursors/streams, server
+stream liveness ends, protected reads return401 and browser Back cannot restore
+private content. A real already-authorized200 detail response held by Playwright
+across logout and another creator login cannot repopulate the cleared cache or
+display the old owner's customer; the current own-scope foreign-order read
+returns404 (object hiding). A missing order-read grant instead returns403.
+This controlled delayed-response test uses real server bytes, not invented data.
+
+Shared-cookie account switch uses the browser context request jar to rotate the
+actual server session without opening/focusing a second page. The mounted old
+manager tab discovers the new creator identity during SSE reconnect, clears old
+private queries/cursors promptly, then opens a currently authorized own-scope
+stream. Direct old/foreign order reads deny; the new creator's order is readable;
+replay does not disclose the old creator's financial hints. The acceptance bound
+is6seconds in these disposable tests, not an unconditional LAN/load latency SLA.
+Normal focus/visibility and30second background identity checks remain available
+for tabs with no eligible stream; transport outages cannot provide instantaneous
+knowledge of a remote logout or account change. Reauthorization still occurs
+at every real API/event access. No new application role or generic audit added.
+
+Defects corrected and preserved failures
+C108-E01: reconnect previously fetched /auth/me but discarded its returned
+identity, leaving an old account's UI/cache until an independent refresh. It now
+awaits the SessionProvider refresh through EventProvider before reconnecting;
+that owner applies changed identity/grants and clears/stops the old connection.
+C108-E02: replay-gap reconciliation could resolve after logout and write the old
+account cursor again. It now checks both stopped state and the exact current
+source before saving. A focused regression fails on the old implementation and
+passes after correction; cleanup also ignores queued old events and removes
+reconnect/fallback timers. Unit dependency seams replace only hook/I/O drivers;
+the real event-connection and cleanup source bodies execute.
+First browser attempt native exit1 is retained as a fixture failure: a numeric
+timestamp named start shadowed the owned-container start function after stopping
+the app, causing dependent checks against a stopped app. Its repair renames the
+variable, retains diagnostics, and does not weaken assertions. The second native
+failure and original focused regression are retained with their exact results.
+The second browser attempt was8PASS/2FAIL because the fixture expected403 for
+foreign orders where the implemented own-scope policy deliberately returns404.
+Both status expectations now follow the implemented object-hiding policy.
+A third diagnostic runs fresh setup plus account switch only, with8 unrelated
+scenarios explicitly skipped. It excludes coincident30second polling by switching
+immediately after a fresh manager login and demonstrates the reconnect defect.
+The fourth full run was9PASS/1FAIL: absolute expiry correctly deleted its session
+before the fixture's non-atomic follow-up timestamp read. The aging helper now
+verifies actual stored bytes with UPDATE RETURNING in the same statement; stream
+closure, cache-clear and API-denial assertions remain unchanged. Application
+source/images did not change for that repair. The final full10-case qualification
+runs without diagnostic filtering/skips. All raw failures remain preserved.
+
+Validation boundary
+Fresh lockfile npm ci, wrapper clean/package,79 default frontend unit tests,
+typecheck, production build and2 fresh bundle checks PASS.17 focused frontend
+cleanup/event/API/sound cases,6 backend lifetime units,10 proxy/browser scenarios,
+PowerShell/Node parsing and35 release evidence guards PASS.107 mandatory release
+modules registered. Lifetime units are policy units, not a database substitute;
+the10 proxy scenarios use real PostgreSQL/session/controller behavior. The full
+backend suite and complete actual-release branch/tag gate remain NOT RUN here.
+Installed multi-PC/LAN/load, real speakers, full elapsed-hour idle waits and
+WAN/proxy-disconnect detection bounds remain NOT RUN. No production users/data,
+credentials, containers or host services were changed; only owned labelled test
+resources were removed. Eight preexisting containers remained unchanged.
+KB SHA/build guard unchanged. Earlier unrelated findings remain OPEN, required
+business/host approvals pending and launch NOT APPROVED.
+
+Executable scoped gate (Windows x64 / PowerShell7):
+  pwsh -NoProfile -File tests/release/event-authorization.Tests.ps1 -ResultPath <new-result.json>
+Omit DiagnosticAccountSwitch for qualification; it is a deliberately filtered
+diagnostic mode and cannot pass the mandatory10-case gate. Exact commands,
+native exits, API statuses, wire/browser observations, source/image inventories,
+unit/JUnit logs and preserved failed attempts are archived in
+production-records/EVENT_AUTHORIZATION_* and their FINAL_SEAL.json.
+
+Measured cleanup/closure milliseconds:
+{
+  "human-idle expiry closes open streams and clears private caches without a human request": {
+    "serverClosedAfterMs": 1615,
+    "clearedAfterMs": 3877
+  },
+  "absolute expiry despite recent human activity closes and clears the current tab": {
+    "serverClosedAfterMs": 2310,
+    "clearedAfterMs": 4162
+  },
+  "role reassignment revokes open creator streams and fresh reduced sessions cannot read old orders": {
+    "clearedAfterMs": 3360
+  },
+  "custom grant removal revokes all streams and current grantless session denies events": {
+    "clearedAfterMs": 3288
+  },
+  "ordinary logout clears actual queries cursors audio and streams and history cannot restore private data": {
+    "clearedAfterMs": 1152
+  },
+  "shared-cookie account switch promptly drops old identity caches and scopes replay to the new creator": {
+    "clearedAfterMs": 2551
+  },
+  "a delayed real private response cannot repopulate caches after logout and another creator login": {
+    "clearedAfterMs": 248
+  }
+}

@@ -44,7 +44,7 @@ case "$command_name" in
             -c 'SELECT version FROM flyway_schema_history WHERE success=true ORDER BY installed_rank DESC LIMIT 1')"
         [ -n "$schema_version" ] || fail 'Database migration version is missing'
         pg_dump --host=db --port=5432 --username=rowad_backup \
-            --dbname="$ROWAD_DATABASE_NAME" --format=custom --no-owner --no-acl \
+            --dbname="$ROWAD_DATABASE_NAME" --format=custom --no-owner \
             --file="/staging/$1.dump.partial"
         [ -s "/staging/$1.dump.partial" ] || fail 'Custom dump is empty'
         [ "$(head -c 5 "/staging/$1.dump.partial")" = 'PGDMP' ] || fail 'Custom dump header is invalid'
@@ -78,22 +78,44 @@ case "$command_name" in
             --username=rowad_backup --dbname="${ROWAD_DATABASE_NAME:-rowad}" \
             >"/staging/$1/references.csv.partial" <<'SQL'
 COPY (
-    SELECT f.id AS file_id, f.storage_key, f.byte_size, f.sha256,
-           count(a.file_id) AS attachment_count
-      FROM task_attachment a JOIN file_object f ON f.id = a.file_id
-     GROUP BY f.id, f.storage_key, f.byte_size, f.sha256
-     ORDER BY f.id
+    WITH business_references AS (
+        SELECT file_id, 'task_attachment' AS reference_type FROM task_attachment a
+         WHERE NOT EXISTS (SELECT 1 FROM file_object f WHERE f.id=a.file_id
+                           AND to_jsonb(f)->>'purged_at' IS NOT NULL)
+        UNION ALL
+        SELECT file_id, 'complaint_attachment' AS reference_type FROM complaint_attachment
+    )
+    SELECT a.file_id, f.storage_key, f.byte_size, f.sha256,
+           count(*) AS attachment_count,
+           count(*) FILTER (WHERE a.reference_type = 'task_attachment') AS task_attachment_count,
+           count(*) FILTER (WHERE a.reference_type = 'complaint_attachment') AS complaint_attachment_count
+      FROM business_references a LEFT JOIN file_object f ON f.id = a.file_id
+     GROUP BY a.file_id, f.storage_key, f.byte_size, f.sha256
+     ORDER BY a.file_id
 ) TO STDOUT WITH (FORMAT csv, HEADER true);
 SQL
         psql -X -A -t -v ON_ERROR_STOP=1 --host=db --port=5432 \
             --username=rowad_backup --dbname="${ROWAD_DATABASE_NAME:-rowad}" \
             >"/staging/$1/database-facts.json.partial" <<'SQL'
+WITH business_references AS (
+    SELECT file_id, 'task_attachment' AS reference_type FROM task_attachment a
+     WHERE NOT EXISTS (SELECT 1 FROM file_object f WHERE f.id=a.file_id
+                       AND to_jsonb(f)->>'purged_at' IS NOT NULL)
+    UNION ALL
+    SELECT file_id, 'complaint_attachment' AS reference_type FROM complaint_attachment
+)
 SELECT json_build_object(
-    'schemaVersion', 1,
+    'schemaVersion', 2,
     'sourceCutoffUtc', to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
     'migrationVersion', (SELECT version FROM flyway_schema_history WHERE success=true ORDER BY installed_rank DESC LIMIT 1),
-    'referencedFileCount', (SELECT count(DISTINCT file_id) FROM task_attachment),
-    'attachmentReferenceCount', (SELECT count(*) FROM task_attachment),
+    'referenceTypes', json_build_array('task_attachment', 'complaint_attachment'),
+    'referencedFileCount', (SELECT count(DISTINCT file_id) FROM business_references),
+    'referencedStorageKeyCount', (SELECT count(DISTINCT f.storage_key)
+        FROM business_references a JOIN file_object f ON f.id = a.file_id),
+    'attachmentReferenceCount', (SELECT count(*) FROM business_references),
+    'referenceCounts', json_build_object(
+        'task_attachment', (SELECT count(*) FROM business_references WHERE reference_type='task_attachment'),
+        'complaint_attachment', (SELECT count(*) FROM complaint_attachment)),
     'companySettingsCount', (SELECT count(*) FROM company_settings),
     'brandAssetCount', (SELECT count(*) FROM brand_asset),
     'invoiceCount', (SELECT count(*) FROM invoice),

@@ -89,12 +89,15 @@ class CatalogOrderMigrationTests {
 
     @Test
     void categoryDefaultsHaveNoInventedCatalogPrices() {
-        assertEquals(7, runtime.queryForObject("SELECT count(*) FROM catalog_category", Integer.class));
+        assertEquals(7, runtime.queryForObject("SELECT count(*) FROM catalog_category "
+                + "WHERE code NOT LIKE 'WORKBOOK_%'", Integer.class));
         assertEquals("الطباعة", runtime.queryForObject(
                 "SELECT name_ar FROM catalog_category WHERE code = 'PRINTING'", String.class));
-        assertEquals(30, runtime.queryForObject("SELECT count(*) FROM catalog_item", Integer.class));
+        assertEquals(30, runtime.queryForObject("SELECT count(*) FROM catalog_item "
+                + "WHERE source_code IS NULL", Integer.class));
         assertEquals(0, runtime.queryForObject(
-                "SELECT count(*) FROM catalog_item WHERE active OR gross_price IS NOT NULL", Integer.class));
+                "SELECT count(*) FROM catalog_item WHERE source_code IS NULL "
+                + "AND (active OR gross_price IS NOT NULL)", Integer.class));
         assertTrue(Boolean.TRUE.equals(runtime.queryForObject(
                 "SELECT has_sequence_privilege(current_user, 'order_number_seq', 'USAGE')", Boolean.class)));
         assertFalse(Boolean.TRUE.equals(runtime.queryForObject(

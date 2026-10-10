@@ -1,0 +1,12 @@
+recordType,deviceName,lanIp,platformBrowser,testedRole,checkId,result,startedAtUtc,completedAtUtc,safeServerReference,evidencePath,reviewer,notes
+BLANK_TEMPLATE_NOT_EVIDENCE,,,,,WAN_OFF_LAN_ON,NOT_RUN,,,,,,"Require host and this device IPv4/IPv6 WAN-off proof plus positive LAN HTTPS"
+BLANK_TEMPLATE_NOT_EVIDENCE,,,,,COLD_LOGIN,NOT_RUN,,,,,,"Fresh trusted HTTPS load; no certificate bypass or external resource download"
+BLANK_TEMPLATE_NOT_EVIDENCE,,,,,PERMITTED_RECORD,NOT_RUN,,,,,,"Authorized role creates record and verifies server read-back"
+BLANK_TEMPLATE_NOT_EVIDENCE,,,,,INSTALLMENT,NOT_RUN,,,,,,"Authorized cashier; exact amount and one payment/receipt; no synthetic PASS"
+BLANK_TEMPLATE_NOT_EVIDENCE,,,,,TASK,NOT_RUN,,,,,,"Eligible saved line; authorized creator/technician; verify actual task work/state"
+BLANK_TEMPLATE_NOT_EVIDENCE,,,,,UPLOAD_DOWNLOAD,NOT_RUN,,,,,,"Approved local file; authorized bind/download; SHA256 and length match"
+BLANK_TEMPLATE_NOT_EVIDENCE,,,,,DOCUMENT_PRINT,NOT_RUN,,,,,,"Real local PDF generation and witnessed physical local printer output"
+BLANK_TEMPLATE_NOT_EVIDENCE,,,,,REPORT,NOT_RUN,,,,,,"Authorized report and complete local PDF/ZIP export; expected values verified"
+BLANK_TEMPLATE_NOT_EVIDENCE,,,,,HOST_BACKUP,NOT_RUN,,,,,,"Protected manager on this device; same request ID completes in installed host worker; new verified snapshot"
+BLANK_TEMPLATE_NOT_EVIDENCE,,,,,NO_EXTERNAL_DOWNLOADS,NOT_RUN,,,,,,"Fresh-session request evidence and host renderer/worker evidence cover full WAN-off interval"
+BLANK_TEMPLATE_NOT_EVIDENCE,,,,,RELOGIN_AND_READBACK,NOT_RUN,,,,,,"WAN still off; logout/login/reload confirms server facts and unchanged candidate"

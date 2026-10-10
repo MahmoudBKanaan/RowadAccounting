@@ -1,0 +1,128 @@
+INSTRUCTION 22 — EXISTING MANUAL-PRICE REVIEW PAGE / API
+=======================================================
+Result: PASS — 15 new actual HTTPS/PostgreSQL cases (including a real Chromium
+page workflow), four existing service/database review regressions, and one existing
+client API-contract test. No failures/errors/skips in the final run. Application,
+migrations and KB behavior unchanged. Installed acceptance remains NOT RUN.
+
+Current page and mappings
+-------------------------
+/order-reviews is an independent protected manager page; /orders/reviews redirects
+to it. Current route requires protected SYSTEM_MANAGER membership and orders.review.
+GET /api/v1/order-reviews lists OPEN/PENDING/INVESTIGATING/ACCEPTED/ALL queues;
+GET /api/v1/order-reviews/{id} returns order summary, manualLines and history;
+POST /api/v1/order-reviews/{id}/decision accepts action ACCEPT or INVESTIGATE,
+optional note (required for investigation), and a quoted If-Match reviewVersion.
+The implementation requires membership plus grant for list/detail/decision.
+This run checks creator/cashier denial (403), anonymous denial (401), actual manager
+actions, filters, reference catalog price and applied manual price. Instruction 20
+separately qualified membership/grant combinations and forbidden custom delegation.
+
+Review semantics and validation
+------------------------------
+Manual orders, including a manual value equal to the reference catalog price,
+remain flagged. A discounted catalogue order stays out of the review queue.
+INVESTIGATE records a trimmed written reason and state INVESTIGATING. Null/empty/
+whitespace reasons fail 422 REVIEW_NOTE_REQUIRED; unsafe/over-2000-codepoint notes
+fail REVIEW_NOTE_INVALID. ACCEPT permits no note; state ACCEPTED does not remove
+manual_review_required. A duplicate current ACCEPT fails REVIEW_ALREADY_ACCEPTED;
+an accepted order can be investigated again with a reason. Unsupported actions,
+invalid queue/page input, missing If-Match (400) and stale review revisions (409)
+leave order/line/history rows unchanged. No new decision or prerequisite is invented.
+
+Separate review revision, not an assumption that the order version never changes
+-------------------------------------------------------------------------------
+Each decision advances BOTH global order version and separate review_version.
+The decision If-Match is matched against review_version, not the financial order
+version. Invoice issuance, initial 5.00 installment and linked task creation leave
+review revision 0; decision with that original review snapshot succeeds. Full
+payment leaves revision 1; investigation advances it to 2; full refund leaves it
+2; accepting after refund advances it to 3. Decision history stores the then-new
+global order version. Unrelated financial changes therefore do not stale a price
+review, while competing review decisions and legitimate commercial edits do.
+Two distinct real HTTP reviewers wait visibly in PostgreSQL behind an observed
+order-row lock. One decision succeeds, the other gets REVIEW_ORDER_CHANGED;
+exactly one history event/review revision is appended. PIDs/blocking edges retained.
+
+History and legitimate draft edits
+---------------------------------
+An eligible creator draft edit after ACCEPT resets review to PENDING, clears current
+decision metadata, advances review revision, and appends RESET with the creator
+actor. Earlier complete event rows remain identical; stale old revision fails.
+The new manual price can then be accepted. Deleting an order with review history
+is denied. Runtime PostgreSQL UPDATE/DELETE on order_review_event fail 42501;
+deleting its referenced actor fails 23503, with unchanged history rows. The runtime
+role has SELECT/INSERT only. This qualifies application/runtime append-only history;
+it does not claim immunity to a privileged database owner rewriting data.
+Actor names/timestamps/action/notes and order versions are exposed in the history;
+creator RESET attribution and manager decisions survive in retained event rows.
+Names resolve from the actor's current app_user display_name; the event retains
+actor_id rather than an immutable historical display-name snapshot. No new name
+snapshot or generic audit ledger is introduced by this verification.
+
+Commercial locks remain, with no review approval prerequisite
+-----------------------------------------------------------
+Invoice-issued, partially paid, fully paid, refunded and linked-task orders accept
+review metadata decisions but reject ordinary commercial edits both after INVESTIGATE
+and ACCEPT. Ten API update denials plus ten privileged fixture SQL attempts to mix
+review metadata with a customer change fail without modifying state (SQL 23514).
+Canonical commercial order fields, lines, invoice snapshots, payment/refund/receipt
+rows, task rows and permanent task-line claims match before/after review decisions.
+Review-only metadata can advance a locked order's revision; it cannot bypass its
+commercial/financial/document constraints.
+
+While review remains PENDING or INVESTIGATING, actual payment API records a 5.00
+installment (200), creator API creates a task with required paid order-line link,
+design file and deadline (201), and technician start/complete succeed (200). Each
+order has zero ACCEPT events. Existing positive-payment/task-link rules are kept;
+there is no new review-acceptance requirement. Review status remains as it was.
+
+Actual rendered frontend verification
+------------------------------------
+The uploaded working-tree frontend is freshly built with pinned lockfile dependencies
+from the existing offline npm cache; previous dist is preserved at C:\RowadBuildCache\disposable\manual-review-ui-builds\c6819dc18d254b669ec31268b2b27766\prior-dist.
+Real Chromium serves that bundle over fixture-only HTTPS and proxies to the exact
+running Spring service/isolated database. Synthetic random login credentials are
+passed to the browser process over stdin, never persisted in an evidence file.
+The manager navigates to the separate review page; blank investigation shows its
+reason error and sends no request. Written investigation, blank-note acceptance
+and re-investigation succeed with real review revisions 0/1/2 and history displayed.
+A competing real API ACCEPT makes the page stale. The fixture proxy delays review
+revalidation GETs until the actual stale POST returns 409; it changes neither server
+responses nor page code, and live events remain enabled. Its revision-3 request gets 409,
+details/history refetch, then the revision-4 retry succeeds. Five rendered-page
+requests are [200,200,200,409,200], quoted If-Match [0,1,2,3,4]. Five actual history
+events remain. The page uses reviewVersion despite differing global order versions.
+The protected navigation is absent for the creator, direct page shows unauthorized,
+and direct review API gives 403. A cashier records a real 5.00 installment through
+the payment screen on a still-PENDING review; the creator's task link remains visible.
+The page's existing text says usual invoice/payment/production permissions apply.
+Screenshot: C:\RowadBuildCache\disposable\manual-price-review\d2085eb32588433d851e5db295bddd82\review-page.png. This is targeted page behavior, not full Arabic/UI/printer
+or installed LAN qualification. Existing client test also confirms revision/header
+and trimmed investigation payload independently (one PASS).
+
+Evidence and execution limits
+-----------------------------
+Fresh PostgreSQL 17.11/Flyway V1-V46; 310 main/110 test sources freshly compiled.
+15 HTTPS cases plus four existing service cases all PASS. The browser runs within
+one HTTPS case, not an extra JUnit count. Initial run had eight new-fixture failures
+because payment/refund status assertions expected 201; executable response is 200.
+The next run passed all API/service checks but a timely live-event refetch refreshed
+the page before the stale submission, so the browser's expected 409 was actually 200.
+Controlled revalidation latency now exercises the real stale-refetch path reliably.
+Those failed artifacts are stopped and retained, not relabelled PASS. Corrected
+tests preserve the real implementation; no application response behavior changed.
+Final fixture: C:\RowadBuildCache\disposable\manual-price-review\d2085eb32588433d851e5db295bddd82
+Runner: tests/release/manual-price-review.Tests.ps1
+Java: backend/src/test/java/com/rowad/identity/ManualPriceReviewApiTests.java
+Browser: tests/release/manual-price-review-page.mjs
+Raw record: ../../production-records/MANUAL_PRICE_REVIEW_RESULTS.json
+Independent check: ../../production-records/verify_manual_price_review.py
+Reviewed record: ../../production-records/MANUAL_PRICE_REVIEW.json
+All 627 application/frontend/renderer/deployment file hashes match before/after.
+Pinned KB/hash guard, archives, HEAD and earlier regression assets are unchanged.
+Fixture cluster stopped; no dev/live database, production roster/credentials,
+protected host operation, launch or fiscal clearance/reporting action was performed.
+F03 last login-usable-manager issue remains OPEN; approved production provisioning
+is pending. All 83 installed-candidate acceptance rows remain NOT RUN; launch
+NOT APPROVED. There is no new manual-review approval gate or KB-only feature.

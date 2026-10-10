@@ -1,0 +1,81 @@
+INSTRUCTION 180 — ISOLATED PRODUCTION-SHAPED SYNTHETIC REHEARSAL
+2026-10-08 | PASS for the scoped synthetic rehearsal; production launch NOT APPROVED.
+
+Current source frozen: f766f2a707ce336fdc6f4cc8cf7593511aab155a (dirty working tree),
+1551 source files; manifest 43e7992cb9ada1907e1fe1f5c9852c23f1e5861144abd4c06c1e1747bc96104d.
+Archive: C:\Users\Neo\Desktop\Accounting App\production-records\production-rehearsal-180\6c87ae9721344d039d75245294676a01\frozen-source.zip
+Archive SHA256: 7933ce420a5b52489da8be2010a72e9bff546504e16c1b06d2102dd16313f3f2
+Fresh build: 84 frontend tests, typecheck, bundle checks, backend clean package
+(backend tests explicitly skipped), app/web/maintenance images. No older generated
+bundle or historical test pass copied into this run. All 47 migrations applied.
+Browser title REHEARSAL ONLY; production-profile official Compose/Dockerfiles;
+nonroot/read-only service settings, private DB network and bounded logs retained.
+
+SYNTHETIC SAMPLE AND RESULTS
+10 random test accounts logged in with implemented SYSTEM_MANAGER, EMPLOYEE,
+CASHIER and TECHNICIAN roles, including two combined-role accounts. Actual named
+staff roster/custom designer delegation still unconfirmed; no DESIGNER role added.
+12 orders: 6 paid, 2 partially paid, 2 pending, 2 refunded. Required test customers,
+current seeded AA01 configured area pricing and two manual-price reviews exercised.
+18 installment payments; gross paid SAR 1180.00, refunds SAR 280.00, net SAR 900.00;
+order gross SAR 1724.00. Zero overpaid orders. These are test currency amounts only.
+6 linked tasks: 2 completed, 1 failed, 1 in progress, 2 created. 8 synthetic design/
+complaint files totaling 20004435 bytes, including one 20,000,000-byte PDF.
+All six task file downloads match upload hashes. Two complaints (pending/accepted),
+two pricing reviews (accepted/investigating). All 4 invoices and 18 receipts READY;
+all 22 immutable snapshots/HTML contain the test company marker. Seven downloaded
+PDFs independently parsed and visibly contain REHEARSAL ONLY / DO NOT USE / run ID.
+Technician payment and employee company-admin read refused with HTTP 403.
+
+SEPARATION AND FINAL HOST STATE
+Project: rowad-rehearsal180-6c87ae972134
+Database: rowad_rehearsal180
+Volume: rowad-rehearsal180-6c87ae972134-pgdata
+Used URL: https://127.0.0.1:63115 (loopback only; currently stopped)
+Company: REHEARSAL ONLY - DO NOT USE - 6c87ae972134
+Unique random rehearsal passwords and self-signed 3-day TLS certificate are under
+C:\RowadBuildCache\disposable\rehearsal-180\6c87ae9721344d039d75245294676a01\runtime\private-secrets
+Protected private credentials were never copied into public evidence. No production
+credentials, URLs, database volume, company records or backup repository were used.
+Separate encrypted Restic repository: C:\RowadBuildCache\disposable\rehearsal-180\6c87ae9721344d039d75245294676a01\runtime\REHEARSAL_ONLY_backup_repository
+Snapshot: 06ec66c4db5ae6badb8a24f31a7a3ed7fb49b5c75b5850d58964d2e72327073f
+Tag: ROWAD_REHEARSAL_ONLY:6c87ae9721344d039d75245294676a01
+Writers stopped before dump/upload copy. Restic check --read-data and file restore
+completed; all ten restored files match SHA256, including the dump and final files.
+This is isolated backup/file integrity evidence, not validated production DB recovery.
+All rehearsal containers stopped/removed; restart disabled. The sole new labeled
+rehearsal volume remains quarantined for inspection. Original 41 volumes and network
+IDs match the initial inventory. Production remains stopped. No existing DB wiped.
+
+REPEATABILITY AND RETENTION
+Exact operator harness, native logs, redacted Compose model, IDs, timings, immutable
+source manifest/archive and file hashes are in C:\Users\Neo\Desktop\Accounting App\production-records\production-rehearsal-180\6c87ae9721344d039d75245294676a01
+The harness is this host's scoped rehearsal procedure, not a production installer.
+For a repeat, freeze current source with Prepare-Rehearsal180.ps1 (fresh run ID),
+then Build-Rehearsal180.ps1; Run-Rehearsal180.py prepare; up;
+Flow-Rehearsal180.mjs; Run-Rehearsal180.py reconcile; backup; stop; archive.
+Use the archived exact runtimes/commands. Review a new resolved model before writes;
+every bind/secret must remain beneath that run's runtime, DB URL must name the test
+DB, volume must be new and uniquely labeled, and only loopback web may publish.
+Never reclassify an interrupted run as fresh; reconcile its payments before replay.
+If a critical assertion fails, preserve evidence and stop only the owned project.
+Do not import this dataset/dump, restore its snapshot, reuse credentials, retag its
+images or mount its volume into production. Rehearsal artifacts are test-only;
+genuine business setup still follows instructions 178/179 and reviewed inputs.
+Retain until owner review; no automatic deletion/production promotion is configured.
+
+FAILURES, SKIPS AND APPROVAL LIMITS
+Harness corrections and original attempts are documented separately in
+results/attempts-and-corrections.json. Native failures remain archived. Earlier helper
+revisions were not frozen; final helper hashes do not claim their exact identity.
+Corrections involved Desktop bind notation, sourceCode field, UTF-8, actual partial
+payment state, tmpfs dump transport and Windows extended-path reads. No application
+code changed or failed critical app/recovery test waived to obtain this scoped pass.
+Small sample is not approved 36,500/18,250 workload, host performance, attachment
+distribution, actual staff adoption, WAN/multi-PC/printer/reboot or release upgrade/
+rollback qualification. No generic API-audit traffic/store generated. Emitted-event
+scope and existing 15-second non-final-payment polling remain unchanged.
+0/10 mandatory gates closed; 131 modules remain unqualified as a complete approved
+candidate. All nine earlier critical cases, pending business inputs and STOP_LAUNCH
+are retained. No live business approval is implied by this rehearsal.
+Current decision: docs/launch-decision-180.json; ledger: tests/mandatory-gate-ledger-180.json.

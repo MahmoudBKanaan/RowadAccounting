@@ -1,0 +1,115 @@
+INSTRUCTION 187 — NATIVE PREFLIGHT FAILED; APPROVED INPUTS UNAVAILABLE
+2026-10-08 | No production installation or guardrail bypass.
+
+Actual execution
+The owner confirmed in item 185 that no approved candidate exists. The release
+directory is still empty. There is no approved setup configuration with a
+selected final offline bundle and independently approved manifest SHA-256.
+The available item 186 draft was therefore tested as a DIAGNOSTIC, not promoted
+to an approved configuration. From the current project workspace:
+
+  & 'C:\Program Files\PowerShell\7\pwsh.exe' -NoProfile -File 'C:\Users\Neo\Desktop\Accounting App\production-work\rowad\deployment\scripts\setup.ps1' -ConfigPath 'C:\RowadData\config\host-provisioning-186\setup.pending.json' -PreflightOnly
+
+Native exit code: 1
+Native error: Missing setup config field: bundlePath
+Native status: FAILED / setup-exception / exitCode 1
+Native run:
+  Initial: C:\RowadData\runs\setup-a630f843396a4d1e8e20f0baf043dce0
+  See SETUP_PREFLIGHT_187_RECONCILED_VERIFICATION.json for the second exact run.
+Latest native host status:
+  C:\RowadData\status\setup-last-run.json
+Protected console capture and preserved previous last-run record:
+  C:\RowadData\config\setup-preflight-187\7073e5c8bf6347799eab7731f69144a8
+
+The owner then selected display name "System Administrator". A NEW protected
+draft was created at C:\RowadData\config\setup-preflight-187\setup.pending.json;
+the original item 186 draft remains unchanged. Only managerDisplayName changed.
+bundlePath and approvedManifestSha256 remain null; no account was created.
+The same unchanged setup.ps1 was rerun with that new -ConfigPath and -PreflightOnly.
+It again returned exit 1 / Missing setup config field: bundlePath. Its evidence:
+  C:\RowadData\config\setup-preflight-187\9030490b515145dbb3562c38379665a9
+The display-name configuration failure is resolved in the PENDING draft only.
+
+This is the FIRST native failure, not a completed pass or proof that later
+checks would pass. The workspace execution cannot qualify the approved release:
+setup requires execution from that bundle's inventory/deployment/scripts/setup.ps1.
+No candidate, manifest approval, display name or storage classification was
+fabricated to advance to later guards. No disposable switches, environment
+bypass, reduced disk budget or modified production setup/common source was used.
+
+Failures and prerequisites still requiring resolution
+1. No final approved bundle/configuration or independently approved manifest
+   hash. Produce and fully qualify the release, bind explicit approval to its
+   exact manifest hash, verify/copy it to a fresh protected release directory,
+   and populate bundlePath/approvedManifestSha256 in the protected configuration.
+   A developer workspace, source ZIP, cached images or synthetic rehearsal is
+   insufficient. Existing release and launch gates remain open.
+2. RESOLVED IN PENDING CONFIG: the owner supplied System Administrator, recorded
+   in the new item 187 draft and display-name-confirmation.json. This field alone
+   does not approve the candidate, change a role or create a user. Keep both
+   drafts and both native failure runs for provenance.
+3. Requested systemadmin@rowad.com is rejected by setup's installed regex
+   ^[A-Za-z][A-Za-z0-9._-]{2,63}$. Backend UsernameNormalizer allows a single @
+   with email-structure checks, normalized length 3–64, and permitted characters.
+   Reconcile this implementation mismatch in a reviewed and tested candidate;
+   do not silently substitute a username or relax the local production guard
+   merely to obtain a pass. Setup bootstraps a manager; sole system-administrator
+   backup/restore authority also remains a separate unresolved requirement.
+4. Actual reserved 192.168.1.3/24 is on physical Wi-Fi interface 18 with Public
+   profile. No item 186 elevated completion result exists. Complete the prepared
+   host network/machine-trust procedure under elevated Neo PowerShell 7, review
+   actual enabled inbound rules and its protected result, then qualify separate
+   LAN access and blocked backend/database ports. No rule conflict is waived.
+5. data-classification.json remains PENDING_OWNER_AND_PROVENANCE_REVIEW.
+   Existing Docker/data sources need explicit provenance and owner review before
+   first installation. No wipe, fresh-install selection, source discard or
+   disposable host classification is inferred from instruction 187.
+6. The qualifying command must use setup.ps1 FROM THE APPROVED BUNDLE. That
+   executable does not exist here yet. Do not copy the workspace script into an
+   empty directory and describe it as the approved release.
+
+Separately observed current readiness
+Local Docker desktop-linux resolves the expected named pipe and Linux x86_64
+engine; Docker Compose responds. C: meets the UNCHANGED 245 GiB free-space guard.
+The approved TLS status validator returns OK for the issued production files.
+These are current separate observations, not native setup results past its
+first failure. Credential-format/private-key-pair checks, complete manifest and
+image identities, native LAN/storage checks, production volume/network assertions
+and first-install classification were NOT reached by this preflight.
+
+Safety and evidence
+Before/after setup/common/config hashes and ACLs match. The data-classification
+record and pending restore selection are unchanged. Docker container, volume,
+network, context and engine inventories match before/after. C:\RowadApp\releases
+remains empty and installation.json remains absent. Existing app/database/backup
+credentials were not read, printed, regenerated or changed. No business writes,
+database mutation, image load, container start, firewall/profile mutation, restore,
+account creation, wipe, reboot or logoff occurred.
+
+The approved native script deliberately writes protected setup diagnostic status
+even with -PreflightOnly and runs its existing diagnostic-retention helper. The
+previous last-run status was captured before execution. Any expired diagnostic
+directories removed by native retention are listed explicitly in the JSON report;
+that behavior was not disabled with a test/bypass switch. This is distinct from
+installation or business-data mutation. No old diagnostic runs were removed in
+either observed attempt.
+
+Records:
+  production-records/SETUP_PREFLIGHT_187_VERIFICATION.json
+  production-records/SETUP_PREFLIGHT_187_RECONCILED_VERIFICATION.json
+  production-records/SETUP_PREFLIGHT_187_INDEPENDENT_CHECK.json
+  production-records/SETUP_PREFLIGHT_187_HASHES.json
+Review the report's nativeRunDirectory for the exact run ID and timestamp.
+
+After prerequisite resolution
+Do not edit an approved bundle in place. A code/configuration change requires
+the appropriate qualification and candidate/hash reconciliation. Then run:
+  & '<approved-bundle>\inventory\deployment\scripts\setup.ps1' -ConfigPath '<approved-protected-setup-config>' -PreflightOnly
+Require native exit 0 and PREFLIGHT_SUCCEEDED for the exact candidate/configuration
+with unchanged required guardrails. Repeat after any relevant change. A successful
+preflight does not itself authorize installation, data loss, cutover or business
+use. Stop on each failure; preserve protected records and resolve its actual cause.
+
+Current decision remains STOP_LAUNCH. Instruction 187 is incomplete: the command
+has run as a diagnostic and failed closed; its missing approvals/environment
+prerequisites cannot truthfully be declared resolved by editing placeholders.

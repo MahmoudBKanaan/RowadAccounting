@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { formatRiyadhDateTime } from "../../shared/format/dates";
 import { useSession } from "../../app/SessionProvider";
-import { getOperationsStatus, startBackup, verifyBackupRestore } from "./operationsApi";
+import { getOperationsStatus, startBackup, verifyBackupRestore, type OperationalJobs } from "./operationsApi";
+import { certificateTone, currentMeasurement, jobsCurrent, jobsTone, operationsFresh } from "./operationsPresentation";
 import "./operations.css";
+import { MaintenanceCards } from "./MaintenanceCards";
 
 const backupLabels: Record<string, string> = {
   NOT_CONFIGURED: "لم يُضبط مصدر حالة النسخ الاحتياطي",
@@ -18,6 +20,15 @@ const restoreLabels: Record<string, string> = {
   NOT_PERFORMED: "لم يُنفّذ اختبار استعادة بعد",
   PASSED: "نجح آخر اختبار استعادة",
   FAILED: "فشل آخر اختبار استعادة",
+};
+const failureLabels: Record<string, string> = {
+  STATUS_UNAVAILABLE: "تعذر التحقق من سبب الفشل؛ راجع سجل المضيف المحمي",
+  DOCKER_UNAVAILABLE: "محرك Docker غير متاح للمهمة المجدولة",
+  BACKUP_FAILED: "فشل التقاط النسخة أو التحقق منها؛ التفاصيل في سجل المضيف المحمي",
+  NEW_POINT_NOT_VERIFIED: "لم تُنشر نقطة استعادة جديدة موثقة بعد محاولة النسخ",
+  RETENTION_FAILED: "فشل الاحتفاظ بعد النسخ؛ راجع سجل المضيف، وتحقق من النقطة المنشورة",
+  BACKUP_FAILED_DETAILS_UNAVAILABLE: "فشلت محاولة النسخ؛ لم يُسجل سبب تفصيلي قابل للعرض",
+  BACKUP_RUNNING_STALE: "تجاوزت المحاولة الجارية ٦ ساعات دون تحديث موثوق",
 };
 const backupDiskLabels: Record<string, string> = {
   NOT_CONFIGURED: "لم يُضبط قياس قسم النسخ الاحتياطي",
@@ -61,11 +72,11 @@ function measuredBytes(value: number, hostTotal: number): string {
 }
 
 function at(value: string | null): string {
-  return value ? `${formatRiyadhDateTime(value)} (الرياض)` : "لا يوجد وقت نجاح مسجل";
+  return value ? `${formatRiyadhDateTime(value)} (الرياض)` : "غير متاح";
 }
 
-function successAge(seconds: number | null): string {
-  if (seconds === null || !Number.isFinite(seconds)) return "لم تنجح أي نسخة بعد";
+function successAge(seconds: number | null | undefined): string {
+  if (seconds == null || !Number.isFinite(seconds)) return "غير متاح؛ لا توجد نقطة استعادة موثقة";
   const minutes = Math.ceil(Math.max(0, seconds) / 60);
   const hours = Math.floor(minutes / 60);
   const remainder = minutes % 60;
@@ -101,25 +112,89 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   return <div className="operations-facts__item"><dt>{label}</dt><dd>{children}</dd></div>;
 }
 
+function count(value: number | null | undefined, available = true): string {
+  return available && value != null && Number.isSafeInteger(value) && value >= 0
+    ? new Intl.NumberFormat("ar-SA").format(value) : "غير متاح";
+}
+
+function JobCard({ title, jobs, configured, now }: {
+  title: string; jobs: OperationalJobs | undefined; configured: boolean; now: number;
+}) {
+  const current = jobsCurrent(jobs, now);
+  const tone = jobsTone(jobs, configured, now);
+  return <section className="operations-card" aria-label={title}>
+    <h2>{title}</h2>
+    <StatusPill tone={tone}>{!current ? "تعذر قياس حالة العمل الحالية"
+      : !configured ? "تهيئة المعالجة غير متاحة"
+        : tone === "danger" ? "يوجد فشل أو عمل متأخر يحتاج مراجعة"
+          : tone === "warning" ? "توجد إعادة محاولة تحتاج متابعة"
+            : tone === "neutral" ? "يوجد عمل قيد المعالجة" : "لا توجد مؤشرات فشل أو تأخر في السجلات الحالية"}</StatusPill>
+    <dl className="operations-facts operations-facts--columns">
+      <Fact label="مهام فاشلة حالياً">{count(jobs?.failed, current)}</Fact>
+      <Fact label="إعادة محاولة">{count(jobs?.retrying, current)}</Fact>
+      <Fact label="في قائمة الانتظار">{count(jobs?.queued, current)}</Fact>
+      <Fact label="قيد التنفيذ">{count(jobs?.running, current)}</Fact>
+      <Fact label="انتهت مهلة حجزها">{count(jobs?.expiredLeases, current)}</Fact>
+      <Fact label="متأخرة عن موعد المعالجة بخمس دقائق">{count(jobs?.overdueDueWork, current)}</Fact>
+      <Fact label="آخر قياس">{at(jobs?.measuredAtUtc ?? null)}</Fact>
+      <Fact label="أقدم عمل نشط">{at(jobs?.oldestActiveAtUtc ?? null)}</Fact>
+      <Fact label="آخر تحديث لعمل سجل فشلاً">{at(jobs?.lastProblemUpdateAtUtc ?? null)}</Fact>
+    </dl>
+    <p className="operations-card__notice">توفر التهيئة لا يثبت نجاح تحويل جديد. أثناء الصيانة قد يتأخر العمل؛ راجع حالته وموعده.</p>
+  </section>;
+}
+
 export function OperationsPage() {
   const { me } = useSession();
   const [submitting, setSubmitting] = useState(false);
   const [commandError, setCommandError] = useState("");
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const query = useQuery({ queryKey: ["operations", me?.id],
     queryFn: ({ signal }) => getOperationsStatus(signal), enabled: Boolean(me),
     retry: false, refetchInterval: 5_000 });
-  const state = query.data;
+  const fresh = operationsFresh(query.data, query.isError, query.dataUpdatedAt, now);
+  const state = fresh ? query.data : undefined;
   const ready = state?.appReadiness === "UP" && state.database === "UP"
     && state.migrations === "UP" && !state.maintenanceBlocked;
-  const backupTone: StatusTone = state?.backup.backupState === "SUCCEEDED" && !state.backup.overdue
-    ? "positive" : state?.backup.backupState === "FAILED" || state?.backup.backupState === "STALE"
+  const backupTone: StatusTone = state?.backup.backupState === "SUCCEEDED"
+    && Boolean(state.backup.lastVerifiedSnapshotId) && !state.backup.failureReasonCode
+    && Number.isFinite(Date.parse(state.backup.lastVerifiedCutoffUtc ?? ""))
+    && state.backup.backupAgeSeconds != null && Number.isFinite(state.backup.backupAgeSeconds)
+    && state.backup.backupAgeSeconds >= 0 && state.backup.backupAgeSeconds < 22 * 3600
+    && !state.backup.approachingTolerance && !state.backup.toleranceExceeded && !state.backup.overdue
+    ? "positive" : state?.backup.toleranceExceeded || Boolean(state?.backup.failureReasonCode)
+      || state?.backup.backupState === "FAILED" || state?.backup.backupState === "STALE"
       ? "danger" : state?.backup.backupState === "RUNNING" ? "neutral" : "warning";
-  const diskTone: StatusTone = state?.disk.level === "NORMAL" ? "positive"
+  const diskTone: StatusTone = state?.disk.level === "NORMAL"
+    ? state.host.availability === "CURRENT" ? "positive" : "warning"
     : state?.disk.level === "WARNING" ? "warning" : "danger";
-  const clockTone: StatusTone = state?.clock.anomalyCode === "NONE"
-    && !["DRIFT", "BACKWARDS"].includes(state.host.clockState) ? "positive" : "danger";
-  const restoreTone: StatusTone = state?.backup.restoreTestState === "PASSED" ? "positive"
-    : state?.backup.restoreTestState === "FAILED" ? "danger" : "neutral";
+  const clockTone: StatusTone = state?.clock.anomalyCode !== "NONE"
+    || ["DRIFT", "BACKWARDS"].includes(state?.host.clockState ?? "") ? "danger"
+    : state?.host.availability === "CURRENT" && state.host.clockState === "PASSED" ? "positive" : "warning";
+  const restoreTone: StatusTone = state?.backup.restoreTestState === "PASSED"
+    && (state.backup.lastRestoreTestDurationSeconds ?? 0) > 0
+    && Number.isFinite(Date.parse(state.backup.lastRestoreTestAtUtc ?? ""))
+    && Number.isFinite(Date.parse(state.backup.lastRestoreTestCutoffUtc ?? ""))
+    && Date.parse(state.backup.nextRestoreTestAtUtc ?? "") > now
+    && !state.backup.restoreVerificationOverdue ? "positive"
+    : state?.backup.restoreTestState === "FAILED" ? "danger"
+      : "warning";
+  const logins = state?.work?.logins;
+  const loginsCurrent = currentMeasurement(logins?.availability, logins?.measuredAtUtc, now, 15_000)
+    && [logins?.failuresInActiveIpWindows, logins?.blockedIpWindows, logins?.blockedUsernameWindows]
+      .every(value => value != null && Number.isSafeInteger(value) && value >= 0);
+  const loginTone: StatusTone = !loginsCurrent ? "warning"
+    : (logins?.blockedIpWindows ?? 0) > 0 || (logins?.blockedUsernameWindows ?? 0) > 0 ? "danger"
+      : (logins?.failuresInActiveIpWindows ?? 0) > 0 ? "warning" : "positive";
+  const certificate = state?.certificate;
+  const certLabels: Record<string, string> = { OK: "الصلاحية المحلية ضمن المدة المراقبة",
+    EXPIRED: "انتهت صلاحية شهادة محلية", RENEWAL_DUE: "اقترب موعد تجديد شهادة الخادم",
+    CA_ROLLOVER_DUE: "اقترب موعد استبدال شهادة الجهة المحلية", NOT_YET_VALID: "الشهادة ليست صالحة بعد؛ راجع الساعة",
+    INVALID: "تعذر التحقق من الشهادات المحلية", MISSING: "ملفات الشهادات المحلية غير متاحة" };
   const usedPercent = state && state.disk.totalBytes > 0
     ? Math.min(100, Math.max(0, (1 - state.disk.usableBytes / state.disk.totalBytes) * 100))
     : null;
@@ -153,6 +228,8 @@ export function OperationsPage() {
     {query.isPending && <p className="operations-message" role="status">جارٍ قراءة الحالة…</p>}
     {query.isError && <p className="operations-message operations-message--danger" role="alert">
       تعذر قراءة حالة النظام. حاول التحديث لاحقاً.</p>}
+    {query.data && !fresh && <p className="operations-message operations-message--danger" role="alert">
+      بيانات الحالة السابقة قديمة أو تعذر تحديثها؛ لا تمثل حالة سليمة حالية.</p>}
     {state && <>
       <section className={`operations-readiness operations-readiness--${ready ? "positive" : "danger"}`}
         aria-labelledby="readiness-title">
@@ -177,6 +254,37 @@ export function OperationsPage() {
       </section>
 
       <div className="operations-grid">
+        <MaintenanceCards data={state.maintenance} now={now} />
+        <JobCard title="تحويل المستندات" jobs={state.work?.documents}
+          configured={state.work?.rendererConfiguration === "CONFIGURED"} now={now} />
+        <JobCard title="تصدير التقارير" jobs={state.work?.exports}
+          configured={state.work?.rendererConfiguration === "CONFIGURED"
+            && state.work?.exportStorageConfiguration === "CONFIGURED"} now={now} />
+        <section className="operations-card" aria-labelledby="login-signals-title">
+          <h2 id="login-signals-title">محاولات الدخول الفاشلة</h2>
+          <StatusPill tone={loginTone}>{!loginsCurrent ? "تعذر قياس مؤشرات الدخول الحالية"
+            : loginTone === "positive" ? "لا توجد محاولات فاشلة في نوافذ الحماية الحالية"
+              : "توجد محاولات فاشلة أو نوافذ حظر تحتاج متابعة"}</StatusPill>
+          <dl className="operations-facts">
+            <Fact label="محاولات فاشلة في نوافذ عناوين الاتصال الحالية">{count(logins?.failuresInActiveIpWindows, loginsCurrent)}</Fact>
+            <Fact label="نوافذ حظر عناوين الاتصال">{count(logins?.blockedIpWindows, loginsCurrent)}</Fact>
+            <Fact label="نوافذ حظر أسماء المستخدمين">{count(logins?.blockedUsernameWindows, loginsCurrent)}</Fact>
+            <Fact label="آخر قياس">{at(logins?.measuredAtUtc ?? null)}</Fact>
+          </dl>
+          <p className="operations-card__notice">مؤشرات مجمعة لنوافذ الحماية ذات الخمس عشرة دقيقة، وليست سجل دخول كاملاً. لا تُعرض أسماء أو عناوين اتصال.</p>
+        </section>
+        <section className="operations-card" aria-labelledby="certificate-title">
+          <h2 id="certificate-title">صلاحية الشهادات</h2>
+          <StatusPill tone={certificateTone(certificate, now)}>{!currentMeasurement(certificate?.availability,
+            certificate?.measuredAtUtc, now, 3_600_000) ? "قياس الشهادات غير متاح أو قديم"
+              : certLabels[certificate?.state ?? ""] ?? "صلاحية الشهادات غير معروفة"}</StatusPill>
+          <dl className="operations-facts">
+            <Fact label="انتهاء شهادة الخادم المحلية">{at(certificate?.serverNotAfterUtc ?? null)}</Fact>
+            <Fact label="انتهاء شهادة الجهة المحلية">{at(certificate?.caNotAfterUtc ?? null)}</Fact>
+            <Fact label="آخر قياس محلي">{at(certificate?.measuredAtUtc ?? null)}</Fact>
+          </dl>
+          <p className="operations-card__notice">القياس لملفات الشهادات المحلية فقط. التحقق من الشهادة المقدمة للمتصفح وثقة الأجهزة إجراء منفصل.</p>
+        </section>
         <section className="operations-card" aria-labelledby="backup-title">
           <header className="operations-card__header"><CardIcon kind="backup" />
             <div><p className="operations-card__eyebrow">حماية البيانات</p>
@@ -187,10 +295,25 @@ export function OperationsPage() {
             فشل النسخ الاحتياطي لا يلغي السجلات المحفوظة في قاعدة البيانات، لكنه يضعف نقطة الاستعادة. راجع المضيف.
           </p>}
           {state.backup.overdue && <p className="operations-card__notice" role="alert">
-            مرّت أكثر من ٢٦ ساعة على آخر نسخة ناجحة.</p>}
+            مرّت أكثر من ٢٦ ساعة على آخر حد بيانات موثق؛ يلزم تصعيد متابعة المضيف.</p>}
+          {state.backup.approachingTolerance && <p className="operations-card__notice" role="alert">
+            بلغ عمر حد البيانات الموثق ٢٢ ساعة؛ اقترب الحد المقبول لفقد البيانات.</p>}
+          {state.backup.toleranceExceeded && <p className="operations-card__notice" role="alert">
+            تجاوز عمر حد البيانات الموثق الحد المقبول لفقد البيانات: ٢٤ ساعة.</p>}
+          {!state.backup.lastVerifiedSnapshotId && <p className="operations-card__notice" role="alert">
+            لا توجد هوية نقطة استعادة موثقة قابلة للعرض؛ لا يمكن تأكيد التعرض لفقد البيانات.</p>}
           <dl className="operations-facts">
-            <Fact label="آخر نسخة ناجحة فعلياً">{at(state.backup.lastSuccessfulAtUtc)}</Fact>
-            <Fact label="عمر آخر نسخة ناجحة">{successAge(state.backup.lastSuccessAgeSeconds)}</Fact>
+            <Fact label="آخر حد بيانات موثق">{state.backup.lastVerifiedCutoffUtc
+              ? at(state.backup.lastVerifiedCutoffUtc) : "غير متاح"}</Fact>
+            <Fact label="معرف اللقطة الموثقة"><code dir="ltr" className="operations-snapshot-id">
+              {state.backup.lastVerifiedSnapshotId ?? "غير متاح"}</code></Fact>
+            <Fact label="عمر النسخة منذ حد البيانات الموثق">{successAge(state.backup.backupAgeSeconds)}</Fact>
+            <Fact label="الحد المقبول لفقد البيانات">٢٤ ساعة</Fact>
+            <Fact label="اكتمال آخر نسخة ناجحة">{at(state.backup.lastSuccessfulAtUtc)}</Fact>
+            <Fact label="سبب الفشل المسجل">{state.backup.failureReasonCode
+              ? (failureLabels[state.backup.failureReasonCode] ?? "سبب غير معروف؛ راجع سجل المضيف المحمي")
+              : "لا يوجد فشل مسجل"}</Fact>
+            {state.backup.failureAtUtc && <Fact label="وقت الفشل المسجل">{at(state.backup.failureAtUtc)}</Fact>}
             <Fact label="آخر محاولة">{state.backup.lastAttemptAtUtc
               ? at(state.backup.lastAttemptAtUtc) : "لا توجد محاولة مسجلة"}</Fact>
           </dl>
@@ -218,6 +341,11 @@ export function OperationsPage() {
             <h3>قسم النسخ الاحتياطي</h3>
             <StatusPill tone={state.backupDisk.availability === "CURRENT" ? "positive" : "warning"}>
               {backupDiskLabels[state.backupDisk.availability] ?? "قياس غير معروف"}</StatusPill>
+            {state.backupDisk.availability === "CURRENT"
+              && (state.backupDisk.availableForBackupBytes <= 0
+                || state.backupDisk.availableForBackupBytes < state.disk.backupForecastBytes)
+              && <p className="operations-card__notice" role="alert">
+                المساحة المتاحة بعد الاحتياطي لا تكفي لتقدير نسخة جديدة؛ راجع سعة المستودع.</p>}
             {state.backupDisk.availability === "CURRENT" ? <dl className="operations-facts">
               <Fact label="القسم">{state.backupDisk.partition}</Fact>
               <Fact label="السعة الكلية الفعلية">{bytes(state.backupDisk.totalBytes)}</Fact>
@@ -225,7 +353,7 @@ export function OperationsPage() {
               <Fact label="المتاح لنسخة جديدة بعد الاحتياطي والتجهيز">
                 {bytes(state.backupDisk.availableForBackupBytes)}</Fact>
               <Fact label="آخر قياس">{at(state.backupDisk.measuredAtUtc)}</Fact>
-            </dl> : <p className="operations-card__notice">لا يمكن تأكيد المساحة المتاحة للنسخ
+            </dl> : <p className="operations-card__notice" role="alert">لا يمكن تأكيد المساحة المتاحة للنسخ
               قبل قياس قسم المستودع المحلي من المضيف.</p>}
           </div>
         </section>
@@ -237,6 +365,14 @@ export function OperationsPage() {
           <StatusPill tone={restoreTone}>
             {restoreLabels[state.backup.restoreTestState] ?? "حالة الاختبار غير معروفة"}</StatusPill>
           <p className="operations-card__notice">هذا سجل تمرين الاستعادة الكامل. نتيجة زر الاستعادة المنعزلة تظهر في بطاقة النسخ الاحتياطي.</p>
+          {state.backup.restoreTestState !== "PASSED" && <p className="operations-card__notice" role="alert">
+            {state.backup.restoreTestState === "FAILED" ? "فشل آخر تمرين استعادة؛ يلزم التحقيق وإعادة التحقق."
+              : "لم يُسجل تمرين استعادة كامل ناجح؛ قابلية الاستعادة لم تُؤهل بعد."}</p>}
+          {state.backup.restoreVerificationOverdue && <p className="operations-card__notice" role="alert">
+            تأخر موعد تمرين الاستعادة الكامل؛ نجاح النسخ لا يثبت إتمام هذا التمرين.</p>}
+          {state.backup.restoreTestState === "PASSED" && restoreTone !== "positive"
+            && !state.backup.restoreVerificationOverdue && <p className="operations-card__notice" role="alert">
+              تفاصيل القياس أو موعد التمرين القادم غير مكتملة؛ لا يمكن تأكيد صلاحية نتيجة الاستعادة الحالية.</p>}
           <dl className="operations-facts">
             <Fact label="آخر اختبار">{state.backup.lastRestoreTestAtUtc
               ? at(state.backup.lastRestoreTestAtUtc) : "لا يوجد اختبار مسجل"}</Fact>
@@ -294,9 +430,11 @@ export function OperationsPage() {
           <div className="operations-card__statuses">
             <StatusPill tone={clockTone}>{clockLabels[state.clock.anomalyCode]
               ?? "رُصد تغير غير معروف في الساعة"}</StatusPill>
-            <StatusPill tone={state.host.clockState === "PASSED" ? "positive"
+            <StatusPill tone={state.host.availability !== "CURRENT" ? "warning"
+              : state.host.clockState === "PASSED" ? "positive"
               : state.host.clockState === "NOT_CHECKED" ? "neutral" : "danger"}>
-              {operatorClockLabels[state.host.clockState] ?? "فحص الساعة غير معروف"}</StatusPill>
+              {state.host.availability !== "CURRENT" ? "فحص ساعة المضيف غير متاح أو قديم"
+                : operatorClockLabels[state.host.clockState] ?? "فحص الساعة غير معروف"}</StatusPill>
           </div>
           <dl className="operations-facts operations-facts--columns">
             {state.clock.anomalyObservedAtUtc && <Fact label="آخر رصد للمشكلة">

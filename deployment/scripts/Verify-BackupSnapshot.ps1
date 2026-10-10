@@ -25,6 +25,7 @@ Assert-RowadProtectedDirectory $repository
 $mutex = Enter-RowadMaintenanceMutex
 $run = $null
 try {
+    $null = Assert-RowadInstallationIdentity -Mode Configuration
     $run = Start-RowadScriptRun -Operation restore-verify
     $published = Read-RowadBackupStatus -Root 'C:\RowadData'
     if ($published.lastSuccessfulSnapshotId -notmatch '^[a-f0-9]{64}$' -or

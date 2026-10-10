@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+import org.springframework.core.io.Resource;
 
 /** Each request resolves the file through a currently readable parent task. */
 @RestController
@@ -30,11 +30,10 @@ public final class FileDownloadController {
     }
 
     @GetMapping("/{id}/download")
-    public ResponseEntity<StreamingResponseBody> download(@PathVariable UUID id) {
+    public ResponseEntity<Resource> download(@PathVariable UUID id) {
         FileStore.Blob blob = authorized(id);
         // Fail before committing response headers when an immutable blob is absent/changed.
         files.verifyFinal(blob);
-        StreamingResponseBody body = output -> files.copyFinal(blob, output);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .contentLength(blob.byteSize())
@@ -43,7 +42,7 @@ public final class FileDownloadController {
                 .header("X-Content-Type-Options", "nosniff")
                 .header("Cross-Origin-Resource-Policy", "same-origin")
                 .header("Referrer-Policy", "no-referrer")
-                .body(body);
+                .body(files.downloadResource(blob));
     }
 
     @GetMapping(value = "/{id}/thumbnail", produces = MediaType.IMAGE_PNG_VALUE)

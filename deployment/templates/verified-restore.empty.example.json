@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "state": "VERIFIED",
+  "snapshotId": "REPLACE_WITH_PUBLISHED_SNAPSHOT_SHA256",
+  "sourceCutoffUtc": "REPLACE_WITH_EXACT_PUBLISHED_UTC_CUTOFF",
+  "sequenceReconciled": true,
+  "referencedFileHashCount": 0,
+  "documentHashCount": 0,
+  "migrationVersion": "46",
+  "releaseId": "RELEASE_ID",
+  "releaseManifestSha256": "REPLACE_WITH_RELEASE_MANIFEST_SHA256",
+  "releaseBundlePath": "C:\\RowadApp\\releases\\RELEASE_ID",
+  "maintenanceImageReference": "rowad/maintenance@sha256:REPLACE_WITH_PINNED_DIGEST",
+  "restoreSelectionSha256": "REPLACE_WITH_SHA256_OF_EXACT_STAGE_SELECTION",
+  "operator": "<NAMED_HOST_OPERATOR>",
+  "nextDrillOwner": "<NAMED_RECOVERY_OWNER>",
+  "nextDrillAtUtc": "REPLACE_WITH_APPROVED_NEXT_UTC_DATE",
+  "dockerAvailableAtUtc": "REPLACE_WITH_MEASURED_RECOVERY_START_UTC",
+  "dbContainerId": "REPLACE_WITH_ISOLATED_DB_CONTAINER_ID",
+  "appContainerId": "REPLACE_WITH_ISOLATED_APP_CONTAINER_ID",
+  "project": "rowad-restore-REPLACE_WITH_PROJECT_SUFFIX"
+}

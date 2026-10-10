@@ -10,5 +10,8 @@ spring:
     multipart:
       location: ${ROWAD_MULTIPART_TEMP_ROOT:/var/lib/rowad/uploads/multipart-temp}
 rowad:
+  files:
+    cleanup-initial-ms: 10000
+    cleanup-poll-ms: 60000
   upload:
     multipart-temp-root: ${ROWAD_MULTIPART_TEMP_ROOT:/var/lib/rowad/uploads/multipart-temp}

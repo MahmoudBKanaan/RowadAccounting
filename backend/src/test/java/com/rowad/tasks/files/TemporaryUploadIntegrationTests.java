@@ -212,11 +212,11 @@ class TemporaryUploadIntegrationTests {
                 + "WHERE id=?", Long.class, staged.uploadId()));
     }
 
-    @Test void uploaderCapacityWarningIsScopedToTaskCreators() {
+    @Test void uploaderCapacityWarningIsAvailableToAuthenticatedUploaders() {
         assertNotNull(controller.capacity().level());
         UUID technician = user("TECHNICIAN");
         actor(technician);
-        assertThrows(AccessDeniedException.class, controller::capacity);
+        assertNotNull(controller.capacity().level());
     }
 
     @Test void twoConcurrentMaximumStreamsRecordHeapAndDirectBufferUse() throws Exception {

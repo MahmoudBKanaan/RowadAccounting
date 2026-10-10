@@ -1,16 +1,18 @@
 FINANCIAL CONFIRMATION MISTAKES — OPERATOR HANDLING
 ===================================================
 
-The app records a cashier's declaration that the complete payment was already
-received outside the app, and a protected manager's declaration that the full
-amount was already refunded outside the app. Neither button moves money.
+The app records a cashier's declaration that each positive installment or the
+remaining full balance was received outside the app. Separate valid installments
+create separate payments and receipts; repeating a key must not duplicate one.
+A protected manager records a full aggregate refund only after the order is PAID.
+Neither button moves money.
 There is no ordinary cancellation, payment-unconfirm, partial refund, refund
-reversal, or edit-anything route for issued, paid or refunded history.
+reversal, or edit-anything route for issued, partially paid, paid or refunded history.
 
 If a response is lost or times out, do not submit a new command with a new
 key. Refresh the order and explicitly reconcile the original idempotency key
 through the UI. Compare the server status, payment/refund identity, actor,
-time, full amount and receipt/invoice numbers. Preserve the incident record
+time, installment amount, aggregate paid/remaining balance and receipt/invoice numbers. Preserve the incident record
 and request ID. A missing browser response is not evidence that the transaction
 failed.
 
@@ -24,6 +26,6 @@ the order is still PAID. Do not create a replacement order, fabricate a
 payment/refund, use SQL to rewrite historical rows, or reinterpret a document
 render/print retry as a new financial action.
 
-Retain the original invoice and receipt, even after refund. Escalate any
+Retain all original installment payments/receipts and any invoice, even after refund. Escalate any
 unresolved mismatch as an incident, preserving logs, PDF hashes and database
 evidence. The ordinary UI cannot undo the historical confirmation.

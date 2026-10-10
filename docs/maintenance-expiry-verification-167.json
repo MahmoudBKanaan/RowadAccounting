@@ -1,0 +1,458 @@
+{
+  "instruction": 167,
+  "recordedAtUtc": "2026-10-08T15:56:47.5891836+00:00",
+  "result": "SOURCE_AND_DISPOSABLE_CHECKS_PASS_INSTALLED_HOST_UNVERIFIED",
+  "repository": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad",
+  "head": "f766f2a707ce336fdc6f4cc8cf7593511aab155a",
+  "dirtyBeforeRequest": true,
+  "productionTouched": false,
+  "rowadStarted": false,
+  "springContextStarted": false,
+  "installedCadenceVerified": false,
+  "financialReviewRetentionAltered": false,
+  "genericApiAuditStoreAdded": false,
+  "evidenceRoot": "C:\\RowadBuildCache\\disposable\\operations-167\\6b4019e840e24305995330ddff1ee3a0",
+  "sourceHashes": [
+    {
+      "path": "backend/src/main/java/com/rowad/operations/IdempotencyExpiryWorker.java",
+      "sha256": "7f5fea92cd551d50df6f0e93d6d49c5e34fddbb2a6b8f380dad4690431889582"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/operations/MaintenanceSignals.java",
+      "sha256": "94b7fbf0126de38b30c7356f55400672259fc9c8999fb4245ddbaf3d5697732d"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/operations/OperationsStatusService.java",
+      "sha256": "39a9ef0f0390593d9f51455bdf3ac1a05e3840b3a4ce38650712281c99933cc0"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/shared/api/OpenApiCatalog.java",
+      "sha256": "4bbbc6564a5241917c87a7cc3e7322373538354f57b20a94f58ec0f41e7712a9"
+    },
+    {
+      "path": "backend/src/test/java/com/rowad/operations/LifecycleMaintenance167Tests.java",
+      "sha256": "d74a59f85cf8577e6e2b05365ab13fd252e212ff8b48836debbd290e205d4df2"
+    },
+    {
+      "path": "backend/src/test/java/com/rowad/operations/LogRotation167Tests.java",
+      "sha256": "7b0d5f5ec875d9cbfbeb1e0e21e324a229d219235be7be63d85d31577a9a1be6"
+    },
+    {
+      "path": "backend/src/test/java/com/rowad/operations/OperationsStatusServiceTests.java",
+      "sha256": "f0679a92f4f4b55f7d07c9355eb035195bb7e09f0885c7e288efcf32491c9c26"
+    },
+    {
+      "path": "frontend/src/features/operations/operationsApi.ts",
+      "sha256": "1fa9ac46a6e4887fc7409565683999dfb27697a845900d592ac81d97c9ff9697"
+    },
+    {
+      "path": "frontend/src/features/operations/OperationsPage.tsx",
+      "sha256": "e14f5dac77a574a966b4792b632480c7449c772eba0f70740ea22722b75f3da3"
+    },
+    {
+      "path": "frontend/src/features/operations/MaintenanceCards.tsx",
+      "sha256": "48603dd2e34d0dd6aee791292c3b696c111586115abac9cd61559ddae54eb4e0"
+    },
+    {
+      "path": "deployment/scripts/common.ps1",
+      "sha256": "a3174ccc0b9e1ae2325169db1205358be35ff69623e61ca93566e4f395577057"
+    },
+    {
+      "path": "deployment/scripts/Invoke-MaintenanceTool.ps1",
+      "sha256": "d76bdefc9d9a91858748a975c9a57a402534d9654121b98be7354fa7a714a877"
+    },
+    {
+      "path": "deployment/scripts/Backup-SnapshotHealth.ps1",
+      "sha256": "736d857b586d55f1dd573e2b24fb833ecb183f4870bcd654817ddfe6a350c5b6"
+    },
+    {
+      "path": "deployment/scripts/Restore-Host.ps1",
+      "sha256": "92e8d888ba3e10154fbc5ee6803bf50522fa25e059680b77e6c08c40df17a3b2"
+    },
+    {
+      "path": "deployment/scripts/Restore-RuntimeStage.ps1",
+      "sha256": "e5bada1976d482d16e703ebce685fd608198ab5b8c583cb5185f76aca8178490"
+    },
+    {
+      "path": "tests/release/host-log-retention.Tests.ps1",
+      "sha256": "40a3fedfe70697a45064e1de18efabe54fed7ca7c39a94bab20dadd86d1382f9"
+    },
+    {
+      "path": "tests/release/lifecycle-maintenance-167.Tests.ps1",
+      "sha256": "36108dead6745e564d9b0ad79a426f1a690ed998c0ef5b86235eb5921feb0efd"
+    },
+    {
+      "path": "tests/release/container-log-rotation-167.Tests.ps1",
+      "sha256": "6f65bb81347bd59d365e84c2d2207319d8099bda0da4618a3e4d3cfd2f91f41c"
+    },
+    {
+      "path": "tests/release/lifecycle-status-page.mjs",
+      "sha256": "ba6e527c959a139a5ceadc8f1ba7c8b40fe7e55f061e7ec5042b3a3301ddb1bf"
+    },
+    {
+      "path": "docs/openapi.yaml",
+      "sha256": "af6d3d2d79c394fb1b7d4d01667da752b7235f628603e6512b963a43a9c302bd"
+    },
+    {
+      "path": "docs/operator-operations-status.md",
+      "sha256": "dda166731d1fb3684feed496e921fd789ad2c1d17650eb9af5d0a6950d152494"
+    },
+    {
+      "path": "docs/maintenance-expiry-verification-167.txt",
+      "sha256": "ab59a8cfcc84b4819e5186e0432cd0253b5fab349c4c33cdbf969ffa69c5bd00"
+    },
+    {
+      "path": "deployment/compose.yaml",
+      "sha256": "bd7e534be6804bb8a03ae4606a4684a30ce14d5482ea19590f592da02990d0c7"
+    },
+    {
+      "path": "backend/src/main/resources/logback-spring.xml",
+      "sha256": "a7e2123398488689bec3a38f829786be6b0b576570906e87375fa998ec851f27"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/tasks/files/FileCleanupWorker.java",
+      "sha256": "6f99dadf8a022ab8bab85ba7a0754e112456651d179a8a2c81fc55ef245b4387"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/reporting/ReportDatasetExpiry.java",
+      "sha256": "16492ad61dca4e35428bc52ebe451fb324af1c59702358caf84b8522d6a25496"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/notifications/EventRetentionWorker.java",
+      "sha256": "7da1293d672196c10261937c47f8aeafafb6d101b207e132254fefcb533d2767"
+    }
+  ],
+  "protectedHashes": {
+    "productionKB": {
+      "actual": "6978d0a8743c507a3c4e365080826ea1059121096e70460411b890c52d1e225d",
+      "expected": "6978d0a8743c507a3c4e365080826ea1059121096e70460411b890c52d1e225d",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\docs\\KNOWLEDGE_BASE.md"
+    },
+    "archive": {
+      "actual": "cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43",
+      "expected": "cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\rowad.zip"
+    },
+    "rootKB": {
+      "actual": "781418518cff358f950f7116816e1f70a76bcf70ceb8d63c99417e5e9facb951",
+      "expected": "781418518cff358f950f7116816e1f70a76bcf70ceb8d63c99417e5e9facb951",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\KNOWLEDGE_BASE.md"
+    }
+  },
+  "migrations": [
+    {
+      "sha256": "157a0e7bd9f0967979686ed87ec075f282d955cb3dba1e79cc04fe483d80ec35",
+      "name": "V1__create_session_store.sql"
+    },
+    {
+      "sha256": "518b87aa21de9fd1abd2ce42616ed20b0b5f6868c47403fc88202cf389e759ed",
+      "name": "V10__query_indexes.sql"
+    },
+    {
+      "sha256": "e9d4613c2ae9d3d4b64f026a3a803f42e262e47632828e5ba3a325cec409e26a",
+      "name": "V11__initial_seeds.sql"
+    },
+    {
+      "sha256": "baec0e5a95c178c5cd94d477735de1357aedf97d94a9665c08e4c90141fbe5b2",
+      "name": "V12__event_dispatch_outbox.sql"
+    },
+    {
+      "sha256": "dc3f094bbf051c2d59df3f8a46a5bf9b04800a026f68d7f2fc346f4804c781cd",
+      "name": "V13__manager_bootstrap.sql"
+    },
+    {
+      "sha256": "53333ad00e85d65aa130e3a78c1d59a2c3af1a6bf0a82d8878b34d915f336952",
+      "name": "V14__identity_throttle_and_reset.sql"
+    },
+    {
+      "sha256": "6a0f01fc5dd473683fa49cbd27dedff63f3d2dc9d3ee136bfa12811120232c23",
+      "name": "V15__catalog_version_line_snapshot.sql"
+    },
+    {
+      "sha256": "0964ca24a566808aa7f545c42e765a2b48b4d28d7a7579ecbf2af357df569670",
+      "name": "V16__staged_upload_lifecycle.sql"
+    },
+    {
+      "sha256": "f1cefa6ea2243b3668f2100a7e72902628681f436ed2a870c890d1da8e578a8f",
+      "name": "V17__staged_file_validation_metadata.sql"
+    },
+    {
+      "sha256": "cff7aaa2d8998bc1fe930a20468b627d705acabf5c365d1822ce333745b00b63",
+      "name": "V18__file_final_storage_key.sql"
+    },
+    {
+      "sha256": "9bd0ebee1f84ac98eb1e4636dc675e051e9b0b83e9dbd4c4b4b1d5d221acfe33",
+      "name": "V19__file_cleanup_queue.sql"
+    },
+    {
+      "sha256": "8acdd31b5283d6d0d85540ca4bd6d3e6c6008d9912efd1c251518ae1080edef4",
+      "name": "V2__identity_and_settings.sql"
+    },
+    {
+      "sha256": "d9b1bf0054985f6b953328722346e948c3b8bca09e9d5123bb402f06bb27b940",
+      "name": "V20__event_retention_watermark.sql"
+    },
+    {
+      "sha256": "ae33ab14802af7ff4ead3dab201283b2ad018cea4588bf939f25a8b966a2afa1",
+      "name": "V21__report_export_datasets.sql"
+    },
+    {
+      "sha256": "2ebb3ff944242eb319a3b7fc434c8f7b804b6c11db23f8a2b8e7a13bf2e74861",
+      "name": "V22__workbook_catalogue.sql"
+    },
+    {
+      "sha256": "c60f8a1e4422f4ff1de96c30d1fb8338d3ec7dd933996209e4ced73c8fa72fff",
+      "name": "V23__configured_order_lines.sql"
+    },
+    {
+      "sha256": "d032cbbc391ffbc3e06a7249bd4f6f897ab1e377a3099fdd3bb7a9ae4fc12dae",
+      "name": "V24__mixed_order_pricing.sql"
+    },
+    {
+      "sha256": "d0130d3608083c5e791a9b60a83f58d65ef5a83b71ef1751e1cc29338c17ca1c",
+      "name": "V25__buyer_billing_details.sql"
+    },
+    {
+      "sha256": "0c2d9d8365e9e6f9bf32e8fd1736d8f76647d6b1dc5ce45cf1a7e401c989cb2c",
+      "name": "V26__manual_review_trigger_scope.sql"
+    },
+    {
+      "sha256": "ed5239cdb55a921f4f9f1d8509a4dc09a1919cf8c231cf7cf12c3c2a5391273d",
+      "name": "V27__order_line_discount_precedence.sql"
+    },
+    {
+      "sha256": "d6e37bd81d2454051c3fbc674e3f55aed3b72fe217c20eb0300e913143be83a4",
+      "name": "V28__buyer_billing_immutability.sql"
+    },
+    {
+      "sha256": "d5e819600efe512767b724853058753fd03cc8a1461a84cb0493a69d301ff770",
+      "name": "V29__order_dimensions_centimetres.sql"
+    },
+    {
+      "sha256": "7bd1c82c322c1fbb16980d9c3ee26442210c18a8c32db3ae06e9d58d826bc25f",
+      "name": "V3__catalog_and_orders.sql"
+    },
+    {
+      "sha256": "213241a6ceb58fe1cd837b74c4359bb4ccdb404cafcf5c8056eb769a50eafedc",
+      "name": "V30__link_tasks_to_order_lines.sql"
+    },
+    {
+      "sha256": "3c5e64cfd36657530bbb5427869233e0df60c4754c02d298f8438829ea5f6d89",
+      "name": "V31__grant_task_order_line_runtime.sql"
+    },
+    {
+      "sha256": "67e8d1dc46258e992669595a23da5566bae78fecefe13827949bf4cc5a328d9f",
+      "name": "V32__retain_order_line_task_claims.sql"
+    },
+    {
+      "sha256": "a55c06116e75f62c7b27e509d76a11075a43243f318322da45ae2da0d875c0df",
+      "name": "V33__task_delivery_deadline.sql"
+    },
+    {
+      "sha256": "575c9494328d38e3c3e0e47dc477fcaa0d3743a1472940920db4f036da7002c0",
+      "name": "V34__dashboard_metric_preferences.sql"
+    },
+    {
+      "sha256": "2e4735ceaf5f32839e2226f8b712e0744b4db342f9f43ccafc3e0952744e1836",
+      "name": "V35__order_review_workflow.sql"
+    },
+    {
+      "sha256": "928c23893625c36ac0fb128840d27d1ef149a85712489b0ab115779946503980",
+      "name": "V36__catalog_usage_counts.sql"
+    },
+    {
+      "sha256": "e843861f2fbf0aa5b158812207da3ac25e1bbdd91ff2d46ea3eb33fe3f57bf08",
+      "name": "V37__validate_order_review_state.sql"
+    },
+    {
+      "sha256": "6e0d8be90a217e869f14902b0915a617a607e25a3199faa502d61e9fa4cca061",
+      "name": "V38__order_review_revision.sql"
+    },
+    {
+      "sha256": "b58576838f0986c85a68100cbb7324ed5712bda183f5222b592d348f403171cb",
+      "name": "V39__allow_locked_order_review_decisions.sql"
+    },
+    {
+      "sha256": "0c686a78cc5313aa25866fef9df07fc956be75af5e88e239859519e3281a6024",
+      "name": "V4__documents_and_finance.sql"
+    },
+    {
+      "sha256": "bd1fe24c72d207c160d06246f5ebb64da1bb963a7c08170377d1b7dfedf81e7c",
+      "name": "V40__task_order_line_resources.sql"
+    },
+    {
+      "sha256": "df6f580c5b01db2b5d4722ae7a3c785aa77cb74db4d4ad83eadba2f3e1d7ea5b",
+      "name": "V41__acrylic_thickness_options.sql"
+    },
+    {
+      "sha256": "6e969083073e9973990d8388a5cc66adf18b0d44424c3dec150ad8ddf365fbe2",
+      "name": "V42__partial_order_payments.sql"
+    },
+    {
+      "sha256": "afe89e29871b8ef3847ebd77473a8667b25422ca7582a0d982491fe76ad4919e",
+      "name": "V43__require_payment_for_task_order_lines.sql"
+    },
+    {
+      "sha256": "019aedb0bf84191582ffddb718f746bcaac7a81f2460fa54756964373575c7c5",
+      "name": "V44__complaints.sql"
+    },
+    {
+      "sha256": "04513366cfc84896e319c210909d97856141cd95eaa3f5825b53b7e1581e9cad",
+      "name": "V45__complaint_lifecycle.sql"
+    },
+    {
+      "sha256": "7b7e38ef120b305d7fd39b2cac30788a020afce9a7b79efc60e12f28151ecf54",
+      "name": "V46__require_complaint_decision_reply.sql"
+    },
+    {
+      "sha256": "a43790c1e47c30f7790f4ab7e409b2506c5b77df5ba67dd6a864da59a0840382",
+      "name": "V47__freeze_commercial_content_after_financial_events.sql"
+    },
+    {
+      "sha256": "5f6d8b766925f74efe04f74244672ad8ed62da8ce7c04d42b100fff012e257d7",
+      "name": "V5__tasks_and_attachments.sql"
+    },
+    {
+      "sha256": "49fb07dbfd8c58e6423e7d953deed3e51fb64b109c265cf477832be9978b0cf1",
+      "name": "V6__jobs_and_operational_state.sql"
+    },
+    {
+      "sha256": "dd98564dd5a3066456a8be0dc4b6d7a40e7349777fa38df644d356dfd9b588c4",
+      "name": "V7__business_number_sequence_contract.sql"
+    },
+    {
+      "sha256": "57d5b121d46c1b009f0be2ac62138d950b4527ce96e10e4259584e5bdc60cb00",
+      "name": "V8__financial_integrity_guards.sql"
+    },
+    {
+      "sha256": "039b80e8095dae5fbccefc34b555c72c48775cb5266a11ec5b2ea2502fa06d56",
+      "name": "V9__task_and_history_guards.sql"
+    }
+  ],
+  "checks": {
+    "actualMigrationsApplied": 46,
+    "actualDockerLogRotation": "PASS",
+    "browserRuntimeErrors": [],
+    "actualLifecycleCases": 5,
+    "build": "PASS_WITH_LARGE_CHUNK_ADVISORY",
+    "ownedContainersRemoved": true,
+    "browser": 7,
+    "hostLogs": 9,
+    "backendSelected": 27,
+    "typescript": "PASS",
+    "backendContractAndSafeLogs": 17,
+    "backupSchedule": 20,
+    "browserPosts": [],
+    "frontend": 84
+  },
+  "logBounds": {
+    "completedDiagnosticsDays": 30,
+    "nativeEventArchives": 2,
+    "containerMaxSize": "10m",
+    "nativeEventBytes": 10485760,
+    "maximumNativeEventBytes": 8192,
+    "hardGlobalHostQuota": false,
+    "existingAppArchives": 2,
+    "freshSafetyHours": 24,
+    "containerMaxFiles": 3,
+    "existingAppFileMaxSize": "10MB",
+    "eligibleCompletedCount": 200,
+    "unknownActiveAndExtraArtifactsPreserved": true
+  },
+  "expiry": {
+    "lockedReplayRecordSkipped": true,
+    "activeUploadAndAttachmentsPreserved": true,
+    "readyReportOutputHours": 24,
+    "deliveryEventBatch": 500,
+    "deliveryEventDays": 7,
+    "temporaryUploadsHours": 24,
+    "eventReplayWatermarkVerified": true,
+    "minimumIdempotencyHours": 24,
+    "idempotencyOnlyCompleted": true,
+    "idempotencyBatch": 500,
+    "liveReportLeasePreserved": true,
+    "reportDatasetHours": 24
+  },
+  "database": {
+    "missingHistoryHealthy": false,
+    "vacuumOrTuningPerformed": false,
+    "vacuumAnalyzeHistoryRead": true,
+    "transactionAgeRead": true,
+    "deadTupleEstimateRead": true,
+    "globalAutovacuumRead": true
+  },
+  "dockerRotation": {
+    "containerId": "9e1c060e5abc3cb4372dab42147f6164dbb472f8a47bd1ea2c3f4a4ca64d64fd",
+    "productionTouched": false,
+    "runtimeLogConfig": {
+      "Type": "json-file",
+      "Config": {
+        "max-file": "3",
+        "max-size": "10m"
+      }
+    },
+    "retainedPayloadBytes": 19682304,
+    "state": "PASS",
+    "generatedPayloadBytes": 46080000,
+    "actualDockerLogRotation": true
+  },
+  "limits": [
+    "Installed runtime privileges, schedule activation and sustained maintenance unverified.",
+    "TTL cleanup is periodic; maintenance/locks/live references can defer physical removal.",
+    "Expired IN_PROGRESS idempotency envelopes require investigation and are retained.",
+    "Zero backlog and enabled autovacuum do not prove worker/table liveness.",
+    "Unknown/active/extra-artifact host diagnostic directories are retained; no hard total quota.",
+    "Development helper and platform diagnostic stores were not pruned.",
+    "No performance, planned-scale workload, designer coexistence or recovery qualification."
+  ],
+  "beforeCopies": [
+    {
+      "sha256": "32b24d5ddd66865bb34e453e98b7c58fb6b312edcc8df2380885a23154ece109",
+      "name": "backend_src_main_java_com_rowad_operations_OperationsStatusService.java"
+    },
+    {
+      "sha256": "90df157449888087f6fb3552756eefc07c2b96d33d06d36eeecc9fd16c548262",
+      "name": "backend_src_main_java_com_rowad_shared_api_OpenApiCatalog.java"
+    },
+    {
+      "sha256": "1ed64ba180162a917ddd15bf031884b46490f7d6f706bc24cc8c57df24493d87",
+      "name": "Backup-SnapshotHealth.ps1"
+    },
+    {
+      "sha256": "8ee3e525764c059a0b194b144faff4c8253dcc0bd33c82b25c3cbee5ed338d43",
+      "name": "deployment_scripts_common.ps1"
+    },
+    {
+      "sha256": "4b8ee95d6fbc4265280e6ba427e4191a5326b406cdf96f68f38b9f09bdc4b2f6",
+      "name": "deployment_scripts_Measure-BackupDisk.ps1"
+    },
+    {
+      "sha256": "4501a17b756476670929fbfd26e35acadae8711379bf4ed352169a0188191274",
+      "name": "docs_openapi.yaml"
+    },
+    {
+      "sha256": "bba028c202f758f62a133aa298a535ed4c4340735a382baf4aa48d82794152bf",
+      "name": "docs_operator-operations-status.md"
+    },
+    {
+      "sha256": "5f567eb25ed4043d8a13a1be6d67d8963e616be6a6539542daae9b3e93e54591",
+      "name": "frontend_src_features_operations_operationsApi.ts"
+    },
+    {
+      "sha256": "dd6cc9c33dc47bba38b0353e6653aa70af60e6e8647098c2a796bc5334745318",
+      "name": "frontend_src_features_operations_OperationsPage.tsx"
+    },
+    {
+      "sha256": "247bbcf707168d08726838649e3cc80ee17806c7aff36dcc8e0a70bd3c319413",
+      "name": "Invoke-MaintenanceTool.ps1"
+    },
+    {
+      "sha256": "ee4589788ffd01df6e2d8d7e3709436f468d9da8bab58e2996aba926be55e516",
+      "name": "Restore-Host.ps1"
+    },
+    {
+      "sha256": "752d7e4f19da4978095a5597c3a6feb1d1eb948ca90ed6fbf9aa5f70a1f9436f",
+      "name": "Restore-RuntimeStage.ps1"
+    }
+  ]
+}

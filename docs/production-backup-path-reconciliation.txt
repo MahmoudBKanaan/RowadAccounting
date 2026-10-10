@@ -1,0 +1,102 @@
+PRODUCTION BACKUP PATH RECONCILIATION — INSTRUCTION 145
+=====================================================
+2026-10-08 | Configuration reconciled; installation remains pending.
+
+Selected Windows hosting account: DESKTOP-SLO5H96\Neo.
+The operator explicitly selected the existing Neo Windows account for Docker
+and production backup tasks. RowadHost was an earlier proposed Windows account;
+it was not created. This decision does not certify Docker/account recovery or
+grant additional Windows privileges.
+
+Windows DesktopDirectory and Neo's User Shell Folders Desktop both resolve to:
+  C:\Users\Neo\Desktop
+The actual folder passes the shared local, non-cloud path checks and resides
+on a ready fixed NTFS volume. The one canonical repository path is:
+  C:\Users\Neo\Desktop\نسخ_رواد_الاحتياطية
+
+The repository and C:\RowadData\config\backup-repository-path.txt do not yet
+exist. Do not pre-create the repository or manually write its approval record.
+The initializer refuses existing repositories and writes the approval path
+only after guarded restic initialization and verification succeed.
+
+CONFIGURATION CHANGES
+---------------------
+The setup example formerly selected RowadBackups, while initialization and
+scheduling required نسخ_رواد_الاحتياطية. Setup also guessed C:\Users\...\Desktop
+and accepted other child folder names. These competing assumptions are removed.
+Setup no longer creates an empty repository directory: that prevented the later
+initializer from passing its existing-directory/reinitialization guard. The
+initializer alone creates and protects the repository after validating inputs.
+
+Get-RowadDesktopBackupRoot resolves the signed-in user's Windows known folder,
+validates the requested Windows identity and rejects registered synchronization
+roots, cloud folders, linked/placeholder paths and unsuitable volumes.
+Assert-RowadDesktopBackupRoot requires that exact folder and Arabic child name.
+Setup, repository initialization, production preflight and schedule registration
+use these shared guards. Existing restore and maintenance guards retain their
+matching Desktop/Arabic-folder and approved-path requirements.
+
+All five templates now use the same unresolved local-Desktop placeholder.
+The repository-initialization template now requires repositoryPath explicitly;
+regenerate older configurations rather than silently deriving a different path.
+
+PROTECTED NEO DRAFTS
+--------------------
+Generated from current templates under Neo without creating a repository:
+  C:\RowadData\config\backup-path-plan-145
+
+Draft file                                    Canonical field
+setup.draft.json                              desktopBackupRoot
+backup-repository.draft.json                  repositoryPath
+backup-run.draft.json                         repositoryPath
+restore-drill.representative.draft.json        repositoryPath
+restore-drill.snapshot-recovery.draft.json     repositoryPath
+
+Each field contains the exact canonical Neo repository path above. Identity
+fields, where present, select DESKTOP-SLO5H96\Neo. backup-path-selection.json
+records source-template hashes and generated-file hashes. The directory and
+files pass the existing protected ACL checks. No passwords or keys were created.
+
+These are drafts, not live installed configuration or release approval. Review
+and complete their remaining release, manifest, manager, recovery and credential
+references using the actual approved installation. Do not manufacture approval
+files or substitute test inputs to make production guards pass.
+
+To regenerate after a template/account change, use a NEW protected output folder
+under the selected account's loaded profile:
+  .\deployment\scripts\Resolve-ProductionBackupPath.ps1 `
+    -ExpectedWindowsIdentity 'DESKTOP-SLO5H96\Neo' `
+    -OutputDirectory 'C:\RowadData\config\NEW_BACKUP_PATH_PLAN'
+The resolver refuses existing output directories. Never copy an assumed profile
+path from another Windows user. A synchronized Desktop must first be corrected
+and measured again; changing one configuration value cannot bypass the guards.
+
+INSTALLATION ORDER AND LIMITS
+-----------------------------
+1. Complete approved release installation and its protected configuration,
+   pinned maintenance/restic tooling, password and recovery requirements.
+2. Use this same repository path in setup, repository initialization and the
+   production run configuration. Run initialization as Neo only after all
+   production guards are satisfied. Preserve the protected recovery material.
+3. Check the resulting approved path record matches the run configuration.
+   Complete backup/restore qualification before registering schedules as Neo.
+4. Register only through the existing guarded scheduler; it checks the identity,
+   actual Desktop, repository, protected inputs, release and restore evidence.
+
+No repository initialization, real backup/restore or schedule registration was
+performed for instruction 145. Docker operation under Neo and installed recovery
+acceptance still require their own evidence. A repository on the same C: device
+does not provide an independent copy against failure of that device.
+
+VERIFICATION
+-------------
+backup-paths.Tests.ps1 covers the real Neo known folder; exact-name, account,
+cloud/sync, nested/sibling/foreign-user, UNC/relative and moved-Desktop guards;
+all consumers/templates; protected five-draft generation and overwrite refusal;
+and initializer refusal before touching restic or secrets for an invalid path.
+The release evidence registry requires the backup-paths module.
+Setup, storage/identity, packaging and evidence-collector checks are recorded in
+production-records/BACKUP_PATH_145_VERIFICATION.json with their actual results.
+The full positive restic repository-initialization integration was not run:
+its pinned fixture executable is absent. This is not an initialized-repository
+or production launch certificate. Previous deployment blockers remain open.

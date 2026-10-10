@@ -79,6 +79,7 @@ if (-not [DateTimeOffset]::TryParse($CutoffUtc,
 $mutex = Enter-RowadMaintenanceMutex
 $run = $null
 try {
+    if (-not $DisposableTest) { $null = Assert-RowadInstallationIdentity -Mode Configuration }
     $run = Start-RowadScriptRun -Operation restore-sequences
     $project = Assert-RowadRestoreTarget $RestoredDbContainerId -DisposableTest:$DisposableTest
     if ($DisposableTest -and $DatabaseName -ne 'rowad_dev') {

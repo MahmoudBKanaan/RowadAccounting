@@ -1,0 +1,159 @@
+INSTRUCTION 92 - THE ACTUAL COMPLAINT ANONYMITY PROMISE
+====================================================
+PASS: 12 runtime cases, 52 DTO checks, 12 authorized original-file
+downloads, 16 negative detail/file boundaries, five actual browser scenarios,
+two independent PNG author-metadata checks and 35 release-evidence guards.
+Mandatory gate: 95 modules including complaint-anonymity.
+Fixture: C:\RowadBuildCache\disposable\complaint-anonymity\dcd9fccfe70647b59f99880284172b0f
+
+The verified promise
+--------------------
+Anonymous-display complaints suppress the account display name in normal
+complaint DTOs and manager-facing list/detail presentation. This is display-name
+suppression, not anonymous authentication, identity erasure, or an unlinkability
+guarantee. Submission still requires an authenticated user. submitted_by remains
+stored and references app_user. The creator can still read its own complaint.
+Protected SYSTEM_MANAGER membership AND complaints.read still authorize review;
+both independently authorized managers were tested. Multiple managers remain valid.
+
+For the six anonymous fixtures, creatorName is NULL in list/detail/mine and in
+decision responses. Manager list/detail show مجهول. Creator-selected own detail
+shows شكواي. The named control returns the account display name normally.
+Neutral anonymous row/detail views do not contain the submitter's display name,
+username or user UUID. Checks are scoped to that complaint: the same manager
+page legitimately contains a separate named control with its visible creator.
+No whole-page anonymity claim is made when other named records are present.
+
+DTOs and contextual metadata
+----------------------------
+Created returns id and createdAt. Summary fields are id, typeCode, title,
+anonymous, creatorName, createdAt, attachmentCount, status, decisionReply,
+decidedAt and version. Detail adds body and attachments. Each attachment exposes
+only id (the file UUID), name and byteSize. Exact key sets were checked, including
+absence of submittedBy/submitted_by, username/uploaderId and storageKey fields.
+Nullable creatorName is returned as NULL, not an identity-bearing nested user.
+
+Complaint/file IDs, category, timestamps, status, attachment count/size and
+decision text/time remain available to authorized readers. The tests do not
+claim protection against contextual correlation, timing inference, knowledge of
+the submitter's work or deliberately identifying user-supplied material.
+Exact DTO key checks concern structural fields; text values can contain IDs or
+names the submitter intentionally supplied.
+
+Free text and filenames are not redacted
+----------------------------------------
+An anonymous fixture deliberately supplies its account display name, username,
+user UUID and a synthetic phone number in title/body. Both managers receive
+that text unchanged while creatorName remains NULL. Title/body search finds
+the supplied identifiers; it does not gain a separate account-name/filename
+search field. The browser displays the supplied identifying text and the
+anonymous account label together. This is the documented limit of the display
+promise, not an accidental DTO account-field disclosure.
+
+File names are preserved after normal safe-name validation. An anonymous file
+uses the submitter's display name, and another otherwise neutral complaint
+uses its username in the filename. The detail link and Content-Disposition
+filename reveal those explicitly supplied names to authorized readers.
+For all four files, owner and both-manager downloads matched independently
+recorded original SHA-256/size. Download headers use attachment disposition,
+application/octet-stream, no-store and nosniff, and expose no custom uploader or
+storage-key header. Neutral filenames do not acquire an account identity.
+
+Original file contents and embedded metadata can identify the author
+-------------------------------------------------------------------
+Two inert, valid PNG fixtures contain iTXt Author metadata with synthetic
+account display name, username and UUID. The original bytes, including Author,
+survive upload/finalization and all authorized downloads unchanged. Pillow
+independently parsed and verified both original PNGs and their Author fields.
+A real browser attachment download also retained its exact original hash.
+No uploaded code or external content was executed.
+
+This proves the metadata boundary for these PNG fixtures. It is not a general
+metadata-scrubbing qualification for every configured file format. Never assume
+that checking the anonymous box strips image/PDF/design metadata, watermarks,
+visible names, logos, signatures, customer details or other identifying content.
+The application does not promise such content anonymization.
+
+Decision and authorization behavior
+-----------------------------------
+An ACCEPT and a REJECT by different managers retain NULL creatorName in their
+responses and subsequent owner/manager reads. PostgreSQL retains submitted_by,
+decided_by, the required reply, time and version together. The decision does
+not erase or replace creator identity. Anonymous and named complaints share
+the same ownership checks: foreign existing detail is 403, foreign file is 404,
+and unauthenticated detail/file is 401. Anonymous does not mean publicly readable.
+
+Host/database administrators are outside this concealment promise
+-----------------------------------------------------------------
+Read-only joins in the exact disposable database connected each complaint's
+submitted_by to app_user.username/display_name. Attachment submitted_by,
+file_object.uploader_id and consumed temporary_upload.uploader_id retained the
+same identity. Those joins used the isolated PostgreSQL administrator role;
+no production database or actual customer file was accessed.
+
+A host/database administrator with the relevant database or backup access can
+recover these mappings and read files. The promise does not conceal identity
+from those operators, erase it from recovery sets, or prevent other authorized
+administrative inference. Existing stored ownership/provenance is required for
+authorization and recovery; no identity-scrubbing schema change was introduced.
+Backup/recovery was not rerun in this instruction. Protect the underlying
+database, file storage and backups under the existing operating procedures.
+
+There is no implemented generic API-attempt/result audit store/page to serve as
+a special complaint privacy boundary. This verification does not invent one,
+route identity through it, or claim that ordinary provenance/logs record every
+read, denial or login. An absent or hypothetical audit page provides no guarantee
+of anonymity from host/database administrators.
+
+Existing Arabic guidance and browser checks
+-------------------------------------------
+The existing checkbox reads: إرسال دون إظهار اسمي للمدير
+When checked, the existing warning reads:
+لن يظهر اسم حسابك للمدير. تجنب ذكر بياناتك الشخصية في النص أو أسماء الملفات ومحتوياتها.
+The actual owner browser displayed this warning. No checkbox wording or new
+application feature was added. Operational training must describe its scope as
+account display-name suppression and warn users to inspect their own text,
+filenames and file contents/metadata before choosing that option. Do not train
+users to expect anonymity from the host/database administrator or an audit page.
+
+Both manager neutral views, identifying text, an identifying filename, the own
+view/warning and an actual download were exercised in five browser scenarios.
+No page errors or external-origin requests were observed. Focused screenshots
+were visually reviewed. These short fixtures do not close C89-U01 maximum-title
+layout or qualify every responsive layout/physical print setting.
+
+Source identity and scope
+-------------------------
+Seven complaints (six anonymous, one named), four durable file references,
+two terminal decisions and their ownership/provenance were independently
+reconciled with PostgreSQL and original file hashes. All are synthetic API
+fixtures; no real customer content was used. No orders/payments/tasks/documents
+were manufactured and the independent commercial ledger stayed unchanged.
+Fresh PostgreSQL17.11 applied V1-V46 behind the actual production Nginx config
+and fixed isolated TLS relay. App/database networks have WAN disabled. Fixture
+reserve budgets are explicitly reduced to 1GiB each; production defaults remain.
+
+All 556 current executable production inputs match instruction90's fresh build
+and image manifest; running app/web bytes were verified. No application, schema,
+KB, dependency lockfile or build-guard change was needed. New build/full backend
+suite/security scan were NOT RUN for this unchanged executable code.
+An initial 11-pass/1-fail run and native exit 1 are preserved as historical:
+the harness expected a single literal nosniff, while Spring and Nginx supply
+the same token twice. The corrected test requires a nonempty comma-separated
+list containing only nosniff; it does not accept a conflicting token. The fresh
+full rerun is the passing qualification. No application change was made.
+
+The first independent metadata evidence check also exited 1: Pillow reads
+iTXt chunks following IDAT only on full image load. That failed check and its
+original helper are retained. The corrected verifier loads the complete PNG,
+compares its Author field, then reopens it for independent structural verify.
+The 12 passing runtime cases and their raw bytes were not changed.
+
+All owned resources/secrets/TLS files were removed; eight existing containers
+were unchanged. All 868 entries of instruction91's seal rehashed unchanged.
+
+Installed-host acceptance, named operator training acknowledgement and the actual
+release-ref complete gate remain NOT RUN. Earlier blockers and instruction90
+retry limits remain OPEN. This verification qualifies the narrow display promise;
+it does not approve launch or replace external official accounting.
+LaunchApproved=false.

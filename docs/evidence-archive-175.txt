@@ -1,0 +1,46 @@
+INSTRUCTION 175 — EXACT EVIDENCE ARCHIVE / DOCUMENTATION
+Status: ARCHIVED AND BYTE VERIFIED; DOCUMENTATION ONLY.
+Archive: C:\Users\Neo\Desktop\Accounting App\production-records\evidence-archive-175\7a5882213a6d489fb78ee4678f13a595\rowad-evidence-175.zip
+Archive SHA-256: f564882a9e5c807eb361ec6841dbdd0b545f910e4eb68b0524a8c758fb0ce525
+Archive bytes: 151,587,326; members verified: 12,825.
+Payload bytes: 522,705,912; original recorded-evidence integrity gaps: 0.
+Manifest SHA-256: 0be6e2c1ca84be6635741b7abc96c2fa9c20b03d268b3b513b6837f8980fc3a1
+Original rowad.zip SHA-256: cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43
+Current source: 1537 captured input files; editable HEAD f766f2a707ce336fdc6f4cc8cf7593511aab155a.
+Current source manifest SHA-256: ce82936b2e6b38e0571afc64446e9657eb9729c7c4551b234a1508b21a62b375
+Source captured before item 175 report/gate additions; this is not an assigned approved release.
+
+What is retained
+Exact original upload and member inventory; exact current input bytes; frozen 169/170/172 source manifests and bytes;
+all three original sealed raw evidence lists and bytes; separate 171 browser raw evidence; project review records and provenance;
+commands/native exits, failures/errors/skips and targeted retries, versions, source/config hashes, image IDs/digests/platforms,
+recorded timings, contextual fixture reconciliation figures and exact operator/business approval registers.
+Prior evidence-seal entries: 169 = 590; 170 = 496; 172 = 219. All expected hashes matched at capture.
+
+Historical boundaries
+historical/uploaded-baseline contains original rowad.zip; embedded September results remain historical.
+historical/previous-reviews preserves previous review records/provenance unchanged.
+historical/prior-runs keeps each source-bound run separate. Counts overlap and must not be summed into a release total.
+169 baseline: 618 cases, 484 PASS, 5 FAIL, 2 ERROR, 127 SKIPPED; targeted retry histories retained.
+170 baseline: 627 cases, 492 PASS, 5 FAIL, 2 ERROR, 128 SKIPPED; browser 65 PASS / 4 SKIPPED plus separately scoped supplements.
+171 separate browser review: 68 PASSED, 1 BLOCKED_NOT_RUN; not added to 170/172 totals.
+172 latest distinct backend states: 148 PASS, 3 FAIL, 1 ERROR, 0 SKIPPED; browser 10 PASS; original retry histories retained.
+173: all seven physical/installed acceptance scenarios NOT RUN.
+174: seven helper safety checks PASS; zero end-to-end upgrade/rollback scenarios run; application rollback unsupported/unproven.
+
+Use indexes/ for exact identities, commands/outcomes, recorded timings/versions, image identities, reconciliation and approvals.
+Reconciliation amounts belong to their historical synthetic ledgers, not production balances. Approval registers retain pending/null fields.
+Operator execution, fixture approval, documentation and archive verification do not grant business/production approval.
+Docker current local image IDs and any actual RepoDigests are captured read-only; absent registry digests are not invented.
+No image archive export, production private key/password payload, raw database cluster or business backup is included.
+
+Archive creation elapsed: 71.325 seconds; metadata commands have individual UTC times/durations.
+Independent verification UTC: 2026-10-08T18:14:51.906890+00:00
+Integrity verification reads every ZIP member and compares expected length/SHA-256; duplicate/unexpected/unsafe paths are rejected.
+The first archive attempt failed on Windows destination path length; it is retained as incomplete. Corrected archive is a fresh run.
+
+No runtime test executed by item 175. No test status, waiver, release approval or live business permission changed.
+Production qualification remains OPEN / NOT APPROVED; Rowad remains stopped.
+Item 175 documentation was added after ZIP sealing and is separately hashed with the final gate additions.
+Receipt: C:\Users\Neo\Desktop\Accounting App\production-records\evidence-archive-175\7a5882213a6d489fb78ee4678f13a595\archive-receipt.json
+Independent verification: C:\Users\Neo\Desktop\Accounting App\production-records\evidence-archive-175\7a5882213a6d489fb78ee4678f13a595\independent-verification.json

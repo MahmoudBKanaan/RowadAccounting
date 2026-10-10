@@ -1,0 +1,120 @@
+INSTRUCTION 170 — REVISED KB ACCEPTANCE EXECUTION; OPEN / NOT QUALIFIED
+Fresh snapshot 8a5e2e13e7fe4a398d29c846b705d290; 1527 files; source manifest 7b49ac24faa647d57a447942b1310c0c3c63ee09f76c327d4a7a4e87c6980098.
+Frozen source unchanged. 2 existing source-input paths changed in the live tree; no result qualifies newer live bytes.
+All AT01–AT68 and NFR01–NFR15 have exact KB wording, verified existing assets, current execution references and explicit gaps.
+Multiple managers, valid installments and permanent financial/review provenance are retained. Obsolete maximum-one manager, generic API-audit/fail-closed, browser live replacement, 100 MB and per-line DESIGN requirements are excluded.
+
+Backend baseline: 627 tests, 492 passed, 5 failed, 2 initial fixture errors, 128 skipped.
+Main browser: 65 passed, 0 failed, 4 skipped.
+Fresh targeted native/recovery/renderer executions retain their original logs and raw JUnit separately. Case histories preserve earlier errors/skips; identical copied XML is deduplicated by hash.
+Scoped passing tests do not establish full AT/NFR acceptance. Report outcomes below are current execution dispositions, not production PASS rows.
+No physical printer/reboot or unagreed representative workload/latency/terminated designer qualification was performed. No hypothetical API-audit traffic was generated.
+Installed Rowad stayed stopped; only disposable test stores/runtimes ran.
+
+Criterion dispositions: {"BLOCKED_HOST_OR_OWNER_PREREQUISITE": 5, "BLOCKED_NO_CURRENT_EXECUTION": 1, "FAIL_CURRENT_TEST": 3, "MAPPED_TESTS_PASS_SCOPED": 29, "PARTIAL_CURRENT_EXECUTION": 45}
+Disposable production Compose supplement: PASS_DISPOSABLE_PRODUCTION_COMPOSE; 
+
+ID | Current execution disposition | Evidence / outstanding qualification
+--- | --- | ---
+AT01 | MAPPED_TESTS_PASS_SCOPED | 6/6 mapped backend cases passed; 1 browser cases; 0 release scripts.
+AT02 | MAPPED_TESTS_PASS_SCOPED | 7/7 mapped backend cases passed; 0 browser cases; 0 release scripts.
+AT03 | MAPPED_TESTS_PASS_SCOPED | 5/5 mapped backend cases passed; 0 browser cases; 0 release scripts.
+AT04 | PARTIAL_CURRENT_EXECUTION | 21/23 mapped backend cases passed; 2 browser cases; 0 release scripts.
+AT05 | MAPPED_TESTS_PASS_SCOPED | 16/16 mapped backend cases passed; 2 browser cases; 0 release scripts.
+AT06 | MAPPED_TESTS_PASS_SCOPED | 13/13 mapped backend cases passed; 2 browser cases; 0 release scripts. Exact 207/180/27 API/screen/report case and independently extracted PDF numbers passed; installed acceptance and physical-printer verification remain separate.
+AT07 | PARTIAL_CURRENT_EXECUTION | 20/22 mapped backend cases passed; 2 browser cases; 0 release scripts.
+AT08 | MAPPED_TESTS_PASS_SCOPED | 5/5 mapped backend cases passed; 0 browser cases; 0 release scripts.
+AT09 | PARTIAL_CURRENT_EXECUTION | 22/35 mapped backend cases passed; 2 browser cases; 0 release scripts. No executed cases for: LockedPriceReviewApiTests.
+AT10 | PARTIAL_CURRENT_EXECUTION | 15/17 mapped backend cases passed; 1 browser cases; 0 release scripts.
+AT11 | PARTIAL_CURRENT_EXECUTION | 40/42 mapped backend cases passed; 1 browser cases; 0 release scripts.
+AT12 | PARTIAL_CURRENT_EXECUTION | 15/15 mapped backend cases passed; 1 browser cases; 0 release scripts. Automated download invariance does not verify cancelling a physical printer dialog.
+AT13 | MAPPED_TESTS_PASS_SCOPED | 15/15 mapped backend cases passed; 1 browser cases; 0 release scripts.
+AT14 | MAPPED_TESTS_PASS_SCOPED | 30/30 mapped backend cases passed; 1 browser cases; 0 release scripts.
+AT15 | PARTIAL_CURRENT_EXECUTION | 22/25 mapped backend cases passed; 2 browser cases; 0 release scripts.
+AT16 | MAPPED_TESTS_PASS_SCOPED | 22/22 mapped backend cases passed; 2 browser cases; 0 release scripts.
+AT17 | MAPPED_TESTS_PASS_SCOPED | 2/2 mapped backend cases passed; 1 browser cases; 0 release scripts.
+AT18 | MAPPED_TESTS_PASS_SCOPED | 19/19 mapped backend cases passed; 1 browser cases; 0 release scripts.
+AT19 | PARTIAL_CURRENT_EXECUTION | 27/29 mapped backend cases passed; 1 browser cases; 0 release scripts.
+AT20 | PARTIAL_CURRENT_EXECUTION | 18/20 mapped backend cases passed; 1 browser cases; 0 release scripts.
+AT21 | MAPPED_TESTS_PASS_SCOPED | 8/8 mapped backend cases passed; 1 browser cases; 0 release scripts.
+AT22 | MAPPED_TESTS_PASS_SCOPED | 31/31 mapped backend cases passed; 1 browser cases; 0 release scripts.
+AT23 | MAPPED_TESTS_PASS_SCOPED | 7/7 mapped backend cases passed; 1 browser cases; 0 release scripts.
+AT24 | MAPPED_TESTS_PASS_SCOPED | 4/4 mapped backend cases passed; 2 browser cases; 0 release scripts.
+AT25 | MAPPED_TESTS_PASS_SCOPED | 27/27 mapped backend cases passed; 1 browser cases; 0 release scripts.
+AT26 | MAPPED_TESTS_PASS_SCOPED | 7/7 mapped backend cases passed; 2 browser cases; 0 release scripts.
+AT27 | MAPPED_TESTS_PASS_SCOPED | 2/2 mapped backend cases passed; 2 browser cases; 0 release scripts.
+AT28 | MAPPED_TESTS_PASS_SCOPED | 7/7 mapped backend cases passed; 2 browser cases; 0 release scripts.
+AT29 | PARTIAL_CURRENT_EXECUTION | 20/23 mapped backend cases passed; 1 browser cases; 1 release scripts.
+AT30 | PARTIAL_CURRENT_EXECUTION | 17/26 mapped backend cases passed; 2 browser cases; 1 release scripts. No executed cases for: TechnicianConfidentialityApiTests.
+AT31 | PARTIAL_CURRENT_EXECUTION | 60/68 mapped backend cases passed; 1 browser cases; 3 release scripts.
+AT32 | PARTIAL_CURRENT_EXECUTION | 21/40 mapped backend cases passed; 1 browser cases; 1 release scripts. No executed cases for: CredentialSessionLifecycleApiTests.
+AT33 | PARTIAL_CURRENT_EXECUTION | 15/15 mapped backend cases passed; 2 browser cases; 0 release scripts. Representative owner Adobe files are unavailable; synthetic validated formats do not establish actual designer acceptance.
+AT34 | PARTIAL_CURRENT_EXECUTION | 10/10 mapped backend cases passed; 2 browser cases; 0 release scripts.
+AT35 | PARTIAL_CURRENT_EXECUTION | 12/17 mapped backend cases passed; 0 browser cases; 0 release scripts. No executed cases for: LifecycleMaintenance167Tests. Scheduled expiry and crash cleanup require actual lifecycle fixture execution beyond skipped conditional tests.
+AT36 | MAPPED_TESTS_PASS_SCOPED | 15/15 mapped backend cases passed; 1 browser cases; 0 release scripts.
+AT37 | FAIL_CURRENT_TEST | 29/36 mapped backend cases passed; 4 browser cases; 0 release scripts. Failing tests: com.rowad.reporting.ReportExportLifecycleIntegrationTests|emptyExportMustRespectTheSameQueuedByteLimitAsNonemptyExport, com.rowad.reporting.ReportJoinFilterTests|everyRegisteredFilterPresenceAndEnumCombinationUsesGoldenPredicates, com.rowad.reporting.ReportJoinFilterTests|emptyIntervalsAndEveryDateBasisRespectInclusiveCalendarDays, com.rowad.reporting.ReportJoinFilterTests|exportEachFamilyBasisIncludesFullFilteredSnapshotAndRejectsUnsafeRequestFields. Only recorded report families/filter cases are covered; full large PDF/part-ZIP output must be independently verified.
+AT38 | PARTIAL_CURRENT_EXECUTION | 19/19 mapped backend cases passed; 5 browser cases; 0 release scripts. Do not infer concurrent snapshot isolation solely from static report-query assertions.
+AT39 | MAPPED_TESTS_PASS_SCOPED | 20/20 mapped backend cases passed; 5 browser cases; 0 release scripts.
+AT40 | PARTIAL_CURRENT_EXECUTION | 6/7 mapped backend cases passed; 2 browser cases; 0 release scripts. Automated browser/text checks do not substitute manual RTL/PDF visual inspection.
+AT41 | PARTIAL_CURRENT_EXECUTION | 4/4 mapped backend cases passed; 4 browser cases; 0 release scripts. Same-PC browser sound tests do not establish audible playback on another physical PC.
+AT42 | PARTIAL_CURRENT_EXECUTION | 0/0 mapped backend cases passed; 3 browser cases; 0 release scripts. No approved installed production bundle; do not disconnect this shared host or claim full WAN-off host snapshot workflow.
+AT43 | PARTIAL_CURRENT_EXECUTION | 20/20 mapped backend cases passed; 3 browser cases; 0 release scripts. Event fallback and request idempotency are component checks; real LAN-loss uncertainty needs controlled installed acceptance.
+AT44 | MAPPED_TESTS_PASS_SCOPED | 0/0 mapped backend cases passed; 2 browser cases; 0 release scripts. Installed-release acceptance remains separate; fresh disposable actual-production Compose recreation passed. Original main-lane skips are retained.
+AT45 | PARTIAL_CURRENT_EXECUTION | 2/2 mapped backend cases passed; 1 browser cases; 5 release scripts. Incomplete release commands: complaint-only-recovery=FAIL, restore-drill-scopes=FAIL. Representative archive invariants/source-restored API proof do not replace the approved Desktop snapshot full app/file/permission drill.
+AT46 | PARTIAL_CURRENT_EXECUTION | 18/18 mapped backend cases passed; 0 browser cases; 4 release scripts. Boundary/failure fixtures must be distinguished from an interrupted installed scheduled backup.
+AT47 | PARTIAL_CURRENT_EXECUTION | 14/14 mapped backend cases passed; 2 browser cases; 0 release scripts. Injected threshold/service tests do not establish the actual upload/database/staging/backup partition reserves.
+AT48 | BLOCKED_HOST_OR_OWNER_PREREQUISITE | 0/0 mapped backend cases passed; 0 browser cases; 2 release scripts. Incomplete release commands: host-persistence=FAIL. Actual host cold reboot not performed; installed startup identity and operator recovery procedure are unqualified.
+AT49 | BLOCKED_HOST_OR_OWNER_PREREQUISITE | 0/0 mapped backend cases passed; 0 browser cases; 0 release scripts. Owner representative workload and host latency thresholds remain unagreed; designer verification was terminated.
+AT50 | PARTIAL_CURRENT_EXECUTION | 24/24 mapped backend cases passed; 0 browser cases; 1 release scripts. Transaction rollback tests alone do not prove process/power-loss durability and referenced-file recovery.
+AT51 | PARTIAL_CURRENT_EXECUTION | 29/31 mapped backend cases passed; 2 browser cases; 0 release scripts.
+AT52 | PARTIAL_CURRENT_EXECUTION | 19/21 mapped backend cases passed; 2 browser cases; 0 release scripts.
+AT53 | PARTIAL_CURRENT_EXECUTION | 24/26 mapped backend cases passed; 2 browser cases; 0 release scripts.
+AT54 | MAPPED_TESTS_PASS_SCOPED | 9/9 mapped backend cases passed; 2 browser cases; 0 release scripts.
+AT55 | MAPPED_TESTS_PASS_SCOPED | 6/6 mapped backend cases passed; 0 browser cases; 0 release scripts.
+AT56 | MAPPED_TESTS_PASS_SCOPED | 37/37 mapped backend cases passed; 3 browser cases; 0 release scripts.
+AT57 | MAPPED_TESTS_PASS_SCOPED | 13/13 mapped backend cases passed; 2 browser cases; 0 release scripts.
+AT58 | MAPPED_TESTS_PASS_SCOPED | 35/35 mapped backend cases passed; 1 browser cases; 0 release scripts.
+AT59 | PARTIAL_CURRENT_EXECUTION | 19/32 mapped backend cases passed; 1 browser cases; 1 release scripts. No executed cases for: LockedPriceReviewApiTests.
+AT60 | PARTIAL_CURRENT_EXECUTION | 18/21 mapped backend cases passed; 0 browser cases; 1 release scripts. Incomplete release commands: complaint-anonymity=FAIL.
+AT61 | PARTIAL_CURRENT_EXECUTION | 4/4 mapped backend cases passed; 0 browser cases; 1 release scripts. Incomplete release commands: complaint-anonymity=FAIL. Stored identity and privileged host access remain attributable; no generic API-audit archive is required.
+AT62 | PARTIAL_CURRENT_EXECUTION | 3/3 mapped backend cases passed; 0 browser cases; 1 release scripts. Incomplete release commands: complaint-retry=FAIL.
+AT63 | PARTIAL_CURRENT_EXECUTION | 1/1 mapped backend cases passed; 0 browser cases; 1 release scripts. Incomplete release commands: complaint-only-recovery=FAIL. Must execute complaint-only archive/restore and authorized SHA-256 download; task-only recovery does not satisfy this row.
+AT64 | FAIL_CURRENT_TEST | 9/10 mapped backend cases passed; 1 browser cases; 0 release scripts. Failing tests: com.rowad.tasks.FinancialDateSemanticsTests|pendingMetricExcludesPartialPerInstruction98.
+AT65 | MAPPED_TESTS_PASS_SCOPED | 15/15 mapped backend cases passed; 2 browser cases; 0 release scripts.
+AT66 | PARTIAL_CURRENT_EXECUTION | 24/28 mapped backend cases passed; 2 browser cases; 2 release scripts. Host dispatch boundary stubs are not an installed private worker/scheduler execution.
+AT67 | BLOCKED_NO_CURRENT_EXECUTION | 0/0 mapped backend cases passed; 0 browser cases; 1 release scripts. Incomplete release commands: restore-drill-scopes=FAIL. Empty restore must pass independently; rich-data fixtures cannot qualify an empty/new installation.
+AT68 | PARTIAL_CURRENT_EXECUTION | 0/5 mapped backend cases passed; 0 browser cases; 3 release scripts. Incomplete release commands: host-persistence=FAIL. No executed cases for: ProductionStartupPolicyTests. Source guards alone do not verify the actual installed shortcut, production paths or post-reboot host state.
+NFR01 | PARTIAL_CURRENT_EXECUTION | 5/6 mapped backend cases passed; 2 browser cases; 0 release scripts. Manual Arabic/RTL/mixed-direction visual review remains required.
+NFR02 | PARTIAL_CURRENT_EXECUTION | 0/0 mapped backend cases passed; 3 browser cases; 0 release scripts. Full WAN-off LAN workflow and actual host backup require an approved installed candidate.
+NFR03 | BLOCKED_HOST_OR_OWNER_PREREQUISITE | 0/0 mapped backend cases passed; 0 browser cases; 0 release scripts. Ten-user/36,500-order/18,250-task representative workload not agreed or loaded; no owner attachment/history data.
+NFR04 | BLOCKED_HOST_OR_OWNER_PREREQUISITE | 0/0 mapped backend cases passed; 0 browser cases; 0 release scripts. Host-specific p95 thresholds have not been agreed; proposed numbers are not pass criteria.
+NFR05 | PARTIAL_CURRENT_EXECUTION | 8/8 mapped backend cases passed; 5 browser cases; 0 release scripts. No measured two-second emitted-event gate established; non-final payments retain 15-second polling.
+NFR06 | PARTIAL_CURRENT_EXECUTION | 10/10 mapped backend cases passed; 2 browser cases; 0 release scripts. Policy checks are not measured streaming/concurrency qualification; exact 20,000,000/20,000,001-byte upload observations required.
+NFR07 | FAIL_CURRENT_TEST | 15/16 mapped backend cases passed; 5 browser cases; 0 release scripts. Failing tests: com.rowad.reporting.ReportExportLifecycleIntegrationTests|emptyExportMustRespectTheSameQueuedByteLimitAsNonemptyExport. Ten-second small-PDF target is proposed, not agreed; large export/renderer failure checks remain separate.
+NFR08 | PARTIAL_CURRENT_EXECUTION | 25/38 mapped backend cases passed; 1 browser cases; 1 release scripts. No executed cases for: LockedPriceReviewApiTests.
+NFR09 | MAPPED_TESTS_PASS_SCOPED | 27/27 mapped backend cases passed; 1 browser cases; 1 release scripts.
+NFR10 | PARTIAL_CURRENT_EXECUTION | 0/0 mapped backend cases passed; 3 browser cases; 0 release scripts. Fresh actual-production Compose container recreation with disposable stores passed; installed production stores and host reboot remain unexecuted.
+NFR11 | PARTIAL_CURRENT_EXECUTION | 2/2 mapped backend cases passed; 1 browser cases; 5 release scripts. Incomplete release commands: complaint-only-recovery=FAIL, restore-drill-scopes=FAIL. Full coherent DB/task/complaint file restored-application acceptance remains separate from archive/component checks.
+NFR12 | BLOCKED_HOST_OR_OWNER_PREREQUISITE | 0/0 mapped backend cases passed; 0 browser cases; 0 release scripts. Owner terminated designer/combined-host verification; do not restart it or infer host impact from container limits.
+NFR13 | PARTIAL_CURRENT_EXECUTION | 11/12 mapped backend cases passed; 5 browser cases; 0 release scripts. Actual printer output and manual Arabic/PDF layout inspection are not automated test passes.
+NFR14 | PARTIAL_CURRENT_EXECUTION | 34/37 mapped backend cases passed; 3 browser cases; 4 release scripts. Installed LAN exposure/private-worker controls need actual candidate topology and host verification.
+NFR15 | PARTIAL_CURRENT_EXECUTION | 32/32 mapped backend cases passed; 2 browser cases; 3 release scripts. Freshness reader tests do not certify installed backup scheduling; same-PC failure boundary remains and no extra destination is authorized.
+
+Fresh supplementary execution / limitations:
+backend-baseline | APPLICATION_ASSERTIONS_FAILED | Five failures: pending-payment metric, three report filter/date/export assertions, and empty-export queued-byte limit. Full failure details remain in raw JUnit; no waiver.
+renderer-fault | INITIAL_HARNESS_ERRORS_CORRECTED_SCOPED | Two baseline errors lacked the controlled renderer fault fixture. The fresh selected timeout/interruption rerun passed both methods. Initial errors and original 627-test baseline counts remain preserved.
+complaint-only-recovery | STALE_SCRIPT_GUARD_BLOCKED_RESTORE | Source real HTTPS complaint API phase passed; parent expects migration 46 although frozen current code applies 47. Archive/restored complaint-only phases did not execute.
+restore-drill-scopes | STALE_SCRIPT_GUARD_BLOCKED | The empty fixture guard expects 46 migrations; current frozen source has 47. No restore-scope pass claimed.
+complaint-anonymity / complaint-retry | BLOCKED_CURRENT_REVIEWED_RELEASE_RECORDS_MISSING | Image-bound suites stop at missing current reviewed candidate build/image records. Fresh disposable test images do not substitute for official reviewed release records; historical records were deliberately excluded.
+host-persistence | CURRENT_COMPOSE_VALIDATOR_MISMATCH | Eight earlier checks pass, then the production Compose model is rejected. Web has /etc/rowad/tls and /etc/rowad/access-gate mounts; Assert-RowadHostPersistenceModel expects only TLS. Installed startup/storage acceptance remains blocked.
+production-nginx | CONTRACT_FINDING_REQUIRES_REVIEW | 18 checks pass; C135-R02 reports two TTF fonts as application/octet-stream instead of font/ttf. A visible browser font failure was not established.
+main-browser / Compose | SCOPED_SUPPLEMENT_RETAINS_RAW_SKIPS | Main lane 65 PASS, 0 FAIL, 4 SKIPPED. Two production-shape cases were separately executed and passed in fresh actual-production Compose. Web-image contract and approved restored-app browser scenario remain unexecuted in this 170 evidence set.
+PDF | TWO_SAMPLES_ONLY | Independent numeric extraction and visual inspection passed on two current generated sample pages. No printer, multi-page or every-template acceptance claimed.
+host prerequisites | BLOCKED_OR_OUT_OF_AUTHORIZED_SCOPE | Installed release, native worker/scheduler, host reboot, WAN-off, separate workstation and printer acceptance remain unexecuted. Representative workload and thresholds are unagreed; owner terminated designer verification and provided no representative storage history.
+parent harness | ARCHIVER_RESUMED_WITHOUT_REPEATING_TESTS | Evidence archiver received a null fixtureRoot from production-firewall summary. Saved command results were preserved and only seven unattempted release scripts were resumed with a null guard.
+Compose harness | FAILED_FIXTURE_ATTEMPTS_PRESERVED | Four disposable setup attempts exposed external harness command dispatch, missing multipart fixture directory, Docker Desktop internal-network port publication, and over-anchored Playwright grep. Corrected external fixture then executed two cases successfully. No frozen product source was patched and WAN-off acceptance was not claimed.
+recovery supplements | PASS_SCOPED_DISPOSABLE | Fresh current-code runs passed 53 financial archive-restored validator cases, 65 actual fresh business-state archive restores, business-provenance source/restored authenticated-service phases, 27 recovery reliability regressions, and disposable backup/restic checks. These do not substitute for the blocked complaint-only or installed restored-app/browser scenarios.
+
+Every installed-release status remains NOT RUN; full qualification and launch are not approved.
+Use the JSON for exact outcome text, source/asset hashes, commands, raw reports, case histories, failure details and candidate identity.
+Evidence root: C:\RowadBuildCache\disposable\qualification-170\8a5e2e13e7fe4a398d29c846b705d290

@@ -1,0 +1,156 @@
+INSTRUCTION 93 - COMPLAINT DECISION GUARDS AND V46 UPGRADE
+=======================================================
+PASS: 14 real API/PostgreSQL cases, five direct successful decisions and three
+database-backed races; 42 negative decision checks, six ordinary/anonymous
+authorization boundaries, additional protected-without-grant and revoked-session
+checks, and 35 release-evidence guards. Mandatory gate: 96 modules including
+complaint-decisions. No application/schema/migration/KB change was needed.
+Fixture: C:\RowadBuildCache\disposable\complaint-decisions\bac35c6a83864f5892cc2ae27e9bc204
+
+Implemented decision contract
+-----------------------------
+POST /api/v1/complaints/{id}/decision accepts status, reply and version in the
+JSON body. ACCEPTED and REJECTED are the only decision values. The service first
+resolves the currently active authenticated actor and requires BOTH protected
+SYSTEM_MANAGER membership and complaints.read. This is not authorization by an
+ordinary role's display label, screen visibility, or the grant alone.
+
+The reply must be non-NULL and nonblank after Java trim, at most 2,000 UTF-16
+characters after trim, and satisfy the existing SafeText control/bidi policy.
+The API saves the trimmed reply. An accepted 2,000-character reply and rejection
+at 2,001 were tested, alongside empty, spaces, tab/CR/LF-only, missing/null replies,
+unsafe bidi text, unsupported status values and a negative version. They return
+Arabic HTTP 422 COMPLAINT_DECISION_INVALID without changing the complaint.
+
+The transaction admits the mutation, then executes one conditional UPDATE:
+WHERE id=? AND status='PENDING' AND version=?
+It sets terminal status, reply, decided_by and decided_at and increments version
+together. No matching row produces 409 COMPLAINT_ALREADY_DECIDED. The current
+implementation also uses that conflict for an unknown complaint ID. Missing or
+NULL request-body version is rejected at JSON binding with HTTP 400
+MALFORMED_REQUEST. Clients must send the fetched current version; this report
+does not claim strict JSON-number type/coercion validation for every possible
+malformed representation.
+
+Single terminal outcome and concurrency
+--------------------------------------
+Both independently authorized managers made successful decisions. The test
+checks database actor, time, status, reply and version against the API result;
+creator identity and anonymous presentation remain intact. Repeating the same
+decision, changing its reply, choosing the opposite decision, and supplying the
+new terminal version all conflict and preserve the complete saved row.
+
+A synthetic pending row with version seven proves the service compares the
+actual current version instead of assuming pending always means zero. Stale and
+future versions conflict; missing/NULL versions are malformed. Fetched version
+seven succeeds and becomes eight. Subsequent terminal attempts still conflict.
+
+Three deterministic races cover opposite decisions by different managers, a
+double click by the same manager, and equal decision types by two managers.
+An independent PostgreSQL transaction holds the complaint row. Both actual
+runtime UPDATE statements were observed waiting on database locks before the
+gate was released. Each race yields exactly one HTTP 200 and one Arabic 409.
+Exactly one complete terminal row/version-one survives, matching the winning
+actor/reply/status. A later attempt with terminal version one cannot overwrite it.
+This is complaint transaction/version behavior, not financial-command idempotency.
+
+Authorization with current membership and grants
+-----------------------------------------------
+Employee, cashier, technician, a custom role whose Arabic display name is
+مدير النظام, and an adversarial grant-only custom role all receive 403 FORBIDDEN.
+Unauthenticated attempts receive 401. Invalid reply input does not allow an
+ordinary role to bypass the authorization check.
+
+The normal administration flow rejects assigning complaints.read to an ordinary
+custom role with 409 COMPLAINT_MANAGER_ONLY. To independently prove the service's
+membership guard, this test inserts that grant only into its isolated disposable
+database before creating the synthetic grant-only account. That setup is not
+an approved production role configuration or an administration feature.
+
+Removing complaints.read from the protected manager role through the API revokes
+old sessions. A decision with the retained old session/CSRF token returns 401
+SESSION_REVOKED. Fresh sessions still identify both users as protected managers,
+but both decision attempts receive 403 until the explicit grant is restored.
+users.manage and roles.manage remain in place; two usable managers are preserved.
+After legitimate restoration/relogin, an authorized decision succeeds. Multiple
+managers remain valid. No maximum-one constraint or generic API audit mechanism
+was introduced.
+
+Actual Flyway upgrade through V44, V45 and V46
+-------------------------------------------
+A second freshly created database, rowad_upgrade93, resides only in the owned
+disposable PostgreSQL instance. The exact candidate application and bundled
+Flyway migrations run with deliberate targets 44, 45 and 46. This is not a
+handwritten reimplementation of migration SQL or an H2 substitute.
+
+At V44, an original complaint is inserted without lifecycle columns. V45 adds
+PENDING, version zero and NULL decision fields while preserving its ID, creator,
+anonymity, category, title, body and creation time. Additional synthetic V45 rows
+contain valid ACCEPTED/REJECTED replies and a terminal row with NULL reply.
+V45's SQL CHECK permits the latter via SQL NULL/unknown semantics.
+
+V46 requires decision_reply IS NOT NULL for terminal states. The actual V46
+application startup with that invalid row exits 1. Its retained log identifies
+V46, complaint_decision_complete and SQLSTATE 23514; it was not an OOM exit.
+All four rows remain intact,
+the old constraint is restored transactionally, no V46 history row exists and
+there are no failed Flyway rows. The expected startup failure is evidence of
+rejection, not a successful upgrade or production readiness.
+
+The fixture operator supplies the known synthetic reply for that one deliberately
+invalid test row, then retries the unchanged V46 migration. All four rows are
+retained. Flyway history has exactly V1-V46, unique, all successful. The new
+constraint explicitly includes decision_reply IS NOT NULL. A real installation
+with such invalid legacy data requires authorized review of the real decision;
+do not fabricate business replies or silently change states to make migration pass.
+No actual older production database was available or altered by this test.
+
+The owned production proxy is then pointed at the upgraded application, using
+the same candidate bytes and production Nginx configuration. Fresh authenticated
+sessions read the upgraded rows. The three historical terminal rows reject both
+replacement decisions at their current version. The original V44 pending row
+rejects a blank reply and accepts one authorized current-version decision after
+upgrade. Its original customer-independent complaint content/ownership is retained.
+
+Enforcement layers and practical limits
+--------------------------------------
+The service enforces manager authorization, current version and one transition
+from PENDING. V46's database CHECK enforces decision-field completeness. It is
+not a database implementation of user-session authorization or an immutable
+history trigger; no claim is made that a privileged direct SQL writer cannot
+replace a complete terminal row. Do not describe these checks as a generic record
+of every API attempt/read/denial. Existing decision provenance remains the saved
+actor/reply/time/version on the complaint.
+
+Scope, identity and retained release limitations
+----------------------------------------------
+Nine main-database complaints and four upgraded-database complaints were checked
+independently. Main has seven terminal and two pending fixtures; upgraded has four
+terminal rows. No files, orders, payments, tasks or documents were manufactured;
+both independent commercial ledgers stayed empty. All credentials are synthetic.
+No production database, customer data or Credentials.txt was read. The eight
+pre-existing containers were inspected only for the before/after comparison;
+none was modified. All owned resources and fixture credential/TLS files were
+removed, and the pre-existing containers remained unchanged.
+
+All 556 executable production inputs match instruction90's fresh working-tree
+build/images. Running app/web hashes and PostgreSQL17.11 were checked. V1-V46,
+the frozen KB hash, build guard and dependency locks remain unchanged. All 808
+entries of instruction92's evidence seal rehashed unchanged. WAN is disabled on
+application/database networks; the fixed loopback TLS relay is fixture control.
+The explicit fixture reserve budgets remain 1GiB each; production defaults remain.
+
+An initial native exit 1 (nine passing, five failing cases) is preserved with
+its raw root, source and command/log records. Test assumptions were corrected:
+domain invalid-input errors use 422, missing primitive version is malformed 400,
+simultaneous same-session requests need separate connections, and an ASCII
+upgrade fixture normalized_username must be lowercase. Later reconciliation
+failures followed those incomplete fixtures. No application change was made.
+The fresh full rerun is the qualification; historical failures remain failures.
+
+New build/full backend suite/security rescan, physical/installed-host acceptance,
+operator training acknowledgement and the complete gate on the actual release
+branch/tag were NOT RUN for this unchanged executable code. Earlier migration,
+security, UI, recovery and operational blockers remain OPEN. These synthetic
+upgrade tests do not close the missing real supported historical-database copies.
+LaunchApproved=false. Official accounting/invoicing remains external.

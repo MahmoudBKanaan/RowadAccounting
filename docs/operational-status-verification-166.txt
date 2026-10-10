@@ -1,0 +1,139 @@
+PROTECTED OPERATIONAL STATUS — INSTRUCTION 166
+==============================================
+2026-10-08 | DESKTOP-SLO5H96 / Neo | production-work/rowad
+Result: IMPLEMENTED SOURCE AND DISPOSABLE CHECKS PASS.
+Installed-host activation / end-to-end monitoring: NOT VERIFIED.
+
+The protected manager view now covers the requested operational subjects.
+Missing, failed, malformed and stale measurements remain explicit nonhealthy
+states; unavailable counters are null, not measured zero. Rowad was not started.
+No business dataset, design workload or API-audit workload was generated.
+
+Protected surface
+-----------------
+GET /api/v1/admin/operations and /admin/operations require protected
+SYSTEM_MANAGER membership AND operations.read. Delegating operations.read
+alone does not grant access. Controller authorization precedes probes; reads
+and finite manager commands retain Cache-Control: no-store. No public diagnostic
+endpoint, exception text, database connection string, job payload, worker ID,
+login name, IP address, subject hash or private certificate material was added.
+Tests exercise the real protected-grant rule and controller order, missing
+session, no-store responses and the browser's protected-page gate. They do not
+claim an installed production session/API test while the app is stopped.
+
+Coverage and interpretation
+---------------------------
+Database/app readiness: existing internal database clock query, migration
+health and maintenance barrier, exposed as sanitized status. Unknown maintenance
+or database failure prevents readiness. A database outage can also prevent
+session/grant rechecking; the protected page then cannot authenticate. Use
+protected host logs for that outage; diagnostics have not been made public.
+
+Renderer/export failures and stuck work: NEW independent document_job and
+report_job aggregate probes. Cards show failed/retrying/queued/running counts,
+expired RUNNING leases, work at least five minutes overdue for its next attempt,
+oldest active creation time and latest update to a job with an error recorded.
+The three-second timeout is per aggregate query. Each failed probe becomes
+UNAVAILABLE with null counts without turning the other probes into failures.
+Configured renderer/artifact storage is configuration evidence, not a render
+canary or proof that the next export will succeed. Maintenance can deliberately
+delay work. These signals flag investigation; they do not prove a worker is dead.
+They cover document/export queues, alongside existing backup command status;
+they are not an exhaustive liveness monitor for every background subsystem.
+
+Failed logins: NEW aggregate of implemented fifteen-minute login_throttle
+buckets. Failure totals use active IP windows only, avoiding duplication from
+username buckets. Active IP and username blocks are separate counts. This is
+not a complete chronological or exact rolling-window login history. Successful
+login cleanup and bucket expiration affect these counters; requests already
+blocked by throttling are not new recorded authentication failures.
+
+Backup age: retained verified-source-cutoff age and snapshot identity, with
+22-hour warning, 24-hour tolerated-data-loss breach and over-26-hour overdue
+status. Existing stale RUNNING detection remains six hours. Missing cutoff or
+measured age now prevents a green success indicator even with a SUCCEEDED flag.
+
+Recovery: retained full drill result, measured duration, restored cutoff,
+operator and next-drill information. A legacy PASSED flag without measured
+details or a future next-drill date no longer appears green. Isolated restore
+verification remains distinct from the full recovery rehearsal. No drill ran.
+
+Disk capacity: retained upload/host and backup-repository measurements and their
+unavailable/stale states. A NORMAL upload level with no current host observation
+cannot make the host disk indicator green. Source verification does not resolve
+instruction 165's database/WAL/guest partition coverage, volume identity or
+upload-versus-backup reserve-policy gaps; those remain open in its report.
+
+Certificate expiry: NEW bounded read-only sibling manifest and native public
+certificate inspector. The production script inspects the existing TLS Status
+utility, strips all raw details, and atomically publishes up to 768 bytes under
+the protected hosting identity. The app derives current validity from recorded
+leaf/CA dates and its current clock. Missing/invalid/unavailable states do not
+claim expiry measurements. Renewal warns at 30 leaf days and 90 CA days;
+expired or not-yet-valid certificates cannot be green. This covers LOCAL FILES
+ONLY: served endpoint identity and client trust are separate, unverified checks.
+The actual read-only host probe returned MISSING. Its output was written only
+to the marked disposable evidence status directory, not C:\RowadData\status.
+
+Clock problems: retained app/database clock anomaly detection and local host
+clock observations. NONE with absent/unchecked host clock is not green. A stale
+host record cannot turn its old PASSED clock flag into a healthy indicator.
+No host, guest, browser or reference clock was changed during these tests.
+
+Freshness and native activation
+------------------------------
+The protected page polls every five seconds. Failed refresh clears cached
+status cards and action controls. Its one-second timer also refuses responses
+older than fifteen seconds while a refresh is pending. Job/login measurements
+expire after fifteen seconds. Measurements over two minutes ahead are refused.
+Certificate observations expire after one hour. Existing backup disk reader
+freshness remains one hour; existing host manifest freshness remains 26 hours.
+These last two are inherited source policies, not newly qualified cadence or
+partition coverage. Backup/drill dates use their separate age/due policies.
+
+The existing fifteen-minute/logon backup-disk task also invokes the certificate
+publisher; a certificate failure does not suppress the independent disk probe.
+Release copying and schedule registration include the new script and the TLS
+inspector. The operator contract and generated OpenAPI were updated, including
+nullable unavailable counts/times. Actual installed task activation has not
+been performed: the production backup-run configuration/repository installation
+remains absent, and the user requested dependencies only with Rowad stopped.
+No scheduling, TLS renewal, trust-store change, release deployment or production
+status write was performed. The documented fifteen-second non-final-payment
+fallback polling and emitted business events remain unchanged.
+
+Verification evidence
+---------------------
+56 backend tests passed: 43 operational/readiness/backup/disk/clock tests plus
+13 API contract tests. They include unavailable probes, independent failures,
+sanitized JSON, statement timeout setup, certificate validity/freshness edges,
+grant protection, no-store responses and nullable published schemas.
+
+Actual PostgreSQL 17.11 checks passed for document jobs, export jobs, login
+buckets and an empty export queue. Tables used actual migration definitions;
+the aggregate SQL was extracted from the implementation. Synthetic rows covered
+failed and retrying work, future queue entries, expired/current leases, delayed
+due work, old login windows and duplicate username/IP buckets. The disposable
+container had no network and no published ports. Only its exact ownership-
+labelled container/volume was removed; no existing database/container was used.
+
+84 frontend tests, 2 bundle tests, TypeScript checking and production build
+passed. The build retains the nonblocking large-chunk advisory. 15 native
+certificate contract/guard/publisher checks and 20 existing isolated backup
+schedule/wrapper checks passed. The certificate tests caught and repaired a
+PowerShell collection-enumeration bug before completion.
+
+7 Chromium cases passed against a loopback static build with synthetic API
+responses: current values; failures/delays/leases/blocks/expiry; unknown/stale
+values, old PASSED clock, missing backup age and incomplete recovery; mobile
+overflow; failed cached refresh; old observation in a new response; and a
+delegated grant without protected membership. No POST operational action was
+sent. No browser runtime errors occurred. Screenshots were inspected.
+
+Evidence root:
+C:\RowadBuildCache\disposable\operations-166\6bcf9915755c40188be0a20edbb8bc78
+Structured summary and source hashes: operational-status-verification-166.json.
+Existing dirty work was preserved; before-copies capture the pre-166 files.
+Knowledge-base hashes, migration sources and frozen rowad.zip were preserved.
+This result does not qualify the 36,500-order workload, designer coexistence,
+storage growth, installed monitoring or complete recovery readiness.

@@ -1,0 +1,149 @@
+INSTRUCTION 20 — PROTECTED AND DELEGATED CAPABILITIES
+===================================================
+Result: PASS — 15 actual HTTPS/PostgreSQL regressions, no failures/errors/skips.
+Additional existing client route/refetch policy tests: 10 PASS, none skipped.
+222 recorded API response assertions: 55 allowed 2xx, 129 denied 403,
+32 unauthenticated/revoked 401, six forbidden grant-delegation 409 responses.
+Login, live identity/grant and CSRF assertions execute in addition to that count.
+These are targeted source regressions; identified installed acceptance NOT RUN.
+Application/migrations/grant definitions/dev/live data unchanged. Launch NOT APPROVED.
+
+Executable authority and protected action matrix
+-----------------------------------------------
+AuthorizationPolicy resolves current active identity/auth_version from the session;
+grants are the union of assigned role permissions, read from the current database.
+Protected membership requires an assigned role whose code is exactly SYSTEM_MANAGER
+and protected=true. requireProtectedManagerGrant requires BOTH that membership and
+the relevant explicit grant. A role name, client flag or granted key alone is not
+protected membership. The last-manager usability defect F03 is a separate open issue.
+
+Action / relevant grant / actual public mappings and source
+Refund: refunds.confirm; POST /api/v1/orders/{id}/refund. RefundService,
+  AuthorizationPolicy.requireRefundConfirmation and CommandOperation/IdempotencyService
+  require membership plus grant before financial mutation. Full PAID aggregate only.
+User administration: users.manage; GET/POST /api/v1/admin/users, PATCH/DELETE
+  /users/{id}, POST /users/{id}/reset-password. UserAdminService,
+  PasswordResetService and AdministrationSafetyService recheck live authorization.
+  Creating a user or changing its roleIds ALSO requires roles.manage. Metadata-only
+  user changes do not gain that additional requirement.
+Role administration: roles.manage; GET/POST /api/v1/admin/roles, PUT/DELETE
+  /roles/{id}, GET /api/v1/admin/permissions. RoleAdminService and the locked
+  administration flow require membership plus grant. Permission catalog is read-only.
+Price reviews: orders.review; GET /api/v1/order-reviews, GET /{id}, POST
+  /{id}/decision. OrderReviewService requires membership plus grant for list,
+  detail and decisions; reviewVersion and investigation-note rules also apply.
+Complaint review: complaints.read; GET /api/v1/complaints and POST /{id}/decision
+  through ComplaintService. Protected membership plus grant is required for manager
+  review/decision. Ordinary authenticated users retain submission and creator-own
+  read/file access; this verification does not invent a manager-only complaints screen.
+Operations: operations.read; GET /api/v1/admin/operations, POST /backup and
+  POST /restore-verify. OperationsController checks membership plus grant before
+  status probes/queue writes. POST 202 means QUEUED, not successful host execution.
+
+For all six groups, the real API exercises: member+grant succeeds on valid data;
+member without grant is 403; custom-role grant without membership is 403;
+neither is 403; anonymous is 401. Valid bodies/versions/idempotency keys and CSRF
+are used so these denials are not a malformed-request or missing-CSRF shortcut.
+Read/write routes are exercised, including user reset/deactivation/deletion,
+role update/deletion, review investigation and complaint decision. A canonical
+19-table identity/catalog/settings/business/report fingerprint is unchanged across
+denied requests; denied operations do not create a pending command file.
+
+Independent grant tests and adversarial fixture scope
+----------------------------------------------------
+The API prevents removal of users.manage/roles.manage from the protected role and
+refuses delegating refunds.confirm/orders.review/complaints.read to a custom role.
+Therefore the matrix deliberately constructs otherwise-invalid grant states only
+inside a guarded, newly initialized disposable PostgreSQL fixture: the custom role
+has restricted grant keys without protected membership, and one manager-role grant
+is temporarily removed by test SQL. This tests runtime guard defense separately
+from the administrative grant-assignment guard; it is not a permitted production
+configuration or a workaround for core manager safeguards. Grants are restored in
+test teardown, no schema/role rule is added, and the fixture cluster is stopped.
+
+Actual role CREATE and UPDATE both refuse each of the three restricted delegations:
+REFUND_MANAGER_ONLY, REVIEW_MANAGER_ONLY, COMPLAINT_MANAGER_ONLY (six 409s), with
+unchanged database rows. A custom role named مدير النظام is created and assigned
+through the actual admin API with users.manage, roles.manage and operations.read;
+it remains protectedRole=false/protectedManager=false and all those protected
+actions deny it. The assignment revokes its old session. The adversarial role also
+has a SYSTEM_MANAGER_ prefix; neither name nor similar code grants membership.
+
+Separate manager tests remove each core grant in the isolated fixture. User CREATE
+and PATCH roleIds deny either missing core grant. GET users needs users.manage;
+GET roles needs roles.manage. With users.manage retained but roles.manage absent,
+metadata-only PATCH is allowed while role assignment is denied and unchanged.
+This verifies the actual additional grant instead of treating all user edits alike.
+
+Delegated capabilities — grant checks without manager membership
+---------------------------------------------------------------
+Four one-grant custom roles are created and assigned through current role/user
+administration. Fresh authenticated identities report protectedManager=false and
+exactly their single delegated grant. Each assignment revokes the previous session.
+catalog.manage: actual catalog item POST/PUT/DELETE succeed, without settings grant.
+settings.manage: actual company GET/PUT succeed, without report-read grant.
+reports.read: all eight report families read successfully; explicit dateBasis=issue
+  is sent for internal-vat. Report export remains 403 without reports.export.
+reports.export: export input materializes through POST /api/v1/report-jobs (202),
+  and its requester reads job status (200). Report screen GET is 403 without
+  reports.read; a different user lacking export is also denied job status (403).
+  Export-only is an independent implemented API grant, not implicit report-read
+  access. This run does not render/download a READY PDF or test another exporter's
+  ownership concealment; those existing report lifecycle checks remain separate.
+
+Each delegated user also fails direct operations/user/role administration requests.
+Normal API administration removes the respective non-core grant from SYSTEM_MANAGER:
+the old manager session is revoked, fresh login still reports protected membership,
+but that grant's API operations return 403. The delegated custom-role holder still
+has its grant. API removal of that custom role's grant then revokes its session;
+fresh login with no grant receives 403 and denied requests leave rows unchanged.
+No implicit manager bypass or new manager requirement is introduced for delegation.
+
+Screen visibility is presentation, not authorization
+----------------------------------------------------
+Reviewed current router/session/refund/complaint controls: user, role, operations
+and price-review navigation/routes require membership plus grant; refund controls
+also require both; complaint manager view uses membership plus complaints.read,
+while ordinary submission/own viewing remains available. Catalog/settings/reports
+screens use their explicit grants. Reports UI offers export when reports.export
+is present within a reports.read screen; the independent export-only API grant is
+not falsely equated with having that UI route.
+The 15 regressions call actual URLs directly with no UI/navigation dependency,
+so hidden buttons/screens cannot supply backend authority. Ten existing Node
+route/refetch policy tests PASS; this is not a new browser visual/UI qualification.
+No client-supplied user/role flag is trusted by AuthorizationPolicy.
+
+Execution and evidence
+----------------------
+Actual loopback TLS, secure cookies, login, CSRF, current controllers/services,
+real PostgreSQL 17.11/Flyway V1-V46/Hibernate validation. Fresh compilation of
+310 main and 108 test sources. Random synthetic usernames/passwords stay within
+the disposable test; no named development roster/password is promoted.
+Identity/catalog inserts and forbidden grant states are isolated fixture preparation;
+orders/payments/complaints use actual services, and tested role assignment/delegation
+changes use actual HTTP administration. The baseline manager-only account has no
+payments.confirm: the first fixture setup was rejected; a separate CASHIER now
+funds valid sample orders. Failed setup logs/artifacts remain retained, not PASS.
+
+Runner: tests/release/protected-delegated-capabilities.Tests.ps1
+Java: backend/src/test/java/com/rowad/identity/ProtectedAndDelegatedCapabilitiesApiTests.java
+Fixture: C:\RowadBuildCache\disposable\capability-guards\cd9eafbfb9724495ba26977a4abb4984
+Raw evidence: ../../production-records/PROTECTED_DELEGATED_CAPABILITIES_RESULTS.json
+Independent check: ../../production-records/verify_protected_delegated_capabilities.py
+Client policy log: ../../production-records/PROTECTED_DELEGATED_PRESENTATION_TESTS.log
+All 627 application/frontend/renderer/deployment file hashes match before/after.
+Pinned KB/hash guard, rowad.zip, frozen expanded archive and embedded HEAD unchanged.
+
+Operations commands target only this new fixture's local files. Synthetic heartbeat
+and backup-status inputs allow queue authorization to be tested; they are not evidence
+of an actual verified backup. BACKUP and RESTORE_VERIFY pending payloads are retained
+as test queue evidence. No worker, production host procedure, destructive live
+restore or backup execution is invoked. Logo upload/approval, READY report artifacts,
+host execution, browser UI and full installed-candidate acceptance are NOT RUN here.
+The code review includes the common catalog/settings guards, not new asset testing.
+
+F03 remains OPEN (instruction17 three failed usability cases); these capability
+results do not resolve it. Actual approved production user provisioning is still
+NOT RUN pending the roster/destination/operator. All 68 AT + 15 NFR release rows
+remain NOT RUN and launch NOT APPROVED. No generic API attempt/result auditing,
+exactly-one-manager constraint, new application role or KB-only feature was added.

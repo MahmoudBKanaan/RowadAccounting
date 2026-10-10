@@ -129,10 +129,12 @@ class CompleteSchemaTests {
                 "تركيب مطبوعات على الجدران|متر مربع"
         };
         List<String> actual = runtime.queryForList(
-                "SELECT name_ar || '|' || unit FROM catalog_item ORDER BY id", String.class);
+                "SELECT name_ar || '|' || unit FROM catalog_item "
+                + "WHERE source_code IS NULL ORDER BY id", String.class);
         assertEquals(Arrays.asList(items), actual);
         assertEquals(0, runtime.queryForObject(
-                "SELECT count(*) FROM catalog_item WHERE active OR gross_price IS NOT NULL", Integer.class));
+                "SELECT count(*) FROM catalog_item WHERE source_code IS NULL "
+                + "AND (active OR gross_price IS NOT NULL)", Integer.class));
         assertEquals(7, runtime.queryForObject("SELECT count(*) FROM application_option", Integer.class));
         assertEquals(Set.of("CLEAR_ACRYLIC|تطبيق على أكريليك شفاف",
                 "METAL_BOARD|تطبيق على لوح معدني", "CUSTOMER_WALL|تطبيق على جدار في موقع العميل",
@@ -218,14 +220,17 @@ class CompleteSchemaTests {
                 try (Connection fixture = DriverManager.getConnection(url, user, password);
                      Statement read = fixture.createStatement()) {
                     fixture.setSchema(schema);
-                    assertEquals("21", current.info().current().getVersion().getVersion());
+                    assertEquals("47", current.info().current().getVersion().getVersion());
                     assertEquals("عنوان تشغيل سابق", scalar(read,
                             "SELECT address FROM company_settings WHERE id=1"));
                     assertEquals("خيار معدل", scalar(read,
                             "SELECT name_ar FROM application_option WHERE code='FOREX'"));
                     assertEquals("5", scalar(read, "SELECT count(*) FROM app_role"));
-                    assertEquals("26", scalar(read, "SELECT count(*) FROM permission"));
-                    assertEquals("30", scalar(read, "SELECT count(*) FROM catalog_item"));
+                    assertEquals("28", scalar(read, "SELECT count(*) FROM permission"));
+                    assertEquals("30", scalar(read, "SELECT count(*) FROM catalog_item "
+                            + "WHERE source_code IS NULL"));
+                    assertEquals("12", scalar(read, "SELECT count(*) FROM catalog_category "
+                            + "WHERE code LIKE 'WORKBOOK_%'"));
                     assertEquals("f", scalar(read,
                             "SELECT consumed_at IS NULL FROM manager_bootstrap WHERE singleton_id=1"));
                 }

@@ -1,0 +1,43 @@
+INSTRUCTION 179 — SETUP DRAFT CONFIGURED; BUSINESS IMPORT BLOCKED
+2026-10-08
+
+Protected draft: C:\RowadData\config\business-setup-plan-179.
+Repeatable procedure: docs/business-setup-procedure-179.txt.
+Planner: deployment/scripts/prepare-business-setup.py (read-only; no apply mode).
+Current actual company/staff/catalog exports and owner decisions unavailable.
+No business data, opening/history balances, credentials or duplicate records imported.
+Rowad remains stopped. Existing instruction-178 classification is incomplete.
+
+Actual current Catalogue.xlsx was inspected read-only by labeled columns.
+58 codes map to existing seeded UUIDs; 7 differences remain for owner decision:
+AA29/AA30/AA31 names, AA30 SAR 450->750, AA31 SAR 150->10 and square-metre->piece,
+plus AA30 A5 -50% option absent from seed. No value automatically selected/applied.
+Workbook 48 priced options versus 47 workbook-seeded options; V41 retains 3 extra
+thickness choices. 99 cached formula values used; native recalculation not verified.
+The old generator expects a different workbook layout and was never run.
+
+Current fresh source V1-V47 migrated/validated in a new owned fixture; repeat
+applied 0 migrations. Synthetic company and AA01 price edits survived; catalog
+remained 19 categories/88 items/50 options, 58 selectable/30 inactive unpriced.
+Different UUID with the same source code was specifically refused by the native
+catalog_item_source_code_key constraint. All owned fixture servers are stopped.
+
+Current scoped tests PASS: 25 setup planner guards, 12 catalog reconciliation
+guards, 48 release-evidence guards. Complete company/staff SQL export also ran on
+the fresh fixture (0 users, 4 roles); this is not the business staff roster.
+Rehearsal reruns never consumed historical application bundles or historical PASS.
+Initial harness failures retained; final helper source/commands/hashes archived.
+No production administration, API import or real-job preview/render acceptance run.
+
+Independent base-price comparisons, including both AA30 and AA31 price/unit
+versions, are retained in base-price-comparison.json. They are arithmetic samples,
+not owner-approved jobs. The planner requires hashed retained preview evidence
+to compare supplied actual-job expected net/VAT/gross totals when available.
+
+Mandatory registry now 131 modules. Changed deployment/test inputs and business
+configuration review reopen G01/G02/G04/G06/G07/G08/G09/G10. 0/10 gates closed.
+Prior critical financial/recovery/permission/persistence blockers remain binding.
+Current ledger: tests/mandatory-gate-ledger-179.json; launch-decision-179.json.
+STOP_LAUNCH / no business approval. Prior instruction-176/178 records unchanged.
+
+Evidence: C:\Users\Neo\Desktop\Accounting App\production-records\setup-import-179\fd07456f025242cf818991f2d703b48b

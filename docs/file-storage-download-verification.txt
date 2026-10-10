@@ -1,0 +1,106 @@
+INSTRUCTION 87 - DURABLE FINAL STORAGE AND AUTHORIZED DOWNLOADS
+==============================================================
+PASS: 10 runtime cases, native Main exit 0; 35 release-evidence guards PASS.
+Mandatory executable gate: 90 modules including file-storage-download.
+Fixture: C:\RowadBuildCache\disposable\file-storage-download\ae1422acf4d548b9a053fbb1af92bbc6
+Original frozen working-tree app/web images and production Nginx, fresh real
+PostgreSQL 17.11 / V1-V46, WAN disabled. All 555 executable inputs unchanged.
+No application, KB, migration, production-account or live-data change.
+
+Storage boundary
+----------------
+Production Compose binds ROWAD_HOST_UPLOAD_ROOT to /var/lib/rowad/uploads with
+create_host_path=false; its app filesystem is read-only and user 10001:10001.
+The disposable runtime independently showed the protected Windows bind mount,
+read-only app root, generated UUID final directory/blob paths and actual host
+bytes matching file_object SHA-256. Production Nginx user 101:101 is read-only,
+has no upload storage mount, and its effective configuration has no static root
+or alias for finalized files. Anonymous copied API URLs returned 401. Guessed
+storage URLs returned 404 or the ordinary HTML SPA fallback, never original
+file bytes or directory listings. A SPA HTTP 200 is not reported as a file leak.
+
+A distinct application container was created from the same original image and
+JAR while retaining the same host mount and PostgreSQL destination. The stopped
+original was disconnected only from the private fixture app network; Nginx was
+restarted to resolve the new container address. All three finalized originals,
+their business references and authenticated downloads survived container
+recreation with unchanged sizes and SHA-256. This tests the disposable host
+mount; installed production-host configuration remains NOT RUN.
+
+Headers, names and content types
+--------------------------------
+Task PNG/PDF originals and a complaint PNG were downloaded through the production
+proxy as application/octet-stream attachments with exact Content-Length,
+Cache-Control no-store, X-Content-Type-Options nosniff, Cross-Origin-Resource-Policy
+same-origin and Referrer-Policy no-referrer. RFC 5987 UTF-8 filenames round-tripped
+exactly; the complaint's decomposed accented Unicode normalized to NFC. Task
+download names use the saved order-line name and extension. Client-supplied MIME
+was not authoritative: a PDF uploaded with text/html still downloaded as an
+attachment octet stream. That inert header-only fixture exercises the structural
+file policy; it is not a rendered business PDF or proof of broad format safety.
+The task thumbnail returned a bounded generated image/png with inline
+filename=thumbnail.png and the same no-store/security headers. Original bytes
+remained unchanged. No user query filename or storage key changed the selected
+blob or introduced a response header.
+
+Current authorization and traversal
+------------------------------------
+Owners, technicians with their existing task-read grant, an explicitly delegated
+task reader and two protected managers could download the permitted task file.
+Another employee's own scope could not. Complaint owners and protected managers
+with complaints.read could download the complaint attachment; foreign employees,
+technicians and a delegated task-reader custom role could not read foreign
+complaints. Assigning complaints.read to a custom role was explicitly rejected
+409 COMPLAINT_MANAGER_ONLY. Guessed IDs, mismatched parent IDs, complaint-only file IDs on the
+task route and a storage UUID used as a file ID returned 404.
+Raw encoded traversal/separators, double encoding, NUL and malformed UUIDs were
+rejected 400/403/404 without original bytes. These raw request targets were sent
+without URL path normalization masking the attempted traversal.
+
+The same copied URLs were checked after removing a delegated grant, disabling
+the owner and removing one manager's protected membership. Stale sessions were
+denied; fresh sessions also enforced current scope and grants. Reactivation
+followed the implemented reset credential and forced password-change flow;
+issued passwords are excluded from evidence. Removing complaints.read from the
+protected manager role denied the still-protected manager complaint access while
+its separate task-read grant remained effective. Restoring the grant and logging
+in again restored the permitted complaint download. One usable protected manager
+remained after the legitimate change; no maximum-one-manager rule was introduced.
+
+Original executable filename/storage classes were loaded from the unchanged
+candidate JAR. Twenty-four standalone checks exercised control/bidi/path/device
+filename rejection, Unicode normalization, safe derived long names and RFC 5987,
+exact original streaming, missing blobs, final-blob and parent symlinks, changed
+hashes and restoration. Symlink tests used a controlled Linux /tmp directory
+inside the disposable app, removed afterward; no host symlink capability is
+claimed. Through the real complaint API, missing or tampered finalized bytes
+failed before attachment headers with 409 UPLOAD_CHANGED; restoring only the
+known synthetic original recovered the download without changing business rows.
+
+Evidence and remaining scope
+----------------------------
+Raw responses/headers, mount metadata, effective Nginx config, current-grant
+changes, native commands/exits, original probe results, JUnit and SHA-256 records
+are retained. All owned resources and synthetic credentials
+were removed; eight existing containers stayed unchanged. Prior instruction-86
+sealed 2,281 files were independently rehashed unchanged.
+An initial harness compile failed before Docker fixture creation: the standalone
+probe imported a Jackson package absent from the declared candidate dependencies.
+Its native exit 1, compiler diagnostics, source and records remain historical
+and unqualified. The test-only probe now prints its fixed result schema without
+adding a dependency; a fresh complete run qualifies the unchanged application.
+A second attempt failed initialization because it expected the prohibited custom
+complaint grant to be assignable; the application correctly rejected it. Its
+standalone probe also put multipart temp outside the upload root and correctly
+hit the existing constructor guard. Both fixture assumptions were corrected,
+with the failed records sealed as historical and unqualified. An empty-file
+container recreation in that failed attempt is not qualification evidence.
+A third run passed nine cases but its traversal assertion accepted only 400/404
+and stopped at a legitimate 403 rejection of a double-encoded target. The
+failed command/records remain historical. The corrected assertion still requires
+a denial, no attachment headers and no original bytes; a fresh full run also
+executes the remaining malformed targets and ignored filename-query checks.
+This small-file test does not close the earlier large complaint-download
+truncation or technician commercial-content findings. All earlier blockers,
+including C85-T01 and C84-D01, remain OPEN. Full actual-release-ref gate and
+installed production acceptance NOT RUN. Launch NOT APPROVED.

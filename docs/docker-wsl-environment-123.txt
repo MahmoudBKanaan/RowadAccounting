@@ -1,0 +1,137 @@
+INSTRUCTION 123 - DOCKER LICENSING AND TESTED WSL/LINUX AMD64 ENVIRONMENT
+======================================================================
+2026-10-08, Asia/Riyadh
+Free-use eligibility VERIFIED BY OWNER ATTESTATION; scoped runtime PASS 13/13.
+Selected installed environment retained and exercised. Launch remains false.
+
+Licensing determination
+-----------------------
+The owner answered: "Private business below both limits; no paid subscription"
+to the question specifying fewer than 250 total organization employees AND
+annual revenue below US$10 million. This satisfies Docker's published free
+small-business Desktop limits on the supplied facts. LAN-only use and ten app
+users alone were not used to establish eligibility. No paid entitlement is
+claimed, purchased or required by this determination. Financial/employment
+records were not audited. Recheck eligibility when organization size, revenue,
+ownership or Docker terms change, and during the annual operating review.
+
+This supersedes only the licensing uncertainty in instruction 122. Its Windows
+servicing finding remains open. Docker's standard support scope excludes
+Desktop as a production runtime; that exclusion is separate from free-use
+eligibility. A routine paid Desktop subscription does not remove it. No vendor
+production SLA or owner's acceptance of a particular support arrangement is
+invented here.
+
+Selected and measured baseline
+------------------------------
+Host/account: DESKTOP-SLO5H96 / Neo (current test account).
+Windows: Windows 10 Pro 22H2 x64, build 19045.6466.
+Docker Desktop: 4.94.0 (241994); installed executable signature Valid, Docker Inc.
+Docker Engine and Windows CLI: 29.8.2; Compose: v5.5.1.
+WSL package: 3.0.1.0; managed docker-desktop distribution running in WSL 2 mode.
+Engine: Linux amd64; kernel 6.18.40.1-microsoft-standard-WSL2.
+Local context: desktop-linux, npipe:////./pipe/dockerDesktopLinuxEngine.
+Engine observed capacity: 8 CPUs, 8,256,872,448 bytes memory (~7.69 GiB).
+These are measured capacities, not resource reservations or a load-test result.
+Docker's current release notes list 4.94.0 dated 2026-10-05, with Engine 29.8.2.
+WSL 3.0.1.0 is the selected tested installation; no claim it is the newest WSL
+release is made. No source declaration or archived installer substitutes for
+these observations. No reinstall was necessary: the current runtime responded.
+
+Docker documents that a separate user Linux distribution is unnecessary for
+Windows Docker commands. Its managed docker-desktop distribution supplies this
+WSL/Linux environment. Ubuntu was not installed and a second engine was not
+introduced. WSL engine setting is true; current-user .wslconfig is absent.
+Historical 4-GB/2-CPU settings are not applied. AutoStart is currently false.
+No unattended boot, account migration, power-loss recovery or permanent uptime
+qualification is established by a successful interactive-session smoke test.
+
+Provisioning and executable evidence
+-----------------------------------
+Official library/alpine:3.24 was pulled for linux/amd64 and executed by digest:
+  alpine@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
+The executed image reports Alpine 3.24.2. It is a disposable verification
+fixture, not a ROWAD release image or proposed application OS change.
+
+Test-WslContainerHost.ps1 ran 2026-10-08 15:09:53-15:09:57 +03:00:
+  PASS local Desktop named-pipe endpoint and Linux amd64 engine
+  PASS WSL kernel and cached Linux amd64 image
+  PASS native x86_64 execution as uid 10001
+  PASS read-only root filesystem and writable restricted tmpfs
+  PASS named-volume writes and persistence across container replacement
+  PASS Windows bind-mount file round trip in a fresh disposable directory
+  PASS isolated Compose model and actual Compose native execution
+  PASS removal of all uniquely labeled test containers and volumes
+Total: 13 PASS, 0 FAIL; cleanup PASS.
+
+Commands used an explicit local context, a unique project/ownership label,
+network_mode none, no published ports and digest-pinned cached execution with
+pull disabled after provisioning. No production image, database, volume,
+application service, credential directory or Docker socket was mounted.
+The cached Alpine image and nonsecret scratch proof files remain. Scratch:
+  C:\RowadBuildCache\disposable\host-123-bff917f6eba94dbda6136dcc857886da
+No engine reset, system prune, WSL shutdown, OS update or restart was performed.
+This verifies basic runtime/storage functionality, not PostgreSQL durability
+across host failure, production application acceptance or ten-user capacity.
+
+Selected update policy (operator procedure)
+-------------------------------------------
+Use stable vendor releases, with controlled upgrades after business hours in
+an announced maintenance window. The versions above are a tested baseline,
+not a permanent freeze. Review official Docker/WSL/Windows release notes and
+security advisories weekly; handle applicable urgent fixes promptly according
+to severity rather than waiting for a routine window. Recheck host servicing
+eligibility and business licensing as part of relevant changes.
+
+Keep update notifications/checks enabled; choose manual operator-controlled
+downloads and installation. Before changing the runtime, verify a recoverable
+backup and the recovery procedure, record current versions and application
+digests, and coordinate a clean app stop with the project's maintenance lock.
+Use official signed packages. Update Desktop's bundled components together;
+the older independent-component update option is not applicable to 4.94.0.
+After an update, rerun the isolated host probe with an approved cached fixture,
+then the release's application health, backup/restore and installed acceptance
+checks before returning service. Record the new versions/results. Any rollback
+must use a tested recovery path; do not blindly downgrade or uninstall Desktop
+against its existing data store. Production images remain release-pinned;
+runtime maintenance does not authorize runtime image pulls or rebuilds.
+
+This policy is recorded, not enforced by a new scheduler or startup guard.
+No automatic installer, daily restart or monitoring automation was created.
+Desktop's official UI defaults are update checks enabled and automatic downloads
+disabled. This installation's selected settings file has no explicit update
+keys, so effective UI update toggles remain unverified; missing keys are not
+proof of either state. No undocumented settings keys were written. Verify those
+UI controls before operational handover. No specific maintenance time or named
+operator was supplied; assign both during handover.
+
+Remaining launch gates
+----------------------
+Instruction 122 remains unresolved: this Windows 10 installation has no evidenced
+active commercial ESU coverage and its cumulative baseline is behind the current
+official baseline recorded there. Docker's Windows support requirements include
+Microsoft servicing eligibility. Functional success here does not establish
+vendor-supported OS coverage or permanent-production Desktop support.
+Host resource limits, unattended startup, power protection, LAN exposure and
+full installed application/recovery acceptance remain their respective gates.
+Changing the hosting Windows account or runtime/backend requires requalification.
+Earlier blocked runtime observations remain historical; this later successful
+fixture run does not satisfy other instructions' application-specific proofs.
+
+Evidence and official sources (checked 2026-10-08)
+-------------------------------------------------
+production-records/DOCKER_WSL_ENVIRONMENT_123_LOCAL.json
+production-records/WSL_LINUX_AMD64_123_RUNTIME.json
+production-records/DOCKER_WSL_ENVIRONMENT_123.json (hash-bound assessment)
+deployment/host-runtime-baseline.json (recorded selection; not an executable gate)
+deployment/scripts/Test-WslContainerHost.ps1 (PowerShell 7; cached fixture required)
+
+Licensing: https://docs.docker.com/subscription-billing/desktop-license/
+Terms: https://www.docker.com/legal/docker-subscription-service-agreement/
+Windows requirements: https://docs.docker.com/desktop/setup/install/windows-install/
+WSL backend: https://docs.docker.com/desktop/features/wsl/
+Desktop release: https://docs.docker.com/desktop/release-notes/#4940
+Update settings: https://docs.docker.com/desktop/settings-and-maintenance/settings/#software-updates
+Support scope: https://docs.docker.com/support/
+Alpine releases: https://alpinelinux.org/releases/
+Windows servicing detail and Microsoft links: docs/servicing-support-122.txt

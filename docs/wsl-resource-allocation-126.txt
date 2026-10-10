@@ -1,0 +1,132 @@
+INSTRUCTION 126 - MEASURED WSL / DOCKER STARTING ALLOCATION
+========================================================
+2026-10-08, Asia/Riyadh. CONFIGURED ON NEO TEST PROFILE; production capacity
+qualification and permanent hosting-account application remain INCOMPLETE.
+
+Current machine and measurement
+-------------------------------
+DESKTOP-SLO5H96: i7-4790, four physical/eight logical CPUs; 16 GiB installed,
+15.865 GiB usable RAM. Earlier iMac/24 GiB observations are historical.
+Windows 10 Pro 22H2 19045.6466, WSL 3.0.1.0, Docker Desktop 4.94.0,
+Engine 29.8.2 and Compose 5.5.1. Item 122 servicing remains unresolved.
+
+Thirty one-second whole-host samples, 15:48:11-15:48:40 +03:00:
+  Available physical RAM: 6160-6522 MiB, mean 6400.63 MiB.
+  Total CPU: 1.12-50.17%, mean 15.69%.
+  Commit use: 75.26-77.38%, mean 75.94%.
+  Disk transfer latency: mean 0.65 ms, maximum 2.50 ms.
+This is the current desktop baseline, without ROWAD production running. It is
+not a representative Illustrator, ten-user, renderer or backup peak. Samples
+after the change are retained separately; short samples do not prove capacity
+or establish that a resource change caused a difference in desktop activity.
+
+Applied allocation and headroom
+-------------------------------
+C:\Users\Neo\.wslconfig now explicitly selects:
+  [wsl2] memory=5GB; processors=4; swap=2GB
+  [experimental] autoMemoryReclaim=gradual
+The versioned template is deployment/templates/hosting.wslconfig.example.
+The old unapplied 4GB/two-processor/1GB proposal is superseded for this measured
+host. Docker was cleanly stopped, WSL shut down and Desktop restarted only
+after two idle checks and acquisition of Global\RowadBackupRestore. A separate
+nginx validation fixture was observed earlier; it had finished before restart.
+No running container or other WSL distribution was interrupted. Existing four
+image IDs and empty volume inventory agreed before/after; no prune or resize.
+
+Effective engine readback at 15:51:28 +03:00:
+  Four CPUs; 5,160,316,928 bytes (4.806 GiB / 4921.26 MiB) usable guest RAM.
+  Linux swap 2 GiB, zero used at readback. Nominal cap is 5 GiB; kernel/VM
+  overhead accounts for part of the difference. Swap is disk-backed pressure
+  relief, not extra physical RAM or a throughput guarantee.
+  autoMemoryReclaim is configured; reclamation under sustained cache pressure
+  has not been benchmarked. No sparse-VHD or undocumented Desktop key changed.
+
+Unchanged production Compose limits:
+  App 1792 MiB including parent/helper JVMs, Chromium, Node and native memory;
+  DB 768 MiB; web 128 MiB = 2688 MiB long-running total.
+  Maintenance container 256 MiB = 2944 MiB with services; initializer 64 MiB
+  is a separate one-shot step. Simultaneous initializer and maintenance would
+  total 3008 MiB; do not schedule this as normal production operation.
+  Normal services plus maintenance leave 1977.26 MiB (~1.93 GiB) of effective
+  guest memory for Linux/Docker processes and filesystem cache. This arithmetic
+  is a starting envelope, not a measured renderer or backup peak. Raising WSL
+  memory alone does not raise Chromium's shared app-container limit.
+
+The nominal cap leaves 10.865 GiB of usable host RAM outside that cap; it does
+not mean that much RAM is free. Windows, design tools, Docker's Windows backend,
+graphics and other applications consume that capacity. The four logical CPUs
+are shared scheduler resources, not four reserved physical cores. No per-service
+CPU trial override was enabled. Whole-host use may rise sharply during work;
+no fixed small percentage or ten-user performance promise is made.
+
+Disk allocation and capacity protection
+--------------------------------------
+Keep Docker data on the existing C: SSD; no data move, VHD resize, compaction,
+new partition, fixed reservation file or independent-backup claim was made.
+At readback C: was 953.318 GiB total / 870.765 GiB free; D: 447.016 GiB total /
+446.861 GiB free. D: also holds the system EFI partition and is not an offline
+or independent recovery copy. Docker's data VHD host-file length is 5.590 GiB;
+Linux reports about 2.08 GiB used, with a 1 TiB virtual block-device ceiling.
+The virtual ceiling is not physically reserved capacity and exceeds C: free
+space. It must never be used as the available-host-capacity measurement.
+
+The existing setup minimum remains 245 GiB, with about 625.765 GiB above it at
+this snapshot. Retain that envelope for data, PDFs, release images, backup
+repository/staging, restore copies, temp work and disk growth, including the
+explicit 2 GiB WSL swap allowance. These components compete on C:; do not add
+their virtual/free-space readings as if they were separate physical disks.
+No threshold was reduced, configuration bypass used, or storage budget approved
+from employee count. The real hosting account's Desktop backup path is pending.
+
+Operational procedure: record actual C: and Docker filesystem free space daily
+and before imports, backup/retention, restore or updates. Forecast operation
+temporary copies and retained unique backup growth together with permanent
+attachments/database/PDF growth. Treat approach to the 245 GiB planning envelope
+as a capacity review; this document adds no new executable alert or hard quota.
+Existing runtime admission rules remain unchanged. No new threshold supersedes
+them. If capacity is insufficient, defer the operation or add approved storage;
+do not delete referenced business history to clear room. A smaller setup budget
+requires a separately approved source change and boundary/restore/load tests.
+
+Verification and remaining work
+-------------------------------
+Effective memory/CPU/swap readback PASS; isolated Linux/amd64 host probe 13/13
+PASS, cleanup PASS. Boundaries exercised include non-root/read-only containers,
+tmpfs, Windows bind round-trip, volume survival and Compose. No production stack
+or production volume was created. Storage-guard files matched before/after this
+resource application. A later concurrent setup.ps1 edit changed its whole-file
+hash; the 245 GiB rejection and configured reserve comparison were rechecked
+and remain intact. Item 126 did not edit setup.ps1 or its configuration example.
+The initial resource probe failed before any change because its JSON format
+string omitted a closing brace. Its evidence is retained as ATTEMPT1; the
+corrected run passed. No failed application attempt is relabelled successful.
+
+RowadHost is still absent after the canceled item 124 elevation. This change is
+effective for Neo's current validation environment, not evidence for a future
+hosting profile. After item 124, initialize that account's own Docker/WSL and
+apply/reconcile the template in its own profile; do not copy/move live VHDs or
+run competing Desktop instances. Repeat effective-limit and isolated checks.
+
+Then run the resource-test-plan.txt matrix (at least 15 minutes per phase after
+warm-up): ten real clients, serialized Arabic Chromium/PDF peak, largest report
+and permitted upload, dump/restic staging/retention, and combined representative
+design work, including LAN operation without WAN. Collect one-second host
+CPU/RAM/commit, container limits/OOM/restarts, guest swap/page pressure, disk
+latency/free space, request latency and PDF/backup completion. No OOM/restart,
+sustained memory/swap pressure or unacceptable app/design responsiveness may
+be accepted. Actual business file mix/growth and restore-space peak also remain
+unmeasured. Retune and repeat the same matrix if this starting allocation fails.
+Capacity acceptance, Windows servicing, hosting identity and launch remain OPEN.
+
+Evidence: production-records/WSL_RESOURCE_ALLOCATION_126*.json; exact change
+script provenance/configure-wsl-resources-126.ps1. No password or app secret.
+
+Official references checked 2026-10-08
+------------------------------------
+Microsoft documents user-profile WSL2 memory/processor/swap settings and restart
+requirements, and the experimental gradual cache-reclaim option:
+https://learn.microsoft.com/en-us/windows/wsl/wsl-config
+Docker documents WSL resource configuration and its Docker-managed data path:
+https://docs.docker.com/desktop/features/wsl/
+Microsoft explains that a VHD's virtual capacity can exceed physical free space:
+https://learn.microsoft.com/en-us/windows/wsl/disk-space

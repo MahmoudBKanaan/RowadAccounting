@@ -1,0 +1,108 @@
+Instruction 36 — PostgreSQL role separation, 2026-10-05
+Result: PASS local role qualification. Twelve tests in two classes passed;
+zero failures, errors or skips. This does not approve production launch.
+
+Final fixture: C:\RowadBuildCache\disposable\database-role-separation\4d8cbea77a7440288ec0ac1f99d06772
+Execution: ../../production-records/DATABASE_ROLE_SEPARATION.json
+Independent archive/JUnit/source/grant check: DATABASE_ROLE_EVIDENCE_INTEGRITY.json
+
+The existing four database identities are preserved, with no new application role:
+- postgres: separate administrative superuser for isolated cluster/database setup.
+- rowad_migrator: non-superuser migration login and application database/object
+  owner; no CREATEDB, CREATEROLE, REPLICATION or BYPASSRLS.
+- rowad_runtime: non-superuser application login with explicit business grants;
+  no ownership, schema/database CREATE, TEMP, privileged role membership,
+  CREATEDB, CREATEROLE, REPLICATION or BYPASSRLS.
+- rowad_backup: non-superuser read-only backup login, inheriting the existing
+  pg_read_all_data role and explicit database CONNECT; no migration/admin role
+  membership or write/schema-create privileges. No BYPASSRLS is added.
+Production setup.ps1, Restore-Host.ps1 and Restore-RuntimeStage.ps1 already use
+this policy. Their current working-tree source was copied, hashed and checked.
+Those production scripts, migration grants and application logic were unchanged.
+
+Runtime boundaries
+Eighty-eight rejected SQL statements were recorded: 83 privilege denials (42501)
+and five protected-business/cache guard denials (23514). Two additional invalid
+financial commits fail with 23514 after SET CONSTRAINTS ALL DEFERRED. Forty
+runtime DDL/history checks repeat identically on the restored database. The extra
+source-only denial rejects an attempt to rewrite an already READY PDF cache.
+Checks include DROP SCHEMA public CASCADE, schema/table/TEMP creation, DROP and
+TRUNCATE of business data, disabling ordinary/all triggers, dropping financial
+constraints, replacing guard functions, changing table ownership, SET ROLE and
+SET SESSION AUTHORIZATION escalation, creating/granting/administering roles,
+database creation, server-program COPY and pg_read_file access. Runtime cannot
+set session_replication_role=replica. Every public object/function remains owned
+by the migration role; no application SECURITY DEFINER function is present.
+Runtime cannot UPDATE/DELETE invoices, receipts, payments, refunds, price-review
+events, task claims or Flyway history, nor read Flyway history. Commercial edits
+on the paid/claimed order remain constrained. Deferral cannot commit an unpaid
+order as PAID. The bounded invoice PDF-column update still works, without
+unlocking document snapshots. Five existing DatabaseIntegrityTests also exercise
+runtime bounds, totals/event consistency, locked orders and financial history.
+
+Backup and restore access
+pg_dump --format=custom --no-owner authenticates as rowad_backup and succeeds.
+It reads every public table and sequence, including Flyway history, financial
+documents, payment/refund actors, review history, a linked task claim and both
+task/complaint file-reference types. Its read-all-data membership also reads a
+new table created after migration; the table is then removed by its owner.
+Backup INSERT/UPDATE/DELETE, schema creation/drop and role escalation are denied.
+Runtime's complete database dump fails with native exit 1; its partial output is
+not treated as a backup. The valid custom dump header, TOC and ZIP bytes/hashes
+are checked independently.
+pg_restore --exit-on-error --no-owner --role=rowad_migrator authenticates as the
+limited migration login into a fresh database and succeeds with native exit 0.
+Every table row and all sequence values match the backup source exactly. Owners,
+table/schema/database grants, function bodies, enabled triggers and validated
+constraints match. All 68 exported ACL statements, including column-specific
+PDF cache grants and sequence grants, match independently. Flyway validates all
+46 migrations and a repeated migrate executes zero migrations. Source data is
+unchanged. Runtime enforcement is tested again after restore.
+Restoring as runtime or backup into separate empty owned destinations fails
+with native exit 1 and leaves zero application tables. These expected failures
+remain recorded as native failures; they are not successful recovery operations.
+The successful backup and source/restored final database states are retained as
+three verified custom-dump ZIP archives. This qualification covers database
+roles/access; complete filesystem/host recovery and authorized file-download
+qualification retain their separate instruction 11 evidence and release gates.
+
+Comparison and historical evidence
+PostgreSQL dump/reparse deparses a literal varchar[] -> text[] coercion as an
+equivalent text coercion of each varchar literal. Only that exact lossless
+all-literal form is normalized for cross-database constraint comparison; values,
+order, types and surrounding predicates are retained. Controls reject changed
+enum values, target types and operators. The exact Java helper additionally
+passed all 358 original/restored constraint pairs before the final native run.
+The first 11-case run remains FAIL: ten passed and one over-strict text comparison
+failed. Its native backup/restore succeeded and whole data matched. A second
+preparation was stopped before any database/tests started to correct helper
+parentheses; it is NOT RUN qualification. The full fresh 12-case final run passed.
+The independent checker's first grant-whitespace predicate likewise remains
+historical FAIL; pg_restore emits UPDATE(pdf_bytes). Its repaired checker passed
+against the same archives without changing grants or test expectations.
+
+Commands, isolation and limits
+From production-work/rowad:
+pwsh -NoProfile -NonInteractive -File tests/release/database-role-separation.Tests.ps1 -ResultPath <fresh-result.json>
+The shared guarded driver copies current source, verifies the licensed offline
+closure and declared tools, and runs the uploaded wrapper with -o -B -ntp,
+private settings/repository, -Dtest=DatabaseRoleSeparationTests,DatabaseIntegrityTests
+clean test. Executed Windows x64 PowerShell 7.6.5, Java 21.0.12.1, PostgreSQL
+17.11 and Maven wrapper distribution 3.9.16; exact arguments, logs, exit codes,
+source hashes and archive identities are recorded. No HEAD-only build or H2.
+The marked native cluster is under the disposable cache, with the fixed guarded
+control URL, physical data-directory proof, shared mutex and unique databases.
+The migrator has test-only pg_read_all_settings membership solely for that
+physical-server proof; production policy gains no such grant. Test HBA uses
+isolated trust authentication, so this is SQL authorization qualification, not
+validation of installed production passwords, SCRAM/HBA or protected secret ACLs.
+No protected production credentials were read or provisioned. All four case
+databases were archived as applicable and removed; the owned cluster stopped
+with exit 0. No live/development database, container, service or user was changed.
+All 46 applied migration files, adopted KB SHA-256 and build hash guard are
+unchanged. All 98 release/deployment PowerShell scripts parse; 35 Windows evidence
+validator checks pass. The module is mandatory in the 40-module complete gate.
+Source/evidence integrity PASS is local and scoped. The release ref and complete
+hosted/release execution remain unqualified/NOT RUN. C35-R01 false readiness,
+historical upgrade failures, F03, security/rights/owner/user provisioning blockers
+and 83 installed acceptance checks remain OPEN/PENDING/NOT RUN. Launch NOT APPROVED.

@@ -1,0 +1,100 @@
+INSTRUCTION 11 — COMPLAINT-ONLY AUTHORIZED API RECOVERY REGRESSION
+================================================================
+Technical review: Codex under explicit instruction 11, 2026-10-05 local.
+Result: PASS on guarded disposable source fixtures; production untouched.
+Release and installed-candidate acceptance remain NOT RUN / NOT APPROVED.
+
+Execution
+---------
+From production-work/rowad:
+pwsh -NoProfile -File tests/release/complaint-only-recovery.Tests.ps1 -ResultPath <result.json>
+The runner invokes ComplaintOnlyRecoveryApiTests twice, source then restored.
+Both JUnit executions: one test, zero failures/errors/skips. Maven compiled
+310 main and 104 test source files from this complete writable uploaded
+working tree with deliberate recorded overlays, not a checkout/build from HEAD.
+Prior backend/target evidence is preserved under the fixture; each repeat creates
+a new protected run, encrypted repository, TLS key, DB containers and destination.
+Pinned Java 21.0.12.1, cached offline Maven dependencies and PostgreSQL 17.11
+are used without image pulls. Actual V1-V46 executable migrations run.
+
+The source authenticates through real HTTPS session/CSRF endpoints, uploads a
+72-byte synthetic PDF fixture and creates the complaint through current APIs.
+The file has exactly zero task_attachment links and one complaint_attachment link
+before backup and after restore. No mocked authentication or controller is used.
+The loopback certificate is explicitly trusted and its hostname is verified.
+
+The source JVM stops and business writes are blocked. Actual maintenance dump-list
+uses the read-only rowad_backup account for the complete PostgreSQL custom archive.
+The current references exporter and manifest builder enumerate the complaint file.
+Real encrypted restic backup uses the exact include list; an exact snapshot is
+restored into a previously absent destination. Facts/CSV/JSONL/include/manifest,
+actual restored blob and exact restic file listing are checked together.
+
+The source DB is stopped and the original source blob is moved aside and preserved.
+A different new DB container has zero application tables before the complete
+archive restore. Runtime ACLs are restored, independent database identities and
+typed file links are checked, and actual transient-metadata reset removes source
+sessions. A new JVM uses only restored DB/files and the TLS key from that snapshot.
+Original application file storage is unavailable during the restored API phase.
+
+Owner and manager authenticate afresh. Both download the actual restored bytes via
+GET /api/v1/complaints/{complaintId}/files/{fileId}, HTTP 200. Anonymous access
+returns 401; an unrelated authenticated employee receives 404. Content type,
+attachment disposition and nosniff headers are checked. Byte arrays and SHA-256
+match the original; neither simple file existence nor a task fixture counts as proof.
+
+Final run ID: 27eb1ed5d69f4f11a0dcf8c039440bae
+Final snapshot: 7adea48fa6ac807ef260dc901d3df95dcea265a9fbce788802bcacfab89e49f7
+Original / owner download / manager download SHA-256:
+b4561478f6278e586cecce1f8c460d95701fbc6c3ae98615d89e3b80e6a5ca9a
+Fixture and retained evidence: C:\RowadBuildCache\disposable\20-05-recovery-probe\dump-20260923T200000Z-a20c25e0
+Fresh restored destination: C:\RowadBuildCache\disposable\20-05-recovery-probe\dump-20260923T200000Z-a20c25e0\fresh-restored
+Source DB identity: bd02abdd25686812f651fe7b7ae9aa17d116c293515ffd81c4483465ef3cd433
+Restored DB identity: a0e999f8ae5dc6215844781c614253ec54800666408867cce4fc9a9b41f9b92b
+Completed UTC: 2026-10-04T21:13:47.9540515+00:00
+Container/network cleanup is independently confirmed; protected synthetic fixtures
+and JUnit/API/log/download evidence are retained. No existing dev/live container,
+production database, customer file, protected production credential or volume is modified.
+
+Defects exposed and corrected
+-----------------------------
+1. The manifest builder required invented 'PostgreSQL database dump' text absent
+   from actual pg_restore --list output. It now requires real numeric TOC object
+   records, consistent with Backup-DumpStage. PGDMP header, hashes and other guards
+   remain. Nine manifest cases pass, including header-only/no-object rejection.
+2. Maintenance pg_dump and production pg_restore paths suppressed existing ACLs.
+   A real restored API failed on spring_session permissions. Removing --no-acl
+   preserves source grants; --no-owner and fixed existing restore-role handling
+   remain. No new application role or generalized grant is added. SnapshotHealth,
+   Restore-RuntimeStage and Restore-Host now preserve these archive grants.
+   Existing grant-free archives are not qualified by this new test: regenerate or
+   independently qualify them for runtime access rather than inferring a PASS.
+3. Archive health could accept the official image's temporary initdb server as
+   ready and then lose its socket. The disposable health check and regression
+   wait for PID 1 to be the final postgres process as well as pg_isready.
+
+Six actual archive-health cases pass after the fix: valid mixed references plus
+rejection of wrong core counts, coherent task-only omission, wrong file identity,
+wrong storage key and wrong file hash. Seven changed PowerShell files parse,
+the maintenance shell passes sh -n, and unsafe restore-target guards pass.
+
+Qualification limits
+--------------------
+The offline release bundle metadata/artifact contents are synthetic protected
+fixtures, not an approved packaged release. Runtime API code is the freshly
+compiled actual writable uploaded source. The actual maintenance shell is mounted
+from that source over the cached test image. This tests real DB/restic/HTTPS
+recovery mechanics, not full offline image/package qualification or the complete
+production snapshot-health/orchestrated cutover wrappers. Those remain NOT RUN.
+AT63 has concrete passed source regression coverage; all 83 production-candidate
+AT/NFR rows remain NOT RUN until an identified installed candidate is qualified.
+F02 financial invariant correction is separate and unchanged by instruction 11.
+No launch or destructive production recovery approval is implied.
+
+Machine records under ../../production-records:
+COMPLAINT_ONLY_RECOVERY.json and COMPLAINT_ONLY_RECOVERY_RESULTS.json
+COMPLAINT_RECOVERY_MANIFEST_GUARD_RESULTS.json
+COMPLAINT_RECOVERY_DATABASE_HEALTH_RESULTS.json
+COMPLAINT_RECOVERY_SYNTAX_RESULTS.json
+These bind changed source/test/document hashes and retained evidence hashes.
+The complete upload, embedded HEAD, adopted KB and build checksum guard are unchanged.

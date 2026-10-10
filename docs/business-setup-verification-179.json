@@ -1,0 +1,184 @@
+{
+  "instruction": 179,
+  "observedAtUtc": "2026-10-08T18:51:18.230250+00:00",
+  "state": "PROTECTED_DRAFT_AND_SCOPED_PROCEDURE_CONFIGURED_BUSINESS_APPLICATION_BLOCKED",
+  "evidenceRoot": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\setup-import-179\\fd07456f025242cf818991f2d703b48b",
+  "configuration": {
+    "path": "C:\\RowadData\\config\\business-setup-plan-179\\setup-plan.json",
+    "instruction": 179,
+    "launchApproved": false,
+    "businessWrites": false,
+    "sha256": "df32a4e04afb1e6807801213f120634136cc82fb7f75d6b489f9123d7d223019",
+    "aclValidated": true
+  },
+  "workbook": {
+    "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\Catalogue.xlsx",
+    "sha256": "441ba5a05fc0e405a4fbe02a74a0a2de6582cb89c930070a20e374c943b89edf",
+    "rows": 58,
+    "pricedOptions": 48,
+    "formulaCaches": 99,
+    "nativeRecalculationVerified": false,
+    "seedDifferences": [
+      {
+        "sourceCode": "AA29",
+        "field": "nameAr",
+        "seed": "كرت شخصي",
+        "workbook": "كرت شخصي (1000)"
+      },
+      {
+        "sourceCode": "AA30",
+        "field": "nameAr",
+        "seed": "بروشور",
+        "workbook": "بروشور (1000)"
+      },
+      {
+        "sourceCode": "AA30",
+        "field": "grossPrice",
+        "seed": "450.00",
+        "workbook": "750.00"
+      },
+      {
+        "sourceCode": "AA30",
+        "optionId": "30bfa44c-d74e-5faa-8046-4c1976c2008d",
+        "action": "MISSING_SEEDED_OPTION_REVIEW"
+      },
+      {
+        "sourceCode": "AA31",
+        "field": "nameAr",
+        "seed": "كرت ورقي",
+        "workbook": "ستاند ورقي (A5)"
+      },
+      {
+        "sourceCode": "AA31",
+        "field": "unit",
+        "seed": "المتر المربع",
+        "workbook": "القطعة"
+      },
+      {
+        "sourceCode": "AA31",
+        "field": "grossPrice",
+        "seed": "150.00",
+        "workbook": "10.00"
+      }
+    ]
+  },
+  "freshCurrentMigrationCounts": {
+    "categories": 19,
+    "items": 88,
+    "options": 50,
+    "activeItems": 58,
+    "selectableItems": 58,
+    "inactiveItems": 30,
+    "unpricedItems": 30,
+    "units": {
+      "القطعة": 33,
+      "المتر الطولي": 7,
+      "المتر المربع": 18,
+      "خدمة": 5,
+      "قطعة": 13,
+      "متر مربع": 12
+    },
+    "optionRules": {
+      "ITEM_ADD": 2,
+      "PERCENT": 11,
+      "UNIT_ADD": 15,
+      "UNIT_REPLACE": 22
+    }
+  },
+  "repeatability": {
+    "state": "PASS_SCOPED_FRESH_MIGRATION_REPEATABILITY",
+    "migrationsFirstRun": 47,
+    "migrationsRepeatRun": 0,
+    "itemsBefore": 88,
+    "itemsAfter": 88,
+    "optionsBefore": 50,
+    "optionsAfter": 50,
+    "syntheticPriceEditRetained": true,
+    "syntheticCompanyEditRetained": true,
+    "duplicateInsertRefused": true,
+    "actualBusinessImportExecuted": false,
+    "ownerApproved": false
+  },
+  "tests": [
+    {
+      "name": "fresh-current-migrations-repeat",
+      "result": "PASS_SCOPED",
+      "migrations": 47,
+      "repeatApplied": 0,
+      "evidence": "repeatability-result.json"
+    },
+    {
+      "name": "different-uuid-duplicate-source-code",
+      "result": "PASS_SCOPED",
+      "evidence": "source-code-uniqueness-result.json"
+    },
+    {
+      "name": "business-setup-planning",
+      "result": "PASS_SCOPED",
+      "checks": 25,
+      "evidence": "planner-guards.json"
+    },
+    {
+      "name": "catalog-reconciliation",
+      "result": "PASS_SCOPED",
+      "checks": 12,
+      "evidence": "catalog-reconciliation-guards.log"
+    },
+    {
+      "name": "release-test-evidence",
+      "result": "PASS_SCOPED",
+      "checks": 48,
+      "evidence": "release-evidence-guards.json"
+    }
+  ],
+  "sourceChanges": [
+    {
+      "path": "deployment/scripts/prepare-business-setup.py",
+      "sha256": "305002cc83fcc619b21cc2a6b0c1f28c8a7d077eec39d2e1bd85dc9a686ecaf8"
+    },
+    {
+      "path": "deployment/scripts/export-business-setup.sql",
+      "sha256": "367fd37d18c7b3761e65d42b7bb4a037786e2a959d6ef1eb3d752c85fc44fbda"
+    },
+    {
+      "path": "deployment/templates/business-setup.config.example.json",
+      "sha256": "401390baefacbbc0a2c041bdcf00e8f04fddc55a052d194c513d029aab2a2ea8"
+    },
+    {
+      "path": "tests/release/business-setup-planning.Tests.py",
+      "sha256": "9e104ab236849cf58a4e2ed23752e979e504f95c7e8c1715af8c9118be14f91f"
+    },
+    {
+      "path": "tests/release/business-setup-planning.Tests.ps1",
+      "sha256": "dee943205812a12f1e850b707529014b5062b52cf76d77d6e3ac9501cdd33de0"
+    },
+    {
+      "path": "deployment/scripts/Release-TestEvidence.ps1",
+      "sha256": "d0935949167101e6f0ede81fa9d0b3d27af87a8d4449424aca7fed0e34b46126"
+    }
+  ],
+  "currentGenuineBusinessCompanyExport": "UNAVAILABLE",
+  "currentGenuineBusinessStaffRoster": "UNAVAILABLE",
+  "currentGenuineBusinessCatalogExport": "UNAVAILABLE",
+  "currentBusinessEditedValues": "UNKNOWN_NOT_INFERRED_FROM_SEED_OR_HISTORICAL_DEVELOPMENT_EXPORT",
+  "actualJobPriceExamples": "UNAVAILABLE",
+  "ownerQuestionState": "PENDING_NO_REPLY",
+  "ownerDecisions": [],
+  "ownerApproval": null,
+  "businessImportExecuted": false,
+  "openingBalancesImported": false,
+  "historyImported": false,
+  "duplicatesCreatedInBusinessData": false,
+  "productionStarted": false,
+  "priorDataClassificationUnresolved": true,
+  "mandatoryModuleCount": 131,
+  "gatesClosed": 0,
+  "launchAllowed": false,
+  "limitations": [
+    "No end-to-end genuine-business company/staff/catalog application or installed acceptance.",
+    "Planner validates read-only snapshots/review inputs; it is not an automatic importer or authorization substitute.",
+    "Actual-job preview/render verification and authoritative current edits require current owner-confirmed target exports.",
+    "AA30 option is unsupported by current generic catalog update API; a separately reviewed forward change is required if selected.",
+    "Earlier helper revisions not frozen; earlier raw commands/errors retained and excluded from current passes."
+  ]
+}

@@ -1,0 +1,112 @@
+Instruction 33 — fresh PostgreSQL migration qualification, 2026-10-05
+Result: PASS. Local working-tree qualification; production launch NOT APPROVED.
+
+The complete V1-V46 chain was applied by the application's uploaded Maven
+wrapper and real Spring Boot/Flyway startup to a newly initialized native
+PostgreSQL 17.11 cluster. A pre-startup SQL query confirmed zero public tables,
+views or sequences. The fixed disposable loopback database was rowad_test_0205
+on port 55435; marker, physical data-directory and shared test mutex guards
+prevented use of another database. No H2 substitution or production access.
+
+Successful fixture:
+C:\RowadBuildCache\disposable\fresh-migration-chain\c2aa0464f89542558bde0e24a890a824
+Run: 2026-10-05 12:21:30 through 12:34:26 Asia/Riyadh.
+Native qualification exit: 0. All 19 recorded commands returned native exit 0.
+Owned cluster stopped: YES. Independent pg_ctl status returned expected exit 3;
+postmaster.pid absent. The cluster is retained for evidence, not left running.
+
+Executed tools: Windows x64 PowerShell 7.6.5, Temurin Java 21.0.12.1,
+uploaded Maven wrapper distribution 3.9.16, native PostgreSQL 17.11.
+Tool archives, wrapper JAR/distribution and all 1,142 licensed Maven dependency
+inputs were verified against the controlled catalog and copied privately.
+Compilation and tests used offline wrapper commands with empty private Maven
+settings and private caches. Source was copied from the filesystem, including
+uploaded/uncommitted changes; no HEAD-only checkout, reset or omitted changes.
+
+Source identity:
+Uploaded rowad.zip SHA-256:
+cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43
+Embedded and current Git HEAD:
+f766f2a707ce336fdc6f4cc8cf7593511aab155a
+Working tree clean: NO; this is not final release-ref qualification.
+All 46 SQL files remain byte-identical to the frozen expanded upload. The copied
+working-tree input inventory and its SHA-256 are in source-inputs.json/result.json.
+The driver verified unchanged source and migration bytes after all test phases.
+No application implementation, migration SQL, seed values or KB guard changed.
+
+Verified:
+- Exactly 46 successful SQL history entries in ranks/versions 1-46, with exact
+  source script names and non-null Flyway checksums. No failed, duplicate, extra,
+  missing or reordered versions. Flyway validate and migration health passed.
+- Real Hibernate ddl-auto=validate completed successfully at startup. A separate
+  repeat startup validated again; complete public Flyway history was unchanged.
+- 46 public tables including history, five sequences, 30 current function bodies,
+  149 valid/ready/live indexes, 358 validated constraints and 41 enabled business
+  triggers. Latest replaced function bodies match source; deferred financial,
+  total, design and review reconciliation triggers retain their required shape.
+  V37 review validation, V42 installment constraints and V46 non-null complaint
+  decision replies were checked. Full definitions are retained in JSON and dump.
+- Migrator ownership and restricted runtime role, schema/history restrictions,
+  immutable financial/review grants, PDF/snapshot column restrictions and current
+  complaint/task-link grants. Unused-file cleanup DELETE remains allowed;
+  metadata UPDATE restrictions and referenced-file protections were exercised.
+- Exact current permission/Arabic-label/protection and four-role/38-grant matrix,
+  company identity, seven application options, 30 unpriced starter items and
+  unconsumed bootstrap with zero users or business transactions initially.
+  Multiple protected-manager assignments remain permitted; no new manager-limit
+  constraint or generic-audit schema was added.
+- Independent comparison of every explicitly seeded field in V22/V41 against
+  the actual fresh inventory: 12 configured categories, 58 products and all 50
+  pricing options. VAT-inclusive prices and acrylic thickness options preserved.
+- Five in-memory history rejection controls: missing/duplicate/failed migration,
+  wrong script and null checksum. These controls did not modify database history.
+
+Backend results: 81 unique test cases across 14 classes; zero failures, errors
+or skips. RowadApplicationTests and CompleteSchemaTests cover fresh startup,
+exact seeds, runtime/index planner restrictions and an isolated V9-to-V46 upgrade
+that preserves prior configuration. Twelve additional classes cover identity,
+catalog/orders, financial constraints, task/files, operational persistence,
+installments/refunds, required order-line links/claims, complaints and review
+history. This is the selected migration qualification, not the complete backend
+or browser release suite. The initial startup test was also rerun successfully.
+
+Exact wrapper phases (absolute executable/cache/settings paths are recorded in
+result.json; commands include -o -B -ntp -s <private-settings> and private repo):
+1. -Dtest=RowadApplicationTests,CompleteSchemaTests clean test
+2. -Dtest=IdentityMigrationTests,CatalogOrderMigrationTests,FinancialMigrationTests,TaskAttachmentMigrationTests,OperationalStateMigrationTests,DatabaseIntegrityTests,TaskIntegrityTests,PaymentIntegrationTests,RefundIntegrationTests,TaskOrderLinkIntegrationTests,ComplaintIntegrationTests,OrderReviewIntegrationTests test
+3. -Dtest=RowadApplicationTests test
+The private Python seed comparator's exact command, exit and helper/source/input
+hashes are in production-records/FRESH_MIGRATION_CONFIGURED_SEEDS.json.
+
+Additional Windows checks: 95 current script parses; 35 release evidence/JUnit
+coverage controls, five package boundaries and ten release-audit cases passed.
+Native exits were 0. Actual junction and linked-ancestor controls passed. The
+empty-SQL-stdout regression passed with terminating errors enabled.
+
+Three earlier harness attempts are retained as failures:
+235f97cf725240e0b037f02560c19fc8 — empty SQL stdout handling, before DB creation;
+44a2cf32ac854aee9678f066fc403d14 — startup-log hash attempted while open;
+63a45f30920a49e88bb8c2dee1bd9509 — overly broad unused-file DELETE assertion.
+Each native qualification exit was 1. Both started clusters were stopped using
+physical ownership checks; the second cleanup has its own native-exit record.
+The earlier non-terminating mock-control result was explicitly invalidated.
+Those records are not relabelled PASS. Corrected full run used a new cluster.
+
+Current repeatable command from the repository:
+pwsh -NoProfile -NonInteractive -File tests/release/fresh-migration-chain.Tests.ps1 -ResultPath <result.json>
+fresh-migration-chain is now a mandatory step in the complete release gate
+(37 named steps). Current gate documentation includes the new driver. The older
+instruction-32 configuration seal/report is historical for its recorded hashes.
+
+Primary evidence: production-records/FRESH_MIGRATION_CHAIN.json and .log;
+fresh fixture result.json, migrations.json, source-inputs.json, expected-objects.json,
+fresh/post-tests-schema-inventory.json, schema-only.txt, all phase logs and JUnit
+reports, configured-catalog-seed-comparison.json, history-negative-controls.json.
+Review and independent evidence hashes are in FRESH_MIGRATION_CHANGE_REVIEW.json
+and FRESH_MIGRATION_FINAL_SEAL.json. Protected credentials and production data
+were not read, configured or restored.
+
+Actual release branch/tag, hosted complete CI, installed acceptance and launch
+remain NOT RUN / NOT APPROVED. Existing F03 manager-usability failures, security
+dispositions, asset rights and unassigned operating/production-account inputs
+remain open. This migration PASS does not resolve or waive those requirements.

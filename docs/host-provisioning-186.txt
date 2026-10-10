@@ -1,0 +1,138 @@
+INSTRUCTION 186 — PARTIAL HOST PROVISIONING; INSTALLATION BLOCKED
+2026-10-08 | Current host observations, not historical installation claims.
+
+Completed
+The owner selected DESKTOP-SLO5H96\Neo as the Windows hosting identity and
+confirmed both exclusive router reservation of 192.168.1.3 and no WAN port
+forwarding/UPnP exposure of ROWAD HTTPS. This is owner-attested router evidence;
+the agent did not inspect the router. The actual preferred address is
+192.168.1.3/24 on physical Wi-Fi, interface 18, MAC 20-E1-5D-F7-3E-50,
+gateway 192.168.1.1. The actual network profile remains Public.
+
+Before provisioning, Docker desktop-linux resolved to the LOCAL named pipe
+npipe:////./pipe/dockerDesktopLinuxEngine, with linux/x86_64 Engine 29.8.2 and no
+DOCKER_HOST/DOCKER_CONTEXT overrides. Engine identity was recorded in protected
+evidence. No context selection, image load, engine restart or application start
+was performed. C: is local NTFS with 820.64 GiB free at preflight. The installed
+setup guard remains 245 GiB; no budget bypass or fixed disk allocation is claimed.
+
+Twenty required directory ACLs were checked with approved common.ps1 guards and
+explicit Neo/SYSTEM/Administrators FullControl checks. Missing uploads\final,
+uploads\staging and status\access-gate were created using the approved protected
+directory helper. Existing app.env, postgres-admin-password.txt,
+backup-db-password.txt and backup-repository-password.txt were retained. Their
+lengths, write times and ACLs match before/after; their contents were not read
+or logged, and credential authentication has not been established by this step.
+Initialize-ProductionHostFiles.ps1 is clean-target-only and was not rerun over
+existing secrets. No existing ACL was loosened or business file removed.
+
+TLS was issued with unchanged New-ProductionTls.ps1 using the owner's confirmed
+reservation and a new 48-byte cryptographically random CA recovery password,
+passed in memory as SecureString. The password is not in command arguments,
+source files, reports or public exports. Paths:
+  CA encrypted PFX: C:\RowadData\secrets\pki-ca\rowad-local-ca.pfx
+  Server key: C:\RowadData\secrets\tls-server\privkey.pem
+  Public chain: C:\RowadData\secrets\tls-server\fullchain.pem
+  Public CA/issuance: C:\RowadData\config\pki-public
+  Protected local CA password escrow: C:\RowadRecovery\production-ca-password.txt
+Only Neo, SYSTEM and Administrators have access to protected TLS/recovery files.
+The escrow is on the SAME PC; no independent/offline recovery copy is claimed.
+Move/copy the necessary recovery materials to approved independently protected
+media through the recovery procedure; never put private files in the client folder.
+
+Manage-ProductionTls.ps1 reports OK: IP SAN 192.168.1.3, server EKU, matching
+issuance fingerprints, valid dates and offline chain. The prior MISSING status
+was preserved in protected evidence before refreshing pki-public\tls-status.json.
+CA DER SHA-256:
+  14584A86DFAB87BE3839EDE5FD6CCE9E16506EAC254D62838B5CA05CC58DB1AC
+Server DER SHA-256:
+  E5CA57772B4C0DE8AEDCB1A0B83AB527445876F77DB624419371CAEB2D339F5A
+Server expiry: 2027-11-09 19:55:18 UTC; renew by 2027-10-10 19:55:18 UTC.
+CA expiry: 2036-10-08 19:55:18 UTC; plan rollover by 2036-07-10 19:55:18 UTC.
+The matching PUBLIC root was installed in Neo's CurrentUser Root store. A fresh
+leaf chain builds under actual Windows user trust without custom-root overrides
+or certificate downloads. This does not prove a served HTTPS endpoint, machine
+trust, another user's browser or any LAN client's trust/login.
+
+Export-OperatingPcCertificate.ps1 produced PUBLIC-only exports at:
+  C:\RowadData\config\host-provisioning-186\public-ca
+  C:\Users\Neo\Desktop\Accounting App\production-ca-client
+Compare the DER fingerprint independently before each client import. Follow
+client-ca-windows-android.txt and Test-ProductionLanClient.ps1 after installation.
+Do not use historical/development certificates elsewhere in the project.
+
+Pending configuration and exact operator step
+Protected drafts and the provisioning record are under:
+  C:\RowadData\config\host-provisioning-186
+setup.pending.json preserves the exact intended systemadmin@rowad.com identity,
+192.168.1.3:443, the public CA path and 245 GiB minimum. Bundle path, approved
+manifest hash and display name remain null. The installed setup regex rejects @;
+the draft is intentionally not runnable. No alternative username or role was
+invented. The stale RowadHost-only verifier does not override the owner's Neo
+selection. Application sole-administrator backup/restore authorization remains
+an unresolved implementation/qualification item.
+
+backup-run.pending.json resolves the actual Neo Desktop Known Folder and agrees
+with the existing backup-repository.config.json on identity, repository,
+staging and secret paths. Its releaseBundlePath remains null. Existing template
+budgets are retained: staging 21474836480 bytes, repository 88811160064 bytes,
+untouched reserve 50000000000 bytes. These are forecasts, not measured future
+backup sizes or reserved quotas. Recalculate and verify at activation against
+the approved candidate and actual data. Current storage mapping puts uploads,
+staging, Docker VHDX and Desktop backups on the SAME volume/failure domain;
+the previously accepted same-PC exposure remains documented.
+
+No active backup-run.json, initialized repository, backup schedule, installation
+marker or approved release was created. Initialize-BackupRepository.ps1 requires
+a running approved installation before repository/recovery-record mutation.
+
+Set-ProductionFirewall.ps1 -LanAndRouterVerified -ValidateOnly returned exit 1:
+an elevated PowerShell session is required. Actual rule queries also returned
+Access denied; rule absence or lack of conflicting broad allows is NOT proven.
+The selected network is still Public; no profile or firewall rule was changed.
+Windows elevation is an OS requirement, not another request for launch approval.
+
+Prepared protected operator script (reviewable source in provenance):
+  C:\RowadHostSetup-186\Complete-HostNetworkAndTrust.ps1
+In an ADMINISTRATOR PowerShell 7 window under Neo:
+  & 'C:\RowadHostSetup-186\Complete-HostNetworkAndTrust.ps1' -Apply
+Omit -Apply for an elevated read-only preflight. The script pins approved source
+hashes, rechecks identity/ACLs/storage/address/adapter/context/TLS, and validates
+actual enabled inbound rules against the proposed Private policy BEFORE profile
+mutation. Conflicts require review; it never deletes existing rules. Apply sets
+only the verified LAN profile to Private, calls the approved firewall validator
+and setter, and imports the matching PUBLIC root into LocalMachine Root.
+The rule is TCP 443 only, local 192.168.1.3, remote 192.168.1.0/24, selected
+physical interface, Private profile, EdgeTraversal Block. No database/backend
+port or public profile allow is added. Failed firewall apply rolls back its own
+created rule; the wrapper restores the old network category if application did
+not complete. A later trust failure records partial completion; inspect records
+before retrying. It refuses an existing ROWAD rule rather than merging it.
+Per-run protected results go to host-provisioning-186\admin-<GUID>\result.json.
+The helper has been parsed and its actual non-admin refusal verified; its
+elevated application is still pending. It does not install/start ROWAD or grant
+launch approval. Separate LAN/browser/blocked-port tests remain required.
+
+Verification and retained limitations
+Read-only verification passed 23 checks covering current ACLs, metadata,
+unmodified reserve, actual OS trust, matching certificate identity, pending
+configuration and the elevation refusal. A public certificate API error in the
+wrapper was corrected after issuance; keys were not regenerated. A JSON date
+conversion mismatch was corrected without changing any existing secret. The
+guarded continuation reused issued TLS and prior step records without overwrite.
+No full release or client acceptance is claimed from these preparation checks.
+
+Protected evidence:
+  C:\RowadBuildCache\disposable\host-provisioning-186\f20da0e46cb54dd786123c2bc8ea211d
+Project records:
+  production-records/HOST_PROVISIONING_186_VERIFICATION.json
+  production-records/HOST_PROVISIONING_186_INDEPENDENT_CHECK.json
+  production-records/HOST_PROVISIONING_186_HASHES.json
+
+Installation remains BLOCKED: no approved candidate/hash, pending item 178 data
+classification, Public profile/elevation/firewall inspection outstanding,
+bootstrap account mismatch/missing display name, independent recovery media
+absent and client/served HTTPS acceptance pending. Existing mandatory release
+gates are not closed by host preparation. Latest decision: STOP_LAUNCH in
+docs/launch-decision-186.json. No live writes, restore, wipe, user account change,
+reboot, logoff, insecure auto-logon or business approval occurred.

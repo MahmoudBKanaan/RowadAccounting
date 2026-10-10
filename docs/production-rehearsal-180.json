@@ -1,0 +1,153 @@
+{
+  "instruction": 180,
+  "state": "PASS_SCOPED_SYNTHETIC_REHEARSAL",
+  "recordedAtUtc": "2026-10-08T19:11:47.734881+00:00",
+  "runId": "6c87ae9721344d039d75245294676a01",
+  "candidate": {
+    "sourceManifestSha256": "43e7992cb9ada1907e1fe1f5c9852c23f1e5861144abd4c06c1e1747bc96104d",
+    "scope": "Synthetic isolated rehearsal; not scale, host or release qualification",
+    "workingTreeClean": false,
+    "root": "C:\\RowadBuildCache\\disposable\\rehearsal-180\\6c87ae9721344d039d75245294676a01",
+    "runId": "6c87ae9721344d039d75245294676a01",
+    "source": "C:\\RowadBuildCache\\disposable\\rehearsal-180\\6c87ae9721344d039d75245294676a01\\source",
+    "instruction": 180,
+    "sourceFiles": 1551,
+    "sourceHead": "f766f2a707ce336fdc6f4cc8cf7593511aab155a",
+    "approvedProductionCandidate": false,
+    "oldGeneratedArtifactsImported": false
+  },
+  "sourceArchive": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\production-rehearsal-180\\6c87ae9721344d039d75245294676a01\\frozen-source.zip",
+  "sourceArchiveSha256": "7933ce420a5b52489da8be2010a72e9bff546504e16c1b06d2102dd16313f3f2",
+  "evidenceRoot": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\production-rehearsal-180\\6c87ae9721344d039d75245294676a01",
+  "runtimeRoot": "C:\\RowadBuildCache\\disposable\\rehearsal-180\\6c87ae9721344d039d75245294676a01\\runtime",
+  "isolation": {
+    "project": "rowad-rehearsal180-6c87ae972134",
+    "database": "rowad_rehearsal180",
+    "volume": "rowad-rehearsal180-6c87ae972134-pgdata",
+    "classification": "PROVENANCE_VERIFIED_SYNTHETIC_REHEARSAL_ONLY",
+    "urlUsed": "https://127.0.0.1:63115",
+    "urlCurrentlyRunning": false,
+    "bindAddress": "127.0.0.1",
+    "productionCredentialsUsed": false,
+    "credentialsLocation": "C:\\RowadBuildCache\\disposable\\rehearsal-180\\6c87ae9721344d039d75245294676a01\\runtime\\private-secrets",
+    "credentialsArchived": false,
+    "restartPolicy": "no",
+    "companyAndReceiptMarker": "REHEARSAL ONLY - DO NOT USE - 6c87ae972134",
+    "backup": {
+      "repository": "C:\\RowadBuildCache\\disposable\\rehearsal-180\\6c87ae9721344d039d75245294676a01\\runtime\\REHEARSAL_ONLY_backup_repository",
+      "snapshotId": "06ec66c4db5ae6badb8a24f31a7a3ed7fb49b5c75b5850d58964d2e72327073f",
+      "tag": "ROWAD_REHEARSAL_ONLY:6c87ae9721344d039d75245294676a01",
+      "passwordSharedWithProduction": false,
+      "quiescedWriters": true,
+      "checkReadDataPassed": true,
+      "restoredDumpHashMatched": true,
+      "allRestoredFilesHashMatched": true,
+      "verifiedFileCount": 10,
+      "productionRestoreValidated": false
+    },
+    "restoreIntoProductionAllowed": false,
+    "existingResourceInventoriesMatched": true,
+    "productionStarted": false,
+    "containersRemaining": 0
+  },
+  "records": {
+    "users": 10,
+    "orders": 12,
+    "payments": 18,
+    "refunds": 2,
+    "tasks": 6,
+    "linkedTasks": 6,
+    "complaints": 2,
+    "complaintAttachments": 2,
+    "reviews": 2,
+    "files": 8,
+    "fileBytes": 20004435,
+    "invoices": 4,
+    "receipts": 18,
+    "nonreadyDocuments": 0,
+    "unmarkedDocuments": 0,
+    "unmarkedCustomers": 0,
+    "unmarkedUsers": 0,
+    "orderGross": "1724.00",
+    "paymentGross": "1180.00",
+    "refundGross": "280.00",
+    "overpaidOrders": 0,
+    "orderStates": {
+      "PAID": 6,
+      "PARTIALLY_PAID": 2,
+      "PENDING_PAYMENT": 2,
+      "REFUNDED": 2
+    },
+    "taskStates": {
+      "CREATED": 2,
+      "FAILED": 1,
+      "IN_PROGRESS": 1,
+      "COMPLETED": 2
+    },
+    "complaintStates": {
+      "PENDING": 1,
+      "ACCEPTED": 1
+    },
+    "reviewStates": {
+      "ACCEPTED": 1,
+      "INVESTIGATING": 1
+    }
+  },
+  "roles": {
+    "implementedStaffRoleCodes": [
+      "SYSTEM_MANAGER",
+      "EMPLOYEE",
+      "CASHIER",
+      "TECHNICIAN"
+    ],
+    "syntheticUsersAuthenticated": 10,
+    "actualStaffRosterApproved": false,
+    "assumption": "Synthetic accounts use actual implemented staff roles; actual named staff and custom designer assignments remain unconfirmed. No nonexistent DESIGNER role created."
+  },
+  "validation": {
+    "frontendUnitTests": 84,
+    "frontendFailures": 0,
+    "frontendTypecheck": "PASS",
+    "freshFrontendBundle": "PASS",
+    "freshBackendPackage": "PASS_WITH_TESTS_SKIPPED",
+    "fullBackendSuite": "NOT_RUN",
+    "freshImages": [
+      {
+        "name": "app",
+        "tag": "rowad/rehearsal180-app:6c87ae9721344d039d75245294676a01",
+        "id": "sha256:eaf1d3197f60269d1d0dd3c80dab7ffcc364e1e86eb0bae9490e54e78e2239a7"
+      },
+      {
+        "name": "web",
+        "tag": "rowad/rehearsal180-web:6c87ae9721344d039d75245294676a01",
+        "id": "sha256:43d31bcfba91558b47b37d6b6cba75030a5d71a3e45ace923c94d677ffd111d1"
+      },
+      {
+        "name": "maintenance",
+        "tag": "rowad/rehearsal180-maintenance:6c87ae9721344d039d75245294676a01",
+        "id": "sha256:a28efbff6f1fdedf52a793ae41d306674b317b7754773d20f32b1ef304262205"
+      }
+    ],
+    "migrations": 47,
+    "businessFlows": "PASS_SCOPED_SYNTHETIC_REHEARSAL",
+    "downloadedPdfsWithVisibleTestMarker": 7,
+    "allDocumentSnapshotsMarked": 22,
+    "fileDownloadHashesMatched": 6,
+    "unauthorizedTechnicianPayment": 403,
+    "unauthorizedEmployeeCompanyRead": 403,
+    "backupFileHashChecks": 10
+  },
+  "limits": [
+    "Small functional synthetic sample, not the unapproved 36500-order/18250-task workload or measured-host capacity.",
+    "No approval of typical attachment distribution, acceptance timings, actual staff roster or business setup.",
+    "Illustrator/Photoshop qualification remains terminated by owner; no such software workload run.",
+    "Manual isolated pg_dump plus uploads/Restic backup and file restore verified; production backup orchestration, database recovery, new production volume activation, unattended schedule and disaster recovery are not qualified.",
+    "No WAN disconnect, multi-PC/printer, host reboot, release upgrade/rollback or complete mandatory candidate qualification.",
+    "All earlier critical qualification failures and STOP_LAUNCH remain open.",
+    "No synthetic data, receipts, credentials, URLs, backup repository or volume may be promoted or imported into production."
+  ],
+  "launchAllowed": false,
+  "businessUseApproved": false,
+  "mandatoryGatesClosed": 0,
+  "previousCriticalFailingCases": 9
+}

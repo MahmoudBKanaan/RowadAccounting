@@ -1,0 +1,111 @@
+DAILY 03:00 RIYADH BACKUP SCHEDULING — INSTRUCTION 149
+==================================================
+2026-10-08 | Configuration improved; production activation/qualification BLOCKED.
+
+ACTUAL HOST OBSERVATIONS
+------------------------
+Hosting identity remains DESKTOP-SLO5H96\Neo, SID
+S-1-5-21-2414911386-406608017-4276950127-1001. Windows timezone is
+Arab Standard Time (UTC+03:00); Task Scheduler service is running/automatic.
+An actual child process invoked Register-BackupSchedule.ps1 with
+C:\RowadData\config\backup-run.json and returned checked exit 1:
+Schedule only scripts installed in a local approved release bundle.
+No production tasks existed before or after. The approved installed release,
+installation identity, live run config, initialized repository/path approval
+and representative restore qualification are still absent. Registration keeps
+these guards and registers the existing five-task bundle atomically; no fake
+installation, daily-only bypass or alternate topology was introduced.
+
+A separately named harmless one-time timed task ran PowerShell unattended as
+Neo, with matching SID/nonce/script hash and exit 0. It wrote a timestamped probe
+record and was removed after checking exact task ownership/action. This tests
+Windows timed dispatch in the current logged-in RDP session, not an actual
+backup, locked session or post-reboot execution. See
+production-records/BACKUP_SCHEDULE_149_WINDOWS_PROBE.json and exported fixture XML.
+
+Task Scheduler Operational logging is disabled. An actual wevtutil enable
+attempt returned OS exit 5 (Access denied); it remains disabled. An administrator
+must enable it during installation qualification. This is an OS privilege
+failure, not an automatic approval rejection. Existing JSON run reporting does
+not depend on enabling that log.
+
+SCHEDULE AND CATCH-UP POLICY
+---------------------------
+Register-BackupSchedule.ps1 retains daily 03:00 and Neo-logon triggers, Windows
+StartWhenAvailable, IgnoreNew overlap handling, three retries one hour apart,
+an eight-hour task execution limit, and battery execution settings. Weekly
+repository check, monthly restore gate, disk measurement and command worker
+remain part of the guarded bundle. These are source settings, not exported
+active production-task evidence.
+
+Backup-SchedulePolicy.ps1 selects the most recent 03:00 Riyadh due time, including
+yesterday's due time before 03:00. Only a successful, SNAPSHOT_SANITY_CHECKED
+64-hex recovery point with cutoff at/after that due time covers the cycle.
+Invalid/future cutoffs fail. A 01:00 manual backup does not suppress the next
+03:00 run. A missed previous-day run catches up on a pre-03:00 logon; a covered
+previous-day run waits for the new 03:00 trigger. Multiple missed days coalesce
+into one current recovery snapshot. Instruction 150 now skips retention when
+the latest due point is already covered; a new verified point is required in
+the current backup cycle. A failed backup state requests another snapshot.
+
+Docker readiness makes at most 61 probes with 60 thirty-second delays (30
+minutes of delays, plus process time). Persistent unavailability returns exit 1
+so Windows' configured retries can run. Both child processes are NonInteractive;
+snapshot calls include -SnapshotOnce. Nonzero snapshot exits prevent retention;
+nonzero retention exits fail the scheduled cycle. No database-only shortcut.
+
+PERSISTENT REPORTING
+--------------------
+The wrapper starts the existing protected common run logger before probing
+Docker. Its current outcome survives session/reboot in
+C:\RowadData\status\scheduled-backup-last-run.json. Per-run status/events and
+schedule-decision.json live under C:\RowadData\runs\scheduled-backup-<guid>.
+Docker failures therefore have durable FAILED status even before backup.ps1
+starts. This is scheduler-cycle reporting; the separately protected last good
+verified backup status remains authoritative for recoverability. A successful
+cycle that skips backup/retention does not claim a new snapshot. After reboot, inspect JSON
+timestamps, task LastRunTime/LastTaskResult and the independently verified
+snapshot cutoff/ID; a stale RUNNING file alone proves no completion. Do not
+treat Task Scheduler exit 0 alone as a new successful recovery point.
+
+IDENTITY AND SESSION LIMIT
+--------------------------
+Principal remains Neo / Interactive / Limited. It requires an existing Neo
+logon token. Locked sessions can retain that token but must be tested with the
+actual production task and Docker Desktop. Logged-off sessions have no such
+token; following reboot, Neo must sign in and Docker must become available.
+AtLogOn and StartWhenAvailable support catch-up then. No automatic logon,
+stored Windows password, new account or elevated principal was configured.
+This cannot promise backup execution while Neo is logged off.
+
+VERIFICATION SCOPE AND REMAINING ACCEPTANCE
+------------------------------------------
+backup-schedule.Tests.ps1: 18 PASS, comprising fixed-clock policy checks and
+real child PowerShell execution of the unchanged wrapper with isolated fixture
+adapters for Docker/status/backup/retention. Retry delays were simulated; no real
+Docker outage, production backup or production repository was used. Source and
+fixture hashes bind the wrapper/policy. The module is mandatory in the complete
+release collector. Separate package/path/evidence regressions are recorded in
+BACKUP_SCHEDULE_149_VERIFICATION.json.
+
+Actual production unattended 03:00 run: NOT RUN (not registered).
+Actual production Docker unavailable/recovery/retry: NOT RUN.
+Actual production missed run/catch-up: NOT RUN.
+Actual production locked-session run: NOT RUN.
+Actual production logoff/relogon and post-reboot reporting: NOT RUN.
+No session was locked, computer rebooted or unrelated Docker service stopped.
+
+After approved installation/repository initialization/live config/full restore
+qualification, invoke the INSTALLED Register-BackupSchedule.ps1 as Neo with the
+canonical ConfigPath; first use -ValidateOnly, then register. Export/read all
+five active task definitions and inspect principal, triggers, retry/overlap and
+action paths. Run each task in its actual account context and inspect checked
+exit, protected run state and actual verified recovery point. Observe a timed
+03:00 run; coordinate a locked session, controlled Docker outage/recovery,
+missed-run logon and reboot with the operator. Compare persistent timestamps
+and point cutoff before/after each transition. Enable the Operational log as
+administrator and collect its events alongside task history. Do not change the
+host clock or bypass installation/restore guards to manufacture a pass.
+
+Instruction 149 remains incomplete. Earlier release/recovery/LAN/client gates
+remain open; launch is not approved by this work.

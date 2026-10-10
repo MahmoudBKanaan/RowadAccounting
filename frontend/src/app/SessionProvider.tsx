@@ -123,7 +123,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const value = useMemo<SessionContextValue>(() => ({ status, me, logIn, logOut,
     changePassword, refresh }), [status, me, logIn, logOut, changePassword, refresh]);
   return <SessionContext.Provider value={value}>
-    <EventProvider me={status === "authenticated" ? me : null} />
+    <EventProvider me={status === "authenticated" ? me : null} onRevalidate={refresh} />
     {children}
   </SessionContext.Provider>;
 }

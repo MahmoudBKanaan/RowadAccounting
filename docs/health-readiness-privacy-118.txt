@@ -1,0 +1,112 @@
+Instruction 118 — health layers and private service boundaries
+2026-10-08 | Current production-work source; permanent host identity Neo.
+Disposition: NOT QUALIFIED for launch. See HEALTH_PRIVACY_118.json in the
+workspace production-records directory for exact executions and input hashes.
+
+Health contract
+1. PostgreSQL: Compose runs pg_isready against container-loopback:5432 and the
+   postgres database. This establishes that PostgreSQL accepts connections,
+   not that ROWAD credentials, schema, migrations or business operations work.
+2. Migrations: MigrationHealthIndicator is both a startup ApplicationRunner and
+   a continuing health contributor. It requires nonempty resolved/applied
+   migration history, SUCCESS/OUT_OF_ORDER states, successful Flyway checksum
+   validation, and a resolved current migration. Pending, missing or invalid
+   history must prevent readiness; Hibernate additionally validates mapped
+   entities at startup. Migration success alone does not inspect JDBC-only
+   business tables or their current runtime grants.
+3. Backend/business readiness: the explicit readiness group includes
+   readinessState, db, migration and businessReadiness. HealthService separately
+   reports database, migrations, businessReadiness and maintenance state. Its
+   current business contributor checks a runtime database-clock query,
+   migration health and the durable maintenance barrier. Unreadable barrier
+   state fails closed. It does not verify required JDBC business table access.
+   Existing blocking finding C35-R01 therefore remains relevant: missing
+   complaint tables/grants can produce false-ready HTTP 200. Do not equate
+   this contributor's name or a healthy TCP connection with business usability.
+4. Web readiness: Nginx's own health probe requests its HTTPS root on
+   loopback:8443. It verifies static web delivery, independently of backend
+   business usability. Its --no-check-certificate probe does not prove LAN
+   client trust. The web service depends on initial app health, but Compose
+   dependency ordering does not withdraw an already-running web service when
+   app health later becomes unhealthy. HTTP 200 on / is not end-to-end readiness.
+5. Installed startup: start.ps1 explicitly requires database UP, migrations UP
+   and businessReadiness UP, verifies installed schema/failed migration rows,
+   then web health/root delivery and a final unblocked summary. This preserves
+   separate stages but cannot correct C35-R01's false business result.
+
+Private boundaries
+The rendered Compose model has four services. Only web publishes a port:
+selected host IP:443 -> web:8443. PostgreSQL, app:8080 and management:9090
+have no host publication. PostgreSQL uses only the internal database network;
+web cannot join it. The backend spans application/database networks.
+Management binds 127.0.0.1:9090 inside the backend, exposes health only, and
+suppresses details. Nginx explicitly returns 404 for actuator/internal and
+versioned maintenance/diagnostic paths; these must not become SPA fallbacks.
+Maintenance executes through docker exec to container-loopback:8080, with
+both local/remote loopback address checks and a >=32-character constant-time
+compared operator secret. Restore helpers cannot publish ports or use host
+networking; their temporary database work remains isolated.
+
+Executed privacy evidence
+Native Compose/topology: 29 checks PASS. Isolation/source/tool checks: 30 PASS,
+including publication/host-network mutations rejected and private-route status
+validation. These are not installed LAN-client results.
+Exact unmodified production Nginx in a disposable Docker fixture: private
+route denial and same-origin API routing PASS, HTTPS root/deep links PASS,
+upstream error preservation PASS. The complete fixture is FAIL: font TTF MIME
+handling and three standard Forwarded-header spoof tests remain open. Keep
+C135-R01 and the asset MIME finding; private-route success does not waive them.
+Only this fixture's labeled containers/networks and synthetic TLS files were
+removed; existing Docker resources were unchanged. No production volume used.
+
+Host observation at 2026-10-08T13:21:50Z
+DESKTOP-SLO5H96\Neo; no listeners on 443/5432/8080/9090 and no containers.
+C:\RowadApp and C:\RowadData\config\installation.json absent. This proves
+the app is not installed at observation time, not successful deployed privacy.
+Installed release, trusted second LAN client, authenticated business request,
+maintenance rejection and post-failure recovery acceptance remain NOT RUN.
+
+Execution scope and retention
+The historical instruction-35 wrapper was attempted first and failed before
+tests because its cataloged tool archive cache was absent. Preserve that failed
+record. A focused rerun uses frozen current backend source, vendor archives
+matched to build-toolchain hashes, and Maven artifacts matched to the sealed
+dependency catalog. Missing artifacts are downloaded only from Maven Central
+and verified before use. Maven runs offline in a private repository. Existing
+health/migration unit tests and all nine native startup resilience cases run
+without editing their assertions or application logic. The physical database,
+marker, exact loopback URL and global disposable-port mutex guards are retained.
+Exact commands, native exits, JUnit reports, application HTTP observations and
+cleanup results are recorded. An infrastructure failure is never a test PASS.
+Application code, migration files, production health/port configuration and
+the 245-GiB setup floor were not changed for this VERIFY instruction.
+
+Official references checked 2026-10-08
+PostgreSQL 17 pg_isready exit 0 means accepting connections; correct database
+credentials are not required to obtain server status:
+https://www.postgresql.org/docs/17/app-pg-isready.html
+Spring Boot 4.1.1 health groups support explicit readiness contributors. Its
+separate management context can succeed while the main HTTP connector fails;
+the current local probe must be complemented by installed application/LAN
+acceptance, while keeping diagnostics private:
+https://docs.spring.io/spring-boot/reference/actuator/endpoints.html
+
+Final execution totals and readiness disposition are appended by the evidence
+recorder after the native run completes; raw failed attempts remain retained.
+
+Final current-source native execution
+Result: FAIL. Tests: 13; assertion failures:
+3; errors: 0; skipped: 0.
+Nine-case native records found: 9. Database stopped:
+True. Current backend source unchanged:
+True. Verified private dependency files:
+1142. Fixture: C:\RowadBuildCache\disposable\health-readiness-118\a2df337d694b4b45b64144b4bef69a0e.
+Case 1: PASS — cancel migration SQL; unusable HTTP=; owned cleanup=PASS.
+Case 2: PASS — terminate migration connection; unusable HTTP=; owned cleanup=PASS.
+Case 3: PASS — kill application JVM mid-migration; unusable HTTP=; owned cleanup=PASS.
+Case 4: PASS — checksum-incompatible startup; unusable HTTP=; owned cleanup=PASS.
+Case 5: PASS — Hibernate-incompatible startup; unusable HTTP=; owned cleanup=PASS.
+Case 6: FAIL — running business table absent; unusable HTTP=200; owned cleanup=PASS.
+Case 7: FAIL — running business table grant absent; unusable HTTP=200; owned cleanup=PASS.
+Case 8: PASS — database connection refused; unusable HTTP=503; owned cleanup=PASS.
+Case 9: FAIL — JDBC-only business schema incompatible at startup; unusable HTTP=200; owned cleanup=PASS.

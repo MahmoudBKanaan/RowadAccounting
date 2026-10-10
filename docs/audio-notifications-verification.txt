@@ -1,0 +1,95 @@
+AUDIO ACTIVATION, TAB CHOICES AND VISIBLE FALLBACK — INSTRUCTION109
+2026-10-07 | PASS8/8 scoped browser/API scenarios;17 focused frontend tests.
+
+The exact108 rebuilt executable was reused: all557 production source/asset
+inputs, running web bytes, backend JAR, image archives and Nginx configuration
+match the reviewed working-tree candidate. No application, migration, dependency,
+grant or sound asset changed. Tests/docs changed; no persistent preference feature
+was introduced. Original uploaded archive/embedded Git HEAD identities remain
+recorded separately. This is not a HEAD-only rebuild or launch approval.
+
+Native media and activation
+Pinned Chromium153.0.8010.12 runs with real HTMLAudioElement objects and the
+original HTMLMediaElement.play implementation. Instrumentation observes attempts,
+native promise results, playing/ended/pause events and media time/metadata.
+An untouched public page, CDP evaluation explicitly without a user gesture and
+Chromium's user-gesture-required policy produce a genuine NotAllowedError.
+The signed-in app begins inactive. Clicking Activate plays the local alarm;
+currentTime advances and the real ended event occurs after its ten-second media
+duration. The Test sound control also plays native media. Headless decode/playback
+does not establish audible physical speaker/headset output or OS volume settings.
+
+All three versioned local WAV URLs return audio content, RIFF/WAVE bytes and
+SHA-256 values matching the running reviewed image context. Web Audio decoding
+reports ten seconds and nonzero samples for every file. The current generator
+copies ONE master to task-new/completed/failed, so their bytes are intentionally
+identical; different names do not imply different tones. Browser observations for
+the asset test show no external requests. This is a request-origin assertion,
+not an independently firewalled WAN-disconnection test.
+
+Actual preference boundary
+Sound activation and financial opt-in are in memory in the signed-in tab.
+Financial sound begins unchecked and requires the existing relevant grants.
+Navigation retains the activated choice and checked opt-in. A new tab starts
+inactive, even with the same authenticated cookie. Reload and logout/login reset
+activation; deactivation clears the financial opt-in. Logout pauses existing
+media. There is no saved sound preference across reloads, browser closure or
+logins; browser permission persistence is controlled by the browser. Existing
+dashboard preferences are a separate mechanism, not audio permission storage.
+
+Real business events and visible fallback
+Fresh synthetic creator/technician/cashier accounts use a fresh marked V1–V46
+PostgreSQL17.11 database behind actual production Nginx. Two protected usable
+managers remain present. Real partially funded linked tasks include a finalized
+synthetic DESIGN attachment. Task creation plays once for the technician despite
+multiple recipient-scope durable hints for the same task. Own completion/failure
+plays the correct local URL for the creator; the technician does not receive
+terminal sounds merely from broad read scope. Actual repeated durable event IDs
+after reconnect stay silent and do not repeat payments or tasks.
+
+An unactivated technician sees new task rows, opens detail and successfully starts
+and completes work through that same authorized browser session. Detail refetches
+to completed without any audio attempt. A separate explicit NotAllowedError fault
+tests the application's Arabic blocked-playback message: task lists remain usable,
+and removing the fault plus a fresh activation click restores native playback.
+The injected fault is not described as an actual managed-browser sound permission
+denial; the genuine native autoplay denial is tested separately above.
+
+Only the owned disposable app is restarted to disconnect real native SSE streams.
+Only the technician browser's subsequent SSE requests are temporarily aborted;
+real business commands remain available to the independent clients. Two tasks
+created while disconnected are refetched after reconnect. The Account section
+shows the Arabic reconnection summary and no burst of old sounds. The tab choice
+survives reconnect and a later new task plays once. Resetting its stored cursor
+to zero before another real restart delivers repeated actual event IDs without
+extra native playback or financial/work-command duplication.
+The blocked-audio guidance, completed task detail without activation and silent
+backlog-summary screenshots were also visually inspected: their Arabic status
+text and relevant controls are visible. This is scoped UI inspection, not printer
+or physical audio acceptance.
+
+Regression and evidence limits
+The older sound-notifications.spec.ts incorrectly expected automatic activation.
+It now explicitly asserts inactive state, clicks Activate and separates that test
+play from subsequent alert counts. Its Audio spies remain routing assertions;
+the full legacy browser suite itself was NOT RUN here. The new native-media suite
+is executed separately. The repaired legacy TypeScript test also passes Node
+transformation/syntax checking. All three public WAVs match the checked-in master.
+17 focused sound/session/API cases, PowerShell7.6.5 parsing,
+Node syntax checks and35 release-evidence guards pass;108 modules are registered.
+The complete backend suite/full actual-release branch gate, installed multi-PC LAN
+acceptance, physical speaker/muted-device checks and browser policy administration
+remain NOT RUN. Earlier blockers/approvals remain unchanged; launch false.
+All owned containers/networks/volume and private fixture credentials/TLS inputs
+were removed; the preexisting Docker resources were unchanged.
+
+Failed draft evidence is retained separately with its raw fixture and native
+nonzero exit. The initial waveform assertion sampled only the opening20000
+frames; the alarm has initial silence. The corrected assertion measures every
+decoded frame/channel. A failed setup's dependent cases are not claimed as valid
+coverage. A second draft exposed fixture assumptions: an immediate locator-count
+check could skip login before the form mounted, and the task-create command result
+does not contain the task title. Fresh contexts now always wait for login controls;
+created tasks are read through their actual detail API before UI assertions.
+Both failed roots, source versions and nonzero exits remain archived. No
+application or asset was changed to make these assertions pass.

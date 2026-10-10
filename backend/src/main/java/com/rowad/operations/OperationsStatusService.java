@@ -12,16 +12,23 @@ public final class OperationsStatusService {
     private final BackupDiskStatusReader backupDisk;
     private final BackupCommandService commands;
     private final HostStatusReader host;
+    private final OperationalSignals signals;
+    private final CertificateStatusReader certificate;
+    private final MaintenanceSignals maintenance;
 
     public OperationsStatusService(HealthService health, StorageCapacityService storage,
             BackupStatusManifest backup, BackupDiskStatusReader backupDisk,
-            BackupCommandService commands, HostStatusReader host) {
+            BackupCommandService commands, HostStatusReader host, OperationalSignals signals,
+            CertificateStatusReader certificate, MaintenanceSignals maintenance) {
         this.health = health;
         this.storage = storage;
         this.backup = backup;
         this.backupDisk = backupDisk;
         this.commands = commands;
         this.host = host;
+        this.signals = signals;
+        this.certificate = certificate;
+        this.maintenance = maintenance;
     }
 
     public record Disk(long totalBytes, long usableBytes, long stagedBytes,
@@ -32,7 +39,8 @@ public final class OperationsStatusService {
             String migrations, String maintenancePhase, boolean maintenanceBlocked,
             ClockMonitor.Observation clock, Disk disk, BackupStatusManifest.Status backup,
             BackupDiskStatusReader.Status backupDisk, BackupCommandService.Status command,
-            HostStatusReader.Status host) {}
+            HostStatusReader.Status host, OperationalSignals.Status work,
+            CertificateStatusReader.Status certificate, MaintenanceSignals.Status maintenance) {}
 
     public Status read() {
         HealthService.OperationsSummary ready = health.summary();
@@ -46,7 +54,8 @@ public final class OperationsStatusService {
                         budget.hostReserveBytes(), budget.backupForecastBytes(),
                         budget.databaseBudgetBytes(), space.level().name(), space.messageAr(),
                         space.uploadTotalBytes(), space.uploadUsableBytes()),
-                backup.read(), backupDisk.read(), commands.read(), host.read());
+                backup.read(), backupDisk.read(), commands.read(), host.read(),
+                signals.read(), certificate.read(), maintenance.read());
     }
 
     public BackupCommandService.Status requestBackup() { return commands.request("BACKUP"); }

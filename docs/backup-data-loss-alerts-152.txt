@@ -1,0 +1,113 @@
+TOLERATED DATA LOSS, MONITORING AND ALERT RULES — INSTRUCTION 152
+===============================================================
+2026-10-08 | Owner decision: up to 24 hours; retain daily 03:00 Riyadh snapshots.
+Owner's explicit response: "Up to 24 hours; retain daily 03:00 snapshots".
+The selected hosting/backup identity remains DESKTOP-SLO5H96\Neo.
+
+BUSINESS WINDOW AND MEASUREMENT
+-------------------------------
+Maximum tolerated data-loss exposure (RPO): 24 hours / 86,400 seconds, measured
+from the last VERIFIED snapshot's source cutoff, not job start, file timestamp,
+job completion, successful retention or installed schedule. Changes committed
+after that cutoff may be lost if recovery uses that point. At 10:00, a verified
+cutoff at 03:00 exposes seven hours; if the next day's run fails, the same point
+at 10:00 exposes 31 hours, beyond tolerance. A failed attempt never resets age.
+
+Retain the existing daily 03:00 Arab Standard Time / Riyadh schedule, catch-up
+and retries from instruction 149, with instruction 150's verified-new-point
+retention guard. This is the owner's chosen cadence, not a guaranteed 24-hour
+ceiling. Job delay, drain/capture timing, verification duration, missed/failed
+runs, a locked-session failure or Neo being logged off can extend actual age.
+Daily cutoff spacing can itself exceed 24 hours when execution timing varies.
+Monitor the actual age and act on breaches. If the business later needs less
+exposure, or a stricter continuously met ceiling, approve and test a suitably
+more frequent schedule BEFORE relying on it. No more frequent schedule was
+configured in this instruction. Whole-PC/disk-loss exposure remains the accepted
+same-PC boundary in same-pc-backup-boundary-151.txt; RPO is not that protection.
+Recovery duration is separate: the historical two-hour objective is an unmeasured
+rehearsal target, not a measured recovery guarantee or this data-loss window.
+
+DISPLAY AND TRUST BOUNDARY
+--------------------------
+The protected system-manager page /admin/operations (operations.read) now shows:
+  - last verified source cutoff in Riyadh time and full 64-hex snapshot ID;
+  - backup age from that cutoff, 24-hour tolerated loss, and completion separately;
+  - sanitized latest failure reason/time; unavailable detail is explicit;
+  - actual backup partition free bytes, available bytes after reserve/staging,
+    and measurement timestamp; missing/stale readings are unknown, not zero/healthy;
+  - latest full restore-verification state/time, measured duration, restored
+    cutoff, operator and next named due date when recorded. An isolated-check
+    button result remains separate from a full restore rehearsal.
+
+The backend validates the bounded protected status input and only publishes
+snapshot identity when its snapshot/generation/cutoff/verification group is valid.
+Legacy completion-only input does not invent a verified point or exposure age.
+The old completion-age API field remains for compatibility; the page uses the
+new cutoff-age field. Age thresholds use exact unrounded duration; displayed
+minutes are rounded upward. Unknown input or host-clock anomalies must be reviewed.
+
+The full snapshot ID is intentionally visible to authorized protected managers
+for matching recovery evidence (owner request 152 supersedes older documentation
+that hid it). Ordinary users remain denied. This adds no repository browsing,
+credential/private-key output, filesystem paths or arbitrary host command output.
+Scheduled failure JSON is bounded, rejects links/duplicate or unknown keys and
+only maps allowlisted codes to fixed Arabic messages. Protected detailed logs
+remain host-only. A newer successful backup suppresses older scheduled failure.
+An allowlisted first-run scheduled failure remains visible even if the main
+snapshot status is absent or invalid; verified cutoff, ID and age stay unknown.
+
+EXPLICIT ALERT RULES AND OPERATOR RESPONSE
+-----------------------------------------
+Age <22 hours, verified identity available: within the selected window; this is
+not proof of whole-PC-loss protection or a completed full restore drill.
+Age >=22 and <=24 hours: early WARNING. Check Docker/worker/account, free
+capacity and next due run; arrange a host-processed verified point before breach.
+Age >24 hours: DATA-LOSS TOLERANCE BREACHED, immediate visible alert. The Neo
+host operator investigates and records the incident and latest verified cutoff,
+ID and actual exposure; the business owner reviews continued operation risk.
+Age >26 hours: additional overdue escalation. The old 26-hour threshold is
+operational escalation only, not a two-hour extension of tolerated data loss.
+
+FAILED backup, failed scheduled cycle, stale RUNNING (>6 hours), NEVER, invalid
+or missing verified-point input: act immediately; no green recovery claim.
+Scheduled reasons distinguish unavailable Docker, capture/verification failure,
+zero-exit/no-new-verified-publication and retention failure. When a direct/manual
+failure has no sanitized detail, display that detail is unavailable and inspect
+protected logs; never guess a database, password or network cause. Retention
+failure can coexist with a verified new point: preserve that point and diagnose
+retention separately. Do not delete the last good set or loosen guards to clear
+the alert. A stale running flag is not proof of continued execution or success.
+
+Backup-capacity reading missing/invalid/>1 hour old: visible unknown/stale alert,
+request a current guarded Measure-BackupDisk reading. If current available bytes
+are zero or below the configured backup forecast, alert that a new point may
+not fit; review capacity while preserving referenced files and the last good set.
+Application storage warning/critical/reserve admission rules remain separate
+from measurement of the actual backup partition.
+
+Full restore state FAILED: immediate investigation/requalification. NOT_PERFORMED:
+visible qualification warning. Current time later than a recorded next full-
+restore due date: overdue warning even if the previous drill passed. Missing
+drill details do not establish a tested recovery duration or a future due date.
+Routine snapshot sanity checking does not substitute for the full rehearsal.
+
+Alerts appear on the authenticated connected page, polled every five seconds;
+they are not unattended email/SMS, Android push or a background monitoring
+service. The host operator reviews status at opening and after scheduled/manual
+jobs or failures, and escalates incidents to the business owner. Closed clients,
+network outages or an unauthenticatable database do not deliver page alerts:
+use protected host run status, Task Scheduler LastRunTime/LastTaskResult and
+operator checks in those cases. No external notification service was added.
+
+VERIFICATION AND DEPLOYMENT LIMIT
+---------------------------------
+Evidence is in production-records/BACKUP_WINDOW_152_VERIFICATION.json:
+fixed-clock parser/tolerance/unknown/privacy tests, real protected manager
+API/browser checks with synthetic host status, mobile layout, guarded logger/
+wrapper regression, package/source checks. The UI fixture's PASSED restore and
+historical cutoff are synthetic display inputs, not production restore evidence.
+An isolated PostgreSQL/restic regression is separately scoped to disposable data.
+No production snapshot, installation, active task or business RPO achievement
+was demonstrated. Existing installation/schedule/LAN/client/full recovery gates
+remain open. Owner tolerance and source monitoring changes are documented;
+actual installed behavior and daily performance still require qualification.

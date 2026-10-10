@@ -1,0 +1,135 @@
+INSTRUCTION 67 - SEPARATE DOCUMENT ACTIONS AND REPRINT BOUNDARIES
+================================================================
+Scoped qualification: PASS - 15 PASS / 0 FAIL.
+Fixture: C:\RowadBuildCache\disposable\document-actions\4f00b3ce096d47c3a32365cd3124f939
+Exact reviewed working-tree app/web images, Nginx, PostgreSQL 17.11, complete
+V1-V46 chain, verified Node/npm/Chromium inputs and fresh lockfile npm ci.
+555 executable inputs match the candidate; app/KB/migrations/production unchanged.
+
+Separately executed actions
+--------------------------
+Quotation: repeated GET /api/v1/orders/{id}/quotation/pdf and actual detail/list
+print controls produce Q- copies without invoice/receipt/job/event allocation,
+payment/status/version changes or new permanent commercial locks. The saved
+order remains editable after printing; a real current-version edit succeeds.
+Another quoted pending draft remains eligible for real API deletion. Its order
+number is not reused; the remaining 00000000 and 00000002 numbers keep the gap.
+
+Legacy issue: separate POST /api/v1/orders/{id}/invoice commits exactly one
+I- invoice, immutable snapshot and target-specific render job. It links/versions
+and locks the pending order immediately, including while rendering is pending
+or failed. Same-key replay returns the original 201/PENDING command result even
+after rendering is READY. A fresh issue key on the already-issued pending order
+returns the existing invoice with 200/READY, adding only that command result.
+Neither replay allocates another invoice, job, number or issue event.
+
+Rendering/status/retry: invoice and receipt GET /render and /pdf are distinct
+from POST /render-retry. Pending PDF returns DOCUMENT_PDF_PENDING (409).
+The isolated fixture simulates an expired final worker claim (attempt 5), and
+the real worker marks the retained document/job FAILED/RENDER_INTERRUPTED.
+Failed PDF returns DOCUMENT_PDF_FAILED (409). Explicit retry resets the existing
+job's attempt cycle; repeated retry while PENDING returns that same document
+and job. After releasing the test hold, the real worker renders the original
+snapshot and completes the same job in one attempt. Retry on READY returns
+RENDER_RETRY_UNAVAILABLE (409). Anonymous retry/download is denied.
+
+The fault injection only changes scheduling/claim fields of API-created jobs
+inside the labelled disposable database. A temporary test-only queue trigger
+holds jobs deterministically; it is removed and absent at the final check.
+No financial row, snapshot, production schema or applied migration is edited.
+This is an expired-claim regression, not a claim of killing a production process.
+
+Payments: ordinary 30 + 85 SAR installments create two distinct successful
+payments, R- receipts and render jobs without legacy issuance. The legacy
+order's omitted-body full 115 SAR payment creates its distinct third receipt
+with invoiceIdAtPayment linking the retained I- invoice. One receipt per payment
+is verified. Final receipt presentation is TI-{orderNumber} for the whole saved
+115 gross / 100 net / 15 VAT order, retaining the R- identity underneath.
+Payment-key replay returns its original result without another payment/receipt.
+
+Ordinary download/print: seven state groups test actual detail/list GET links,
+fourteen headless window.print invocations, earlier partial links and repeated
+authorized downloads. No browser mutation occurs inside those print boundaries.
+Status, payment aggregates, order versions, saved commercial fields, events,
+command results, document/job identities and all four sequence last_value /
+is_called states remain unchanged. READY render jobs are also compared in full.
+Legacy invoice downloads remain a separate read-only action after payment.
+Refunded reprinting preserves every stored original and leaves commerce locked.
+Paid/refunded issuance, stale quotation and READY retry guards remain effective.
+
+Every relevant issued/partial/paid/refunded stage independently tries valid
+customer/line PUT and DELETE through the creator API, both denied with 409.
+Printing and retrying therefore neither undo a lock nor alter commercial data.
+This API qualification does not resolve earlier direct-database guard finding
+C38 or any other previously recorded blocker.
+
+Independent evidence
+--------------------
+Final ledger: 2 retained orders, 3 payments/receipts, 1 legacy invoice, 1 full
+refund and 4 existing render jobs; collected 230, refunded 115, retained 115 SAR.
+Only explicit legacy issuance creates INVOICE_ISSUED (one event). Two paid-order
+and one refund event reconcile. All four jobs finish SUCCEEDED, attempt cycle 1.
+16 complete read-only comparisons;
+15 render-boundary business comparisons (only documented render-cache
+fields excluded; one new-key issue separately validates its new result row);
+9 lock comparisons; 31 exact sequence comparisons;
+27 independent Decimal checks; 14 actual PDF downloads with
+14 parsed pages and their expected numbers independently extracted;
+237 captured helper HTTPS requests. Immutable snapshot JSON, HTML SHA,
+template version and retained PDF SHA survive all later actions.
+All 1383 instruction-65/66 sealed files remain unchanged.
+All owned resources/active fixture secrets are removed; eight existing
+containers are unchanged. PowerShell/Node parsing and all 35 evidence guards
+PASS. document-actions is mandatory in the current 69-module release gate.
+
+Historical failed run, retained without promotion
+------------------------------------------------
+First run: 1 PASS / 14 FAIL, native exit 1.
+The new test query wrongly called row_to_json on a PostgreSQL sequence relation,
+which has no composite type. The original source/log/JUnit/commands/cleanup are
+retained. A reviewed harness correction explicitly selects last_value/is_called
+into json_build_object. The already-failed fixture's synthetic queue delay was
+released so dependent checks and normal cleanup could finish; that intervention
+is recorded separately. Its first ownership check rejected the helper's wrong
+scope suffix before SQL execution; original helper and rejection are retained.
+Second run: 4 PASS / 11 FAIL, native exit 1.
+The edit helper omitted refreshCatalog:false and received MALFORMED_REQUEST 400
+before the business guard. A separate valid-payload locked-order probe returned
+409/ACTION_UNAVAILABLE with identical order state. The current required field
+was added to the helper. The already-failed second fixture's synthetic queue
+hold and failed job were released/requeued only to finish dependent checks and
+normal cleanup, not to qualify retry. Both original failed runs remain sealed
+FAIL. Third run: 14 PASS / 1 FAIL, native exit 1.
+The quoted-order edit correctly returned UNREQUESTED_CATALOG_VERSION because
+the helper supplied catalogVersion with refreshCatalog:false. The field was
+removed to match the existing saved-line update contract. Its original source,
+logs, JUnit, commands and cleanup remain historical FAIL. Only the complete
+fourth fresh run supplies this qualification. No app rule changed.
+
+Limits
+------
+Physical printer operation, actual release-ref full gate, hosted CI, offline
+freeze and installed acceptance remain NOT RUN. Business approval and compatible
+approved Arabic logo configuration from instruction 66 remain PENDING. The test
+company/logo are synthetic, isolated inputs. Local tax-style previews/legacy
+documents establish no fiscal clearance or reporting; official invoicing stays
+external. Prior security/financial/session/UI blockers remain OPEN. Launch is
+NOT APPROVED.
+
+Executed cases
+--------------
+PASS: fresh reviewed production images real migrations and distinct authorized creator cashier and managers
+PASS: quotation generation and reprinting allocate nothing and preserve editable pending order
+PASS: quotation does not prevent eligible deletion or consume a fiscal document number
+PASS: legacy issuance commits one invoice snapshot number and job and immediately locks pending commercial fields
+PASS: pending legacy render status and PDF-pending response create no financial or commercial changes
+PASS: interrupted final legacy render attempt fails safely and leaves issued snapshot number and order lock intact
+PASS: legacy failed and pending retry actions reuse one job and then render the original invoice
+PASS: legacy exact-key replay and new-key existing issue response allocate no additional document or job
+PASS: partial payment without issuance commits one payment receipt and job before rendering and locks commerce
+PASS: interrupted receipt and its retry preserve payment identity allocation and commercial lock
+PASS: partial receipt downloads status and ordinary browser reprints do not retry issue or change payment state
+PASS: final installment creates one new receipt full preview and payment-key replay and reprints keep original identities
+PASS: legacy order payment creates a separate receipt and ordinary and legacy downloads remain separate read-only actions
+PASS: refund reprinting preserves stored originals and remains locked and unsupported issuance quote retry guards hold
+PASS: final ledger sequence states render jobs and event counts reconcile with separate business commands

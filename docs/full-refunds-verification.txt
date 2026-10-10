@@ -1,0 +1,145 @@
+INSTRUCTION 61 — ONE FULL REFUND AFTER COMPLETE PAYMENT
+=======================================================
+Qualification: PASS — 18 PASS / 0 FAIL across 18 actual HTTPS/
+PostgreSQL cases, with real runtime transactions and database-backed concurrency.
+23 synthetic orders, 37 original payments/37 receipts,
+12 unique full refunds. 122 saved-state checks; Python Decimal
+independently reconstructs 37 installment allocations,
+144 receipt/payment comparisons, 32 full-refund aggregate/link
+comparisons and 176 normalized payment/refund request SHA-256 checks.
+12 before/after preservation comparisons and 5 original rendered
+invoice/receipt rows and stored PDF hashes remain exact. 440 recorded HTTPS
+requests. Evidence integrity PASS is distinct from the qualification result.
+
+No new finding.
+
+Authorization and state boundary
+--------------------------------
+Two active usable SYSTEM_MANAGER fixtures both have protected membership and
+refunds.confirm. Either can record a refund. A pure CASHIER and an employee cannot.
+A custom-role fixture with a deliberately copied refunds.confirm grant is still
+denied by the protected-manager guard. That unsafe grant exists only in the marked
+disposable database to qualify defensive authorization; the current admin API
+rejects creating a custom role with refunds.confirm (REFUND_MANAGER_ONLY).
+No application role, maximum-one-manager rule or production identity is added.
+
+The actual role-administration API removes refunds.confirm while retaining usable
+manager administration grants. Both managers remain protected members, but new
+refunds and replay of an already-completed refund are denied after fresh login.
+Restoring the grant through that API restores both managers' access. Account/role
+session revocation is respected; the tests do not rely on navigation visibility.
+
+Unpaid and partially paid orders reject refund without financial/state changes.
+The successful boundary is PAID -> REFUNDED exactly once, retaining historical
+collected amounts and zero remaining balance. It is a declaration of an externally
+completed full refund; the application does not transfer funds.
+
+Aggregates and designated link
+------------------------------
+One-payment legacy issuance and multiple installments are valid funding models.
+The service sums every installment's net/VAT/gross and chooses the most recent
+payment by paid_at DESC,id DESC. The refund carries the complete aggregate and
+references that designated payment from the same order. The link is checked
+separately; its individual amount is not required to equal the full refund.
+The confirmation response exposes paymentId; current order detail's RefundInfo
+does not expose that field, so detail is not falsely described as doing so.
+
+SAR 115.00 funded by 0.01 + 30.00 + 84.99 refunds 100.00 net / 15.00 VAT /
+115.00 gross while linking the final 84.99 payment. SAR 0.04 funded by four
+0.01 installments refunds 0.03 net / 0.01 VAT / 0.04 gross, linking the last
+0.01 payment. Cumulative allocations and the final balancing installment retain
+their original exact amounts; refund never rewrites those allocations.
+
+Preservation and idempotency
+----------------------------
+Before/after comparisons preserve commercial/customer/line contents, all original
+payments, receipts, immutable HTML/JSON snapshots, receipt jobs, payment results
+and legacy invoice identity. Five READY document rows and original stored PDF
+hashes are unchanged. Authorized post-refund downloads remain valid PDFs; generated
+copies may show a current refund/status overlay, which is separate from immutable
+stored originals. These internal previews are not cleared/reported fiscal documents.
+External official accounting/invoicing remains outside this release boundary.
+
+Omitted body, empty object, null note and blank note remain full-refund compatibility
+inputs. Notes normalize whitespace; exactly 1,000 Unicode code points are allowed,
+oversized/unsafe notes are rejected without financial changes. Explicit partial,
+payment-specific and reversal payloads are qualified separately against paid
+installment orders; their actual result is included in the case/finding record.
+Unsupported reverse/cancel/unconfirm/edit/delete routes cannot erase history.
+
+Repeating a completed refund with its original actor/key/normalized note returns
+the exact original result without another refund/event/version change. A fresh
+key after refund is rejected; changed note or target with the old key conflicts.
+Current authorization is checked on replay. One completed refund result and one
+ORDER_REFUNDED event correspond to the unique refund, with the original actor/time.
+
+Concurrency and database guards
+-------------------------------
+Real PostgreSQL PIDs/blocking relationships prove overlapping runtime commands.
+Two different managers' keys compete for the same paid order: one full refund,
+one state conflict. Same-manager/same-key sessions return one identical result.
+A refund waits on the final installment, then sees its committed PAID state and
+complete aggregate. A payment waits on a refund and is rejected after REFUNDED.
+The overlapping payment/refund preservation comparison uses the actually observed
+partial before-state and refunded after-state, permits exactly the known final
+installment addition and preserves every pre-existing payment/receipt/job. No
+reconstructed before-state is represented as a separately observed database read.
+
+Native PostgreSQL transactions attempt a partial aggregate, foreign-order payment
+link, duplicate refund, refund update/delete, REFUNDED -> PAID reversal and original
+payment/receipt deletion. Expected SQLSTATE/native exit 3 is retained; failures
+roll back and valid original records remain. No guard is disabled or migration
+edited. No payment unconfirm, partial refund or refund reversal is implemented.
+
+Historical run a0357aa71620438ea91f0f222d18a025: 15 PASS / 3 FAIL; actual native exit 1. Original source, raw fixture records and failed JUnit retained.
+Historical run 74daaf7b9b2743f5a96dcbb99b7ca0be: 17 PASS / 1 FAIL; actual native exit 1. Original source, raw fixture records and failed JUnit retained.
+At the HTTP boundary an oversized note returns 422 INVALID_FIELDS from controller Bean Validation, rather than direct-service INVALID_REFUND_NOTE. An unmapped reversal route is correctly rejected by default-deny security with 403 FORBIDDEN, rather than the test-required 404/405. Accept these existing rejection contracts while requiring no financial mutation; unsafe note still requires its service code. Use an unrefunded foreign payment for the composite-FK probe: the previously selected already-refunded payment correctly hit its unique constraint first (23505), leaving the intended 23503 FK check unqualified. Keep the expected FK code strict and record both native exit and SQLSTATE in rejection status. Add explicit original-key replay after restoring the refund grant to verify recovered access without another refund.
+Only test assertions and restore-grant replay coverage changed; executable implementation unchanged. The final complete rerun uses a different fresh destination.
+CodePointLengthValidator checks SafeText as well as length. Both oversized and unsafe note inputs correctly return HTTP 422 INVALID_FIELDS before RefundService. The second harness wrongly expected the direct-service code for unsafe text. Preserve this failed complete run and assert the actual controller contract for both; all financial-state rejection checks remain strict.
+
+Final cases
+-----------
+PASS: fresh production baseline uses two protected managers pure cashier and copied-grant non-manager fixtures
+PASS: pending and partially paid orders reject refund without financial or keyed-result changes
+PASS: legacy issued one-payment order records one full refund and preserves original documents
+PASS: installment-funded paid order refunds all totals with separate latest-payment link and preserved receipts
+PASS: cent-rounded installment order refunds complete gross net and VAT rather than final-cent allocation
+PASS: omitted body empty body null and blank note remain full-refund compatibility inputs
+PASS: refund note permits exactly one thousand code points and rejects oversized unsafe input
+PASS: partial amount payment-specific and reversal payloads are rejected before recording a full refund
+PASS: unsupported payment unconfirm refund reverse edit and delete routes cannot erase history
+PASS: repeated refund key replays safely while new key changed note and changed target cannot refund twice
+PASS: two protected managers concurrently refund one paid installment order with one winner
+PASS: same-manager concurrent repeated refund clicks with one key return one identical completed result
+PASS: refund waiting on final installment observes committed PAID state and all payment aggregates
+PASS: refund holds order lock and concurrent new payment rejects without losing original receipts
+PASS: cashier employee and copied explicit refund grant lack protected membership and cannot refund
+PASS: protected manager needs explicit refund grant and replay reauthorizes after legitimate grant removal
+PASS: database rejects partial foreign-link duplicate refund and financial reversal mutations
+PASS: final refund payment receipt result event and original order-number ledgers reconcile
+
+Source, isolation and release status
+------------------------------------
+Fresh destination: C:\RowadBuildCache\disposable\full-refunds\dcde2a6f95514a338a1f837980be95c4
+The exact reviewed working-tree app/web images and production proxy/JAR/bundle
+bytes run against a fresh unpublished PostgreSQL 17.11 database applying V1–V46.
+Separate migration/runtime roles, physical database marker and exact Docker
+ownership labels protect every SQL operation. Node 24.19.0/npm 11.17.0 and image
+inputs are obtained from verified archives; actual versions, digests, commands,
+output hashes and native exits are recorded. This scoped module needs no browser
+dependencies. All 555 executable input bytes and added/omitted-file enumeration
+match the reviewed source, including uploaded working-tree changes.
+Archive SHA-256 cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43;
+embedded HEAD f766f2a707ce336fdc6f4cc8cf7593511aab155a. This is not a HEAD-only build.
+Application, current KB/build hash guard and original migrations remain unchanged.
+
+All owned containers/networks/volume/private credentials/TLS files are removed;
+8 existing containers unchanged. All 1044 previous instruction-60
+sealed files rehash unchanged. PowerShell parsing, Node syntax and 35 evidence
+guards PASS. full-refunds is mandatory in the current 65-module release gate.
+Evidence, reviewed tests/source/report/gates and executed binaries are sealed;
+final closed commands/logs receive a separate integrity record.
+The actual release-ref gate, hosted CI, offline release and 83 installed checks
+remain NOT RUN. Earlier findings, including C60-R01, remain OPEN; pending operating
+owners/users/commercial/brand/security approvals are unchanged. New test/document
+inputs need the next exact release scan. Production unchanged; launch NOT APPROVED.

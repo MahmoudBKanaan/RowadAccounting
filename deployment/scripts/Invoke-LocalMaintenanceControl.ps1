@@ -44,6 +44,13 @@ if ($Operation -eq 'Recover') {
 if ($Operation -eq 'Snapshotting') { $Body.phase = 'SNAPSHOTTING' }
 if ($Operation -eq 'Verifying') { $Body.phase = 'VERIFYING' }
 
+$project = (& docker inspect --format '{{ index .Config.Labels "com.docker.compose.project" }}' $ContainerId | Out-String).Trim()
+if ($LASTEXITCODE -ne 0) { throw 'Maintenance target identity could not be inspected.' }
+if ($project -ceq 'rowad') {
+    . (Join-Path $PSScriptRoot 'common.ps1')
+    $null = Assert-RowadInstallationIdentity -Mode Running -AppContainerId $ContainerId
+}
+
 # The key is expanded only inside the app container. It never appears in a
 # host command line, URL, release file or control response. Docker runs on the
 # Windows host; no socket is mounted into the app.

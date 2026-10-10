@@ -1,0 +1,134 @@
+INSTRUCTION 16 — EMPTY SNAPSHOT RECOVERY AND REPRESENTATIVE QUALIFICATION
+============================================================================
+Technical review: Codex under explicit instruction 16, 2026-10-05 local.
+Four actual archive/fresh-destination restores PASS, with 28 scoped qualification
+checks PASS. Production untouched. Full installed-host/candidate drill NOT RUN.
+
+Two explicit scopes
+--------------------
+restore-drill.ps1 reads qualificationScope from its protected config:
+SNAPSHOT_RECOVERY checks the exact restored snapshot, including legitimate zero
+files, zero invoice/receipt rows and zero document hashes. It does not provision
+accounts, require invoice/receipt/file/design samples, invoke Playwright, or create
+orders, payments, refunds, tasks, complaints or documents. Configured users may
+already exist; a pristine pre-bootstrap installation may have no users. The
+unchanged current-schema manager/bootstrap invariants distinguish these states.
+
+REPRESENTATIVE remains the full workflow qualification path. Existing file,
+invoice PDF and receipt PDF samples are required here, along with the benign
+design sample and disposable workflow accounts. An empty or sparse snapshot is
+directed to SNAPSHOT_RECOVERY rather than seeded with fake production transactions
+to satisfy those sample requirements. An omitted scope preserves the legacy
+REPRESENTATIVE default; unsupported names fail closed. Representative qualification
+uses a disposable rich-data restore and is a release-level proof, not a requirement
+to add artificial transactions to the live or empty recovered installation.
+
+Integrity checks remain
+------------------------
+Common guards still require completed published backup/cutoff, exact protected
+config, loopback HTTPS, matching isolated healthy app/DB project/container IDs,
+approved local Desktop repository, actual snapshot listing, matching offline
+release manifest, independent verification, reconciled numbers, named operator
+and next owner/date, and measured recovery time within two hours. No live volume
+or customer data is changed by these focused tests.
+
+Verification schema 2 adds restoreSelectionSha256. restoreSelectionPath in the
+config identifies the actual protected restore-stage selection; its hash, snapshot,
+cutoff, destination and release bind the staged recovery manifest. Inventory
+formats stay version 2. The existing file verifier checks source CSV/index/facts/
+include-list hashes, both durable parents and all included blob hashes, including
+an empty reference index. The restored business verifier is unchanged.
+
+Fifteen actual business counts are read from the restored DB. Invoice/receipt/PDF
+counts and task/complaint file counts must match the selected manifest; reported
+hash counts must equal objects actually present. Zero is accepted only as the
+actual inventory, never by deleting a verification condition or omitting counts.
+Missing, negative, fractional or inconsistent counts fail. DocumentHashCount is
+the original PDF count, so pending documents do not invent PDF hashes.
+
+SNAPSHOT_RECOVERY records EMPTY or POPULATED from actual business tables. It hashes
+complete retained rows before inventory/invariant/HTTPS checks and again after
+them, including users/bootstrap, commercial rows, claims, files, review history and
+document bytes. A changed fingerprint fails. Its workflow records no business
+writes. The scoped dispatcher never calls the representative account/browser block.
+
+Separate qualification evidence
+--------------------------------
+Scoped result and qualification records use schema 2 and carry scope, release ID,
+release manifest hash, schema, snapshot/cutoff, exact counts and evidence hashes.
+REPRESENTATIVE publishes restore-drill-qualified.json; SNAPSHOT_RECOVERY publishes
+restore-snapshot-qualified.json. Failure invalidates only that scope's marker.
+Both update the ordinary last snapshot-recovery-test status honestly; a snapshot
+status alone cannot qualify representative workflows or launch.
+
+Restore-Host activation still requires representative qualification for the exact
+recovered release/manifest/schema. If that proof used a different representative
+snapshot, it additionally requires a SNAPSHOT_RECOVERY result for this exact
+prepared snapshot/cutoff. Thus empty recovery is supported independently of the
+release's rich-data qualification. Result and workflow files are hash-bound and
+protected. All existing aggregate money, business-state, file, sequence, manager
+cutoff acknowledgment and no-overwrite guards remain. Activation is NOT RUN.
+
+Schedule registration requires actual REPRESENTATIVE qualification for the
+installed bundle and its bound runtime schema manifest. A zero/sparse result
+cannot be relabeled as representative. Existing unscoped schema-1 qualification
+records are historical and must be rerun to become current proof. The monthly
+wrapper runs the configured scope and uses accurate scope-neutral error text.
+Packaging includes the helper and new input examples.
+
+Test evidence and boundaries
+-----------------------------
+Run ID: 152986eb7d524b87913d3588a68d5919
+Completed UTC: 2026-10-04T22:49:25.9097501+00:00
+Evidence root: C:\RowadBuildCache\disposable\restore-drill-scopes\152986eb7d524b87913d3588a68d5919
+The first two sources execute the exact uploaded V1-V46 SQL in transaction order,
+with real constraints and runtime ACLs: a pristine empty installation (0 users),
+then an empty configured installation (1 protected manager). Both have zero orders,
+payments/refunds/tasks/complaints/history/claims/file objects/invoices/receipts/PDFs
+and zero file/document hash counts. Configuration/catalog/role seeds are schema
+setup, not fake business transactions. No synthetic manager is needed for the
+pristine case. The source is dumped with real custom-format pg_dump and dropped;
+each target is a unique empty DB before real pg_restore. Full business fingerprints
+match source, restored-before and restored-after, including configuration users.
+
+The rich representative fixture has 2 referenced files and 4 document originals;
+the sparse fixture has a complaint-only file and 0 documents. These two use
+representative relaxed current column shapes. The actual production manifest
+builder, independent inventory/reference checks and business invariants run on
+all four restored destinations. The synthetic offline bundle metadata and PDF
+fixtures are not production package/PDF qualification. Direct migration SQL is
+not an actual Flyway runner or full application-start proof.
+
+28 checks reject incorrect/missing scope, noninteger/negative/mismatched counts,
+empty/sparse masquerading as representative, changed/mutating snapshot proof,
+changed result/workflow hashes, wrong release identity, boolean duration and
+unscoped historical evidence. Positive scope dispatch and separate same-release
+qualification pass. They test guards/dispatch, not the full representative browser
+workflow or guarded C:\RowadData wrapper. Those remain NOT RUN. The uploaded
+representative browser/seed assets still need current-candidate qualification;
+the snapshot-only path does not depend on those assets.
+
+Pinned PostgreSQL 17.11, --pull never, network none, no published ports. Owned
+labeled container/anonymous volume cleanup is independently verified. Seven
+PowerShell files parse; scope dispatch AST confirms account seeding/Playwright
+reside only in the representative block; four unsafe runtime-target guards pass.
+Application sources, migrations, previous financial/business/file verifier
+functions, frozen working tree, embedded HEAD and KB/build hash guard are unchanged.
+All 83 candidate AT/NFR criteria remain NOT RUN and launch NOT APPROVED.
+
+Inputs and execution
+---------------------
+Copy the chosen deployment/templates/restore-drill.*.example.json to the exact
+protected C:\RowadData\config\restore-drill.json and replace all placeholders.
+verified-restore.empty.example.json describes real independent verification; its
+zero counts are examples to confirm against actual restored inventory, not evidence
+to copy blindly. Operator names, actual container/project IDs, selection hash,
+published snapshot/cutoff, release identity and dates must come from that restore.
+Run restore-drill.ps1 -ConfigPath C:\RowadData\config\restore-drill.json.
+No profile switch changes application roles or authorizes destructive recovery.
+
+Regression: tests/release/restore-drill-scopes.Tests.ps1.
+Machine records: ../../production-records/RECOVERY_DRILL_SCOPES.json,
+RECOVERY_DRILL_SCOPES_RESULTS.json and RECOVERY_DRILL_SCOPES_SYNTAX_RESULTS.json.
+Prior empty-file fixtures did not prove a full zero-business installation; prior
+historical evidence retains its original scope and hashes.

@@ -1,0 +1,177 @@
+ROWAD COMPANY, STAFF AND CATALOG SETUP — INSTRUCTION 179
+2026-10-08 | Repeatable review procedure; genuine-business application BLOCKED
+
+Use this procedure for configuration records only. No opening balances, old
+orders, payments, refunds, receipts, complaints, reviews, tasks or attachments
+are imported. Any financial/history migration requires a separately designed
+source-to-target reconciliation, identity mapping, totals and recovery rehearsal.
+
+1. Establish the target and authoritative inputs
+
+Complete instruction 178 classification first. Preserve unknown data. Record the
+exact approved source/candidate and target installation/database identity, selected
+fresh or validated recovery/migration route, operator and owner decision. Existing
+STOP_LAUNCH and recovery/permission/financial/persistence blockers remain binding.
+Do not infer a fresh database from a directory name or use a historical development
+export as the current business target. Do not run synthetic seed scripts for setup.
+
+Obtain the actual company details, staff roster, role/grant decisions and current
+catalog export. The protected draft is C:\RowadData\config\business-setup-plan-179;
+its null company, empty users and null approvals are deliberate missing inputs.
+Keep staff exports protected. Exclude passwords/hashes/tokens, reset credentials,
+database credentials and business balances from the setup/reconciliation package.
+Resolve the workbook differences below with the owner before using any new values.
+
+2. Install/migrate only through the approved release procedure
+
+Use deployment/scripts/setup.ps1 with the reviewed configuration and release
+identity after its prerequisites pass. Flyway applies V1-V47 once; startup validates
+applied migration history. Never rerun individual INSERT seed files, invoke the old
+build-catalogue-migration.py against an installed database, edit an applied migration,
+clear Flyway history, clean/reseed a database or POST AA01-AA58 as new items.
+
+The current supplied workbook has 19 labeled columns; the historical generator
+expects an older column order. prepare-business-setup.py maps the labeled columns
+and explicitly grouped option columns. It reads cached formulas without editing
+the workbook. Its 99 formula caches are not native Excel recalculation proof.
+Have the owner confirm/recalculate authoritative values, archive the resulting
+workbook with a new hash, then regenerate/review the reconciliation.
+
+Scoped rehearsal on a newly owned, loopback-only PostgreSQL cluster executed all
+47 current migrations, validated them, edited a synthetic company name and AA01
+price, then reran migration/validation. Second run applied zero migrations;
+88 items and 50 options remained; edits survived and a duplicate insert was refused.
+This validates migration repeatability in that fixture. It does not approve the
+installed target or execute genuine-business administration/import.
+
+3. Capture complete current snapshots before each administration batch
+
+Use an approved read-only connection to the classified target. During a controlled
+configuration freeze, run deployment/scripts/export-business-setup.sql and
+tests/release/catalog-commercial-export.sql with psql -X -q -tA and
+-v ON_ERROR_STOP=1. Set PGCLIENTENCODING=UTF8. Supply the reviewed service/connection
+through protected PostgreSQL configuration; never put credentials in command logs.
+Save the two JSON outputs, server/installation identity, operator, capture time,
+source label and SHA-256 values. Verify the target did not change between exports.
+Re-export/review if concurrent configuration changes occurred. The SQL opens a
+REPEATABLE READ READ ONLY transaction; company/staff export excludes credentials.
+
+Create a new draft from deployment/templates/business-setup.config.example.json.
+Do not overwrite the retained before snapshot. Use only this exact schema:
+
+company: null until confirmed, then {expectedVersion, fields:{legalName,
+commercialRegistration, vatRegistration, address, phone, email, website}}.
+Currency SAR and timezone Asia/Riyadh follow current source. Logo changes use the
+existing approved asset workflow separately. Preserve authorized current settings
+and historical document/company snapshots.
+
+users: [{id, username, displayName, active, roleIds, expectedVersion}].
+Use an existing UUID and fetched version whenever available. A genuinely new staff
+member uses id:null, expectedVersion:null, active:true and reviewed role UUIDs.
+Roster uniqueness follows normalized usernames, including Arabic/Persian digits,
+NFKC normalization and case. Display names are not identity keys. Do not invent a
+ten-person roster from a capacity assumption or read Credentials.txt as a roster.
+Review effective permissions through the supported manager UI. Multiple protected
+managers are allowed; preserve manager-survival and active-task safeguards.
+
+catalogEdits: [{id, sourceCode, expectedVersion, fields:{...}}].
+Map seed codes to existing UUIDs; do not match/merge by similar Arabic names.
+Only existing records can be proposed. fields may contain nameAr, categoryId,
+kind, unit, grossPrice and active. Prices are decimal strings including VAT.
+Preserve exact unit spelling: it affects area/length/count calculations.
+Option/description/material/delivery/warranty changes lack a generic update path
+in the current catalog admin API. Design/review a forward change for those; never
+create another catalog item to represent an option. Unmapped new codes/records
+stay blocked until a stable identity/import mapping and duplicate reconciliation
+are separately defined. Do not automatically activate historical starter items.
+
+expectedCounts: exact categories, items, options, activeItems, selectableItems,
+inactiveItems and unpricedItems. These are target expectations, not fresh-seed
+quotas. Retain added/retired legitimate records and investigate all differences.
+The procedure does not delete users/catalog entries absent from the draft.
+
+priceExamples: [{jobReference, sourceCode, id, version,
+expected:{netAmount,vatAmount,grossTotal}, previewEvidencePath,
+previewEvidenceSha256}]. Expected amounts are owner-reviewed decimal strings.
+Archive actual current /api/v1/orders/preview JSON responses with hashes and their
+request/candidate/target/capture provenance. The planner ties expected totals to
+those retained response files, checks net+VAT=gross and flags mismatches. It does
+not establish capture provenance or recalculate arbitrary configured jobs itself.
+Include real jobs covering exact units/dimensions, quantities, applicable option
+rules/exclusive thickness choices, discounts and manual pricing as used by the
+business. Independent one-unit examples in the report are arithmetic checks only.
+approval stays null until the actual owner review is recorded; filling this field
+cannot authorize installation, execute writes or close launch gates.
+
+4. Generate and review the plan
+
+Run with a Python runtime containing openpyxl for read-only workbook inspection:
+
+python deployment/scripts/prepare-business-setup.py --workbook <absolute-xlsx>
+ --baseline <fresh-current-candidate-catalog-json>
+ --current-catalog <approved-target-catalog-json>
+ --current-setup <approved-target-company-staff-json>
+ --desired <protected-business-setup-json> --source-label <exact-target-and-capture>
+ --output <new-review-json>
+
+Use an actual fresh candidate baseline, not a historical PASS. The tool never
+connects to a database or applies a write. It refuses existing output paths,
+identity conflicts, duplicate codes/roster identities, stale versions, unsupported
+fields and invalid catalog state. Review full field differences, exact counts,
+price examples and every proposed action. Missing current inputs remain unknown.
+Archive owner decisions for every discrepancy; do not silently prefer a seed,
+workbook, development edit or later price. Preserve original sources and hashes.
+
+5. Apply only reviewed supported commands, then re-export
+
+Only after the preceding prerequisites pass, use the protected company/users/
+catalog management UI or its existing authorized endpoints:
+PUT /api/v1/admin/company; PUT /api/v1/admin/catalog/items/{id};
+PATCH /api/v1/admin/users/{id}. Send the freshly fetched If-Match quoted version
+(for example "0") and reviewed supported fields. On a conflict, stop and re-export;
+never overwrite a newer edit. The server remains authoritative for authorization,
+validation, sessions, manager survival and task constraints. The planner is not an
+authorization bypass or substitute for runtime verification.
+
+For a genuinely new staff account only, re-query all current user pages by exact
+normalized username, then POST /api/v1/admin/users once. The server rejects duplicate
+normalized usernames. Record the returned UUID and version in the protected roster.
+Deliver its temporary credential through the existing secure workflow; never retain
+it in this evidence. On a timeout/uncertain result, query again before any retry.
+Do not reset passwords or rerun bootstrap on every setup attempt. Match/reuse the
+existing initial manager rather than creating another account with the same name.
+
+Catalog create is intentionally not generated: all current workbook codes already
+exist. New-record imports require the identity mapping described above. This avoids
+blind retries against an API that has no source-code import/idempotency contract.
+
+After each batch, capture complete new exports, refresh versions, verify no unexpected
+records and compare exact counts, identities, fields and actual-job previews.
+Rerun the planner with updated snapshots and mapped IDs. Repeating a completed
+configuration should propose zero changes; do not reset prices/settings/passwords.
+Stop on mismatches. Use the validated recovery path for recovery, not history deletion.
+Archive commands, before/after hashes, failures, reconciliation, timings and owner
+decisions. Reopen affected release gates; document edits are not acceptance.
+
+CURRENT WORKBOOK RECONCILIATION (not an application decision)
+
+All AA01-AA58 codes match the current fresh seed UUIDs. Seven discrepancies:
+AA29 name: seed كرت شخصي; workbook كرت شخصي (1000).
+AA30 name: seed بروشور; workbook بروشور (1000).
+AA30 gross price: seed SAR 450.00; workbook SAR 750.00.
+AA30 A5 option: workbook -50% rule has no seeded option at its deterministic UUID.
+AA31 name: seed كرت ورقي; workbook ستاند ورقي (A5).
+AA31 unit: seed المتر المربع; workbook القطعة.
+AA31 gross price: seed SAR 150.00; workbook SAR 10.00.
+
+Workbook: 58 records, 48 priced options. Fresh source database: 19 categories,
+88 items (58 active/selectable, 30 inactive/unpriced starters), 50 options (47
+workbook seed options plus three later acrylic-thickness options). The unmatched
+AA30 workbook option accounts for 48 versus 47; later V41 options are retained.
+No duplicate was created and no listed value was applied to business data.
+
+Current actual company/staff/catalog exports, authoritative workbook decisions,
+real-job previews and owner approval remain unavailable. Protected plan stays
+BLOCKED_MISSING_CURRENT_BUSINESS_INPUTS. Full production import and installed
+acceptance NOT RUN. STOP_LAUNCH remains. See business-setup-verification-179.txt/.json
+and tests/mandatory-gate-ledger-179.json for current evidence and limitations.

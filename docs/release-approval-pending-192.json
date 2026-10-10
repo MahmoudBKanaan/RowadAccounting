@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "instruction": 192,
+  "recordType": "UNSIGNED_RELEASE_APPROVAL_TEMPLATE_NOT_LAUNCH_AUTHORIZATION",
+  "state": "DRAFT_BLOCKED_DO_NOT_SIGN_AS_READY",
+  "candidate": {
+    "independentlyRecordedManifestSha256": null,
+    "configurationEvidence": null,
+    "imageIds": null,
+    "releaseId": null,
+    "bundlePath": null,
+    "schemaVersion": null,
+    "installedManifestSha256": null
+  },
+  "qualification": {
+    "mandatoryCount": 10,
+    "reportSha256": "ffe7285f6d5d80b19ea328d25d7e9cf1950e6a706e33364294a0ca108891e488",
+    "criticalFailuresDeferred": false,
+    "allMandatoryGatesPassed": false,
+    "mandatoryGateReport": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\tests\\mandatory-gate-ledger-180.json",
+    "candidateBoundQualificationEvidence": null,
+    "closedCount": 0
+  },
+  "approvals": [
+    {
+      "signedAtUtc": null,
+      "authority": "Production configuration and staff opening",
+      "signatureEvidenceSha256": null,
+      "personOrRole": null,
+      "signedCandidateManifestSha256": null,
+      "decision": "PENDING",
+      "signatureEvidencePath": null,
+      "account": null
+    },
+    {
+      "signedAtUtc": null,
+      "authority": "Owner/business acceptance",
+      "signatureEvidenceSha256": null,
+      "personOrRole": null,
+      "signedCandidateManifestSha256": null,
+      "decision": "PENDING",
+      "signatureEvidencePath": null,
+      "account": null
+    }
+  ],
+  "identityRule": "Authorities may be held by the same authorized human; do not invent signatures or require another backup/recovery account.",
+  "designatedRecovery": {
+    "localContactMethod": null,
+    "humanCustodian": null,
+    "applicationAccountProvisionedAndVerified": false,
+    "applicationAccount": "systemadmin@rowad.com",
+    "windowsHostingIdentity": "DESKTOP-SLO5H96\\Neo",
+    "availabilityAcknowledged": false
+  },
+  "initialBackup": {
+    "snapshotId": null,
+    "credentialUsabilityVerified": false,
+    "generation": null,
+    "realScheduleVerified": false,
+    "cutoffUtc": null,
+    "verificationEvidence": null
+  },
+  "opening": {
+    "approved": false,
+    "actualOpenedAtUtc": null,
+    "operator": null,
+    "approvedAtUtc": null,
+    "approvedManifestSha256": null,
+    "firstLanObservation": null,
+    "staffRosterEvidence": null,
+    "accessControlEvidence": null
+  },
+  "initialLivePeriod": {
+    "monitorOwner": null,
+    "monitoringActive": false,
+    "state": "NOT_STARTED",
+    "monitorContact": null,
+    "endsAtUtc": null,
+    "automationCreated": false,
+    "humanAcceptance": null,
+    "cadence": "Proposed: before opening and after each first real event; every 15 minutes on day 1, hourly on operating days 2–3, and at each shift close.",
+    "startsAtUtc": null
+  },
+  "firstRealBusinessEvents": [],
+  "reconciliations": [],
+  "incidents": [],
+  "recoveryDecisions": [],
+  "closure": {
+    "acceptedAtUtc": null,
+    "initialPeriodAccepted": false,
+    "evidencePath": null,
+    "acceptedBy": null
+  },
+  "secrets": "No passwords, private keys, cookies, CSRF tokens or customer/design content in this record."
+}

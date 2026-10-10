@@ -1,0 +1,83 @@
+INSTRUCTION 188 — FRESH INSTALL NOT VERIFIED; SETUP APPLY NOT RUN
+2026-10-08 | Conditional installation instruction remains blocked.
+
+The owner's instruction authorizes setup without -PreflightOnly ONLY for a
+verified fresh installation from the tested approved bundle. That condition is
+not met. No installation invocation, blank database initialization, bootstrap,
+upgrade, recovery, wipe or existing-source reclassification was performed.
+
+Current admission evidence
+The protected item 187 configuration remains pending: bundlePath and independently
+approved manifest SHA-256 are null. The owner-selected display name System
+Administrator and requested username systemadmin@rowad.com are retained.
+C:\RowadApp\releases remains empty; no approved bundle copy exists to execute.
+The protected native setup last-run record remains FAILED / setup-exception /
+exitCode 1 from item 187. Neither item 187 preflight passed. This instruction
+does not retroactively approve a candidate or waive the failed preflight.
+
+Actual data-classification.json remains PENDING_OWNER_AND_PROVENANCE_REVIEW,
+selectedRoute BLOCKED_REVIEW, wipeAuthorized false. The unchanged approved
+common.ps1 function was called directly, READ ONLY:
+  Assert-RowadFirstInstallStorage -HostRoot 'C:\RowadData'
+It refused with:
+  ROWAD_DATA_CLASSIFICATION: existing data classification and owner review are
+  incomplete; preserve all sources before installation.
+This is a storage-guard refusal, not an exit result from setup apply. Classification
+fails before the guard's production-container/network/storage enumeration.
+The volume creator and setup apply were never invoked.
+
+Current Docker observation is UNVERIFIED, not empty
+The selected context is desktop-linux with expected local named pipe
+npipe:////./pipe/dockerDesktopLinuxEngine. No Docker override variables were set.
+The latest docker info returned exit 1: the Linux engine pipe could not be found.
+Earlier successful/absent-volume observations are historical and do not establish
+current storage state. Current engine ID, platform, volume count, container list
+and classification-inventory match are null/UNVERIFIED. No empty substitute,
+cache inference, engine start, Docker restart or context switch was used.
+Recover engine availability through the approved host startup procedure, then
+re-inventory exact storage identities; this alone does not permit installation.
+
+The actual preferred address remains 192.168.1.3/24 on interface 17 with Public
+profile at this observation. Do not reuse a historical interface index. The
+session is Neo and not elevated. The required Private profile/firewall/machine
+trust completion remains outstanding. C: meets the unchanged 245 GiB reserve;
+capacity alone is insufficient. The setup/email validator mismatch also remains
+unresolved in the candidate, despite backend email-username support.
+
+Preservation
+Protected pending setup configuration, data classification, pending restore
+selection, native setup last-run and setup/common source hashes/ACLs match
+before/after this assessment. Installation, restore-active, bootstrap credential,
+manager-initial and installed config/release markers remain absent. Upload and
+report-temp directories currently contain no files; this limited observation
+does not classify historical archives or unknown Docker sources as disposable.
+No credential contents were read or changed. Current Docker before/after state
+cannot be compared while the engine is unavailable; it is explicitly UNVERIFIED,
+not reported unchanged. No Docker mutation commands were issued.
+
+Next permitted paths
+Complete provenance review of all existing/unknown sources and obtain the exact
+owner decision tied to the observed inventory. Surviving business/installation
+data requires a separately verified upgrade/recovery path with preserved inputs
+and approved destinations. A missing rowad_pgdata volume or installation marker
+never selects the blank-install path or authorizes loss of surviving data.
+
+For a genuinely verified fresh separate installation: qualify/freeze the final
+bundle, record independent manifest approval, reconcile exact protected setup
+configuration and account validation, complete host/network prerequisites, and
+require successful unchanged -PreflightOnly from that exact bundle. Only then
+run its guarded flow without -PreflightOnly:
+  & '<approved-bundle>\inventory\deployment\scripts\setup.ps1' -ConfigPath '<approved-protected-setup-config>'
+These are unresolved-path placeholders, not a command to execute now. Do not
+create a volume manually, use compose up to initialize storage, run SQL/bootstrap
+by hand, remove prior state, reduce reserves or use disposable switches to proceed.
+The guarded setup flow must create and verify storage/roles/schema/bootstrap.
+
+Protected assessment:
+  C:\RowadData\config\fresh-install-admission-188\edba655c1a9d40d0b9ca2841eb1852cf\verification.json
+Project records:
+  production-records/FRESH_INSTALL_188_VERIFICATION.json
+  production-records/FRESH_INSTALL_188_HASHES.json
+  production-records/FRESH_INSTALL_188_INDEPENDENT_CHECK.json
+Latest decision: docs/launch-decision-188.json — STOP_LAUNCH. No mandatory release
+gate is closed by this assessment. Instruction 188 remains blocked, not installed.

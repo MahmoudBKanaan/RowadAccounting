@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "instruction": 104,
+  "recordType": "OPERATING_APPROVAL_NOT_APPLICATION_ROLE_OR_FORMULA_CHANGE",
+  "status": "PENDING_NAMED_BUSINESS_APPROVAL",
+  "revision": 1,
+  "documentPath": "docs/reporting-operational-interpretations.txt",
+  "documentSha256": "5edc599211cc1c0761f8eb2a424a509b1397d2e3aa3e4dbd668ef3f251171cc2",
+  "technicalReview": "COMPLETE_SOURCE_RECONCILIATION",
+  "businessApprover": null,
+  "approvedAtUtc": null,
+  "approvalEvidence": null,
+  "userInstruction": "104 directs operational interpretation approval using current formulas; no named approval of this exact revision has been supplied.",
+  "approvalAreas": {
+    "outstandingBalance": "PENDING",
+    "collectedPartialAmounts": "PENDING",
+    "historicalVersusCurrentPaidTotals": "PENDING",
+    "periodCollectionsAndRefunds": "PENDING",
+    "dashboardMonthlySales": "PENDING",
+    "managementSummaryClassification": "PENDING",
+    "externalOfficialAccountingBoundary": "PENDING"
+  },
+  "formulaChangesAuthorized": false,
+  "findingWaiversAuthorized": false,
+  "staffDelivery": "NOT RUN",
+  "staffAcknowledgements": [],
+  "officialAccountingReconciliation": "NOT RUN",
+  "productionApplied": false,
+  "launchApproved": false
+}

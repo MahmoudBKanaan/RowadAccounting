@@ -1,0 +1,65 @@
+Instruction 32 — local configuration verification, 2026-10-05
+Historical evidence for the instruction-32 source hashes. Instruction 33 adds
+the fresh-migration-chain gate and updates the current gate baseline; see
+fresh-migration-chain-verification.txt. This report does not qualify later edits.
+Result: PASS CONFIGURATION TESTS. Actual release qualification: NOT RUN.
+Release ref: UNASSIGNED. Hosted workflow and dedicated runner: NOT RUN / NOT VERIFIED.
+Remote branch/tag protection rules: NOT CONFIGURED. Launch: NOT APPROVED.
+
+Implemented:
+- All branch/tag push triggers and all PR targets; stable aggregate check rejects
+  failed, cancelled or skipped required jobs. Complete trusted-runner tests are
+  mandatory for pushed refs; preliminary PR checks cannot qualify a release.
+- Clean exact source/ref checks, full fresh build/backend/browser/guard/recovery
+  commands, eight guarded supplemental suites and JUnit coverage reconciliation.
+- Final packaging runs the complete gate after exact image exports exist; no
+  rebuild follows. It archives full qualification evidence with the package.
+- Package verification and release audit reject absent, stale, incomplete or
+  tampered test evidence and source/ref/KB/image/export mismatches.
+- Exact command arrays, versions/probes, native exit codes, source hashes, CI
+  run identities, image/export identities, raw logs/reports and test artifacts.
+
+Executed locally on Windows x64 PowerShell 7.6.5:
+- Seven applicable configuration/Windows guard suites: all native exits 0.
+- Final recheck after gate/evidence amendments: 35 evidence/coverage cases,
+  10 release-audit cases and five package validation boundaries passed.
+- Actual workflow aggregation commands: eight success/failure/skipped/cancelled
+  and preliminary-PR scenarios produced their expected native exit codes.
+- 102 current source/CI PowerShell parses passed in the final source check.
+- Fresh PostgreSQL 17.11 prerequisite fixture: 10 cases passed, including native
+  tool checks, corruption/version/path rejection and real PGDMP restore; stopped.
+- Three retained KB hash guard cases passed; adopted KB and build.ps1 unchanged.
+- Twelve actual native/binary/interruption guard cases passed.
+- Actual current collector copied nine fresh PG qualification artifacts and
+  preserved the installer receipt while excluding compiler archive directories.
+- Actual runner version/image/browser inventory probes passed (read-only).
+- Actual current dirty-source preflight exited 1, retained FAIL and left every
+  mandatory suite NOT RUN. No branch/tag or commit was created to bypass it.
+
+Retained failed/interrupted orchestration evidence:
+The initial preflight had a function-name resolution recursion; only its owned
+child was stopped. RUNNING and the partial evidence remain, never PASS. The
+helper now invokes git.exe explicitly; fresh corrected preflights fail safely
+on dirty source. A private verification wrapper initially had a parser error;
+that log is retained and the corrected wrapper and final recheck passed.
+
+These are configuration tests, not a successful complete release execution.
+Known six F03 manager-usability failures, security blocking dispositions, asset
+rights, five operating-owner assignments, approved production identities and
+all 83 installed acceptance rows keep their existing OPEN/PENDING/NOT RUN state.
+No application/dependency/KB/migration changes or production actions occurred.
+Instruction-31 security evidence remains historical for its exact scanned inputs.
+The revised gate/docs/test source must enter the next final input/security seal.
+
+Evidence records (outside distributable source):
+C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\RELEASE_GATE_CONFIGURATION_TESTS.json
+C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\RELEASE_GATE_FINAL_RECHECK.json
+C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\RELEASE_GATE_CI_WIRING.json
+C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\RELEASE_GATE_CI_POSTGRES.json
+C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\RELEASE_GATE_PREFLIGHT.json
+C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\RELEASE_GATE_COLLECTOR.json
+C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\RELEASE_GATE_ENVIRONMENT_PROBES.json
+C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\RELEASE_GATE_CHANGE_REVIEW.json
+Exact command logs/exit codes/hashes are in those records and their fresh fixture
+roots. See docs/complete-release-test-gate.txt for runner prerequisites and the
+required real-ref/final-package execution and evidence retention procedure.

@@ -1,0 +1,577 @@
+{
+  "schemaVersion": 1,
+  "instruction": 173,
+  "runId": "514c7d28bfb742789feaf5edd7fb3336",
+  "startedAtUtc": "2026-10-08T18:04:12.8415913+00:00",
+  "completedAtUtc": "2026-10-08T18:04:19.6615307+00:00",
+  "host": "DESKTOP-SLO5H96",
+  "scope": "Fresh read-only installed-deployment prerequisites and actual existing configuration-guard execution. No acceptance scenario executed.",
+  "overall": "BLOCKED_NOT_RUN",
+  "executedAcceptanceTests": 0,
+  "passedAcceptanceTests": 0,
+  "blockedAcceptanceTests": 7,
+  "acceptancePassed": false,
+  "productionLaunchApproved": false,
+  "sourceRepository": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad",
+  "sourceHead": "f766f2a707ce336fdc6f4cc8cf7593511aab155a",
+  "sourceHashes": [
+    {
+      "path": "deployment/compose.yaml",
+      "sha256": "6cd08dfb6b72d3f44d01b8156cdc67324d02a5a3e45276584cc6e984f7a3f11a"
+    },
+    {
+      "path": "deployment/scripts/common.ps1",
+      "sha256": "a3174ccc0b9e1ae2325169db1205358be35ff69623e61ca93566e4f395577057"
+    },
+    {
+      "path": "deployment/scripts/start.ps1",
+      "sha256": "897213a4ecd93be65680de89c2fe68bcb9be6b369422837e69c3cdb8dca9c35d"
+    },
+    {
+      "path": "deployment/scripts/Register-BackupSchedule.ps1",
+      "sha256": "83472459ac23c39ca8f7f199020a82b5df1846dd0da554f2c713adcf6b592020"
+    },
+    {
+      "path": "deployment/scripts/scheduled-backup.ps1",
+      "sha256": "5809cd45b3a198068f42614e57aca6a230e7b4efa36668ba1c49411b877dec5c"
+    },
+    {
+      "path": "deployment/scripts/Restore-Host.ps1",
+      "sha256": "01c49a8a453b2fb12b21deea838d97e378e1d002e6fca6222ea05c06afe8075d"
+    },
+    {
+      "path": "deployment/scripts/Test-ProductionLanClient.ps1",
+      "sha256": "be1be4b23374bd99010eb53b89a0547820f5ad1749c466f8ea4fb0d4ff0df273"
+    },
+    {
+      "path": "deployment/scripts/Initialize-ProductionShape.ps1",
+      "sha256": "d3857a670a65ba9e49d7072aca0f7787c0a6a72988b5b4b04a2cafe643e6a2a8"
+    },
+    {
+      "path": "docs/production-user-approval-register.json",
+      "sha256": "4e057de5cf02e1b97785f0c7fdf5324ca60619bd40eae121a367dd397704c8aa"
+    }
+  ],
+  "measuredSourceFilesUnchanged": true,
+  "approvedDeploymentLocated": false,
+  "deploymentLocationQuestion": "Pending owner identification of approved deployment; no location assumed.",
+  "approvalRegisterObservation": {
+    "status": "AWAITING_APPROVED_ROSTER_AND_PRODUCTION_DESTINATION",
+    "installedReleaseId": null,
+    "approvedInstalledManifestSha256": null,
+    "productionEndpoint": null,
+    "launch": "NOT APPROVED"
+  },
+  "paths": [
+    {
+      "path": "C:\\RowadApp",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\installation.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\setup.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\release\\compose.yaml",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\release\\production.env",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\release\\manifest.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\backup-run.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\backup-repository-path.txt",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\pki-public\\rowad-local-ca.crt",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\pki-public\\issuance.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\secrets\\tls-server\\fullchain.pem",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\secrets\\tls-server\\privkey.pem",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\uploads\\final",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\status\\scheduled-backup-last-run.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\نسخ_رواد_الاحتياطية",
+      "exists": false
+    }
+  ],
+  "dockerProbes": [
+    {
+      "name": "context",
+      "executable": "docker",
+      "arguments": [
+        "context",
+        "show"
+      ],
+      "exitCode": 0,
+      "output": [
+        "desktop-linux"
+      ],
+      "observedAtUtc": "2026-10-08T18:04:12.9208604+00:00"
+    },
+    {
+      "name": "docker-endpoint",
+      "executable": "docker",
+      "arguments": [
+        "context",
+        "inspect",
+        "--format",
+        "{{.Endpoints.docker.Host}}"
+      ],
+      "exitCode": 0,
+      "output": [
+        "npipe:////./pipe/dockerDesktopLinuxEngine"
+      ],
+      "observedAtUtc": "2026-10-08T18:04:12.9678171+00:00"
+    },
+    {
+      "name": "engine",
+      "executable": "docker",
+      "arguments": [
+        "info",
+        "--format",
+        "{{.ID}}|{{.OSType}}|{{.Architecture}}"
+      ],
+      "exitCode": 0,
+      "output": [
+        "32073a37-2cd5-4c65-b904-4cf6002e4d01|linux|x86_64"
+      ],
+      "observedAtUtc": "2026-10-08T18:04:13.2217642+00:00"
+    },
+    {
+      "name": "containers-before",
+      "executable": "docker",
+      "arguments": [
+        "ps",
+        "-a",
+        "--no-trunc",
+        "--format",
+        "{{.ID}}|{{.Names}}|{{.Status}}|{{.Image}}"
+      ],
+      "exitCode": 0,
+      "output": [],
+      "observedAtUtc": "2026-10-08T18:04:13.2694578+00:00"
+    },
+    {
+      "name": "production-containers",
+      "executable": "docker",
+      "arguments": [
+        "ps",
+        "-a",
+        "--no-trunc",
+        "--filter",
+        "label=com.docker.compose.project=rowad",
+        "--format",
+        "{{.ID}}|{{.Names}}|{{.Status}}|{{.Image}}"
+      ],
+      "exitCode": 0,
+      "output": [],
+      "observedAtUtc": "2026-10-08T18:04:17.0929284+00:00"
+    },
+    {
+      "name": "volumes-before",
+      "executable": "docker",
+      "arguments": [
+        "volume",
+        "ls",
+        "--format",
+        "{{.Name}}"
+      ],
+      "exitCode": 0,
+      "output": [
+        "1cc995e0ce88f17e49da5f6ac691411d850c9374ea198464ff3d2a88eb2da82c",
+        "3d40741396ecb61f9d6dfbfa6342a47fe1f2d2bc862a34a9f0be3475bb53eeb7",
+        "4c2587b6387c7114a974f433df2f47e56436f054eebbdf31b3b4f5ffd00c9d31",
+        "5ad3ea0d1a144f86409352c385a925d856e75ae7108c3c49baa71e3be7cb338a",
+        "6e846ac2edd0eb991b079079bc2cd2a4a43082dd465a4644d926811115ef243e",
+        "7d44b5dab63e8f9b73018ec51f9a6c482eff683169b87ceb99ec698f7c2c5670",
+        "9a692a53cc383fc31f7ab202ca0930be5a98baad252cf77634edf2487ad79788",
+        "9ca5effeb508aa9416bddfa31438a2dc254773081326f5c58a4033054928035a",
+        "015e294a991995633968bfb508aa111b9dc2d0a08e77ee848120d54836887267",
+        "30a825f0580ca80aaa040ac2d9bac66a86adff2fcf7d87b3e598cae95633a124",
+        "41ecf627974e38b3bc6dd0b7f0f2ff745292e0f255336738a25060f2bc61c5d0",
+        "52dee47fc192b28782d61dc7b65e7e61e9c64db3fe85bc6c9f9bd4817211cd47",
+        "89c879141cfefb05c14f4b957d658e5e6e3e24afbaa6cc922fb9fae29b4974c0",
+        "95c51bfc7af746d7932513a69942b0033748efd0ce109fa3bfa12bbf922f87bf",
+        "97b1a1e475b895661113d55d1bb212658fe8212f22a28b573b54640ee69e5e8e",
+        "601b38b5cf0635833b45ce7fc503b83278ed4ba1fcd94710176cad495f52f07d",
+        "968bff03e139bc0691ebca26e77c7276d409e38366de7d231ee8fa6736eec486",
+        "1787bb338e18cdb561934d15334bf8e9e9784cfa3a159f80ce522a7fa76e8ff3",
+        "6403f257c7d5e8a2015776f592f56d04b29c63855e2cf4256d51a2d43671b355",
+        "77403e8bc02dbeff1c1df9da4cefe5959fd7dcfc87f9056f5fdf675883cffdb7",
+        "a0c9f1dda12898634d267e09ebf9a04de41ccc0938a97916d49b263ae5d7d9a9",
+        "a0f4169f8bc3da76cf45fedebfa34a683ee123c243dd06afef05cd1020fa0cf5",
+        "a7db959b923b70a93451e5fe8b5e96c43d1871636f90d72f3cce1c0f5adbfe7f",
+        "a76ffdec7f7c8788b41a70aea8bac14adb04a9f741dfe8db2e869ac73dc745bc",
+        "af577575fac014fb09cf609cbf6f4278ebfcb68ec79e2a5a016a308e31162f44",
+        "b1f3144a12261d5d3ac4be52abf45c6dd5952ee2e5069363fb33de9441757286",
+        "c1c65ad71eb3c433f74a1ee1fc3edd4c57d02307269063dc45f809a5ff4e8771",
+        "c323e021dbd7d5103faeec414b13f8ed1c04b4020f9802295eaff049f1d622e8",
+        "c352df73762086bb3b4c3e1a8c4e0485658e14b3ad857aa36eed6bda61803c83",
+        "c1896b0fd1991c80b86417994fa8851acf184840a9aff6b78f40a9b4b3e7e13d",
+        "ca70266151f7a060144b5d3bedb74e1938b63ef82017a2cab7080cf6b0abc9c2",
+        "cba2278d6bd0208e82d5e650a24a5fa2836fb4136b601762afdfdb0e6432d621",
+        "cde60099d267d766cca6a84d531d02b20a4d099b98a2445bc023d25840ef65b3",
+        "d5a7622790321b3e410be824d47e034daf23dd27c9491a1d726e602a8c6417a1",
+        "d093fba14b47f3a1c058f3bc24bbf305d89146efc85229e2c33583e2caa53b4d",
+        "e8d37e2452b5ed84e9aedebb42be444ed068bbf271c2c43bbde30cfed63ec2aa",
+        "e5502961e7006ec051475e7c878a41eb68c830c08bf4625b589514ea305c8311",
+        "f0c8ec5492b8aafcc64c820b256676e43b2017c71ff6a19d2880df13495d7271",
+        "fa80044ce4f779f018799130f423fc30a23a578768b13abdbfb43ebc866e88d8",
+        "ffddfe311c0645f0e898773db7bea8115cb438c4f5a5a2d572c169aeb92b64d0",
+        "fff4b3e20e056a963fd665de36d64adab112be8fb645ed7accd3296c090d35a0"
+      ],
+      "observedAtUtc": "2026-10-08T18:04:17.1626748+00:00"
+    },
+    {
+      "name": "production-volume",
+      "executable": "docker",
+      "arguments": [
+        "volume",
+        "inspect",
+        "rowad_pgdata",
+        "--format",
+        "{{.Name}}|{{.Driver}}|{{.Scope}}|{{.CreatedAt}}|{{index .Labels \"rowad.installation-id\"}}"
+      ],
+      "exitCode": 1,
+      "output": [
+        "",
+        "Error response from daemon: get rowad_pgdata: no such volume"
+      ],
+      "observedAtUtc": "2026-10-08T18:04:17.2251300+00:00"
+    },
+    {
+      "name": "containers-after",
+      "executable": "docker",
+      "arguments": [
+        "ps",
+        "-a",
+        "--no-trunc",
+        "--format",
+        "{{.ID}}|{{.Names}}|{{.Status}}|{{.Image}}"
+      ],
+      "exitCode": 0,
+      "output": [],
+      "observedAtUtc": "2026-10-08T18:04:19.2089560+00:00"
+    },
+    {
+      "name": "volumes-after",
+      "executable": "docker",
+      "arguments": [
+        "volume",
+        "ls",
+        "--format",
+        "{{.Name}}"
+      ],
+      "exitCode": 0,
+      "output": [
+        "1cc995e0ce88f17e49da5f6ac691411d850c9374ea198464ff3d2a88eb2da82c",
+        "3d40741396ecb61f9d6dfbfa6342a47fe1f2d2bc862a34a9f0be3475bb53eeb7",
+        "4c2587b6387c7114a974f433df2f47e56436f054eebbdf31b3b4f5ffd00c9d31",
+        "5ad3ea0d1a144f86409352c385a925d856e75ae7108c3c49baa71e3be7cb338a",
+        "6e846ac2edd0eb991b079079bc2cd2a4a43082dd465a4644d926811115ef243e",
+        "7d44b5dab63e8f9b73018ec51f9a6c482eff683169b87ceb99ec698f7c2c5670",
+        "9a692a53cc383fc31f7ab202ca0930be5a98baad252cf77634edf2487ad79788",
+        "9ca5effeb508aa9416bddfa31438a2dc254773081326f5c58a4033054928035a",
+        "015e294a991995633968bfb508aa111b9dc2d0a08e77ee848120d54836887267",
+        "30a825f0580ca80aaa040ac2d9bac66a86adff2fcf7d87b3e598cae95633a124",
+        "41ecf627974e38b3bc6dd0b7f0f2ff745292e0f255336738a25060f2bc61c5d0",
+        "52dee47fc192b28782d61dc7b65e7e61e9c64db3fe85bc6c9f9bd4817211cd47",
+        "89c879141cfefb05c14f4b957d658e5e6e3e24afbaa6cc922fb9fae29b4974c0",
+        "95c51bfc7af746d7932513a69942b0033748efd0ce109fa3bfa12bbf922f87bf",
+        "97b1a1e475b895661113d55d1bb212658fe8212f22a28b573b54640ee69e5e8e",
+        "601b38b5cf0635833b45ce7fc503b83278ed4ba1fcd94710176cad495f52f07d",
+        "968bff03e139bc0691ebca26e77c7276d409e38366de7d231ee8fa6736eec486",
+        "1787bb338e18cdb561934d15334bf8e9e9784cfa3a159f80ce522a7fa76e8ff3",
+        "6403f257c7d5e8a2015776f592f56d04b29c63855e2cf4256d51a2d43671b355",
+        "77403e8bc02dbeff1c1df9da4cefe5959fd7dcfc87f9056f5fdf675883cffdb7",
+        "a0c9f1dda12898634d267e09ebf9a04de41ccc0938a97916d49b263ae5d7d9a9",
+        "a0f4169f8bc3da76cf45fedebfa34a683ee123c243dd06afef05cd1020fa0cf5",
+        "a7db959b923b70a93451e5fe8b5e96c43d1871636f90d72f3cce1c0f5adbfe7f",
+        "a76ffdec7f7c8788b41a70aea8bac14adb04a9f741dfe8db2e869ac73dc745bc",
+        "af577575fac014fb09cf609cbf6f4278ebfcb68ec79e2a5a016a308e31162f44",
+        "b1f3144a12261d5d3ac4be52abf45c6dd5952ee2e5069363fb33de9441757286",
+        "c1c65ad71eb3c433f74a1ee1fc3edd4c57d02307269063dc45f809a5ff4e8771",
+        "c323e021dbd7d5103faeec414b13f8ed1c04b4020f9802295eaff049f1d622e8",
+        "c352df73762086bb3b4c3e1a8c4e0485658e14b3ad857aa36eed6bda61803c83",
+        "c1896b0fd1991c80b86417994fa8851acf184840a9aff6b78f40a9b4b3e7e13d",
+        "ca70266151f7a060144b5d3bedb74e1938b63ef82017a2cab7080cf6b0abc9c2",
+        "cba2278d6bd0208e82d5e650a24a5fa2836fb4136b601762afdfdb0e6432d621",
+        "cde60099d267d766cca6a84d531d02b20a4d099b98a2445bc023d25840ef65b3",
+        "d5a7622790321b3e410be824d47e034daf23dd27c9491a1d726e602a8c6417a1",
+        "d093fba14b47f3a1c058f3bc24bbf305d89146efc85229e2c33583e2caa53b4d",
+        "e8d37e2452b5ed84e9aedebb42be444ed068bbf271c2c43bbde30cfed63ec2aa",
+        "e5502961e7006ec051475e7c878a41eb68c830c08bf4625b589514ea305c8311",
+        "f0c8ec5492b8aafcc64c820b256676e43b2017c71ff6a19d2880df13495d7271",
+        "fa80044ce4f779f018799130f423fc30a23a578768b13abdbfb43ebc866e88d8",
+        "ffddfe311c0645f0e898773db7bea8115cb438c4f5a5a2d572c169aeb92b64d0",
+        "fff4b3e20e056a963fd665de36d64adab112be8fb645ed7accd3296c090d35a0"
+      ],
+      "observedAtUtc": "2026-10-08T18:04:19.2677828+00:00"
+    }
+  ],
+  "configurationGuard": {
+    "command": "Assert-RowadInstallationIdentity -Mode Configuration",
+    "executed": true,
+    "state": "REFUSED",
+    "error": "Protected host file is missing or is a reparse point."
+  },
+  "hostObservations": [
+    {
+      "name": "windows-last-boot",
+      "state": "OBSERVED",
+      "items": [
+        {
+          "lastBootUpTimeUtc": "2026-10-08T14:26:37.5873500Z"
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "printer-queues",
+      "state": "OBSERVED",
+      "items": [
+        {
+          "Name": "Microsoft XPS Document Writer (redirected 2)",
+          "Type": 0,
+          "PortName": "TS004",
+          "DriverName": "Remote Desktop Easy Print",
+          "PrinterStatus": 0
+        },
+        {
+          "Name": "OneNote (Desktop) (redirected 2)",
+          "Type": 0,
+          "PortName": "TS007",
+          "DriverName": "Remote Desktop Easy Print",
+          "PrinterStatus": 0
+        },
+        {
+          "Name": "Fax (redirected 2)",
+          "Type": 0,
+          "PortName": "TS002",
+          "DriverName": "Remote Desktop Easy Print",
+          "PrinterStatus": 0
+        },
+        {
+          "Name": "OneNote for Windows 10 (redirected 2)",
+          "Type": 0,
+          "PortName": "TS005",
+          "DriverName": "Remote Desktop Easy Print",
+          "PrinterStatus": 0
+        },
+        {
+          "Name": "Spson L8050 (redirected 2)",
+          "Type": 0,
+          "PortName": "TS006",
+          "DriverName": "Remote Desktop Easy Print",
+          "PrinterStatus": 0
+        },
+        {
+          "Name": "L8050 Series(Network) (redirected 2)",
+          "Type": 0,
+          "PortName": "TS003",
+          "DriverName": "Remote Desktop Easy Print",
+          "PrinterStatus": 0
+        },
+        {
+          "Name": "Microsoft Print to PDF (redirected 2)",
+          "Type": 0,
+          "PortName": "TS001",
+          "DriverName": "Remote Desktop Easy Print",
+          "PrinterStatus": 0
+        },
+        {
+          "Name": "Send To OneNote 2016",
+          "Type": 0,
+          "PortName": "nul:",
+          "DriverName": "Send to Microsoft OneNote 16 Driver",
+          "PrinterStatus": 0
+        },
+        {
+          "Name": "OneNote",
+          "Type": 0,
+          "PortName": "Microsoft.Office.OneNote_16001.12026.20112.0_x64__8wekyb3d8bbwe_microsoft.onenoteim_S-1-5-21-2414911386-406608017-4276950127-1001",
+          "DriverName": "Microsoft Software Printer Driver",
+          "PrinterStatus": 0
+        },
+        {
+          "Name": "Microsoft XPS Document Writer",
+          "Type": 0,
+          "PortName": "PORTPROMPT:",
+          "DriverName": "Microsoft XPS Document Writer v4",
+          "PrinterStatus": 0
+        },
+        {
+          "Name": "Microsoft Print to PDF",
+          "Type": 0,
+          "PortName": "PORTPROMPT:",
+          "DriverName": "Microsoft Print To PDF",
+          "PrinterStatus": 0
+        },
+        {
+          "Name": "Fax",
+          "Type": 0,
+          "PortName": "SHRFAX:",
+          "DriverName": "Microsoft Shared Fax Driver",
+          "PrinterStatus": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "rowad-tasks-before",
+      "state": "OBSERVED",
+      "items": [],
+      "error": null
+    },
+    {
+      "name": "https-listeners",
+      "state": "OBSERVED",
+      "items": [],
+      "error": null
+    },
+    {
+      "name": "local-network-profile",
+      "state": "OBSERVED",
+      "items": [
+        {
+          "InterfaceAlias": "Wi-Fi",
+          "NetworkCategory": 0,
+          "IPv4Connectivity": 4,
+          "IPv6Connectivity": 4
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "rowad-tasks-after",
+      "state": "OBSERVED",
+      "items": [],
+      "error": null
+    }
+  ],
+  "tests": [
+    {
+      "id": "WAN",
+      "test": "WAN-disconnected with LAN connected",
+      "outcome": "BLOCKED_NOT_RUN",
+      "blockers": [
+        "No verified approved deployment/HTTPS endpoint.",
+        "Router/WAN isolation method and witnessed IPv4/IPv6 WAN-off interval unavailable."
+      ],
+      "requiredEvidence": "Keep LAN working while WAN is physically/administratively isolated; prove isolation on host and enrolled clients, then exercise fresh HTTPS login, installments, linked tasks, complaint attachments, documents, reports and backup without external downloads."
+    },
+    {
+      "id": "MULTI_PC",
+      "test": "Multi-PC trusted HTTPS",
+      "outcome": "BLOCKED_NOT_RUN",
+      "blockers": [
+        "No installed HTTPS listener or issued production CA.",
+        "No enrolled remote PCs with accessible trusted-browser sessions supplied."
+      ],
+      "requiredEvidence": "Record each actual PC/browser and role, install only the genuine public CA, use HTTPS without validation bypass, perform concurrent authorized operations and verify read-back and authorization."
+    },
+    {
+      "id": "PRINTER",
+      "test": "Actual physical printer",
+      "outcome": "BLOCKED_NOT_RUN",
+      "blockers": [
+        "No approved running candidate and current candidate document baseline.",
+        "Visible redirected queues do not prove device availability or physical paper output."
+      ],
+      "requiredEvidence": "Select and identify the physical printer, print current candidate Arabic receipt/invoice-preview/report PDFs, witness paper output and inspect Arabic shaping, amounts, numbering, alignment and clipping; retain operator confirmation and document hashes."
+    },
+    {
+      "id": "RECREATE",
+      "test": "Container recreation with persistence",
+      "outcome": "BLOCKED_NOT_RUN",
+      "blockers": [
+        "Installation identity, production containers and rowad_pgdata are absent.",
+        "No committed business/file baseline or verified recovery point."
+      ],
+      "requiredEvidence": "Save order and installment/receipt, linked task attachment and complaint-only attachment; record IDs, amounts, identities and byte hashes; recreate installed containers without build/pull or volume deletion; verify changed container IDs and unchanged durable state."
+    },
+    {
+      "id": "REBOOT",
+      "test": "Actual Windows host reboot",
+      "outcome": "BLOCKED_NOT_RUN",
+      "blockers": [
+        "No verified deployment and persisted before-reboot baseline/continuation record."
+      ],
+      "requiredEvidence": "After successful recreation checks, flush baseline and continuation evidence, reboot normally in the operator maintenance window, verify later Windows boot time and the approved sign-in/startup sequence, then compare all durable identities, records and original bytes."
+    },
+    {
+      "id": "UNATTENDED_BACKUP",
+      "test": "Actual unattended production backup",
+      "outcome": "BLOCKED_NOT_RUN",
+      "blockers": [
+        "No installed release/backup-run configuration/repository.",
+        "No Rowad scheduled tasks registered on this host."
+      ],
+      "requiredEvidence": "Use the guarded installed five-task bundle and actual hosting account; observe the real timed 03:00 Riyadh run, locked-session and missed-run catch-up behavior, checked task/run outcomes and independently verified fresh full recovery snapshot/cutoff. Interactive Neo tasks require sign-in after reboot."
+    },
+    {
+      "id": "NEW_VOLUME_RESTORE",
+      "test": "Selected production snapshot restore to new volume",
+      "outcome": "BLOCKED_NOT_RUN",
+      "blockers": [
+        "No approved exact source snapshot or installed recovery identity/release.",
+        "No confirmed new destination."
+      ],
+      "requiredEvidence": "Select full 64-hex snapshot ID and approved fresh destination; preserve survivors, restore using unchanged guarded tools into a new isolated snapshot-labeled volume, compare finances, installments, documents, linked tasks, complaints/reviews and exact finalized-file bytes; verify recovery/access barriers before any separately approved activation."
+    }
+  ],
+  "resourceComparison": {
+    "containersInventoryUnchanged": true,
+    "volumeInventoryUnchanged": true,
+    "tasksUnchanged": true
+  },
+  "actions": {
+    "rowadStarted": false,
+    "installedConfigurationWritten": false,
+    "businessDataWritten": false,
+    "containerRecreated": false,
+    "volumeCreatedOrRestored": false,
+    "hostRebooted": false,
+    "networkDisconnected": false,
+    "printJobSubmitted": false,
+    "backupTaskRegisteredOrTriggered": false,
+    "tlsTrustChanged": false
+  },
+  "limits": [
+    "Prior 169/170/172 results are historical references, not current 173 acceptance passes.",
+    "Disposable production-shape loopback tests cannot certify physical multi-PC/WAN/printer/reboot or installed backup/recovery acceptance.",
+    "Unknown or stale observations remain unqualified.",
+    "No hypothetical API-audit traffic or store introduced.",
+    "Existing qualification failures and production approval gates remain open."
+  ]
+}

@@ -1,0 +1,69 @@
+INSTRUCTION 138 — GUARDED FIRST-INSTALL VOLUME CREATION CONFIGURED
+2026-10-08 (Asia/Riyadh) | implementation and fixture checks PASS
+
+Production preparation source: production-work/rowad.
+The production Compose still declares external name rowad_pgdata, mounted at
+/var/lib/postgresql/data by db and db-volume-init with nocopy. Its bytes were
+not changed. No production volume or database was created by this work.
+
+Behavior
+--------
+setup.ps1 now acquires the shared Global\RowadBackupRestore host mutex before
+recording/checking installation state and releases it in finally. Existing
+matching installations keep their read-only verify-and-exit path. A marker
+with missing volume still fails; it is never treated as a fresh installation.
+
+For a new install, the common first-install guard refuses an existing production
+volume, any running/stopped container with production Compose labels, standard
+production container names, production networks, installation/restore markers,
+installed or incomplete release directory, bootstrap outputs or surviving
+business/status files. Inspection failure also refuses creation. The existing
+exceptions for ordinary script-run status files are retained. Preflight runs
+these checks without creating storage. Before creation, setup validates the
+rendered fixed external volume and both database/initializer mounts.
+
+Immediately before volume creation, the guard repeats Docker and host-state
+checks under the same mutex. Only the guarded first-install helper invokes
+volume create, using fixed name rowad_pgdata and driver local. A fresh random
+rowad.first-install ownership label must match on subsequent volume inspection.
+If a competing volume is encountered or inspection fails, setup stops before
+compose up or role/database initialization. It does not delete the volume or
+retry with a blank substitute. A partial install requires recovery review.
+
+Normal start.ps1 additionally validates external=true, the exact volume name
+and both persistent mounts. Its existing volume inspect check remains before
+any compose up; missing or mismatched storage fails in Arabic with nonzero
+exit. It has no creation helper call. This configuration does not create an
+alternative startup route through development or disposable shape storage.
+The separate explicit restore workflow is unchanged; it is not normal start
+or first installation.
+
+Validation
+----------
+production-volume-guards.Tests.ps1 executes real production helper functions
+with a Docker test double and isolated temporary files. It also extracts and
+executes the real launcher's Docker wrapper and existing-volume check.
+33 checks passed: clean first install; surviving storage/container/network/host
+signals; unavailable Docker; preflight-to-create and create-time races; create
+and inspect failures; unsafe Compose models; normal-start missing/mismatched/
+existing volume; and setup/start wiring/order checks. No native Docker engine
+call is possible through the test double. This is fixture evidence, not a
+deployed-host or native Docker volume-creation test.
+
+The module is registered in the complete release gate (113 mandatory modules).
+Native Compose/topology checks: 17 PASS. Release-evidence validator: 48 PASS.
+Additional source/host-mutex verification results and exact source hashes are
+recorded in production-records/PRODUCTION_FIRST_INSTALL_VOLUME_GUARDS.json.
+Exact pre-change copies are under provenance/instruction-138-before.
+
+Docker became available during the final check. Read-only probes in context
+desktop-linux found no production containers, networks or rowad_pgdata, and no
+configured C:\RowadData installation files. The actual first-install inventory
+guard passed against this engine. The real launcher's existing-volume block,
+executed in isolation with native Docker, refused the missing volume. A repeat
+volume listing remained empty. See INSTRUCTION_138_LIVE_STORAGE_PROBES.json.
+This does not execute the full installer or launcher. Protected installation
+configuration, final bundle, credentials and TLS still need the full workflow;
+no storage was created. Installed first-install/start/replacement acceptance
+remains NOT RUN. Instruction 137's deployed mount and replacement proof remain
+incomplete. Earlier blockers remain OPEN; launch remains NOT APPROVED.

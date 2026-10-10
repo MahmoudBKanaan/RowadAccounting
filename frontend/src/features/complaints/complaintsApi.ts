@@ -35,10 +35,11 @@ export const decideComplaint = (id: string, request: { status: "ACCEPTED" | "REJ
   `/api/v1/complaints/${encodeURIComponent(id)}/decision`,
   { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request) });
-export const sendComplaint = (request: { anonymous: boolean; typeCode: string;
-  title: string; body: string; uploadIds: string[] }) => apiRequest<{ id: string; createdAt: string }>(
+export type ComplaintDraft = { anonymous: boolean; typeCode: string;
+  title: string; body: string; uploadIds: string[] };
+export const sendComplaint = (request: ComplaintDraft, onDispatch?: () => void) => apiRequest<{ id: string; createdAt: string }>(
   "/api/v1/complaints", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(request) });
+    body: JSON.stringify(request), onDispatch });
 export const stageComplaintFile = (file: File, signal: AbortSignal,
   progress: (sent: number, total: number) => void) => apiUpload<StagedComplaintFile>(
   "/api/v1/uploads", file, progress, signal);

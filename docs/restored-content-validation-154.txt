@@ -1,0 +1,111 @@
+INSTRUCTION 154 — DISPOSABLE CONTENT CHECKS PASS; PRODUCTION RESTORE PENDING
+2026-10-08 | Windows hosting identity: DESKTOP-SLO5H96\Neo
+
+Status: INCOMPLETE_NO_SELECTED_SNAPSHOT_AND_MANAGER_USABILITY_FAILURE.
+Owner confirmed "no snapshot yet" for instruction 153. No production restore,
+activation, live database overwrite, production number reservation or cutover
+was performed. The proposed 153 destination remains uncreated. These results
+qualify the stated fixtures and guards, not restored production contents or a
+complete candidate release. Launch approval remains false.
+
+Current executions and evidence (root production-records/RESTORE_CONTENT_154_*):
+ FINANCE          53/53 PASS — actual custom archives, fresh database per case.
+ BUSINESS         65/65 PASS — 10 valid accepted, 55 corrupt states rejected.
+ SEQUENCES        26/26 PASS — actual archive restoration and full V46 smoke.
+ ARCHIVE          14/14 PASS — synthetic archive checksum/header guards.
+ IDENTITY         47/47 PASS — actual identity helpers, mocked Docker and ACLs.
+ FILES            10/10 PASS — real disposable encrypted restic readback.
+ REFERENCES        4/4  PASS — actual PostgreSQL task/complaint discovery.
+ DUMP              6/6  PASS — actual isolated dump completeness checks.
+ RELEASE_IDENTITY 29/29 PASS — exact source preflight and image predicates;
+                              synthetic image archives and mocked inspection.
+ MANAGERS         28/31 PASS — actual migrated PostgreSQL/HTTPS/API tests;
+                              3 failures, 0 errors, 0 skips.
+Native suite instruction fields retain their historical identifiers. The new
+aggregate evidence maps these executions to instruction 154 without rewriting
+their native results. Case counts include suites with different fixture scopes.
+
+Financial correctness:
+Payment amounts are aggregated per order before other joins. Full refunds
+reconcile whole-order net, VAT and gross totals with all collected installments.
+The designated payment must belong to the same order; its individual amount
+need not equal the full refund and it need not be the latest installment.
+Cent-rounding and zero-net/VAT allocations are covered. Incomplete collection,
+single-installment refund substitution, mismatched order/payment/receipt links,
+duplicate/missing records and incorrect amounts are rejected. Deliberately
+relaxed representative fixture constraints allow corruption to reach validators;
+these 53 cases are not a full migrated application acceptance test.
+
+Task/complaint files and business history:
+Mixed shared files, complaint-only files, task-only files and empty inventories
+pass. UUID/storage-key identity, byte length, SHA-256, typed parent references,
+deduplication, source CSV, JSONL index, database facts and exact includes agree.
+Independent restored-database queries reject coherent task-only omissions even
+when all exported artifact hashes agree. Same-count substitutions, tampered
+complaint blobs, unsafe/unknown durable reference parents and obsolete formats
+are rejected. Existing task claims/resources and complaint relationships are
+checked without requiring new audit tables. Deleted historical tasks, changed
+actor labels/roles and historical company values retain their intended meaning.
+
+Archived originals:
+Rich restored rows preserve canonical full-row fingerprints, including stored
+HTML, JSON, PDF bytes, timestamps, template/logo identity, history and tombstones.
+Invoice/receipt metadata is reconciled to saved business rows; receipt amounts
+are per installment with cumulative paid totals. Existing original bytes and
+digests are verified rather than regenerated. This proves fixture preservation;
+visual rendering, fiscal acceptance and actual production originals are NOT RUN.
+
+Dump, schema and image identity:
+The new source-guard harness extracts production functions/statements and tests
+real file hashes/lengths without executing the restore entry point. Wrong release
+ID/state/platform, schema version, image service set, image pin, archive identity,
+PostgreSQL major and dump-stage checksum are rejected. Loaded-image count, ID,
+OS and architecture predicates are tested with mocked Docker inspection.
+Actual PostgreSQL fixture image is linux/amd64, ID:
+ sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652
+Disposable maintenance tools image is linux/amd64, ID:
+ sha256:eca53f9cce93a79949a1df71a8af58def98f180f358d0039d428ea02f0914a7e
+The latter is a fixture tool image, not a selected production release image.
+An exact hash-bound archive exported from the fresh V1–V46 migrated manager
+fixture was restored into another isolated database. All 46 migrations succeeded,
+latest version is 46, all seven business-state checks return zero, and sequence
+contracts/runtime no-reset grants match. Rich business scenarios use their
+representative corruption-friendly schema; full V46 compatibility is a separate
+empty-database check. Actual snapshot/release-image loading is NOT RUN.
+
+Numbers:
+All four sequences (order/invoice/receipt/task) retain allocated high-water 23
+above retained row maximum 7 through actual archive restore. Unused sequence
+fallback, cycle/cache rejection, runtime USAGE without UPDATE and cutoff/decision
+shape checks pass. No production cutoff or external high-water decision exists;
+actual business number reconciliation/reservation remains NOT RUN.
+
+Existing manager protections and open failure:
+Multiple protected managers are valid and accepted. Protected role/core grants,
+last active manager assignment, stale requests and concurrent removal races pass.
+No maximum-one-manager constraint or new audit table is introduced or demanded.
+Known credential-usability defect remains OPEN: after another active manager's
+temporary credential expires, a manager can deactivate, unassign or delete their
+own access. The three tests expected HTTP 409 and received 200/200/204, leaving
+no usable administrator login despite an active manager assignment. Active-role
+invariants therefore do not prove continued login usability. No corrective
+application change was made under this verification instruction.
+
+Isolation, changes and limits:
+Docker Desktop was started under Neo for disposable tests; no auto-logon/startup
+policy was enabled. No production services were installed or started. Fixture
+databases/containers were owned and separately named; no ports were published
+by Docker fixtures. The native manager database used guarded localhost port
+55435 and was stopped. Final Docker container inventory is empty. No broad
+cleanup/prune was used. Three existing tests gained only '-v' on their guarded
+owned-container cleanup to remove anonymous fixture volumes. Other existing
+working-tree changes were preserved. New provenance drivers and this evidence
+are the remaining changes made for instruction 154.
+
+Required completion:
+First create and verify a real production snapshot through the installed guarded
+pipeline. Obtain exact source/destination confirmation, complete instruction 153,
+then validate that restored snapshot's dump/schema/four release images, every
+business file and archived original, financial data and number high-water state.
+Resolve the reproduced manager credential-expiry failure before claiming usable
+last-manager protection or launch acceptance.

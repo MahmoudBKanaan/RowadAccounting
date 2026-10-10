@@ -1,5 +1,65 @@
 # Windows operator scripts location
 
+Task attachments now expire 25 elapsed days after upload. Production cleanup
+starts after 10 seconds and repeats every minute on its own scheduler; download
+and thumbnail access stop at expiry. V48 retains attachment metadata after byte
+deletion, and backup/restore enumeration excludes successfully purged blobs.
+Storage failures retry durably; complaint evidence and existing backup retention
+keep their own policies. See `docs/task-file-retention-20261010.txt` for migration,
+recovery, testing and activation details. Source implementation does not establish
+that this policy is active on an installed production host.
+
+Instruction 148: an actual snapshot requires `backup.ps1 -SnapshotOnce` with the
+protected run configuration; ConfigPath alone performs preflight. Current actual
+attempt exited 1 on the absent installed release and published no success. Snapshot
+health now verifies dump-stage metadata and reset SQL hashes; success requires its
+boolean archiveMetadataVerified proof after independent isolated database validation.
+See `docs/production-snapshot-execution-148.txt` and SNAPSHOT_EXECUTION_148_* evidence.
+
+Instruction 147: use the complete `backup.ps1 -SnapshotOnce` capture path for
+database, referenced finalized task/complaint blobs and protected recovery config
+under one maintenance lease. Repository initialization config is included when
+present. Neo's protected capture plan is `C:\RowadData\config\backup-snapshot-plan-147.json`;
+installed release/repository/run configuration are still pending. See
+`docs/production-coherent-snapshot-147.txt` for current fixture evidence and limits.
+
+Instruction 145: operator selected Windows account DESKTOP-SLO5H96\Neo.
+`Resolve-ProductionBackupPath.ps1 -ExpectedWindowsIdentity 'DESKTOP-SLO5H96\Neo'
+-OutputDirectory <new-protected-directory>` resolves the loaded profile and
+writes five matching drafts. Current drafts: `C:\RowadData\config\backup-path-plan-145`.
+Setup validates the exact Desktop/Arabic child and leaves repository creation
+to `Initialize-BackupRepository.ps1`; the initializer requires repositoryPath
+explicitly. Complete remaining release/credential/restore prerequisites first.
+See `docs/production-backup-path-reconciliation.txt`. No repository or schedules
+were created by path resolution.
+
+Instruction 144: see `docs/storage-safety-procedures-144.md` before container
+replacement or storage maintenance. Normal launch never includes reset/purge,
+prune, teardown or volume deletion. `tests/release/storage-safety.Tests.ps1`
+tests lifecycle/deletion boundaries only on exact owned disposable copies;
+it is not a production startup or recovery command. External does not mean
+protected against explicit volume deletion, Docker-data loss or host-disk loss.
+
+Instruction 142: `Get-ProductionStorageLayout.ps1 -ResultPath <new-json>` reads
+current-user sync roots, Docker/WSL disk-file metadata, volume/partition/disk
+mapping, backup-path selection and boot dependencies. It neither relocates nor
+initializes storage. Central guards reject synchronized/live linked paths and
+unqualified Docker disk locations; capacity uses Windows volume identities.
+Use `docs/production-storage-layout-142.md` for this host's actual mapping and
+the distinction between capacity, separate disks and independent recovery.
+
+Instruction 141: guarded first install retains the validated startup settings
+in protected `C:\RowadData\config\setup.json`; use that canonical file for
+`start.ps1 -ConfigPath C:\RowadData\config\setup.json`. Normal start checks the
+existing full host layout, files/ACLs and bind mappings before container startup.
+It refuses missing, linked, redirected or unexpectedly writable/read-only paths.
+First install provisions `uploads\final`, `uploads\staging`, multipart scratch
+and `backup-commands`; both multipart settings stay inside the uploads mount.
+Recovery sets now include hashed canonical setup bytes. Existing conflicting
+configuration is never overwritten to make a start pass. See
+`docs/production-host-persistence.md` for required recovery bytes, transient
+exports, queues/status reconciliation and the separate log-retention boundary.
+
 `New-DevCertificate.ps1` creates only a disposable, 30-day localhost certificate
 outside the synced source tree. `dev-app-health.sh` is the private container
 health probe used by the 02.04 development stack.
@@ -55,6 +115,16 @@ under ignored `release/out/` with manifest/checksums. An injected test failure
 (`-InjectTestFailure`) propagates a nonzero exit and leaves the prior output
 unchanged. See `release/README.txt`; no Docker image export occurs here.
 
+Current instruction 145 account/path selection: the owner selected the existing
+local Windows account `DESKTOP-SLO5H96\Neo`. Its actual Known Folder is
+`C:\Users\Neo\Desktop`; the canonical repository is
+`C:\Users\Neo\Desktop\نسخ_رواد_الاحتياطية`. Use
+`Resolve-ProductionBackupPath.ps1 -ExpectedWindowsIdentity 'DESKTOP-SLO5H96\Neo'
+-OutputDirectory <fresh-protected-draft-directory>` from that account to produce
+matching setup/initializer/run/restore configuration drafts. Review all remaining
+placeholders before installing. The resolver never initializes or approves a
+repository or registers tasks. See `docs/production-backup-path-reconciliation.txt`.
+
 `backup.ps1 -ConfigPath <protected-local-config> -InitializeRepository` now
 performs only one-time guarded restic repository setup. It resolves the actual
 Windows Desktop Known Folder for the invoking approved host/backup account,
@@ -62,8 +132,10 @@ rejects cloud/reparse/nonlocal storage, checks the pinned local restic binary,
 uses the pre-existing protected 48-byte password file, writes a separate
 protected recovery secret record outside container mounts, runs `restic check`,
 and refuses reinitialization. See `docs/backup-repository-ar.txt` and the
-config template. The current user's Desktop is OneDrive, so no real repository
-was initialized here; a marked disposable local probe passed.
+config template. Earlier OneDrive observations belong to historical verification;
+the current Neo Desktop was measured locally under instruction 145. No real
+production repository is initialized yet. The initializer now requires the
+explicit canonical `repositoryPath`; regenerate older configurations without it.
 
 `backup.ps1 -ConfigPath C:\RowadData\config\backup-run.json -PreflightOnly`
 performs the guarded 20.02 host preflight. Copy the separate
@@ -133,7 +205,9 @@ completed snapshot ID, lists that snapshot, compares every file path to
 the verified include list, checks the repository and restores the complete
 candidate into an isolated directory for manifest/hash verification. It also
 loads the restored PostgreSQL archive into a temporary network-isolated database
-and compares migration and core record counts with the recovery manifest. Only
+and compares migration/core counts and independent task/complaint file identities
+with the recovery manifest. Archive metadata/reset SQL hashes also pass, and
+publication requires the resulting boolean archiveMetadataVerified proof. Only
 after safe reader shutdown, lease release and temporary-secret cleanup does it
 atomically publish the snapshot ID, source
 cutoff and `SNAPSHOT_SANITY_CHECKED` level in the protected status file. A
@@ -187,15 +261,25 @@ and calls the approved startup gate. An existing production volume is never
 overwritten. Both phases report steps and write protected host run status.
 This path has not been exercised with a real production snapshot or operator.
 
-`restore-drill.ps1 -ConfigPath C:\RowadData\config\restore-drill.json` is the
-21.05 acceptance runner. It requires a published completed snapshot, the
-approved local Desktop repository, matching offline release manifest, a
-verified independent restore record and healthy app/DB in the same isolated
-`rowad-restore-*` project. Only then does it add collision-checked disposable
-role accounts and run `tests/e2e/restore-drill.spec.ts`. It saves protected
-workflow/PDF/ZIP/screenshot evidence, times Docker availability through
-completion, and updates restore-test status without changing the previous good
-backup identity. It fails closed when the real snapshot or restore is missing.
+`restore-drill.ps1 -ConfigPath C:\RowadData\config\restore-drill.json` uses
+two explicit qualification scopes. `SNAPSHOT_RECOVERY` validates the actual selected
+restore, including zero files/documents/business records, using manifest-bound
+counts, independent file/invariant checks, HTTPS readiness and unchanged business
+fingerprints. It creates no workflow accounts or business transactions and needs
+no sample PDFs/files/design upload or Playwright dependencies. `REPRESENTATIVE`
+retains the rich-data workflow path with existing file/invoice/receipt samples,
+benign design input and isolated test accounts. Omitted scope defaults to
+REPRESENTATIVE. Use the current templates and actual stage-selection hash.
+
+Schema-2 scoped results have separate markers: restore-snapshot-qualified.json
+versus restore-drill-qualified.json. Snapshot-only success cannot qualify a
+representative release. Activation requires release-bound representative evidence
+plus exact-snapshot recovery proof; these can use different source datasets.
+Scheduling requires current representative qualification for the installed bundle.
+Existing publication, repository, release, isolated-container, operator/date/time
+and destructive-target guards remain. See docs/recovery-drill-scopes-review.txt
+for the four restored fixtures, 28 checks and qualification limits. Full guarded
+wrapper/browser/package/installed-host execution remains NOT RUN.
 
 `Measure-BackupDisk.ps1 -ConfigPath C:\RowadData\config\backup-run.json`
 measures the Windows partition that contains the approved local Desktop backup
@@ -236,15 +320,52 @@ invocation verifies and exits without changing data or secrets. An existing
 volume without the successful installation record, or a different release,
 stops for manual recovery or the explicit upgrade path.
 
+Setup holds the shared host maintenance mutex before recording/checking state
+and through initialization. First-install checks include stopped production
+containers (Compose labels and standard production names), production networks,
+the existing volume, installed/incomplete release files, restore state,
+bootstrap output and surviving business/status files. Docker inspection failure
+stops setup. The checks run during preflight and again immediately before the
+only first-install volume creation helper. A unique `rowad.first-install` label
+must match after creation; a raced or uninspectable volume is preserved for
+recovery review, without database initialization or automatic cleanup.
+
 `start.ps1 -ConfigPath <protected-local-config>` starts only the installed,
 manifest-matched local images without pulling or building. It checks Docker
 Linux/amd64 first, validates the protected Compose/certificate/database volume,
 waits for DB health and app migration/business readiness, and preserves an
-active maintenance lease. It reports Arabic actionable failures with nonzero
+active maintenance lease. It requires the fixed external volume declaration and matching db/initializer
+mounts, and refuses a missing existing volume before any Compose startup. It
+never calls the first-install creation helper or creates an empty substitute.
+It reports Arabic actionable failures with nonzero
 exit. The marked `-DisposableShapeProbe` is test-only. Production login,
 Docker-engine startup and LAN/reboot recovery still require an operator drill;
 this wrapper does not enable pre-login recovery. Full `backup.ps1` and
 `restore.ps1` remain required before final release packaging.
+
+The protected `config/installation.json` now records identity version 1:
+installation UUID bound to the volume label, fixed project `rowad`, Docker daemon
+ID, external `rowad_pgdata` metadata, PostgreSQL system identifier, logical
+database OID/name/data directory, and hashes of the installed Compose,
+production.env, manifest and resolved configuration. Startup pins the Compose
+project explicitly. It checks storage and reads `pg_controldata` with the
+existing external volume mounted read-only before starting PostgreSQL, then
+checks the local database identity/schema before starting the app. Container
+IDs may change; installation, volume and database identities must match.
+
+Production backup/control, repository setup, retention and update preparation
+use the same identity guard. Archive-only recovery verifies the marker and
+release configuration without requiring a missing live volume. Recovery sets
+carry the source installation identity and are refused across installations.
+Only acknowledged, independently verified recovery can rebind changed physical
+storage; it keeps the installation UUID and archives the prior marker before
+releasing the write barrier. Normal start and update never refresh identity.
+Update activation remains blocked pending its separate release qualification.
+
+A legacy marker or volume without a recorded identity/label stops for independent
+installation/recovery review. Do not delete the marker, initialize storage,
+or generate a baseline from whatever database is currently running. See
+`docs/production-installation-identity.txt` for verification scope and limits.
 
 The guarded 21.02 continuation is `restore.ps1 -RestoreRuntime -ConfigPath
 C:\RowadData\config\backup-run.json -SnapshotId <exact-64-hex> -Destination
@@ -269,6 +390,20 @@ under the authorized host account and its configured script policy; the
 scripts validate the Windows/x64 runtime and do not invoke a blanket
 execution-policy bypass or Windows auto-logon.
 
+Instruction 149: `scheduled-backup.ps1` records protected scheduler-cycle
+status before Docker probes and uses `Backup-SchedulePolicy.ps1` for the latest
+03:00 Riyadh due point, including pre-03:00 missed-run catch-up. Installation
+guards still prevent production task activation on this host. See
+`../../docs/production-backup-schedule-149.txt` for real probe evidence, retry
+settings, the Neo interactive-session limit and pending transition tests.
+
+Instruction 150: `Retention-Safety.ps1` checks the complete dry-run plan and
+the two latest available production IDs before/after prune, with repository
+checks and separate retention status. Scheduled retention requires a new
+verified publication in the current cycle. Defaults remain 14 daily, 8 weekly,
+12 monthly plus keep-last 2; operator confirmation and actual production
+execution are tracked in `../../docs/production-retention-150.txt`.
+
 Operator scripts must call `Assert-RowadLastExit` after any direct native
 invocation, or use `Invoke-RowadExternal` for a process whose stdout/stderr
 should be drained without logging. For binary stdout, name a direct output
@@ -281,3 +416,13 @@ file only after a successful tool exit. Scripts do not
 change Windows execution policy or arrange auto-logon. The disposable
 `test-fixtures/script-logging-19.04/verify.ps1` verifies nonzero exit,
 no false success, output redaction and byte-exact binary handling.
+
+
+Instruction 17 source verification uses
+`tests/release/protected-manager-safeguards.Tests.ps1` on a new marked native
+PostgreSQL cluster at the fixed disposable test URL. It runs real HTTPS and
+lock-observed API races alongside existing database-backed administration tests.
+Current result: 27 PASS/3 FAIL, exit 1 (temporary credential expiry F03).
+See `docs/protected-manager-safeguards-review.txt`; this is not host qualification.
+Multiple manager accounts remain supported; no migration or assignment ceiling
+was introduced. Existing production/operator/recovery scripts are unchanged.

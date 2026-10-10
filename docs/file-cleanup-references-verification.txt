@@ -1,0 +1,72 @@
+INSTRUCTION 86 - REFERENCE-PRESERVING FILE CLEANUP AND RETRY
+=========================================================
+PASS: 7 automated cases, native Main exit 0, 35 release-evidence guards.
+Mandatory complete gate: 89 modules including file-cleanup-references.
+Fixture: C:\RowadBuildCache\disposable\file-cleanup-references\cfd486f96b3f457f837f049e3489c900
+Original frozen working-tree images, production Nginx, fresh real PostgreSQL
+17.11 / V1-V46, WAN disabled. Original FileCleanupWorker and FileStore unchanged;
+all 555 executable inputs match the reviewed candidate. No application, KB,
+migration, production-user or live-data change. Two usable managers retained.
+
+Both reference guards preserved and exercised
+--------------------------------------------
+Original worker's hasAttachment queries EXISTS task_attachment OR EXISTS
+complaint_attachment. Explicitly queued task-only and complaint-only files were
+initially deferred ACTIVE_OWNER while consumed temporary rows still existed.
+After expiry those temporary rows were removed, while both durable file objects,
+business references and original bytes survived. Final jobs were deferred
+RETAINED_REFERENCE instead of deleting either referenced original. Authorized
+task and complaint downloads matched the original 183-byte PNG SHA-256.
+
+A controlled synthetic shared reference was inserted using real runtime SQL to
+exercise the complaint survivor branch after ordinary API deletion of a CREATED
+task. The surviving complaint kept file metadata and bytes; the deleted task's
+permanent order-line claim remained a tombstone. This is a fixture for cleanup
+branch coverage. It does not claim the public API permits file sharing or close
+the separate C84-D01 database cross-reference reuse finding. Complaint deletion
+has no released API; no new endpoint was introduced. The shared complaint
+reference remained intact. A separate task supplied the orphan: its consumed
+temporary row expired while the file was still referenced, then its owner
+deleted the CREATED task through the ordinary API.
+
+Native filesystem failure and retries
+------------------------------------
+The orphan final directory received one controlled unexpected sibling. Original
+FileStore.deleteFinal refused that directory with IOException. FileCleanupWorker
+rolled back its attempted file_object deletion, retained the original metadata
+and blob, incremented job attempts, recorded FILESYSTEM and deferred retry one
+hour. Every other live task/complaint row, file object and byte hash was preserved.
+After removing only the synthetic obstacle and advancing the test clock, retry
+removed the now-unreferenced old file and its queued jobs. Newly retained task-only
+and complaint-only originals remained intact and downloadable.
+
+A separate abandoned staged file path was replaced with a controlled empty
+directory. Original staging deletion failed with IOException, recorded attempt 1
+/ FILESYSTEM and deferred. Restoring the known staged original and retrying
+removed it and its STAGING job without changing either durable business-file type.
+Expired unbound temporary metadata may be removed before physical cleanup: the
+queue retains the UUID key needed for retry. The stronger rollback assertion was
+tested separately for unreferenced finalized file_object deletion. No claim is
+made that every abandoned temporary metadata row must persist until deletion.
+Filesystem failures used real native safety checks, not mocked IO exceptions;
+physical disk hardware failure was NOT RUN.
+
+Scope and final state
+---------------------
+Test-only probe invokes unchanged original queue/cleanup methods, actual runtime
+database role and explicit clock. Only fixture scheduling was delayed; no public
+cleanup/queue/clock API was added. Final state: one task attachment, two complaint
+attachments, three original file objects, three permanent line claims, no temporary
+rows/staging/multipart files. Remaining final jobs are deliberate RETAINED_REFERENCE
+deferrals, and their durable originals were independently rehashed and downloaded.
+All owned resources and synthetic credentials/TLS keys removed; eight existing
+containers unchanged. Prior instruction-85 sealed evidence independently rehashed.
+The first native attempt preserved four passing checks but attempted to remove
+a synthetic complaint attachment using runtime SQL. The runtime role correctly
+denied DELETE (native psql exit 3), so the following dependent checks were
+unqualified. Its complete failed records remain historical and sealed. The
+corrected fixture uses ordinary deletion of a separate CREATED task; it does
+not bypass the complaint permission or modify application grants. A fresh
+complete run qualified both native filesystem-error paths.
+Full actual-release-ref gate and installed production acceptance NOT RUN.
+C85-T01, C84-D01 and every earlier blocker remain OPEN. Launch NOT APPROVED.

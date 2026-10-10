@@ -1,0 +1,165 @@
+INSTRUCTION 90 - COMPLAINT SUBMISSION AND DECISION RETRIES
+=========================================================
+PASS: 12 retry runtime cases, 15 intake regression cases, 75
+frontend unit tests (including 8 complaint API/retry cases), type checking,
+fresh production build, bundle verification and 35 release-evidence guards.
+Mandatory gate: 93 modules including complaint-retry.
+Retry fixture: C:\RowadBuildCache\disposable\complaint-retry\6d19caaa21004c9ebf0b0c36d8819b9a
+Intake regression: C:\RowadBuildCache\disposable\complaint-submission\1f5bb35271a3441db463c7cb14f3c40e
+Build: C:\RowadBuildCache\disposable\working-tree-build\55b30cd93b8b4478a1738dc0c1877bef
+Images: C:\RowadBuildCache\disposable\complaint-retry-images\1cde7c7b0ee84a2ea50785ce022e2af1
+
+Observed server behavior
+------------------------
+POST /api/v1/complaints has no idempotency contract. Two identical zero-file
+requests with the SAME Idempotency-Key returned 201 with different IDs. That
+header is ignored here; financial-command replay protection does not apply.
+After a file-bearing success, replaying consumed upload IDs fails 409
+UPLOAD_NOT_STAGED, but uploading again allows another complaint. Neither file
+consumption nor an equal title/body is a server deduplication guarantee.
+
+Decisions use a guarded UPDATE requiring PENDING and the saved version. Repeating
+the same decision, changing its payload, or using the new version cannot replace
+a terminal decision. A committed decision has one version increment and retains
+the original reply, actor and timestamp. Two real PostgreSQL sessions were held
+behind the same complaint row; concurrent valid managers produced one 200 and
+one Arabic 409 COMPLAINT_ALREADY_DECIDED. Current authentication and protected
+manager authorization still apply to every attempt, including a terminal replay.
+A manager's old session was rejected after legitimate API deactivation. The
+second manager was reactivated through the administration API and its reset
+credential/forced password-change flow; two usable managers were restored, and
+the authorized terminal replay still returned conflict without changing the row.
+No generic API audit store, financial command or exactly-one-manager rule was added.
+
+Implemented duplicate-safe browser UX
+-------------------------------------
+This change deliberately implements the explicit retry UX option; it adds no
+backend endpoint, schema migration or server idempotency guarantee.
+
+Before dispatch, the browser writes an account-scoped persistent local marker
+containing a random attempt ID, timestamp and SHA-256 of normalized content and
+attachment count. Raw complaint text, anonymity content, filenames, upload IDs,
+credentials and file bytes are not stored. Web Locks serialize same-account
+submission across tabs; an immediate in-page guard also prevents repeated clicks.
+Marker storage happens before fetch. If storage/locks are unavailable, corrupt
+or unwritable, the browser fails before a new POST and displays Arabic guidance.
+
+Lost responses, non-JSON/incomplete success, gateway failures and server errors
+leave the attempt unresolved. The form, uploads and removal controls are blocked
+across remount, reload and other tabs. The Arabic message says the complaint may
+already have arrived, forbids resubmission, and directs the user to My complaints.
+There is no automatic retry, timeout expiry, clear marker button or 'retry anyway'.
+A pre-dispatch CSRF acquisition failure makes no marker and can be retried safely.
+Known implemented rejection responses permit a corrected retry.
+SESSION_REVOKED and SESSION_EXPIRED are definite pre-controller rejections and
+release the marker, allowing a safe retry after reauthentication. Only the shared
+client's explicit rejected-CSRF refresh can redispatch; it keeps the same marker.
+Successful, well-formed create responses clear the marker and reset the draft.
+List refresh failures after success do not reinterpret the create as failed.
+
+To resolve a lost response, the owner opens the received complaint from My
+complaints, reviews its contents, attachments and date, and explicitly confirms
+receipt. The action requires matching normalized content and attachment count,
+then re-fetches the detail through the currently authorized API before clearing
+the same attempt marker and discarding the draft. Confirmation sends NO create
+POST. The text warns against confirming an older similar complaint. The digest
+is a comparison aid, not an authoritative server request identity; file contents
+and age still require the user's inspection. A different complaint cannot clear
+the pending attempt through this UI.
+
+An unresolved attempt with no matching received complaint remains blocked even
+if the original request never committed. This is intentionally conservative.
+Ask the host operator to reconcile the authenticated user's database records
+and retained evidence; do not blindly resubmit, reupload or erase browser storage.
+Only after a documented no-commit finding may an operator help reset that local
+attempt. Do not infer no commit from one page, a stale/failed read, or absence of
+a response. Operator procedure on the installed host is NOT RUN.
+
+Protection covers this application UI and this browser's persistent storage.
+Direct callers still must not replay create blindly. A different browser/device,
+private profile or cleared local storage does not inherit the pending marker.
+Those limitations are stated explicitly; this is not global exactly-once delivery.
+Existing anonymous-display behavior and all customer/file requirements are preserved.
+
+Decision UX
+------------
+Decision clicks now have an immediate in-flight guard. After an unclear reply the
+page performs an authorized read, displays the saved terminal state/reply if
+present, and never replays the POST automatically. It does not claim the current
+manager authored a decision that another manager may have won. If the read shows
+PENDING, the manager can review and retry using that version; the server's atomic
+guard still permits only one terminal update. If the read fails, the uncertainty
+message remains visible. ACCEPT lost-response and REJECT malformed-response tests
+both displayed the saved result and made only one decision POST. Cache updates
+are bound to the captured complaint ID, avoiding a different selected detail.
+
+The recorded unresolved-submission and saved-acceptance screenshots were also
+visually reviewed. Joined Arabic, the uncertainty warning, disabled controls and
+saved-result notice were readable at the recorded 1280-wide viewport. This is
+focused UI evidence, not qualification of all responsive layouts, maximum-length
+titles or physical printing; C89-U01 remains open.
+
+Validation and baseline change
+-------------------------------
+Three executable source paths changed: ComplaintsPage.tsx, complaintsApi.ts and
+the new complaintRetry.ts. The complaint unit-test file gained behavioral tests.
+Backend source, all 46 migrations, dependency lockfiles, KB/build guard and the
+frozen rowad.zip baseline remain unchanged. Original UI/test bytes and the exact
+before/after hashes are retained in instruction-90-before and
+COMPLAINT_RETRY_BASELINE_CHANGE.json. An early local Node smoke found an unsupported
+TypeScript parameter-property syntax; fields were made explicit before the fresh
+build. A repeated preparation-helper run initially failed its one-time assertion;
+that native failure is retained HISTORICAL, and the helper now safely verifies
+an already prepared state. Neither is labelled a successful qualification run.
+The initial image assembly also failed natively: a raw image ID in FROM was
+interpreted as a registry image name. Its log, context and exit remain HISTORICAL.
+The corrected recipe uses a local tag independently checked against the frozen
+runtime's exact image ID before building. Build RUN networking was disabled;
+Docker daemon FROM metadata resolution was not separately network-isolated.
+
+The build copies the complete current working tree, installs from both lockfiles
+with npm ci, packages through the verified Maven wrapper, then runs all frontend
+unit tests, type checking, production build and bundle verification. Backend
+tests were compiled during package; a new complete backend suite is NOT RUN.
+The candidate app derives from the frozen reviewed runtime image and copies the
+fresh wrapper-built JAR. Browser/font/native dependency layers remain identical;
+no online package step ran. The web image uses the source pinned Nginx Dockerfile
+and freshly generated frontend output. This derived app recipe is recorded;
+it is not a claim that the original Dockerfile dependency-install step was rerun.
+
+Both API/browser fixtures use real PostgreSQL 17.11, all V1-V46 migrations,
+the actual production Nginx configuration, pinned Chromium and isolated storage/
+database roles. WAN is disabled on app/database networks; a fixed loopback TLS
+relay reaches Nginx. Fixture reserve budgets are explicitly smaller (1 GiB host
+and backup forecast each); production defaults remain unchanged.
+Running app/web bytes were checked against the fresh image context manifest.
+
+The retry fixture reconciled 12 complaints, five terminal decisions
+and 3 independently hashed finalized files, each with exactly one
+complaint reference and consumed upload. No orders, payments, tasks, documents
+or financial-command records were manufactured. The unchanged commercial ledger
+was checked independently. Separate 15-case intake regression passed all prior
+required fields, anonymity, count 0..10, 49 extensions and Arabic error checks
+against the NEW candidate, preserving the prior sealed result as historical.
+
+All owned Docker resources and synthetic credentials/TLS files were removed;
+the eight existing containers were unchanged. All 1074 entries of the preceding
+instruction-89 seal rehashed unchanged. Exact native commands/exits, images,
+source identity, request/response examples, JUnit, screenshots and SHA-256s are
+retained and independently checked.
+
+An initial complete runtime run had 11 passing cases and one failed harness
+case: its CSRF helper assumed it could refresh a revoked session. That session
+was correctly rejected before the decision request. The original test, raw run,
+native exit 1 and cleanup proof remain HISTORICAL. The corrected test preserves
+the pre-revocation CSRF token and directly verifies SESSION_REVOKED on replay,
+then exercises legitimate reactivation and forced password change. Known expired/
+revoked create rejections and same-tab completion refresh were also reviewed
+before a new complete build and a fresh full runtime qualification; no failed
+attempt has been relabelled as passing.
+
+Installed-host acceptance, operator reconciliation, fresh full backend suite,
+new complete security scan and the actual-release-ref full gate remain NOT RUN.
+Earlier blockers and C89-U01 long-title layout observation remain OPEN. This step
+does not qualify launch, fix earlier findings or replace external accounting.
+LaunchApproved=false.

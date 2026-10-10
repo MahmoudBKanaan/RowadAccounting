@@ -9,7 +9,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
+. (Join-Path $PSScriptRoot 'Recovery-FileInventory.ps1')
+. (Join-Path $PSScriptRoot 'Restore-BusinessState.ps1')
 . (Join-Path $PSScriptRoot 'Backup-Preflight.ps1')
+. (Join-Path $PSScriptRoot 'Recovery-Failure.ps1')
 
 function Assert-ExactFile([string] $Path, [string] $Sha, [long] $Bytes = -1) {
     if ($Sha -notmatch '^[a-f0-9]{64}$' -or
@@ -21,7 +24,11 @@ function Assert-ExactFile([string] $Path, [string] $Sha, [long] $Bytes = -1) {
     }
 }
 function Assert-Command([string] $Step) {
-    if ($LASTEXITCODE -ne 0) { throw "$Step failed; the isolated restore remains closed." }
+    if ($LASTEXITCODE -ne 0) {
+        $failure = [InvalidOperationException]::new('Recovery native step failed; the isolated restore remains closed.')
+        $failure.Data['RowadNativeExitCode'] = $LASTEXITCODE
+        throw $failure
+    }
 }
 function Get-StageFile([string] $Relative) {
     if ($Relative -match '(^|[\\/])\.\.?(?:[\\/]|$)|:|^[\\/]' -or
@@ -90,6 +97,9 @@ function Set-IsolatedAcl([string] $Path, [bool] $Directory) {
     else { Assert-RowadProtectedFile $full }
 }
 
+$run = $null; $mutex = $null; $recoveryStep = 'preflight'
+try {
+    $run = Start-RowadRecoveryRun -Operation restore-runtime
 if ($ConfirmSnapshotId -cne $SnapshotId) { throw 'Confirm the exact snapshot ID.' }
 $target = [IO.Path]::GetFullPath($Destination).TrimEnd('\')
 if (-not $target.Equals([IO.Path]::GetFullPath($ConfirmDestination).TrimEnd('\'),
@@ -105,9 +115,13 @@ $config = Get-Content -LiteralPath $ConfigPath -Raw | ConvertFrom-Json -AsHashta
 if ($config.expectedWindowsIdentity -ne [Security.Principal.WindowsIdentity]::GetCurrent().Name) {
     throw 'Restore requires the approved host/backup account.'
 }
+Write-RowadAtomicJson -Path (Join-Path $run.RunDirectory 'recovery-context.json') -Value @{
+    schemaVersion=1; snapshotId=$SnapshotId; destination=$target
+    liveSourceMayBeReplaced=$false; retryRequiresOperatorReview=$true
+}
 $mutex = Enter-RowadMaintenanceMutex
-$run = $null
-try {
+    $recoveryStep = 'validate-recovery-selection'
+    $identityMarker = Assert-RowadInstallationIdentity -Mode Configuration
     $activePath = 'C:\RowadData\status\restore-active.json'
     Assert-RowadProtectedFile $activePath
     $active = Get-Content -LiteralPath $activePath -Raw | ConvertFrom-Json -AsHashtable -DateKind String
@@ -150,9 +164,10 @@ try {
     $manifestPath = Get-StageFile "staging/$generation/recovery-manifest.json"
     $manifest = Get-Content -LiteralPath $manifestPath -Raw |
         ConvertFrom-Json -AsHashtable -DateKind String
+    Assert-RowadRecoveryInstallationIdentity -Manifest $manifest -Marker $identityMarker
     $dump = Get-StageFile "staging/$generation.dump"
     Assert-ExactFile $dump ([string]$manifest.database.dumpSha256) ([long]$manifest.database.dumpBytes)
-    if ($manifest.schemaVersion -ne 1 -or $manifest.generationId -ne $generation -or
+    if ($manifest.schemaVersion -ne 2 -or $manifest.generationId -ne $generation -or
         $manifest.sourceCutoffUtc -ne $selection.sourceCutoffUtc -or
         $manifest.offlineRelease.manifestSha256 -ne $selection.releaseManifestSha256 -or
         $manifest.database.migrationVersion -notmatch '^[0-9]+$' -or
@@ -160,6 +175,7 @@ try {
         $manifest.protectedConfiguration.Count -lt 10) {
         throw 'Recovery manifest is incomplete or differs from the staged selection.'
     }
+    $verifiedInventory = Assert-RowadRecoveryFileInventory -Manifest $manifest -ResolveFile { param($p) Get-StageFile $p.TrimStart('/') }
     $runtimeManifest = Join-Path $bundle 'runtime\manifest.json'
     $runtimeArtifact = @($release.artifacts | Where-Object path -eq 'runtime/manifest.json')
     if ($runtimeArtifact.Count -ne 1) { throw 'Runtime release manifest is not inventoried.' }
@@ -213,7 +229,6 @@ try {
         $published.lastSuccessfulGenerationId -ne $generation) {
         throw 'Published recovery point changed after staging.'
     }
-    $run = Start-RowadScriptRun -Operation restore-runtime
     Write-RowadRunState -Run $run -State RUNNING -Step validated-isolated-inputs
 
     # Import only the four hash-checked offline archives. No pull, build or app start.
@@ -290,16 +305,18 @@ try {
     if ($existing.Count -ne 0) { throw 'Isolated restore container already exists; inspect it before retrying.' }
     $mountVolume = "type=volume,src=$volume,dst=/var/lib/postgresql/data,volume-nocopy"
     & docker run --rm --pull never --network none --user 0:0 --cap-drop ALL `
+        --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 `
         --security-opt no-new-privileges --mount $mountVolume --entrypoint sh `
         $dbImage -c 'test -z "$(find /var/lib/postgresql/data -mindepth 1 -print -quit)"' | Out-Null
     Assert-Command 'Require empty isolated database volume'
     & docker run --rm --pull never --network none --user 0:0 --cap-drop ALL `
+        --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 `
         --cap-add CHOWN --security-opt no-new-privileges --mount $mountVolume `
         --entrypoint chown $dbImage 999:999 /var/lib/postgresql/data | Out-Null
     Assert-Command 'Prepare isolated database volume ownership'
-    $dumpMount = "type=bind,src=$dump,dst=/restore/archive.dump,readonly"
     $adminMount = "type=bind,src=$adminSecret,dst=/run/secrets/postgres-admin-password,readonly"
     $dbId = @(& docker run --detach --pull never --network none `
+        --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 `
         --name $containerName --label "com.docker.compose.project=rowad-restore-$($SnapshotId.Substring(0,12))" `
         --label 'com.docker.compose.service=db' --label "rowad.restore.snapshot=$SnapshotId" `
         --user 999:999 --read-only --cap-drop ALL --security-opt no-new-privileges `
@@ -307,7 +324,7 @@ try {
         --tmpfs '/var/run/postgresql:rw,nosuid,nodev,size=16m,uid=999,gid=999,mode=0770' `
         --env POSTGRES_USER=postgres --env POSTGRES_DB=postgres `
         --env POSTGRES_PASSWORD_FILE=/run/secrets/postgres-admin-password `
-        --mount $mountVolume --mount $dumpMount --mount $adminMount $dbImage)
+        --mount $mountVolume --mount $adminMount $dbImage)
     Assert-Command 'Start isolated database container'
     if ($dbId.Count -ne 1 -or $dbId[0] -notmatch '^[a-f0-9]{64}$') {
         throw 'Isolated database container identity is unavailable.'
@@ -337,9 +354,9 @@ try {
     Assert-Command 'Initialize restored database roles'
     & docker exec -u postgres $dbId pg_restore --version | Out-Null
     Assert-Command 'Check matching PostgreSQL restore client'
-    & docker exec -u postgres $dbId pg_restore --exit-on-error --no-owner --no-acl `
-        --role=rowad_migrator --dbname=rowad /restore/archive.dump | Out-Null
-    Assert-Command 'Restore the complete custom-format archive'
+    $recoveryStep = 'restore-database-archive'
+    Invoke-RowadArchiveRestore -Archive $dump -ContainerId $dbId
+    $recoveryStep = 'verify-restored-database'
     $facts = @(& docker exec -u postgres $dbId psql -X -A -t -v ON_ERROR_STOP=1 `
         -U postgres -d rowad -F '|' -c `
         "SELECT (SELECT version FROM flyway_schema_history WHERE success=true ORDER BY installed_rank DESC LIMIT 1),(SELECT count(*) FROM flyway_schema_history WHERE success=false),(SELECT count(*) FROM company_settings),(SELECT count(*) FROM brand_asset),(SELECT count(*) FROM invoice),(SELECT count(*) FROM receipt)")
@@ -352,6 +369,13 @@ try {
     if ($facts.Count -ne 1 -or $facts[0] -ne $expected) {
         throw 'Restored database schema or business counts differ from the recovery manifest.'
     }
+    $queryRestored = { param($q)
+        $output = & docker exec -u postgres $dbId psql -X -A -t -v ON_ERROR_STOP=1 -U postgres -d rowad -c $q | Out-String
+        Assert-Command 'Independently reconstruct restored file references'
+        return $output.Trim()
+    }
+    [void](Assert-RowadRestoredFileReferences -Query $queryRestored -Manifest $manifest -Records $verifiedInventory.Records)
+    [void](Assert-RowadRestoredBusinessState -Query $queryRestored)
     # The database must remain inaccessible to the app until transient metadata,
     # independent hashes/invariants and number reconciliation are completed.
     & docker exec -u postgres $dbId psql -X -q -v ON_ERROR_STOP=1 -U postgres -d rowad `
@@ -378,9 +402,9 @@ try {
     Write-RowadRunState -Run $run -State VERIFIED -Step isolated-runtime-restored
     Write-Output 'تمت استعادة قاعدة وملفات معزولة؛ بقي التطبيق مغلقاً والكتابة محظورة. يلزم فحص الاستعادة وتسوية الأرقام قبل أي تحويل.'
 } catch {
-    if ($run -and -not $run.Failed -and -not $run.Completed) {
-        try { Write-RowadRunState -Run $run -State FAILED -Step restore-runtime-failed -ExitCode 1 }
-        catch { Write-Warning 'Could not record protected restore-runtime failure.' }
+    if ($run) {
+        try { Write-RowadRecoveryFailure -Run $run -ErrorRecord $_ -Step $recoveryStep }
+        catch { Write-Warning 'Could not persist protected recovery failure diagnostics.' }
     }
     throw
 } finally {

@@ -1,0 +1,132 @@
+APPLICATION DEFECT ROOT CAUSES AND FIXES
+2026-10-08 — production-work/rowad working tree
+
+Result: all selected defects fixed and their focused regressions PASS.
+119 application tests executed, zero failures, errors or skips.
+This is source remediation and disposable-environment verification. No live
+production installation, database, schedule or deployed image was changed.
+Overall production launch remains NOT APPROVED under the remaining gates.
+
+1. F03: six backend assertions / loss of the last usable manager
+
+AdministrationSafetyService counted active accounts, including managers whose
+temporary credentials had expired. Removing the only usable manager therefore
+appeared safe. Three HTTPS safeguard tests and three concurrent-administration
+tests exposed the same error for deactivate, unassign and delete operations.
+
+The shared guard now counts the managers remaining AFTER removal of the target.
+It excludes inactive accounts and, while a password change is required, expired
+temporary credentials and consumed one-use credentials. Ordinary credentials
+remain usable even if old temporary metadata is present. The existing protected
+role lock still serializes administration changes. Multiple valid managers
+remain supported; no single-manager rule was introduced.
+
+Baseline re-execution: 31 tests, 28 PASS and the three expected expiry failures.
+After fix: 31/31 manager safeguard tests and 34/34 concurrency tests PASS.
+The latter suite includes the other three previously recorded failures.
+
+2. C38-R01: commercial changes after a financial row was already recorded
+
+Existing V8/V28/V42 triggers relied on order status and the invoice link. In one
+transaction, runtime SQL could insert a payment and receipt, change commercial
+data while the status still read PENDING_PAYMENT, and only then mark the order
+PARTIALLY_PAID. Deferred totals checks accepted the reconciled new values; they
+could not recover the commercial values that existed when payment was recorded.
+
+New forward migration V47 freezes the order's commercial fields and all lines
+when an order_payment or invoice row exists, even before status/link updates.
+Payment/invoice insertion and line changes share the parent-order row lock,
+preventing a concurrent edit from missing an in-flight financial event.
+Status, invoice linkage, optimistic versions and review metadata still follow
+their existing independent guards. Installments, invoice issuance, refunds and
+review-only changes remain supported. Applied V1-V46 migration bytes were not
+edited, and this migration performs no business-row rewrite.
+
+All 12 existing commercial API/runtime-SQL cases PASS, including customer,
+structured billing, line-note and price attacks within the payment transaction.
+A separate two-connection test verifies that a line edit waits for the payment,
+then fails with SQLSTATE 23514 while the committed payment and line remain intact.
+
+3. C50-R01 / C51-R01: fractional discounts and item counts were truncated
+
+Disabling ALLOW_COERCION_OF_SCALARS did not disable Jackson's float-to-integer
+conversion. Values such as 0.5, 5.5 or 10.5 could become valid integer discounts,
+and fractional itemCount values became integers before validation ran.
+
+The actual application JSON mapper now disables ACCEPT_FLOAT_AS_INT. Both
+top-level and configured-line integer fields reject floating JSON numbers with
+HTTP 400, before pricing or persistence. Integer inputs remain supported.
+
+4. C51-R02: null preview line produced an unhandled null dereference
+
+@Valid did not reject null members, and preview dereferenced each line.
+The preview DTO now requires each member to be non-null. The service also
+rejects null lines for direct callers. Preview returns HTTP 422; create/update
+retain their existing HTTP 422 behavior. No order or number is allocated.
+
+5. C52-R01: non-string customer names silently became text
+
+The global scalar setting did not reject numeric/boolean tokens for String
+fields. The JSON mapper now explicitly fails Integer, Float and Boolean input
+shapes for textual values. Names such as JSON 123, 12.5, true and false are
+rejected with HTTP 400 on create/update. Normal JSON strings and exact decimal
+strings remain supported.
+
+Verification
+
+All tests used newly marked PostgreSQL 17.11 clusters on fixed loopback port
+55435 with separate migrator/runtime roles, Java 21.0.12.1 and actual application
+configuration. API tests used HTTPS, login, CSRF and real controller boundaries.
+Owned clusters were stopped, and application source hashes were unchanged
+during each run.
+
+  ProtectedManagerSafeguardsApiTests + AdminConcurrencyTests +
+    IdentityAdministrationIntegrationTests:                         31 PASS
+  ManagerAndActiveTaskConcurrencyApiTests (runner):                  34 PASS
+  CommercialLocksApiTests:                                          12 PASS
+  OrderInputValidationApiTests:                                      15 PASS
+  OrderPreviewIntegrationTests:                                      2 PASS
+  PaymentIntegrationTests:                                          12 PASS
+  DatabaseIntegrityTests:                                            5 PASS
+  FinancialMigrationTests:                                           7 PASS
+  DatabaseUpgradeCopiesTests, populated V46 -> V47:                   1 PASS
+  TOTAL:                                                          119 PASS
+
+Release evidence/real JUnit coverage validator: 48 additional guard cases PASS.
+Changed PowerShell files parse successfully and the focused patch whitespace
+check passed. These configuration guards are separate from the 119 app tests.
+
+The input tests exercise preview/create/update, reject 35 malformed requests,
+compare complete business-row and number-sequence snapshots, and verify valid
+preview/create/update behavior. The upgrade case uses native pg_dump/pg_restore,
+preserves the donor and historical business data, validates checksums, rejects
+a deliberately changed applied checksum, and verifies an idempotent rerun.
+
+Evidence retained outside the repository in ../../production-records:
+  APPLICATION_DEFECTS_MANAGER_BASELINE_20261008.json
+  APPLICATION_DEFECTS_MANAGER_FIXED_20261008.json
+  APPLICATION_DEFECTS_MANAGER_RACES_FIXED_20261008.json
+  APPLICATION_DEFECTS_COMMERCIAL_INPUTS_FIXED_20261008.json
+Each result links the owned fixture, raw reports and source hashes. Earlier
+failed qualification and test-setup attempts remain in their original fixtures.
+
+Regression command:
+  pwsh -NoProfile -File tests/release/application-defects.Tests.ps1
+Manager checks retain their existing mandatory runners. The new focused runner
+is also mandatory in Get-CompleteReleaseTestNames. Schema/startup qualification
+expectations now target V47; the full historical matrix still covers V1-V46.
+
+Scope and limits
+
+The selected frontend stale-overwrite concern C53-R01 was already resolved in
+the instruction-110 production source and was preserved. The separate Desktop
+Accounting App/rowad development checkout, frozen archives and knowledge bases
+were not modified. Its migration V47 has a different purpose: do not mix its
+migration chain with the production-work/rowad chain.
+
+The archive-catalog fresh-migration runner could not start because its historical
+JDK ZIP is missing from the connected-inputs cache. The focused runner used
+installed pinned host tools, copied PostgreSQL inside its owned fixture, and
+completed actual fresh migrations plus the populated V46 upgrade. This does not
+constitute vendor-archive requalification or full release acceptance. Packaging,
+deployment and the remaining installation/security/recovery gates are separate.

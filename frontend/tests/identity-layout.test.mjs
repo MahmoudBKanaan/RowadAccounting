@@ -9,14 +9,15 @@ const css = readFileSync(new URL("../src/app/styles.css", import.meta.url), "utf
 const tokens = readFileSync(new URL("../src/shared/styles/tokens.css", import.meta.url), "utf8");
 const layout = readFileSync(new URL("../src/app/Layout.tsx", import.meta.url), "utf8");
 
-test("business vocabulary exactly matches the archived KB labels", () => {
-  for (const group of [ar.roles, ar.orderStatus, ar.taskStatus, ar.actions,
-    ar.taskFields, ar.taskOptions, ar.messages]) {
-    for (const label of Object.values(group)) assert.ok(kb.includes(label), label);
+test("documented business vocabulary matches the adopted implementation KB", () => {
+  // Revision 2.1 documents business wording, not every interface/helper string
+  // or the superseded navigation-table layout. Preserve the executable labels.
+  for (const label of Object.values(ar.orderStatus)) assert.ok(kb.includes(label), label);
+  for (const key of ["created", "inProgress", "completed", "failed"]) {
+    assert.ok(kb.includes(ar.taskStatus[key]), ar.taskStatus[key]);
   }
-  for (const key of ["home", "orders", "tasks", "reports", "catalog", "users",
-    "roles", "companySettings", "systemStatus"]) {
-    assert.ok(kb.includes(`| ${ar.navigation[key]} |`), ar.navigation[key]);
+  for (const key of ["orders", "tasks", "orderReviews"]) {
+    assert.ok(kb.includes(ar.navigation[key]), ar.navigation[key]);
   }
   assert.equal(ar.app, "نظام رواد لإدارة الطلبات والمهام");
 });

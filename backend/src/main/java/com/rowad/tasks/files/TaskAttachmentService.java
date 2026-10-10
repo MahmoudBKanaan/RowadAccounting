@@ -68,6 +68,11 @@ public class TaskAttachmentService {
                 Existing saved = existing.get(choice.retainedFileId());
                 if (saved == null) throw BusinessRuleException.conflict("ATTACHMENT_NOT_RETAINED",
                         "الملف المحدد ليس مرتبطاً بهذه المهمة. حدّث الصفحة.");
+                Boolean available = jdbc.queryForObject("SELECT purged_at IS NULL "
+                        + "AND task_expires_at > clock_timestamp() FROM file_object WHERE id=?",
+                        Boolean.class, saved.fileId());
+                if (!Boolean.TRUE.equals(available)) throw BusinessRuleException.conflict(
+                        "TASK_FILE_EXPIRED", "انتهت صلاحية المرفق بعد ٢٥ يوماً. أزل الملف وأرفق نسخة جديدة.");
                 bindings.add(new Binding(saved.fileId(), choice.kind(), choice.position(),
                         saved.attachedAt(), null, choice.orderLineId()));
                 continue;

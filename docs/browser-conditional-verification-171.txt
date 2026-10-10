@@ -1,0 +1,103 @@
+INSTRUCTION 171 — CONDITIONAL BROWSER SCENARIOS
+2026-10-08 | NOT ACCEPTED; restored-copy scenario remains required.
+
+Inventory and rule
+All 50 spec files and 69 declared cases were collected and reviewed. There are
+59 skip sites, no focused .only sites, and no collection errors or missing files.
+No owner exemption was supplied. Missing prerequisites are not optional tests.
+The retained inventory lists every guard, line, fixture requirement and case.
+
+Fixture groups: 52 real disposable HTTPS service guards; two UI-or-real-service
+guards; two Compose guards (including saved identifiers after recreation); one
+built web-image guard; one guarded restored-copy guard; one owned backend-restart
+guard. Screenshot/evidence environment branches emit optional artifacts and do
+not exempt assertions. Remaining early returns serve mock HTTP routes, canceled
+responses or request handlers. The report reconciliation helper's paginated
+early return was a real assertion gap and has been removed.
+
+Execution and corrected fixtures
+Fresh captured backend/renderer packages and frontend typecheck/build passed.
+1142 sealed Maven inputs were checked. Locked browser dependencies were installed
+offline. Unique marked native PostgreSQL clusters were migrated and seeded;
+HTTPS and UI bridges listened only on loopback. Real authentication, roles,
+financial actions, task views, live events, reports and local PDFs ran.
+The main 64-case lane had 63 passes, one failure, zero skips. Its failure was
+retained and the corrected operations tests subsequently passed.
+
+Operations mock corrections: use current observation timestamps; preserve the
+accepted QUEUED command in subsequent host reads; assert that unavailable status
+removes both action buttons, as the current UI deliberately does. Queued/running/
+success/failure/rejection/recovery and no extra commands remain asserted. Both
+cases passed. The first freshness failure, subsequent mock race, and outdated
+disabled-button expectation remain in separate protected attempt directories.
+
+Reports now fetch and reconcile every page, assert complete row counts and log
+the reconciled totals. Three real fixture orders and a page size of two force
+pagination; all eight report families and protected PDF export still run. The
+updated two-case report spec passed. This focused fixture includes empty task
+and payment families; the original full lane also ran against accumulated
+nonempty business fixtures. Neither result exempts full release reconciliation.
+
+Restart test: verify the physical marked test cluster before killing the owned
+backend or changing its one claimed job lease. Derive loopback ports from the
+runner instead of using another runner's occupied fixed port. Actual process
+loss, 502 outage, restart, second attempt, saved asOf and PDF download passed.
+The unrelated cluster on port 55435 was never stopped or reset.
+
+Built Nginx web image: actual pinned Nginx Dockerfile plus fresh frontend;
+dedicated labeled network and mock protocol upstream with no published upstream
+port. Arabic SPA, API routing and SSE passed. This intentionally tests proxy
+behavior; it is not proof of business authentication. Harness attempts exposed
+missing uid/gid on test tmpfs mounts; production Compose already supplied them.
+
+Compose shape: actual captured production Compose, Linux app/renderer image,
+PostgreSQL and built Nginx, nonroot/read-only/capability restrictions and health
+checks. Only loopback web HTTPS was published. A uniquely labeled disposable
+external database volume was used. Fixture corrections issue an invoice before
+payment and assert post-payment issuance is rejected; use the current
+20,000,000-byte limit and assert limit+1 is rejected; bind task attachments and
+line options to the selected order line. Both cases passed, including retained
+20,000,000 uploaded bytes, PDF and completed task after db/app/web container IDs
+all changed while the database volume remained the same. This proves download
+availability/size, not a separate before/after full-file hash audit.
+
+Required blocked scenario
+restore-drill.spec.ts was NOT RUN. The guarded native runner exited 1 at the
+missing installed identity. No approved snapshot, installed release, protected
+restore-drill config or completed verified-restore record exists. The owner
+previously confirmed no snapshot. Do not forge qualification/configuration or
+point the restored-copy test at a fresh seeded live/developer database. After
+installation and an approved snapshot/destination exist, run the actual guarded
+restore-drill.ps1 with C:\RowadData\config\restore-drill.json; require its full
+isolated browser result. No live destination was created or overwritten.
+
+Acceptance and evidence
+Final reconciliation: 68 distinct cases passed, one required case blocked;
+zero acceptance skips. A deliberately fixture-free web-image invocation
+returned exit 0 with one skipped case; the new result gate correctly rejected it.
+That negative control is not acceptance evidence. Seven additional gate controls
+(pass, skipped, failure, zero, malformed, DTD, missing report) behaved correctly.
+test.ps1 now requires a nonempty passing JUnit report with zero skipped cases.
+Playwright forbids .only. Filtered runs cover only their named selection; they
+cannot substitute for the complete current release scenario inventory.
+
+Captured source hashes and all failed attempts are retained. Concurrent work
+changed backend and deployment inputs during execution, including renderer,
+login throttling, maintenance control, application settings, Compose and Nginx.
+These passes apply to the captured fresh build and explicitly corrected test
+fixtures. They do not qualify the newer working tree or a final release. Repeat
+all required lanes against clean sealed release inputs and reject missing,
+skipped, failed, stale-source or unreported scenarios. Launch remains unapproved.
+
+Owned native services/bridges and Compose resources were stopped/removed;
+protected fixture evidence and test-built images are retained. Production status,
+runs, pending 153 selection and proposed destination were unchanged across the
+guarded restore attempts. No production snapshot, live restore, outage, account
+change, host restart or auto-logon was performed.
+
+Records: production-records/BROWSER_CONDITIONAL_171_VERIFICATION.json and
+*_INVENTORY_CURRENT.json, *_ENVIRONMENT.json, *_GATE_TESTS.json, *_SKIP_CONTROL.json,
+*_PLAN.json, *_RESTART.json, *_FOLLOWUP.json, *_OPERATIONS.json, *_WEB.json,
+*_SHAPE.json, *_RESTORE.json. Per-case results link to protected raw JUnit/logs.
+Drivers and reconciliation are under provenance/*browser*171* and
+provenance/reconcile-browser-171.py. Original attempts remain separately named.

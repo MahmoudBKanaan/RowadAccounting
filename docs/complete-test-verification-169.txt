@@ -1,0 +1,49 @@
+INSTRUCTION 169 — FRESH FROZEN-SOURCE VERIFICATION; GATE OPEN / NOT QUALIFIED
+Executed 2026-10-08. This is actual test execution, not a declaration of complete release acceptance.
+
+Candidate: f766f2a707ce336fdc6f4cc8cf7593511aab155a, dirty refs/heads/dev working-tree snapshot.
+Frozen at UTC: 2026-10-08T16:00:34.0427526+00:00
+Source manifest: 69ab406dd41ba42e836ce4e8a8fb43c39ce907cbc864949683b2de8e98a8b2d5, 1510 files.
+Evidence: C:\RowadBuildCache\disposable\qualification-169\4a2d6757a95b4578b6e6d4333435ea68
+Frozen input changes during run: 0. Live input changes since freezing: 29.
+No prior test pass reports, node_modules, target, dist or generated release bundles were imported as pass evidence.
+The current documentation and older historical reports are source inputs only, never current pass results.
+
+Fresh baseline backend: 618 tests, 484 passed, 5 failures, 2 initial harness errors, 127 skipped.
+The two initial errors came from missing ROWAD_TEST_FAULT_JAR/READY configuration. A freshly compiled controlled child was supplied and the two actual timeout/interruption tests rerun; see installed-tools-RendererFault.json. Initial errors remain archived.
+Fresh frontend: 84/84 unit tests, typecheck, build, and 2/2 bundle checks passed after new npm ci installations.
+Main browser: 69 cases, 64 passed, 1 failed, 4 skipped against fresh PostgreSQL, actual TLS backend and freshly built UI/jars.
+Operations page supplements: 14 cases passed using synthetic API fixtures and the freshly built UI; these are not installed-host acceptance.
+Lifecycle supplement: 27 cases passed, including five actual PostgreSQL lifecycle tests and the current full migration chain.
+Initial release-script attempts: 37 passing commands, 94 failed commands, 4 dependent-fixture blocks. Corrected-prerequisite and refused-slot retries are separate in native-retries.json; initial failures are retained.
+Native retries: restore-stage: PASS_COMMAND; retention-policy: PASS_COMMAND; renderer-fault: PASS_COMMAND; administrative-regressions: FAIL; application-defects: PASS_COMMAND; business-provenance-recovery: PASS_COMMAND; production-account-administration: PASS_COMMAND; manual-price-review: PASS_COMMAND; operations-restore: PASS_COMMAND.
+Administrative aggregate: 80 API/database cases passed; state FAILED_MANDATORY_REGRESSIONS. Missing child execution records and stale client-count expectations do not qualify the aggregate. Raw child JUnit is retained separately, including any parent harness that failed before writing its final result.
+Additional current native execution records:
+commercial-locks : PASS, 54 reported test executions; full raw records retained.
+business-provenance : PASS, 2 reported test executions; full raw records retained.
+account-provisioning : PASS_ISOLATED_REGRESSION, 1 reported test executions; full raw records retained.
+manual-price-review : PASS_MANUAL_PRICE_REVIEW, 19 reported test executions; full raw records retained.
+operations-restore : PASS_OPERATIONS_RESTORE, 9 reported test executions; full raw records retained.
+Real archive restore checks passed: 53 financial-invariant cases and 65 retained business-state cases. Their representative schemas/fixtures do not replace full restored-application acceptance.
+
+Observed frozen-candidate failures:
+- C98-D01: pending-only financial metric includes a partially paid order.
+- C100-R01: report filter/date/export golden-result mismatches (three failing tests).
+- C102-Q01: empty export bypasses queued-byte-limit rejection.
+- Operations browser assertion could not find the expected failed-attempt message; review the exact fixture/UI contract before deciding the fix.
+- Current Nginx contract test failed four cases: standard Forwarded spoof reached three upstream routes, and local TTF MIME types were generic. Application-level exploitation was not established.
+- Release-gate-audit positive synthetic fixture was rejected; it is not valid production pass evidence.
+- Restore-drill and complaint recovery fixture guards require version 46 while the candidate migrates through version 47.
+- Operational SQL probe initially failed during PostgreSQL bootstrap; a fresh retry passed. Startup-race reliability remains open.
+
+Qualification blockers:
+- Original source is dirty/uncommitted and changed concurrently; the official complete gate refused it. This isolated snapshot does not invent an approved Git release identity.
+- The pinned offline-input directory is missing. Fresh catalog-build and CI installer harnesses failed; Git-bound migration harnesses also refused the snapshot without a release identity.
+- Matching fresh candidate app/web/db/maintenance image records and exports were unavailable. Image-bound security/business suites were not allowed to reuse historical records.
+- Four browser scenarios were skipped: production topology, persistence after container recreation, restored application smoke, and web-image contract.
+- Other native test processes temporarily owned the guarded PostgreSQL slot. Refused starts and subsequent scoped retries are explicit; no foreign process was stopped.
+
+Full runtime qualification: INCOMPLETE / FAILED. Launch approval: FALSE.
+All results apply only to the recorded frozen source. None qualify the changed live working tree.
+Installed Rowad was not started. Only disposable test apps/databases/helpers ran; no production data, backup repository, deployment or schedule was activated.
+This report does not resume workload/host-capacity qualification or the terminated designer verification.

@@ -112,6 +112,9 @@ public class ReportExportService {
         byte[] manifestBytes = json.writeValueAsBytes(manifest);
         if (manifestBytes.length > MAX_MANIFEST_BYTES) throw tooLarge();
         long usedBytes = manifestBytes.length;
+        // Even an empty export stores its manifest and consumes the queue budget.
+        if (usedBytes > MAX_DATASET_BYTES || queuedBytes + usedBytes > MAX_QUEUED_BYTES)
+            throw tooLarge();
         jdbc.update("INSERT INTO report_job(id,requester_id,report_type,filters_json,as_of) "
                 + "VALUES (?,?,?,CAST(? AS jsonb),?)", id, requester,
                 reportType(definition.key()).name(),

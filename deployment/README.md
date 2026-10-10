@@ -1,3 +1,7 @@
+Documentation baseline: adopted KB revision 2.1 and executable frozen upload.
+Source existence is not production qualification; historical verification
+claims retain their original boundary. See docs/documentation-reconciliation.txt.
+
 # Deployment boundary
 
 This folder contains an isolated, disposable development Compose definition,
@@ -137,6 +141,19 @@ and Compose output is saved in `last-startup-output.txt` in the same directory.
 Browser trust of the self-signed dev
 certificate is a separate, explicit user action.
 
+The launcher starts a disposable local development backup worker. The
+implemented manager API accepts BACKUP and RESTORE_VERIFY requests. Ordinary
+restore verification checks the published snapshot in isolation and leaves live
+data in place. Verify the existing API/host command contract; an internal
+worker handler is not itself an exposed browser action or recovery approval.
+Future additions are recorded only in optional KB section 26.
+
+Development snapshots are unencrypted test-data copies under
+`C:\RowadBuildCache\disposable\rowad-dev-backup`; they are not scheduled
+production backups. Use the guarded production host procedures for production.
+The worker heartbeat/error log and launcher startup instructions remain local
+development details. Confirm the actual source and protected configuration.
+
 When starting it from a PowerShell prompt with the full path, use the call
 operator and quote the path because `Accounting App` contains a space:
 
@@ -230,13 +247,13 @@ curl.exe --cacert 'C:\RowadBuildCache\disposable\rowad-dev-certs\localhost.crt' 
 curl.exe --cacert 'C:\RowadBuildCache\disposable\rowad-dev-certs\localhost.crt' -i 'https://localhost:8443/api/v1/orders'
 ```
 
-Expected once all services exist: the first request returns the Arabic React
-shell; the second is proxied to the current deny-all backend and returns 403,
-not the SPA HTML. The app healthcheck asks its private readiness endpoint,
-which includes PostgreSQL and migration state. Inspect `ps` for healthy
-`db`/`app`, running `web`, and the app log for completed Flyway migration before claiming the
-web/app/db path. This is still a scaffold; a 403 does not mean business APIs
-or authentication have been implemented. No host diagnostic port is published.
+The first request serves the Arabic application. The unauthenticated order
+request reaches the implemented authenticated backend and returns an API denial,
+not SPA HTML. With a current session and order-read grant it serves scoped data.
+Business routes and authentication exist; an HTTP denial alone is not acceptance.
+The private readiness check includes PostgreSQL, migrations and maintenance.
+Inspect the actual service health and guarded startup logs. No host diagnostic
+port should be published; qualify the real LAN configuration separately.
 
 Shut down this exact development project without deleting its data:
 

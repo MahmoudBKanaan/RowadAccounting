@@ -1,6 +1,20 @@
 ROWAD 01.07 RESOURCE AND STARTUP OBSERVATIONS
 ===========================================
 
+HISTORICAL OBSERVATIONS BELOW. Fresh current-host inventory is instruction 121.
+Instruction 125 (2026-10-08) configured and read back the current host's time,
+sleep/hibernation and Windows maintenance policies: 12/12 scoped checks PASS.
+See host-service-policy-125.txt and production-records/HOST_SERVICE_POLICY_125.json.
+The old clock/power findings below are not current configuration evidence.
+Unattended startup, dedicated identity and full installed acceptance remain open.
+
+Instruction 128 owner correction: use Neo as the real hosting identity instead
+of the pending RowadHost account. Current Neo-owned engine baseline recorded;
+Docker start-at-sign-in is off and manual operator steps are documented in
+hosting-session-availability-128.txt. Full boot/lock/logoff/power-recovery matrix
+is NOT RUN; the production app is not installed. No auto-logon was enabled.
+Instruction 126's actual 5 GiB/four-CPU/2 GiB limits supersede the old proposal.
+
 Observed 2026-09-21, Asia/Riyadh. Status: BLOCKED / PARTIALLY PREPARED.
 
 This is an inventory and pending configuration, not an operational 24/7 proof.
@@ -148,4 +162,3 @@ Completion blockers
 
 01.07 must remain blocked until actual application of settings and observed
 startup/resource evidence exist. A pending config file is not a passing feature.
-

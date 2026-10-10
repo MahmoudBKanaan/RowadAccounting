@@ -1,0 +1,67 @@
+Instruction 30 — Windows PowerShell release/recovery guard qualification — 2026-10-05:
+EXECUTED, PASS on Windows 10.0.19045 x64 / PowerShell 7.6.5. All 93 current
+deployment/test/operator PS1 sources plus four historical fixture PS1 sources
+parse: 97 PASS, 0 errors. Historical fixtures were parsed, not executed.
+All 21 selected current release/recovery guard suites PASS in a fresh filesystem
+copy of current source inputs; no HEAD-only build or old generated output was used.
+Twelve native/binary/interruption cases PASS, with an independent byte-for-byte
+1 MiB golden comparison. Complete output with exit 37 remains FAILED; captured
+exit 23 cannot be masked by a later exit 0. All success states reject failed runs.
+Terminated native writers leave FAILED and partial bytes. Abrupt host termination
+leaves RUNNING, partial output and an abandoned mutex requiring review; RUNNING
+is not success. Interrupted host-command processing markers block replay.
+The installed maintenance mutex/worker and production stores were not exercised.
+The release audit was reviewed and aligned to 68 AT + 15 NFR, schema version 2.
+Eight fresh cases pass, including rejection of the old 65-row ledger, duplicate,
+NOT RUN, different-candidate, missing added-criterion evidence and incomplete KB
+inputs. Historical progress flags no longer impose obsolete feature demands.
+The earlier 65-row fixture acceptance and before/after guard sources are retained.
+The native regression is wired into the existing Windows CI guard job, with its
+own result path and mandatory nonzero-exit rejection. YAML and four effective
+PowerShell run blocks parse; hosted CI remains NOT RUN. PostgreSQL provisioning
+and the backend CI job retain the instruction 28 prerequisite correction.
+All 21 suites also passed in the first attempt, but the qualification wrapper's
+final inventory comparison had an operator-precedence error. That wrapper exited
+1 and wrote no success index; its failed orchestration and complete raw suite
+evidence remain intact. The comparison was corrected, equal/changed inventories
+were tested, before/after inventories were persisted, and the entire 21-suite
+qualification reran in a second fresh source copy. The latest run is PASS.
+Windows PowerShell 5.1 rejects the operator helper before mutation. Its first
+file invocation was blocked by existing Restricted policy, then the same trusted
+source was evaluated in memory to exercise the application runtime guard.
+Neither runtime's execution policy was changed. Source tests do not certify
+other PowerShell minor versions, packaged/installed production or hosted CI.
+Full current archive/file inventory, restored financial/business validation,
+empty-installation scope, last-good backup preservation and packaging guards ran.
+See docs/windows-guard-qualification.txt and production-records/WINDOWS_GUARD_QUALIFICATION.json.
+The instruction 29 six F03 last-usable-manager failures remain OPEN. Current
+83 installed-release acceptance rows remain NOT RUN; hosted CI NOT RUN,
+offline release NOT FROZEN, launch NOT APPROVED. KB/build and uploaded archive
+SHA-256 pins are unchanged. No application business logic or migration changed.
+
+Retained evidence and repeat procedure
+-------------------------------------
+Qualification root: C:\RowadBuildCache\disposable\windows-guard-qualification\db4d5bf4c2ba4a6f8b9cb43e772980cc
+Exact raw suite logs, source-input manifest, parser records and all result JSON
+are retained in that root, with source/log/evidence SHA-256 in the qualification
+index. The independent verifier compares every logged exit classification,
+all source/evidence hashes and actual output bytes against its own binary golden.
+Records: production-records/WINDOWS_GUARD_QUALIFICATION.json,
+WINDOWS_GUARD_VERIFICATION.json, WINDOWS_GUARD_HISTORICAL_PARSING.json,
+WINDOWS_LEGACY_RUNTIME_REJECTION.json and WINDOWS_GUARD_CHANGE_REVIEW.json.
+The 53 finance cases use relaxed representative tables to permit deliberate
+corrupt-state tests: 16 accepted and 37 rejected. The 65 business-state cases
+include 10 accepted and 55 rejected. These are genuine fresh PGDMP restores on
+pinned PostgreSQL 17.11, not complete schema-upgrade qualification; instruction
+29 separately records actual migrated schema/application tests. Historical
+financial-validator comparison was NOT RUN in the fresh copy (old source absent).
+The recovery manifest tests include synthetic package metadata; their pass
+is not a certificate for a final offline release. Independent restored-database
+file reconstruction and complete current task/complaint identities ran separately.
+Repeat on the supported Windows x64 PS7 runtime:
+  pwsh -NoProfile -File production-records/run_windows_guard_qualification.ps1
+  python production-records/verify_windows_guard_qualification.py
+Run the independent verifier before changing documents; retained approved
+documentation/CI deltas permit subsequent verification of the tested snapshot.
+No installed host command, user provisioning, recovery replacement, production
+transaction or release approval is performed by this procedure.

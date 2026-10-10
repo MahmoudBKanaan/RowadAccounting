@@ -1,0 +1,122 @@
+Instruction 38 — current commercial database/API locks
+Executed 2026-10-05. Qualification: FAIL. Production launch: NOT APPROVED.
+Twelve actual native PostgreSQL/HTTPS tests: eight PASS, four assertion FAIL,
+zero errors and zero skipped tests. Native Maven and outer host exits: 1.
+Evidence integrity is independently checked; it does not turn qualification PASS.
+
+Blocking defect C38-R01
+-----------------------
+The runtime database login can commit commercial rewrites after inserting an
+installment and its linked receipt, while the order is temporarily still
+PENDING_PAYMENT, then transition it to PARTIALLY_PAID in the same transaction.
+Four separately committed witnesses change customer name, buyer city, line note
+and price. No superuser mutation, disabled trigger, migration edit or constraint
+bypass is used. All mutations use rowad_runtime with ordinary constraints active.
+
+Observed statement sequence in every witness:
+BEGIN; INSERT 0.01 installment (net 0.01, VAT 0.00); INSERT its receipt;
+EDIT commercial fields while status is PENDING_PAYMENT;
+UPDATE status to PARTIALLY_PAID and advance order version; COMMIT.
+Post-commit independent reads show both the payment/receipt and changed content.
+The price witness updates the line and order from gross 80.00 to 81.00, with
+net 70.43 and VAT 10.57. Totals reconcile, the recorded 0.01 remains a valid
+partial installment, and the native commit succeeds. This is not a transaction
+that merely permits an intermediate write and later rejects inconsistent totals.
+The receipt in these direct-SQL witnesses is an explicitly synthetic internal
+fixture satisfying current schema constraints, not a rendered/fiscal document.
+
+Current guards explain the gap: V42 guard_sales_order_change checks OLD/NEW
+status and invoice linkage; V8 guard_order_line_change checks order status and
+invoice linkage; V28 guard_buyer_billing_change checks those same lock facts.
+They do not additionally freeze commercial changes once a payment row exists
+inside the transaction. The final finance checks see the reconciled partial
+state, and cannot reconstruct the earlier commercial values. The normal payment
+service locks the order and writes payment, receipt and status together; the
+tested public API locks succeed once that state is committed. No public API
+commercial bypass was observed by this qualification.
+
+Keep the four failing regression cases mandatory. A correction needs a reviewed
+forward migration protecting the existing commercial boundary while preserving
+legitimate payment/refund transitions and review-only updates. Do not edit
+already applied V8/V28/V42 or replace implementation with historical KB demands.
+No production application/migration behavior was changed by this verification.
+
+Passing committed-state qualification
+-------------------------------------
+Six independent scenarios exercise actual controllers and runtime SQL:
+legacy unpaid invoice issuance (still PENDING_PAYMENT, zero payments); a 0.01
+initial installment; several installments totaling 11.01; full payment through
+0.01 plus 79.99; a full 80.00 refund after those installments; and a permanent
+task-line claim after the created task and its active links are deleted.
+Receipt/payment counts and IDs match, full net/VAT/gross allocations reconcile,
+and the refund references one designated payment in the complete aggregate.
+
+For every locked scenario, authorized manager INVESTIGATE and ACCEPT decisions
+succeed, preserve prior history, increment the separate review revision, and
+leave the complete captured commercial/financial/task/claim content unchanged.
+After each decision, creator APIs reject customer/mobile, price, quantity,
+line note, line addition/replacement and order deletion. Review requests carrying
+customer, price or item payloads are rejected as unknown fields. Runtime SQL
+rejects customer/mobile/billing/totals, price/quantity/product/specification
+changes, line insert/delete, parent delete and combined review/commercial edits.
+Review-only SQL updates preceding rejected line edits roll back in full.
+
+Task deletion does not remove first_task_id from the permanent claim. Actual API
+reclaim returns TASK_ORDER_ITEM_UNAVAILABLE. SQL line denials explicitly report
+the retained claim; runtime cannot update/delete its tombstone (42501). This
+qualification does not invent a pending claimed order to bypass current finance
+rules: the tombstone's source order legitimately remains partially paid.
+
+A separately reviewed unpaid, unissued draft remains eligible for creator
+editing: price 80.00 -> 75.00 succeeds and appends RESET without changing its
+original ACCEPT event. Deletion is blocked through API (409) and the database
+history FK (23503), while history UPDATE/DELETE is denied (42501). Another pending
+draft receives two API decisions and a committed, history-linked runtime SQL
+review-only update; commercial content remains identical, review revision becomes
+3, and no payment is created. Review is not a payment/task approval prerequisite.
+
+Actual evidence and environment
+------------------------------
+180 recorded business API requests, 139 rejected API attempts and 113 rejected
+runtime SQL statements. These are qualification records, not a new application
+audit table or complete login/read/denial history. Sessions use real login, TLS,
+secure cookies, CSRF, role/grant guards and controller mappings. The staged
+files are isolated task-design fixtures; no production file/reference was touched.
+
+Stopped fixture:
+C:\RowadBuildCache\disposable\commercial-locks\7090ad6fbf9d41a19eacf74774910e16
+Native Windows x64 PowerShell 7.6.5; executed Java 21.0.12.1, PostgreSQL 17.11,
+Maven wrapper distribution 3.9.16, Spring Boot 4.1.1. Tools/dependencies are copied
+from the verified offline catalog and licensed Maven closure. No H2 substitute.
+Test-only loopback TLS uses a fresh private fixture certificate; it is not a
+production certificate or credential qualification. PostgreSQL HBA is isolated
+trust, not a production password/SCRAM verification. Fake users exist only here.
+
+All 520 working-tree build inputs are copied and independently rechecked against
+current sources and the exact private build copy. Uploaded changes are preserved;
+the build does not substitute HEAD. Embedded/current Git HEAD:
+f766f2a707ce336fdc6f4cc8cf7593511aab155a, dirty dev, no release ref assigned.
+Frozen rowad.zip SHA-256:
+cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43.
+All applied V1-V46 files remain identical to the frozen expanded snapshot;
+adopted KB and build guard hashes are unchanged. No main application Java,
+production configuration, application role, schema or image input was altered.
+
+The complete gate now requires commercial-locks (42 mandatory modules). All
+35 release-evidence/coverage validator controls pass; the failing commercial
+module still returns nonzero and blocks qualification. Commands, versions,
+native exits, JUnit, before/after business snapshots, SQL errors, exact source
+identity and transaction witnesses are retained in the fixture and
+production-records/COMMERCIAL_LOCKS_*. See COMMERCIAL_LOCKS_COMMAND.json,
+COMMERCIAL_LOCKS_EVIDENCE_INTEGRITY.json and COMMERCIAL_LOCKS_FINAL_SEAL.json.
+The independent checker's first run used the wrong snapshot location for the
+separately captured order version. Its KeyError/exit 1 is retained; correcting
+that field location leaves all four failing business regressions unchanged.
+
+All test processes are stopped; case data is retained only inside the owned,
+marked stopped cluster. Live/dev databases, Docker services, host worker,
+protected credentials, production identities and installed business files were
+untouched. This does not close C35-R01 readiness, F03 manager usability,
+historical upgrade incompatibilities, security/asset/approval findings or the
+83 installed acceptance rows that remain NOT RUN. Complete release execution
+on the actual release branch/tag remains NOT RUN; launch remains NOT APPROVED.

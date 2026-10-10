@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param()
+param([string] $ResultPath, [string] $MaintenanceImage = 'rowad/maintenance:18-07-local')
 
 $ErrorActionPreference = 'Stop'
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -24,7 +24,7 @@ $repository = Join-Path $root 'repository'
 $repoMount = "type=bind,src=$repository,dst=/repository"
 $sourceMount = "type=bind,src=$source,dst=/source,readonly"
 $passwordMount = "type=bind,src=$password,dst=/run/secrets/restic-password,readonly"
-$image = 'rowad/maintenance:18-07-local'
+$image = $MaintenanceImage
 & docker run --rm --pull never --network none --user 0:0 --entrypoint restic `
     --mount $repoMount --mount $passwordMount $image -r /repository `
     --password-file /run/secrets/restic-password init | Out-Null
@@ -65,6 +65,41 @@ Write-RowadAtomicJson -Path $health -Value @{
     generationId = $generation; sourceCutoffUtc = $cutoff; checkedFileCount = 1
     verification = 'RESTIC_CHECK_FULL_RESTORE_HASHES_AND_DB_HEALTH'
 }
+$oldHealthRejected=$false
+try {
+    Write-RowadBackupSuccess -Root $root -Previous $prior -AttemptAtUtc $attempt `
+        -CompletedAtUtc ([DateTimeOffset]::UtcNow.ToString('o')) -CutoffAtUtc $cutoff `
+        -GenerationId $generation -SnapshotId $snapshotId -HealthEvidencePath $health
+} catch { $oldHealthRejected=$_.Exception.Message -like 'Restored snapshot health evidence does not match*' }
+if(-not $oldHealthRejected -or (Read-RowadBackupStatus -Root $root).backupState -ne 'RUNNING') {
+    throw 'Old count-only health evidence published a successful current backup.'
+}
+$completeHealth = @{
+    schemaVersion = 2; recoveryManifestVersion = 2; state = 'VERIFIED'; snapshotId = $snapshotId
+    generationId = $generation; sourceCutoffUtc = $cutoff; checkedFileCount = 1
+    referenceTypes=@('task_attachment','complaint_attachment'); referenceCounts=@{task_attachment=0;complaint_attachment=0}
+    archiveMetadataVerified=$true
+    verification = 'RESTIC_CHECK_FULL_RESTORE_HASHES_AND_INDEPENDENT_DB_FILE_IDENTITIES'
+}
+foreach ($case in @('missing','false','string')) {
+    $incompleteHealth = $completeHealth | ConvertTo-Json -Depth 6 | ConvertFrom-Json -AsHashtable -DateKind String
+    switch ($case) {
+        'missing' { $incompleteHealth.Remove('archiveMetadataVerified') }
+        'false' { $incompleteHealth.archiveMetadataVerified=$false }
+        'string' { $incompleteHealth.archiveMetadataVerified='true' }
+    }
+    Write-RowadAtomicJson -Path $health -Value $incompleteHealth
+    $rejected=$false
+    try {
+        Write-RowadBackupSuccess -Root $root -Previous $prior -AttemptAtUtc $attempt `
+            -CompletedAtUtc ([DateTimeOffset]::UtcNow.ToString('o')) -CutoffAtUtc $cutoff `
+            -GenerationId $generation -SnapshotId $snapshotId -HealthEvidencePath $health
+    } catch { $rejected=$_.Exception.Message -like 'Restored snapshot health evidence does not match*' }
+    if (-not $rejected -or (Read-RowadBackupStatus -Root $root).backupState -ne 'RUNNING') {
+        throw "Incomplete archive verification proof published success: $case"
+    }
+}
+Write-RowadAtomicJson -Path $health -Value $completeHealth
 Write-RowadBackupSuccess -Root $root -Previous $prior -AttemptAtUtc $attempt `
     -CompletedAtUtc ([DateTimeOffset]::UtcNow.ToString('o')) -CutoffAtUtc $cutoff `
     -GenerationId $generation -SnapshotId $snapshotId -HealthEvidencePath $health
@@ -130,4 +165,9 @@ $snapshots = @(& docker run --rm --pull never --network none --user 0:0 `
 if ($LASTEXITCODE -ne 0 -or $snapshots.Count -ne 1 -or $snapshots[0].id -ne $snapshotId) {
     throw 'A failed attempt changed the previous snapshot generation.'
 }
-Write-Output "PASS disposable restic snapshot, exact file listing and last-good status preservation: $root"
+if ($ResultPath) {
+    @{state='PASS';oldHealthRejected=$oldHealthRejected;archiveMetadataProofRequired=$true;invalidMetadataProofCases=3;newHealthAccepted=$true;lastGoodSnapshotPreservedAfterFailure=$true;
+      fixtureRoot=$root;productionTouched=$false;checkedAtUtc=[DateTimeOffset]::UtcNow.ToString('o')} |
+      ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $ResultPath -Encoding utf8
+}
+Write-Output "PASS disposable restic snapshot, old health rejection, exact file listing and last-good status preservation: $root"

@@ -7,6 +7,15 @@ const staged = (id, kind = "DESIGN") => ({ localId: id, kind, name: `${id}.pdf`,
   byteSize: 100, mimeClassification: "application/pdf", state: "staged",
   progress: 100, uploadId: id });
 
+test("expired retained files require a replacement before saving a task", () => {
+  const files = retainedFiles([{ id: "expired", kind: "DESIGN", downloadName: "design.pdf",
+    byteSize: 100, mimeClassification: "application/pdf", orderLineId: null,
+    expiresAt: "2026-10-01T00:00:00Z", expired: true }]);
+  assert.equal(files[0].expired, true);
+  assert.throws(() => taskDraft("مهمة", "", "", [], files), /٢٥ يوماً/);
+  assert.doesNotThrow(() => taskDraft("مهمة", "", "", [], [staged("replacement")]));
+});
+
 test("task upload rejects files over the 20 MB byte limit before sending", () => {
   assert.equal(MAX_TASK_FILE_BYTES, 20_000_000);
   assert.throws(() => stageTaskFile({ size: 20_000_001 }, () => {},

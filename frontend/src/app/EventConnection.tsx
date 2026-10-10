@@ -1,17 +1,17 @@
 import { useEffect } from "react";
-import { ApiError, apiRequest, type Me } from "../shared/api/client";
+import type { Me } from "../shared/api/client";
 import type { EventNotice } from "../shared/events/eventQueryPolicy";
 import { setEventTransport } from "../shared/events/eventTransport";
 import { registerSessionCleanup, trackSessionEventSource } from "./session";
 
 type ReplayGap = { reason: string; resumeAfter: number };
 type Ready = { highWater: number };
-type Props = { me: Me | null; onReady: () => void; onPoll: () => Promise<void>;
+type Props = { me: Me | null; onRevalidate: () => Promise<void>; onReady: () => void; onPoll: () => Promise<void>;
   onGap: () => Promise<void>; onBacklog: () => void;
   onNotice: (notice: EventNotice, replayed: boolean) => void };
 
 /** One authenticated SSE connection per tab; the ID is delivery state, never a credential. */
-export function EventConnection({ me, onReady, onPoll, onGap, onBacklog, onNotice }: Props) {
+export function EventConnection({ me, onRevalidate, onReady, onPoll, onGap, onBacklog, onNotice }: Props) {
   const userId = me?.id;
   const permissionSignature = me?.permissions.join("|") ?? "";
   const canReadEvents = Boolean(me?.permissions.some((permission) =>
@@ -77,17 +77,10 @@ export function EventConnection({ me, onReady, onPoll, onGap, onBacklog, onNotic
     };
     const reconnect = async () => {
       if (stopped) return;
-      // Background identity reads do not renew human inactivity; a 401 clears
-      // the whole session and prevents another protected stream opening.
-      try {
-        await apiRequest<Me>("/api/v1/auth/me", { activity: "background" });
-        // A temporary 503 or network outage says nothing about the cursor.
-        // Preserve it so the server can replay notices committed during the gap.
-      }
-      catch (error) {
-        if (error instanceof ApiError && error.status === 401) return;
-        // A network outage is retried with bounded backoff.
-      }
+      // Apply identity/grant changes through the session owner before reconnecting.
+      // Its background check clears scoped caches and stops this connection on
+      // expiry or an account switch; transient failures preserve the session.
+      await onRevalidate();
       if (stopped) return;
       connect();
     };
@@ -120,7 +113,9 @@ export function EventConnection({ me, onReady, onPoll, onGap, onBacklog, onNotic
           const gap = JSON.parse((event as MessageEvent).data) as ReplayGap;
           if (gap.reason === "RETENTION_EXPIRED") {
             if (!backlogSummarized) { backlogSummarized = true; onBacklog(); }
-            void onGap().then(() => saveCursor(gap.resumeAfter));
+            void onGap().then(() => {
+              if (!stopped && source === current) saveCursor(gap.resumeAfter);
+            });
           }
         } catch { onReady(); }
       });
@@ -158,6 +153,6 @@ export function EventConnection({ me, onReady, onPoll, onGap, onBacklog, onNotic
     connect();
     return () => { unregister(); stop(); };
   }, [userId, me?.mustChangePassword, permissionSignature, canReadEvents,
-    onReady, onPoll, onGap, onBacklog, onNotice]);
+    onRevalidate, onReady, onPoll, onGap, onBacklog, onNotice]);
   return null;
 }

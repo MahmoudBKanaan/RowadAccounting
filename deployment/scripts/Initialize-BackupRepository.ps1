@@ -17,6 +17,7 @@ function Assert-LocalPath([string] $path, [string] $label) {
         throw "$label must be a local, absolute, non-cloud Windows path."
     }
     $full = [IO.Path]::GetFullPath($path).TrimEnd('\')
+    $null = Assert-RowadUnsyncedLocalPath -Path $full -Label $label
     $cursor = $full
     while ($cursor -and (Test-Path -LiteralPath $cursor)) {
         if ((Get-Item -LiteralPath $cursor -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
@@ -73,7 +74,7 @@ $configFull = Assert-LocalPath $ConfigPath 'ConfigPath'
 if (-not (Test-Path -LiteralPath $configFull -PathType Leaf)) { throw 'Protected backup config is missing.' }
 Assert-RestrictedAcl $configFull 'Backup config'
 $config = Get-Content -LiteralPath $configFull -Raw | ConvertFrom-Json -AsHashtable
-$keys = @('expectedWindowsIdentity','resticExecutable','passwordFile','recoveryRecordPath',
+$keys = @('expectedWindowsIdentity','repositoryPath','resticExecutable','passwordFile','recoveryRecordPath',
     'backupStagingPath')
 if ($DisposableRepositoryProbe) { $keys += @('disposableRoot','disposableDesktopPath') }
 foreach ($key in $config.Keys) { if ($key -notin $keys) { throw "Unknown backup config field: $key" } }
@@ -112,6 +113,13 @@ $approvalPath = if ($DisposableRepositoryProbe) {
 }
 if (-not (Test-Path -LiteralPath $desktop -PathType Container)) { throw 'The local Desktop directory is missing.' }
 $repository = Join-Path $desktop $repositoryName
+if ($DisposableRepositoryProbe) {
+    if (-not [IO.Path]::GetFullPath([string]$config.repositoryPath).TrimEnd('\').Equals($repository,[StringComparison]::OrdinalIgnoreCase)) {
+        throw 'Disposable repository configuration differs from its exact Desktop child.'
+    }
+} else {
+    $repository = Assert-RowadDesktopBackupRoot -Path ([string]$config.repositoryPath) -ExpectedWindowsIdentity $identity
+}
 $repository = Assert-LocalPath $repository 'Backup repository'
 $staging = Assert-LocalPath ([string]$config.backupStagingPath) 'Backup staging'
 $passwordFile = Assert-LocalPath ([string]$config.passwordFile) 'Repository password file'
@@ -160,6 +168,7 @@ $mutex = $null
 $oldPasswordFile = [Environment]::GetEnvironmentVariable('RESTIC_PASSWORD_FILE', 'Process')
 try {
     $mutex = Enter-RowadMaintenanceMutex
+    if (-not $DisposableRepositoryProbe) { $null = Assert-RowadInstallationIdentity -Mode Running }
     if ((Test-Path -LiteralPath $repository) -or (Test-Path -LiteralPath $recovery) -or
         (Test-Path -LiteralPath $approval)) { throw 'Repository setup raced with another operation.' }
     # The recovery copy is outside the repository and every container mount.

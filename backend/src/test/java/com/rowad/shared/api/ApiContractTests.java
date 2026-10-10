@@ -310,4 +310,103 @@ class ApiContractTests {
         Map<String, Object> schema = (Map<String, Object>) schemas.get(name);
         return ((Map<String, Object>) schema.get("properties")).keySet();
     }
+
+    @Test
+    void catalogMatchesEveryExecutableBusinessControllerMapping() throws Exception {
+        Set<String> executable = new java.util.TreeSet<>();
+        @SuppressWarnings("unchecked") Map<String, Object> published = json.readValue(OpenApiCatalog.render(), Map.class);
+        Map<?, ?> paths = (Map<?, ?>) published.get("paths");
+        try (var files = Files.walk(Path.of("src/main/java"))) {
+            for (Path file : files.filter(p -> p.toString().endsWith("Controller.java")).toList()) {
+                String name = Path.of("src/main/java").relativize(file).toString()
+                        .replace('\\', '.').replace('/', '.').replaceAll("\\.java$", "");
+                Class<?> controller = Class.forName(name, false, getClass().getClassLoader());
+                var parent = org.springframework.core.annotation.AnnotatedElementUtils
+                        .findMergedAnnotation(controller, org.springframework.web.bind.annotation.RequestMapping.class);
+                if (parent == null) continue;
+                for (var method : controller.getDeclaredMethods()) {
+                    var mapping = org.springframework.core.annotation.AnnotatedElementUtils
+                            .findMergedAnnotation(method, org.springframework.web.bind.annotation.RequestMapping.class);
+                    if (mapping == null) continue;
+                    String[] children = mapping.value().length == 0 ? new String[]{""} : mapping.value();
+                    for (String base : parent.value()) for (String child : children) {
+                        String path = base + child;
+                        if (!path.startsWith("/api/v1/")) continue;
+                        assertTrue(mapping.method().length > 0, path);
+                        for (var verb : mapping.method()) {
+                            assertTrue(executable.add(verb.name() + " " + path), "Duplicate " + path);
+                            Map<?, ?> operation = (Map<?, ?>) ((Map<?, ?>) paths.get(path)).get(verb.name().toLowerCase());
+                            assertNotNull(operation, verb + " " + path);
+                            List<?> documentedParameters = (List<?>) operation.getOrDefault("parameters", null);
+                            for (var parameter : method.getParameters()) {
+                                if (Map.class.isAssignableFrom(parameter.getType())) continue;
+                                var query = parameter.getAnnotation(org.springframework.web.bind.annotation.RequestParam.class);
+                                var header = parameter.getAnnotation(org.springframework.web.bind.annotation.RequestHeader.class);
+                                if (query == null && header == null) continue;
+                                String declared = query != null ? query.value() : header.value();
+                                String parameterName = declared.isEmpty() ? parameter.getName() : declared;
+                                String location = query != null ? "query" : "header";
+                                assertNotNull(documentedParameters, path + " " + parameterName);
+                                assertTrue(documentedParameters.stream().anyMatch(p ->
+                                        parameterName.equals(((Map<?, ?>) p).get("name"))
+                                                && location.equals(((Map<?, ?>) p).get("in"))), path + " " + parameterName);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Set<String> documented = OpenApiCatalog.routes().stream()
+                .map(r -> r.method() + " /api/v1" + r.path())
+                .collect(java.util.stream.Collectors.toCollection(java.util.TreeSet::new));
+        assertEquals(executable, documented);
+        assertFalse(documented.contains("GET /api/v1/admin/audit"));
+        assertFalse(documented.contains("POST /api/v1/admin/operations/restore-live"));
+        assertTrue(documented.contains("POST /api/v1/admin/operations/backup"));
+        assertTrue(documented.contains("POST /api/v1/admin/operations/restore-verify"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void releaseApiDescribesInstallmentsTaskLinksAndDocumentOutcomes() throws Exception {
+        Map<String, Object> document = json.readValue(OpenApiCatalog.render(), Map.class);
+        Map<String, Object> paths = (Map<String, Object>) document.get("paths");
+        Map<String, Object> schemas = (Map<String, Object>) ((Map<?, ?>) document.get("components")).get("schemas");
+        for (var pair : Map.of("OrderItemRequestDto", OrderItemRequestDto.class,
+                "TaskCreateRequestDto", TaskCreateRequestDto.class,
+                "TaskUpdateRequest", TaskCreateRequestDto.class,
+                "ConfirmedPayment", com.rowad.payments.PaymentService.ConfirmedPayment.class,
+                "ConfirmedRefund", com.rowad.payments.RefundService.ConfirmedRefund.class,
+                "IssuedInvoice", com.rowad.documents.InvoiceService.IssuedInvoice.class).entrySet()) {
+            assertEquals(java.util.Arrays.stream(pair.getValue().getRecordComponents())
+                    .map(java.lang.reflect.RecordComponent::getName).collect(java.util.stream.Collectors.toSet()),
+                    properties(schemas, pair.getKey()), pair.getKey());
+        }
+        Map<String, Object> payment = (Map<String, Object>) ((Map<?, ?>) paths.get("/api/v1/orders/{id}/payment")).get("post");
+        assertEquals(false, ((Map<?, ?>) payment.get("requestBody")).get("required"));
+        assertEquals(List.of("amount"), ((Map<?, ?>) schemas.get("PaymentRequest")).get("required"));
+        assertTrue(payment.get("x-rowad-authorization").toString().contains("PARTIALLY_PAID"));
+        Map<String, Object> create = (Map<String, Object>) schemas.get("TaskCreateRequestDto");
+        assertEquals(Set.of("title", "attachments", "orderId", "orderLineIds", "deliveryHours"),
+                Set.copyOf((List<String>) create.get("required")));
+        assertEquals(100, ((Map<?, ?>) ((Map<?, ?>) create.get("properties")).get("orderLineIds")).get("maxItems"));
+        assertEquals(10, ((Map<?, ?>) ((Map<?, ?>) create.get("properties")).get("attachments")).get("maxItems"));
+        Map<String, Object> update = (Map<String, Object>) ((Map<?, ?>) paths.get("/api/v1/tasks/{id}")).get("put");
+        assertTrue(update.get("requestBody").toString().contains("#/components/schemas/TaskUpdateRequest"));
+        assertEquals(List.of("title", "attachments"), ((Map<?, ?>) schemas.get("TaskUpdateRequest")).get("required"));
+        assertEquals(List.of("catalogItemId", "quantity"), ((Map<?, ?>) schemas.get("OrderUpdateLine")).get("required"));
+        for (String path : List.of("/api/v1/invoices/{id}/pdf", "/api/v1/receipts/{id}/pdf",
+                "/api/v1/orders/{id}/quotation/pdf")) {
+            Map<String, Object> operation = (Map<String, Object>) ((Map<?, ?>) paths.get(path)).get("get");
+            Map<String, Object> responses = (Map<String, Object>) operation.get("responses");
+            assertTrue(((Map<?, ?>) responses.get("200")).get("content").toString().contains("application/pdf"));
+            assertTrue(((Map<?, ?>) responses.get("200")).get("headers").toString().contains("no-store"));
+            assertNotNull(responses.get("404"));
+            assertNotNull(responses.get("409"));
+        }
+        Map<String, Object> issue = (Map<String, Object>) ((Map<?, ?>) paths.get("/api/v1/orders/{id}/invoice")).get("post");
+        Map<String, Object> outcomes = (Map<String, Object>) issue.get("responses");
+        assertTrue(outcomes.get("201").toString().contains("#/components/schemas/IssuedInvoice"));
+        assertTrue(outcomes.get("200").toString().contains("#/components/schemas/IssuedInvoice"));
+    }
 }

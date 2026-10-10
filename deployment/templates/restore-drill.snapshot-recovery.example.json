@@ -1,0 +1,10 @@
+{
+  "qualificationScope": "SNAPSHOT_RECOVERY",
+  "snapshotId": "REPLACE_WITH_PUBLISHED_SNAPSHOT_SHA256",
+  "origin": "https://127.0.0.1:9443",
+  "dbContainerId": "REPLACE_WITH_ISOLATED_DB_CONTAINER_ID",
+  "appContainerId": "REPLACE_WITH_ISOLATED_APP_CONTAINER_ID",
+  "repositoryPath": "C:\\REPLACE_WITH_RESOLVED_LOCAL_DESKTOP\\نسخ_رواد_الاحتياطية",
+  "releaseBundlePath": "C:\\RowadApp\\releases\\RELEASE_ID",
+  "restoreSelectionPath": "C:\\RowadData\\runs\\restore-stage-REPLACE_WITH_STAGE_RUN_ID\\restore-selection.json"
+}

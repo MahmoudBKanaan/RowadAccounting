@@ -70,6 +70,7 @@ function Add-Mount([System.Collections.Generic.List[string]] $arguments, [string
 
 $arguments = [System.Collections.Generic.List[string]]::new()
 $arguments.AddRange([string[]]@('run', '--rm', '--pull', 'never', '--read-only',
+    '--log-driver', 'json-file', '--log-opt', 'max-size=10m', '--log-opt', 'max-file=3',
     '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--user', '10002:10002',
     '--memory', '256m', '--memory-swap', '256m', '--cpus', '0.50', '--pids-limit', '64',
     '--tmpfs', '/tmp:rw,nosuid,nodev,size=64m,uid=10002,gid=10002,mode=0700'))
@@ -130,7 +131,7 @@ switch ($Operation) {
 if ($DryRun) {
     [pscustomobject]@{
         Operation = $Operation
-        Network = if ($Operation -eq 'DumpList') { 'rowad_database' } else { 'none' }
+        Network = if ($Operation -in @('DumpList','References')) { 'rowad_database' } else { 'none' }
         BindMountCount = @($arguments | Where-Object { $_ -like 'type=bind,*' }).Count
         Memory = '256m'
         CpuLimit = '0.50'
@@ -141,5 +142,16 @@ if ($DryRun) {
     return
 }
 
+if ($Operation -ne 'Versions') {
+    . (Join-Path $PSScriptRoot 'common.ps1')
+    $identityMode = if ($Operation -in @('DumpList','References','List','Backup')) { 'Running' }
+        elseif ($Operation -in @('RetentionPreview','RetentionApply','Prune')) { 'Storage' }
+        else { 'Configuration' } # Archive-only recovery can inspect snapshots with a missing live volume.
+    $null = Assert-RowadInstallationIdentity -Mode $identityMode
+}
 & docker @arguments
-if ($LASTEXITCODE -ne 0) { throw "Maintenance $Operation failed with exit code $LASTEXITCODE" }
+if ($LASTEXITCODE -ne 0) {
+    $failure = [InvalidOperationException]::new('Maintenance recovery operation failed.')
+    $failure.Data['RowadNativeExitCode'] = $LASTEXITCODE
+    throw $failure
+}

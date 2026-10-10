@@ -15,6 +15,9 @@ Set-StrictMode -Version Latest
 if ($Action -eq 'Apply') {
     throw 'ROWAD_UPDATE_BLOCKED: activation and rollback are not implemented or proven. Keep the current schema/image/data pairing; see docs/update-ar.txt.'
 }
+$updateMutex = $null
+try {
+$updateMutex = Enter-RowadMaintenanceMutex
 if ($PSVersionTable.PSVersion.Major -lt 7 -or -not [Environment]::Is64BitProcess) {
     throw 'Windows x64 and PowerShell 7 are required.'
 }
@@ -42,6 +45,7 @@ if (Test-Path -LiteralPath 'C:\RowadData\status\restore-active.json' -PathType L
 $markerPath = 'C:\RowadData\config\installation.json'
 Assert-RowadProtectedFile $markerPath
 $marker = Get-Content -LiteralPath $markerPath -Raw | ConvertFrom-Json -AsHashtable
+$null = Assert-RowadInstallationIdentity -Mode Running
 $current = Get-RowadVerifiedUpdateBundle ([string]$config.currentBundlePath)
 $candidate = Get-RowadVerifiedUpdateBundle ([string]$config.candidateBundlePath)
 if ($current.Hash -cne [string]$config.expectedCurrentManifestSha256 -or
@@ -125,3 +129,6 @@ foreach ($service in @('app','web','maintenance')) {
     }
 }
 Write-Output "STAGED: $($pair.CandidateReleaseId) images verified in the local cache. Current services and data were not switched; activation remains blocked."
+} finally {
+    Exit-RowadMaintenanceMutex $updateMutex
+}

@@ -1,0 +1,1728 @@
+{
+  "schemaVersion": 1,
+  "instruction": 170,
+  "kbSha256": "6978d0a8743c507a3c4e365080826ea1059121096e70460411b890c52d1e225d",
+  "ownerKbSha256": "781418518cff358f950f7116816e1f70a76bcf70ceb8d63c99417e5e9facb951",
+  "scope": "Current-code acceptance coverage, not installed-release acceptance",
+  "excludedMandatoryExpectations": [
+    "single protected manager or maximum-one assignment",
+    "generic API read/attempt/result audit store or audit fail-closed dispatcher",
+    "browser-driven live database replacement",
+    "one payment per order",
+    "100 MB upload limit",
+    "one DESIGN per selected line",
+    "non-final installment emitted event or two-second delivery target"
+  ],
+  "rows": [
+    {
+      "id": "AT01",
+      "outcome": "Create first order on clean install: number is exactly 00000000 and status is بانتظار السداد.",
+      "backendClasses": [
+        "OrderCreationIntegrationTests"
+      ],
+      "browserSpecs": [
+        "order-create"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/orders/OrderCreationIntegrationTests.java",
+        "tests/e2e/order-create.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT02",
+      "outcome": "Create orders concurrently: every committed number is unique; deleted/failed allocations are not reused.",
+      "backendClasses": [
+        "OrderConcurrencyITTests",
+        "BusinessNumberSequenceTests"
+      ],
+      "browserSpecs": [],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/orders/OrderConcurrencyITTests.java",
+        "backend/src/test/java/com/rowad/BusinessNumberSequenceTests.java"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT03",
+      "outcome": "Reach configured sequence maximum in a test database: the next create fails in Arabic, existing data remains available.",
+      "backendClasses": [
+        "BusinessNumberSequenceTests"
+      ],
+      "browserSpecs": [],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/BusinessNumberSequenceTests.java"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT04",
+      "outcome": "Create/update rejects blank customer name or mobile; valid normalized Saudi ten-digit mobile succeeds. Historical nullable customer records remain readable without weakening new-input validation.",
+      "backendClasses": [
+        "OrderInputValidationApiTests",
+        "OrderLifecycleITTests",
+        "BuyerBillingTests"
+      ],
+      "browserSpecs": [
+        "order-editor"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/identity/OrderInputValidationApiTests.java",
+        "backend/src/test/java/com/rowad/orders/OrderLifecycleITTests.java",
+        "backend/src/test/java/com/rowad/orders/BuyerBillingTests.java",
+        "tests/e2e/order-editor.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT05",
+      "outcome": "Multiple catalog lines and decimal quantities produce server-calculated totals.",
+      "backendClasses": [
+        "OrderCreationIntegrationTests",
+        "OrderPricingServiceTests",
+        "ConfiguredOrderPricingTests"
+      ],
+      "browserSpecs": [
+        "order-editor"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/orders/OrderCreationIntegrationTests.java",
+        "backend/src/test/java/com/rowad/orders/pricing/OrderPricingServiceTests.java",
+        "backend/src/test/java/com/rowad/orders/pricing/ConfiguredOrderPricingTests.java",
+        "tests/e2e/order-editor.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT06",
+      "outcome": "115 × 2 with 10% discount gives 207 total, 180 net, 27 VAT; frontend/PDF/report match.",
+      "backendClasses": [
+        "DiscountAllocatorAndTaxCalculatorTests",
+        "OrderCreationIntegrationTests",
+        "InvoiceTemplateV2Test",
+        "FinancialEventQueryIntegrationTests"
+      ],
+      "browserSpecs": [
+        "report-financial"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/orders/pricing/DiscountAllocatorAndTaxCalculatorTests.java",
+        "backend/src/test/java/com/rowad/orders/OrderCreationIntegrationTests.java",
+        "backend/src/test/java/com/rowad/documents/InvoiceTemplateV2Test.java",
+        "backend/src/test/java/com/rowad/payments/FinancialEventQueryIntegrationTests.java",
+        "tests/e2e/report-financial.spec.ts"
+      ],
+      "qualificationGap": "Exact arithmetic is exercised; cross-frontend/PDF/report numerical reconciliation requires explicit corresponding observations.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT07",
+      "outcome": "Accept only 0/5/10 discounts. Reject 20 or 7. Whole-order MANUAL requires zero general discount; configured manual lines require zero line discount but still receive the general discount.",
+      "backendClasses": [
+        "PricingModeResolverITTests",
+        "ConfiguredOrderPricingTests",
+        "OrderInputValidationApiTests"
+      ],
+      "browserSpecs": [
+        "order-editor"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/orders/pricing/PricingModeResolverITTests.java",
+        "backend/src/test/java/com/rowad/orders/pricing/ConfiguredOrderPricingTests.java",
+        "backend/src/test/java/com/rowad/identity/OrderInputValidationApiTests.java",
+        "tests/e2e/order-editor.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT08",
+      "outcome": "Exercise rounding-cent allocation across many lines; allocated discounts and VAT totals reconcile exactly.",
+      "backendClasses": [
+        "DiscountAllocatorTests",
+        "PaymentAllocationTests"
+      ],
+      "browserSpecs": [],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/orders/pricing/DiscountAllocatorTests.java",
+        "backend/src/test/java/com/rowad/payments/PaymentAllocationTests.java"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT09",
+      "outcome": "Creator can edit/delete only eligible pending, unissued, unclaimed orders with current version. Other users cannot edit them. Existing order-review history additionally prevents deletion.",
+      "backendClasses": [
+        "OrderUpdateIntegrationTests",
+        "OrderDeleteIntegrationTests",
+        "CommercialLocksApiTests",
+        "LockedPriceReviewApiTests"
+      ],
+      "browserSpecs": [
+        "order-update",
+        "order-delete"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/orders/OrderUpdateIntegrationTests.java",
+        "backend/src/test/java/com/rowad/orders/OrderDeleteIntegrationTests.java",
+        "backend/src/test/java/com/rowad/identity/CommercialLocksApiTests.java",
+        "backend/src/test/java/com/rowad/identity/LockedPriceReviewApiTests.java",
+        "tests/e2e/order-update.spec.ts",
+        "tests/e2e/order-delete.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT10",
+      "outcome": "Exercise the retained legacy unpaid invoice-issuance API: content locks, financial status stays pending, and ordinary printing remains distinct from issuance.",
+      "backendClasses": [
+        "InvoiceIT",
+        "CommercialLocksApiTests"
+      ],
+      "browserSpecs": [
+        "invoice-actions"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/documents/InvoiceIT.java",
+        "backend/src/test/java/com/rowad/identity/CommercialLocksApiTests.java",
+        "tests/e2e/invoice-actions.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT11",
+      "outcome": "Record a direct full payment before legacy issuance: one payment and receipt record exist, the full-order tax-preview template is selected, commercial content locks, and later legacy issuance fails.",
+      "backendClasses": [
+        "PaymentIntegrationTests",
+        "PaymentRefundConcurrencyITTests",
+        "TaxInvoicePreviewServiceTest",
+        "CommercialLocksApiTests"
+      ],
+      "browserSpecs": [
+        "financial-actions"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/payments/PaymentIntegrationTests.java",
+        "backend/src/test/java/com/rowad/payments/PaymentRefundConcurrencyITTests.java",
+        "backend/src/test/java/com/rowad/documents/TaxInvoicePreviewServiceTest.java",
+        "backend/src/test/java/com/rowad/identity/CommercialLocksApiTests.java",
+        "tests/e2e/financial-actions.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT12",
+      "outcome": "Repeated quotation/receipt/invoice downloads and cancelled prints do not change financial records or document numbers. Compare archived originals separately from status-stamped or legacy-derived downloads.",
+      "backendClasses": [
+        "DocumentSnapshotIntegrationTests",
+        "CurrentPaymentStatusPdfTest",
+        "InvoiceIT"
+      ],
+      "browserSpecs": [
+        "documents"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/documents/DocumentSnapshotIntegrationTests.java",
+        "backend/src/test/java/com/rowad/documents/CurrentPaymentStatusPdfTest.java",
+        "backend/src/test/java/com/rowad/documents/InvoiceIT.java",
+        "tests/e2e/documents.spec.ts"
+      ],
+      "qualificationGap": "Automated download invariance does not verify cancelling a physical printer dialog.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT13",
+      "outcome": "Repeated keyed legacy issuance creates one invoice. Renderer failure keeps the snapshot/lock and retries the same document rather than allocating another.",
+      "backendClasses": [
+        "InvoiceIT",
+        "LocalPdfRenderIntegrationTest",
+        "DocumentSnapshotIntegrationTests"
+      ],
+      "browserSpecs": [
+        "invoice-actions"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/documents/InvoiceIT.java",
+        "backend/src/test/java/com/rowad/documents/LocalPdfRenderIntegrationTest.java",
+        "backend/src/test/java/com/rowad/documents/DocumentSnapshotIntegrationTests.java",
+        "tests/e2e/invoice-actions.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT14",
+      "outcome": "Repeating the same keyed payment does not duplicate it. Different valid installment commands create separate payment/receipt records up to the remaining order balance; concurrent overpayment is rejected.",
+      "backendClasses": [
+        "PaymentIntegrationTests",
+        "PaymentRefundConcurrencyITTests",
+        "PaymentAllocationTests"
+      ],
+      "browserSpecs": [
+        "payments"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/payments/PaymentIntegrationTests.java",
+        "backend/src/test/java/com/rowad/payments/PaymentRefundConcurrencyITTests.java",
+        "backend/src/test/java/com/rowad/payments/PaymentAllocationTests.java",
+        "tests/e2e/payments.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT15",
+      "outcome": "Non-manager refund attempt fails, even when calling the endpoint directly.",
+      "backendClasses": [
+        "RefundControllerTests",
+        "AuthorizationITTests",
+        "ProtectedAndDelegatedCapabilitiesApiTests"
+      ],
+      "browserSpecs": [
+        "refunds"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/payments/RefundControllerTests.java",
+        "backend/src/test/java/com/rowad/identity/AuthorizationITTests.java",
+        "backend/src/test/java/com/rowad/identity/ProtectedAndDelegatedCapabilitiesApiTests.java",
+        "tests/e2e/refunds.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT16",
+      "outcome": "Manager full refund preserves all records; current paid amount becomes zero; repeat refund fails/no-ops safely.",
+      "backendClasses": [
+        "RefundIntegrationTests",
+        "PaymentRefundConcurrencyITTests"
+      ],
+      "browserSpecs": [
+        "refunds"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/payments/RefundIntegrationTests.java",
+        "backend/src/test/java/com/rowad/payments/PaymentRefundConcurrencyITTests.java",
+        "tests/e2e/refunds.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT17",
+      "outcome": "September payment and October refund preserve +115 and −115 in their respective period reports.",
+      "backendClasses": [
+        "FinancialEventQueryIntegrationTests",
+        "FinancialDateSemanticsTests"
+      ],
+      "browserSpecs": [
+        "payment-chronology"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/payments/FinancialEventQueryIntegrationTests.java",
+        "backend/src/test/java/com/rowad/tasks/FinancialDateSemanticsTests.java",
+        "tests/e2e/payment-chronology.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT18",
+      "outcome": "Catalog/company/brand changes do not rewrite saved commercial snapshots or archived issued-document originals. Test the separate current-status and legacy-preview download behavior explicitly.",
+      "backendClasses": [
+        "DocumentSnapshotIntegrationTests",
+        "CatalogHistoryITTests",
+        "CompanySettingsIntegrationTests"
+      ],
+      "browserSpecs": [
+        "documents"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/documents/DocumentSnapshotIntegrationTests.java",
+        "backend/src/test/java/com/rowad/catalog/CatalogHistoryITTests.java",
+        "backend/src/test/java/com/rowad/catalog/CompanySettingsIntegrationTests.java",
+        "tests/e2e/documents.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT19",
+      "outcome": "Refunded order cannot be edited, deleted, paid again or newly invoiced when no original invoice existed.",
+      "backendClasses": [
+        "PaymentRefundConcurrencyITTests",
+        "CommercialLocksApiTests"
+      ],
+      "browserSpecs": [
+        "financial-actions"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/payments/PaymentRefundConcurrencyITTests.java",
+        "backend/src/test/java/com/rowad/identity/CommercialLocksApiTests.java",
+        "tests/e2e/financial-actions.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT20",
+      "outcome": "Public task creation requires one creator-owned PARTIALLY_PAID or PAID order, nonempty saved/unclaimed line IDs and deliveryHours. Reject unpaid/refunded, foreign, mixed-order, unsaved and previously claimed lines; retain historical unlinked task reads.",
+      "backendClasses": [
+        "TaskOrderLinkIntegrationTests",
+        "CommercialLocksApiTests"
+      ],
+      "browserSpecs": [
+        "task-order-association"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/tasks/TaskOrderLinkIntegrationTests.java",
+        "backend/src/test/java/com/rowad/identity/CommercialLocksApiTests.java",
+        "tests/e2e/task-order-association.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT21",
+      "outcome": "Save supported production application options against selected task order lines, preserving labels and legacy resource reads. Do not confuse them with priced catalog options.",
+      "backendClasses": [
+        "TaskOrderLinkIntegrationTests",
+        "TaskWorkflowITTests"
+      ],
+      "browserSpecs": [
+        "tasks-ui"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/tasks/TaskOrderLinkIntegrationTests.java",
+        "backend/src/test/java/com/rowad/tasks/TaskWorkflowITTests.java",
+        "tests/e2e/tasks-ui.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT22",
+      "outcome": "A task has 1–10 total attachments and at least one DESIGN across the task; MOCKUP is optional. Linked-task attachments identify selected order lines. Do not impose one DESIGN per selected line.",
+      "backendClasses": [
+        "TaskAttachmentBindingIntegrationTests",
+        "TaskOrderLinkIntegrationTests"
+      ],
+      "browserSpecs": [
+        "tasks-ui"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/tasks/TaskAttachmentBindingIntegrationTests.java",
+        "backend/src/test/java/com/rowad/tasks/TaskOrderLinkIntegrationTests.java",
+        "tests/e2e/tasks-ui.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT23",
+      "outcome": "Owner can edit/delete Created task; another creator cannot. Cashier can read every task.",
+      "backendClasses": [
+        "TaskWorkflowITTests",
+        "AuthorizationITTests"
+      ],
+      "browserSpecs": [
+        "tasks-ui"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/tasks/TaskWorkflowITTests.java",
+        "backend/src/test/java/com/rowad/identity/AuthorizationITTests.java",
+        "tests/e2e/tasks-ui.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT24",
+      "outcome": "Two technicians claim concurrently: one succeeds; the loser receives an Arabic conflict.",
+      "backendClasses": [
+        "TaskClaimConcurrencyITTests"
+      ],
+      "browserSpecs": [
+        "tasks"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/tasks/TaskClaimConcurrencyITTests.java",
+        "tests/e2e/tasks.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT25",
+      "outcome": "Once claimed, creator cannot edit/delete/add/remove attachments via UI or direct API.",
+      "backendClasses": [
+        "TaskWorkflowITTests",
+        "TaskAttachmentBindingIntegrationTests"
+      ],
+      "browserSpecs": [
+        "tasks-ui"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/tasks/TaskWorkflowITTests.java",
+        "backend/src/test/java/com/rowad/tasks/TaskAttachmentBindingIntegrationTests.java",
+        "tests/e2e/tasks-ui.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT26",
+      "outcome": "Only assigned technician can complete/fail; another technician and manager alone cannot.",
+      "backendClasses": [
+        "TaskWorkflowITTests",
+        "AuthorizationITTests"
+      ],
+      "browserSpecs": [
+        "tasks"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/tasks/TaskWorkflowITTests.java",
+        "backend/src/test/java/com/rowad/identity/AuthorizationITTests.java",
+        "tests/e2e/tasks.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT27",
+      "outcome": "Blank failure reason is rejected; nonblank reason persists and task becomes terminal Failed.",
+      "backendClasses": [
+        "TaskWorkflowITTests"
+      ],
+      "browserSpecs": [
+        "tasks"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/tasks/TaskWorkflowITTests.java",
+        "tests/e2e/tasks.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT28",
+      "outcome": "No reverse/reopen/reassign/Created-to-completed transition exists.",
+      "backendClasses": [
+        "TaskWorkflowITTests",
+        "TaskIntegrityTests"
+      ],
+      "browserSpecs": [
+        "tasks"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/tasks/TaskWorkflowITTests.java",
+        "backend/src/test/java/com/rowad/TaskIntegrityTests.java",
+        "tests/e2e/tasks.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT29",
+      "outcome": "Combined-role grants remain subject to owner/state/parent-object checks. Multiple protected managers are allowed; membership does not confer an edit-all or technician-takeover capability.",
+      "backendClasses": [
+        "AuthorizationITTests",
+        "ProtectedAndDelegatedCapabilitiesApiTests"
+      ],
+      "browserSpecs": [
+        "auth-and-roles"
+      ],
+      "releaseScripts": [
+        "protected-delegated-capabilities"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/identity/AuthorizationITTests.java",
+        "backend/src/test/java/com/rowad/identity/ProtectedAndDelegatedCapabilitiesApiTests.java",
+        "tests/e2e/auth-and-roles.spec.ts",
+        "tests/release/protected-delegated-capabilities.Tests.ps1"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT30",
+      "outcome": "A technician without additional order/report grants cannot read commercial order data. Separately test deliberately delegated reports.read/export; report grants are not automatically restricted to ordinary own-order visibility.",
+      "backendClasses": [
+        "EventAuthorizationITTests",
+        "ProtectedAndDelegatedCapabilitiesApiTests",
+        "TechnicianConfidentialityApiTests"
+      ],
+      "browserSpecs": [
+        "reports"
+      ],
+      "releaseScripts": [
+        "protected-delegated-capabilities"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/notifications/EventAuthorizationITTests.java",
+        "backend/src/test/java/com/rowad/identity/ProtectedAndDelegatedCapabilitiesApiTests.java",
+        "backend/src/test/java/com/rowad/identity/TechnicianConfidentialityApiTests.java",
+        "tests/e2e/reports.spec.ts",
+        "tests/release/protected-delegated-capabilities.Tests.ps1"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT31",
+      "outcome": "Concurrent administrative changes cannot remove the last active usable manager. Two or more valid manager accounts are allowed.",
+      "backendClasses": [
+        "AdminConcurrencyTests",
+        "ProtectedManagerSafeguardsApiTests",
+        "ManagerAndActiveTaskConcurrencyApiTests",
+        "ProductionAccountAdministrationApiTests"
+      ],
+      "browserSpecs": [
+        "users"
+      ],
+      "releaseScripts": [
+        "protected-manager-safeguards",
+        "manager-active-task-concurrency",
+        "production-account-administration"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/identity/AdminConcurrencyTests.java",
+        "backend/src/test/java/com/rowad/identity/ProtectedManagerSafeguardsApiTests.java",
+        "backend/src/test/java/com/rowad/identity/ManagerAndActiveTaskConcurrencyApiTests.java",
+        "backend/src/test/java/com/rowad/identity/ProductionAccountAdministrationApiTests.java",
+        "tests/e2e/users.spec.mjs",
+        "tests/release/protected-manager-safeguards.Tests.ps1",
+        "tests/release/manager-active-task-concurrency.Tests.ps1",
+        "tests/release/production-account-administration.Tests.ps1"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT32",
+      "outcome": "Password reset, deactivation and role removal revoke sessions; referenced identities/items retain historical attribution.",
+      "backendClasses": [
+        "IdentityAdministrationIntegrationTests",
+        "ProtectedAndDelegatedCapabilitiesApiTests",
+        "CredentialSessionLifecycleApiTests"
+      ],
+      "browserSpecs": [
+        "role-permission-lifecycle"
+      ],
+      "releaseScripts": [
+        "protected-delegated-capabilities"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/identity/IdentityAdministrationIntegrationTests.java",
+        "backend/src/test/java/com/rowad/identity/ProtectedAndDelegatedCapabilitiesApiTests.java",
+        "backend/src/test/java/com/rowad/identity/CredentialSessionLifecycleApiTests.java",
+        "tests/e2e/role-permission-lifecycle.spec.ts",
+        "tests/release/protected-delegated-capabilities.Tests.ps1"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT33",
+      "outcome": "Upload needed Adobe/design sample formats at or below 20,000,000 bytes; authorized downloads match original file hashes. Test the configured allowlist rather than claiming native Adobe rendering.",
+      "backendClasses": [
+        "FileFinalizationIntegrationTests",
+        "FileValidationServiceTests",
+        "UploadPolicyTests"
+      ],
+      "browserSpecs": [
+        "production-shape"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/tasks/files/FileFinalizationIntegrationTests.java",
+        "backend/src/test/java/com/rowad/tasks/files/FileValidationServiceTests.java",
+        "backend/src/test/java/com/rowad/tasks/files/UploadPolicyTests.java",
+        "tests/e2e/production-shape.spec.mjs"
+      ],
+      "qualificationGap": "Representative owner Adobe files are unavailable; synthetic validated formats do not establish actual designer acceptance.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT34",
+      "outcome": "Oversized, traversal, disguised executable and forbidden active-content upload attempts are rejected safely.",
+      "backendClasses": [
+        "FileValidationServiceTests",
+        "UploadPolicyTests"
+      ],
+      "browserSpecs": [
+        "production-shape"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/tasks/files/FileValidationServiceTests.java",
+        "backend/src/test/java/com/rowad/tasks/files/UploadPolicyTests.java",
+        "tests/e2e/production-shape.spec.mjs"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT35",
+      "outcome": "Interrupted upload never appears as a valid design; abandoned staging file is eventually cleaned.",
+      "backendClasses": [
+        "TemporaryUploadIntegrationTests",
+        "FileFinalizationIntegrationTests",
+        "LifecycleMaintenance167Tests"
+      ],
+      "browserSpecs": [],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/tasks/files/TemporaryUploadIntegrationTests.java",
+        "backend/src/test/java/com/rowad/tasks/files/FileFinalizationIntegrationTests.java",
+        "backend/src/test/java/com/rowad/operations/LifecycleMaintenance167Tests.java"
+      ],
+      "qualificationGap": "Scheduled expiry and crash cleanup require actual lifecycle fixture execution beyond skipped conditional tests.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT36",
+      "outcome": "Unauthorized user cannot download a guessed file/document/report UUID.",
+      "backendClasses": [
+        "FileDownloadIntegrationTests",
+        "ApiSecurityIntegrationTests",
+        "ComplaintIntegrationTests"
+      ],
+      "browserSpecs": [
+        "documents"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/tasks/files/FileDownloadIntegrationTests.java",
+        "backend/src/test/java/com/rowad/shared/api/ApiSecurityIntegrationTests.java",
+        "backend/src/test/java/com/rowad/complaints/ComplaintIntegrationTests.java",
+        "tests/e2e/documents.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT37",
+      "outcome": "Each implemented report family exports its full filtered result, not just the page. Verify PDF/part-ZIP output and delegated report permissions; do not invent an XLSX export.",
+      "backendClasses": [
+        "ReportExportIT",
+        "ReportJoinFilterTests",
+        "ReportExportLifecycleIntegrationTests",
+        "ProtectedAndDelegatedCapabilitiesApiTests"
+      ],
+      "browserSpecs": [
+        "report-exports"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/reporting/ReportExportIT.java",
+        "backend/src/test/java/com/rowad/reporting/ReportJoinFilterTests.java",
+        "backend/src/test/java/com/rowad/reporting/ReportExportLifecycleIntegrationTests.java",
+        "backend/src/test/java/com/rowad/identity/ProtectedAndDelegatedCapabilitiesApiTests.java",
+        "tests/e2e/report-exports.spec.ts"
+      ],
+      "qualificationGap": "Only recorded report families/filter cases are covered; full large PDF/part-ZIP output must be independently verified.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT38",
+      "outcome": "Report snapshot remains internally consistent while other users confirm/refund orders.",
+      "backendClasses": [
+        "ReportReadIntegrationTests",
+        "ReportQueriesIT",
+        "ReportJoinFilterTests"
+      ],
+      "browserSpecs": [
+        "report-analytics"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/reporting/ReportReadIntegrationTests.java",
+        "backend/src/test/java/com/rowad/reporting/ReportQueriesIT.java",
+        "backend/src/test/java/com/rowad/reporting/ReportJoinFilterTests.java",
+        "tests/e2e/report-analytics.spec.ts"
+      ],
+      "qualificationGap": "Do not infer concurrent snapshot isolation solely from static report-query assertions.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT39",
+      "outcome": "Multiple installments, order lines, task links and application options do not multiply distinct counts or monetary totals in reports and dashboards.",
+      "backendClasses": [
+        "ReportQueriesIT",
+        "ReportJoinFilterTests",
+        "DashboardMetricsIntegrationTests",
+        "OrderPositionIntegrationTests"
+      ],
+      "browserSpecs": [
+        "report-analytics"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/reporting/ReportQueriesIT.java",
+        "backend/src/test/java/com/rowad/reporting/ReportJoinFilterTests.java",
+        "backend/src/test/java/com/rowad/tasks/DashboardMetricsIntegrationTests.java",
+        "backend/src/test/java/com/rowad/reporting/OrderPositionIntegrationTests.java",
+        "tests/e2e/report-analytics.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT40",
+      "outcome": "All custom English UI/error/default component labels are absent; RTL, Arabic font and PDF layout pass manual inspection.",
+      "backendClasses": [
+        "SearchablePdfTextTest",
+        "InvoiceTemplateV2Test",
+        "CurrentPaymentStatusPdfTest"
+      ],
+      "browserSpecs": [
+        "arabic-client-review",
+        "arabic-shell"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/documents/render/SearchablePdfTextTest.java",
+        "backend/src/test/java/com/rowad/documents/InvoiceTemplateV2Test.java",
+        "backend/src/test/java/com/rowad/documents/CurrentPaymentStatusPdfTest.java",
+        "tests/e2e/arabic-client-review.spec.ts",
+        "tests/e2e/arabic-shell.spec.ts"
+      ],
+      "qualificationGap": "Automated browser/text checks do not substitute manual RTL/PDF visual inspection.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT41",
+      "outcome": "Activate sound, create task from another PC: sound plays once; reconnect does not replay a burst of old sounds.",
+      "backendClasses": [
+        "EventOutboxIntegrationTests",
+        "EventReplayRetentionIntegrationTests"
+      ],
+      "browserSpecs": [
+        "sound-notifications",
+        "live-events"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/EventOutboxIntegrationTests.java",
+        "backend/src/test/java/com/rowad/EventReplayRetentionIntegrationTests.java",
+        "tests/e2e/sound-notifications.spec.ts",
+        "tests/e2e/live-events.spec.ts"
+      ],
+      "qualificationGap": "Same-PC browser sound tests do not establish audible playback on another physical PC.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT42",
+      "outcome": "With WAN disconnected, exercise login, quotation, installments/full payment, refund, eligible task workflow, complaints, reports/PDF and actual host snapshot creation.",
+      "backendClasses": [],
+      "browserSpecs": [
+        "production-shape",
+        "restore-drill"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "tests/e2e/production-shape.spec.mjs",
+        "tests/e2e/restore-drill.spec.ts"
+      ],
+      "qualificationGap": "No approved installed production bundle; do not disconnect this shared host or claim full WAN-off host snapshot workflow.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT43",
+      "outcome": "Stop backend or disconnect LAN: writes report failure/pending uncertainty correctly, never false success; retries are idempotent.",
+      "backendClasses": [
+        "CommandTransactionIntegrationTests",
+        "PaymentRefundConcurrencyITTests"
+      ],
+      "browserSpecs": [
+        "event-fallback",
+        "payments-refunds",
+        "zz-report-restart"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/CommandTransactionIntegrationTests.java",
+        "backend/src/test/java/com/rowad/payments/PaymentRefundConcurrencyITTests.java",
+        "tests/e2e/event-fallback.spec.ts",
+        "tests/e2e/payments-refunds.spec.ts",
+        "tests/e2e/zz-report-restart.spec.ts"
+      ],
+      "qualificationGap": "Event fallback and request idempotency are component checks; real LAN-loss uncertainty needs controlled installed acceptance.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT44",
+      "outcome": "Restart containers with intact storage: committed records and files remain.",
+      "backendClasses": [],
+      "browserSpecs": [
+        "production-shape"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "tests/e2e/production-shape.spec.mjs"
+      ],
+      "qualificationGap": "Requires matching freshly built disposable production Compose images and explicit recreation observations.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT45",
+      "outcome": "On disposable destinations, restore the Desktop snapshot to a new DB volume. Verify corrected installment/refund invariants, task/complaint files, original documents, permissions and number allocation.",
+      "backendClasses": [
+        "BusinessProvenanceRecoveryTests",
+        "ComplaintOnlyRecoveryApiTests"
+      ],
+      "browserSpecs": [
+        "restore-drill"
+      ],
+      "releaseScripts": [
+        "restore-financial-invariants",
+        "restored-business-state",
+        "business-provenance-recovery",
+        "complaint-only-recovery",
+        "restore-drill-scopes"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/identity/BusinessProvenanceRecoveryTests.java",
+        "backend/src/test/java/com/rowad/complaints/ComplaintOnlyRecoveryApiTests.java",
+        "tests/e2e/restore-drill.spec.ts",
+        "tests/release/restore-financial-invariants.Tests.ps1",
+        "tests/release/restored-business-state.Tests.ps1",
+        "tests/release/business-provenance-recovery.Tests.ps1",
+        "tests/release/complaint-only-recovery.Tests.ps1",
+        "tests/release/restore-drill-scopes.Tests.ps1"
+      ],
+      "qualificationGap": "Representative archive invariants/source-restored API proof do not replace the approved Desktop snapshot full app/file/permission drill.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT46",
+      "outcome": "Interrupt backup: previous good backup remains usable; failed run is not marked successful; maintenance recovers safely.",
+      "backendClasses": [
+        "BackupStatusManifestTests",
+        "BackupCommandServiceTests"
+      ],
+      "browserSpecs": [],
+      "releaseScripts": [
+        "backup-preflight",
+        "backup-status-restic",
+        "backup-snapshot-integrity",
+        "recovery-reliability"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/operations/BackupStatusManifestTests.java",
+        "backend/src/test/java/com/rowad/operations/BackupCommandServiceTests.java",
+        "tests/release/backup-preflight.Tests.ps1",
+        "tests/release/backup-status-restic.Tests.ps1",
+        "tests/release/backup-snapshot-integrity.Tests.ps1",
+        "tests/release/recovery-reliability.Tests.ps1"
+      ],
+      "qualificationGap": "Boundary/failure fixtures must be distinguished from an interrupted installed scheduled backup.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT47",
+      "outcome": "Simulate low disk space: reject new uploads before reserve exhaustion and show Arabic warning without deleting business records.",
+      "backendClasses": [
+        "StorageCapacityServiceTests",
+        "StorageCapacityThresholdTests"
+      ],
+      "browserSpecs": [
+        "operations"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/operations/StorageCapacityServiceTests.java",
+        "backend/src/test/java/com/rowad/operations/StorageCapacityThresholdTests.java",
+        "tests/e2e/operations.spec.ts"
+      ],
+      "qualificationGap": "Injected threshold/service tests do not establish the actual upload/database/staging/backup partition reserves.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT48",
+      "outcome": "Cold-reboot host and follow the documented login/engine-start procedure; measure downtime rather than assuming automatic recovery.",
+      "backendClasses": [],
+      "browserSpecs": [],
+      "releaseScripts": [
+        "host-persistence",
+        "production-volume-guards"
+      ],
+      "assets": [
+        "tests/release/host-persistence.Tests.ps1",
+        "tests/release/production-volume-guards.Tests.ps1"
+      ],
+      "qualificationGap": "Actual host cold reboot not performed; installed startup identity and operator recovery procedure are unqualified.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT49",
+      "outcome": "Run the agreed ten-user representative dataset on the actual host and record ordinary-request, PDF, backup and total host resource measurements. Distinguish proposed benchmarks from measured passes.",
+      "backendClasses": [],
+      "browserSpecs": [],
+      "releaseScripts": [],
+      "assets": [
+        "docs/KNOWLEDGE_BASE.md"
+      ],
+      "qualificationGap": "Owner representative workload and host latency thresholds remain unagreed; designer verification was terminated.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT50",
+      "outcome": "Controlled crash tests on disposable data must not leave invalid installment/refund/claim state or referenced partial files; distinguish a legitimate partial-payment state from a partially committed transaction.",
+      "backendClasses": [
+        "CommandTransactionIntegrationTests",
+        "PaymentRefundConcurrencyITTests",
+        "TaskClaimConcurrencyITTests"
+      ],
+      "browserSpecs": [],
+      "releaseScripts": [
+        "recovery-reliability"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/CommandTransactionIntegrationTests.java",
+        "backend/src/test/java/com/rowad/payments/PaymentRefundConcurrencyITTests.java",
+        "backend/src/test/java/com/rowad/tasks/TaskClaimConcurrencyITTests.java",
+        "tests/release/recovery-reliability.Tests.ps1"
+      ],
+      "qualificationGap": "Transaction rollback tests alone do not prove process/power-loss durability and referenced-file recovery.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT51",
+      "outcome": "Verify CUSTOMER versus COMPANY buyer fields, required company billing inputs where applicable, and preservation of historical buyer/company snapshots.",
+      "backendClasses": [
+        "BuyerBillingTests",
+        "OrderInputValidationApiTests",
+        "DocumentSnapshotIntegrationTests"
+      ],
+      "browserSpecs": [
+        "order-editor"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/orders/BuyerBillingTests.java",
+        "backend/src/test/java/com/rowad/identity/OrderInputValidationApiTests.java",
+        "backend/src/test/java/com/rowad/documents/DocumentSnapshotIntegrationTests.java",
+        "tests/e2e/order-editor.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT52",
+      "outcome": "Verify count and centimetre dimensions against linear/square-metre quantity formulas, precision limits and submitted-quantity equality; reject invalid combinations.",
+      "backendClasses": [
+        "ConfiguredOrderPricingTests",
+        "OrderInputValidationApiTests",
+        "OrderLineConfigurationJsonTests"
+      ],
+      "browserSpecs": [
+        "order-editor"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/orders/pricing/ConfiguredOrderPricingTests.java",
+        "backend/src/test/java/com/rowad/identity/OrderInputValidationApiTests.java",
+        "backend/src/test/java/com/rowad/orders/OrderLineConfigurationJsonTests.java",
+        "tests/e2e/order-editor.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT53",
+      "outcome": "Verify configured option ownership, maximum three selected options, exclusive groups, option calculation order and manual override behavior.",
+      "backendClasses": [
+        "OrderCreationIntegrationTests",
+        "OrderInputValidationApiTests",
+        "ConfiguredOrderPricingTests"
+      ],
+      "browserSpecs": [
+        "order-editor"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/orders/OrderCreationIntegrationTests.java",
+        "backend/src/test/java/com/rowad/identity/OrderInputValidationApiTests.java",
+        "backend/src/test/java/com/rowad/orders/pricing/ConfiguredOrderPricingTests.java",
+        "tests/e2e/order-editor.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT54",
+      "outcome": "Verify configured max(line discount, general discount) once per line. The source test fixture 100 at 10%, 100 at 0%, manual 80 at 0%, with general 5%, totals 261.00, not a stacked-discount value.",
+      "backendClasses": [
+        "ConfiguredOrderPricingTests",
+        "OrderCreationIntegrationTests"
+      ],
+      "browserSpecs": [
+        "order-editor"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/orders/pricing/ConfiguredOrderPricingTests.java",
+        "backend/src/test/java/com/rowad/orders/OrderCreationIntegrationTests.java",
+        "tests/e2e/order-editor.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT55",
+      "outcome": "Verify AA37 acrylic thickness options against V41: 6 mm 2×, 8 mm 2.7× and 10 mm 3× base unit price; selection is mutually exclusive.",
+      "backendClasses": [
+        "OrderCreationIntegrationTests"
+      ],
+      "browserSpecs": [],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/orders/OrderCreationIntegrationTests.java"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT56",
+      "outcome": "Verify tiny installments, final balancing installment, aggregate net/VAT/gross, remaining balance, paid timestamps and designated refund payment linkage.",
+      "backendClasses": [
+        "PaymentAllocationTests",
+        "PaymentIntegrationTests",
+        "PaymentRefundConcurrencyITTests",
+        "RefundIntegrationTests"
+      ],
+      "browserSpecs": [
+        "payments",
+        "refunds"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/payments/PaymentAllocationTests.java",
+        "backend/src/test/java/com/rowad/payments/PaymentIntegrationTests.java",
+        "backend/src/test/java/com/rowad/payments/PaymentRefundConcurrencyITTests.java",
+        "backend/src/test/java/com/rowad/payments/RefundIntegrationTests.java",
+        "tests/e2e/payments.spec.ts",
+        "tests/e2e/refunds.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT57",
+      "outcome": "Verify unpaid quotation, partial installment receipt and final full-order preview selection. Preserve each installment record and immutable original snapshot while checking derived PDF status marks.",
+      "backendClasses": [
+        "TaxInvoicePreviewServiceTest",
+        "CurrentPaymentStatusPdfTest",
+        "DocumentSnapshotIntegrationTests"
+      ],
+      "browserSpecs": [
+        "documents",
+        "financial-actions"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/documents/TaxInvoicePreviewServiceTest.java",
+        "backend/src/test/java/com/rowad/documents/CurrentPaymentStatusPdfTest.java",
+        "backend/src/test/java/com/rowad/documents/DocumentSnapshotIntegrationTests.java",
+        "tests/e2e/documents.spec.ts",
+        "tests/e2e/financial-actions.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT58",
+      "outcome": "Verify deliveryHours limits/deadline calculation, line-level resources, concurrent line claims and permanent task-line tombstones after eligible task deletion.",
+      "backendClasses": [
+        "TaskOrderLinkIntegrationTests",
+        "TaskAttachmentBindingIntegrationTests",
+        "TaskClaimConcurrencyITTests"
+      ],
+      "browserSpecs": [
+        "task-order-association"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/tasks/TaskOrderLinkIntegrationTests.java",
+        "backend/src/test/java/com/rowad/tasks/TaskAttachmentBindingIntegrationTests.java",
+        "backend/src/test/java/com/rowad/tasks/TaskClaimConcurrencyITTests.java",
+        "tests/e2e/task-order-association.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT59",
+      "outcome": "Verify manager price-review ACCEPT/INVESTIGATE, required investigation reason, separate reviewVersion/history and no reopening of commercial locks or new payment prerequisite.",
+      "backendClasses": [
+        "ManualPriceReviewApiTests",
+        "LockedPriceReviewApiTests",
+        "OrderReviewIntegrationTests"
+      ],
+      "browserSpecs": [
+        "order-reviews-navigation"
+      ],
+      "releaseScripts": [
+        "manual-price-review"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/identity/ManualPriceReviewApiTests.java",
+        "backend/src/test/java/com/rowad/identity/LockedPriceReviewApiTests.java",
+        "backend/src/test/java/com/rowad/orders/OrderReviewIntegrationTests.java",
+        "tests/e2e/order-reviews-navigation.spec.ts",
+        "tests/release/manual-price-review.Tests.ps1"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT60",
+      "outcome": "Verify authenticated complaint creation, creator-own list, protected manager review, category/status/search/date filters, pending default and allowed attachment limits.",
+      "backendClasses": [
+        "ComplaintIntegrationTests",
+        "ProtectedAndDelegatedCapabilitiesApiTests"
+      ],
+      "browserSpecs": [],
+      "releaseScripts": [
+        "complaint-anonymity"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/complaints/ComplaintIntegrationTests.java",
+        "backend/src/test/java/com/rowad/identity/ProtectedAndDelegatedCapabilitiesApiTests.java",
+        "tests/release/complaint-anonymity.Tests.ps1"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT61",
+      "outcome": "Verify anonymous complaint display and its limits: stored submitter identity remains; metadata, files, free text and privileged host access must not be misrepresented as anonymous.",
+      "backendClasses": [
+        "ComplaintIntegrationTests",
+        "BusinessProvenanceRecoveryTests"
+      ],
+      "browserSpecs": [],
+      "releaseScripts": [
+        "complaint-anonymity"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/complaints/ComplaintIntegrationTests.java",
+        "backend/src/test/java/com/rowad/identity/BusinessProvenanceRecoveryTests.java",
+        "tests/release/complaint-anonymity.Tests.ps1"
+      ],
+      "qualificationGap": "Stored identity and privileged host access remain attributable; no generic API-audit archive is required.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT62",
+      "outcome": "Verify one complaint ACCEPTED/REJECTED decision with nonblank reply and current version; reject repeated/stale decisions and test direct attachment authorization.",
+      "backendClasses": [
+        "ComplaintIntegrationTests"
+      ],
+      "browserSpecs": [],
+      "releaseScripts": [
+        "complaint-retry"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/complaints/ComplaintIntegrationTests.java",
+        "tests/release/complaint-retry.Tests.ps1"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT63",
+      "outcome": "Back up a complaint-only file, restore to a new destination and download via the authorized complaint API; compare SHA-256. A task-only recovery fixture cannot satisfy this test.",
+      "backendClasses": [
+        "ComplaintOnlyRecoveryApiTests"
+      ],
+      "browserSpecs": [],
+      "releaseScripts": [
+        "complaint-only-recovery"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/complaints/ComplaintOnlyRecoveryApiTests.java",
+        "tests/release/complaint-only-recovery.Tests.ps1"
+      ],
+      "qualificationGap": "Must execute complaint-only archive/restore and authorized SHA-256 download; task-only recovery does not satisfy this row.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT64",
+      "outcome": "Verify exactly six distinct configured dashboard choices from the permitted catalog, own/all scoping, permission-change revalidation and monthly sales using final-payment time without installment duplication.",
+      "backendClasses": [
+        "DashboardMetricsIntegrationTests",
+        "OrderPositionIntegrationTests",
+        "FinancialDateSemanticsTests"
+      ],
+      "browserSpecs": [
+        "dashboard-preferences"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/tasks/DashboardMetricsIntegrationTests.java",
+        "backend/src/test/java/com/rowad/reporting/OrderPositionIntegrationTests.java",
+        "backend/src/test/java/com/rowad/tasks/FinancialDateSemanticsTests.java",
+        "tests/e2e/dashboard-preferences.spec.mjs"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT65",
+      "outcome": "Verify non-final payment behavior honestly: the payer gets its response and payment tracking polls every 15 seconds; final ORDER_PAID uses the existing event path. Do not claim a non-final event exists.",
+      "backendClasses": [
+        "PaymentIntegrationTests",
+        "EventOutboxIntegrationTests"
+      ],
+      "browserSpecs": [
+        "payments",
+        "event-fallback"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/payments/PaymentIntegrationTests.java",
+        "backend/src/test/java/com/rowad/EventOutboxIntegrationTests.java",
+        "tests/e2e/payments.spec.ts",
+        "tests/e2e/event-fallback.spec.ts"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT66",
+      "outcome": "Verify manager BACKUP and RESTORE_VERIFY requests and host processing; ordinary Restore leaves live data in place.",
+      "backendClasses": [
+        "OperationsRestoreCommandsApiTests",
+        "ProtectedAndDelegatedCapabilitiesApiTests"
+      ],
+      "browserSpecs": [
+        "operations"
+      ],
+      "releaseScripts": [
+        "operations-restore",
+        "operations-host-dispatch"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/identity/OperationsRestoreCommandsApiTests.java",
+        "backend/src/test/java/com/rowad/identity/ProtectedAndDelegatedCapabilitiesApiTests.java",
+        "tests/e2e/operations.spec.ts",
+        "tests/release/operations-restore.Tests.ps1",
+        "tests/release/operations-host-dispatch.Tests.ps1"
+      ],
+      "qualificationGap": "Host dispatch boundary stubs are not an installed private worker/scheduler execution.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT67",
+      "outcome": "Verify valid empty/new-installation recovery without artificial orders, files or documents, separately from a representative rich-data restore drill.",
+      "backendClasses": [],
+      "browserSpecs": [],
+      "releaseScripts": [
+        "restore-drill-scopes"
+      ],
+      "assets": [
+        "tests/release/restore-drill-scopes.Tests.ps1"
+      ],
+      "qualificationGap": "Empty restore must pass independently; rich-data fixtures cannot qualify an empty/new installation.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "AT68",
+      "outcome": "Verify production start points at the installed production script, retains rowad_pgdata and required host paths, refuses missing expected storage and does not start the root development stack.",
+      "backendClasses": [
+        "ProductionStartupPolicyTests"
+      ],
+      "browserSpecs": [],
+      "releaseScripts": [
+        "production-volume-guards",
+        "host-persistence",
+        "setup"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/ProductionStartupPolicyTests.java",
+        "tests/release/production-volume-guards.Tests.ps1",
+        "tests/release/host-persistence.Tests.ps1",
+        "tests/release/setup.Tests.ps1"
+      ],
+      "qualificationGap": "Source guards alone do not verify the actual installed shortcut, production paths or post-reboot host state.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "NFR01",
+      "outcome": "Verify Arabic custom UI, messages, labels and business documents, RTL layout and mixed-direction identifiers. Native browser/printer dialogs are outside application localization.",
+      "backendClasses": [
+        "SearchablePdfTextTest",
+        "InvoiceTemplateV2Test"
+      ],
+      "browserSpecs": [
+        "arabic-client-review",
+        "arabic-shell"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/documents/render/SearchablePdfTextTest.java",
+        "backend/src/test/java/com/rowad/documents/InvoiceTemplateV2Test.java",
+        "tests/e2e/arabic-client-review.spec.ts",
+        "tests/e2e/arabic-shell.spec.ts"
+      ],
+      "qualificationGap": "Manual Arabic/RTL/mixed-direction visual review remains required.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "NFR02",
+      "outcome": "Qualify the implemented business workflow with WAN disconnected and LAN available, including local PDF generation and host backup execution.",
+      "backendClasses": [],
+      "browserSpecs": [
+        "production-shape",
+        "restore-drill"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "tests/e2e/production-shape.spec.mjs",
+        "tests/e2e/restore-drill.spec.ts"
+      ],
+      "qualificationGap": "Full WAN-off LAN workflow and actual host backup require an approved installed candidate.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "NFR03",
+      "outcome": "Retain ten simultaneous users, 36,500 orders and 18,250 tasks as representative test inputs; include multiple installments, complaints and realistic design files. These are planning quantities, not measured limits.",
+      "backendClasses": [],
+      "browserSpecs": [],
+      "releaseScripts": [],
+      "assets": [
+        "docs/KNOWLEDGE_BASE.md"
+      ],
+      "qualificationGap": "Ten-user/36,500-order/18,250-task representative workload not agreed or loaded; no owner attachment/history data.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "NFR04",
+      "outcome": "Confirm a host-specific latency gate before testing. Inherited proposed benchmarks are list/detail p95 below one second and ordinary mutation p95 below two seconds, excluding transfers/render jobs. Record measured results and reviewed exceptions.",
+      "backendClasses": [],
+      "browserSpecs": [],
+      "releaseScripts": [],
+      "assets": [
+        "docs/KNOWLEDGE_BASE.md"
+      ],
+      "qualificationGap": "Host-specific p95 thresholds have not been agreed; proposed numbers are not pass criteria.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "NFR05",
+      "outcome": "Qualify event delivery/replay for events the code actually emits. The inherited two-second event benchmark does not apply to non-final installments, which currently rely on a 15-second tracking poll. Faster installment events are optional scope, not a missing mandatory feature.",
+      "backendClasses": [
+        "EventOutboxIntegrationTests",
+        "EventReplayRetentionIntegrationTests",
+        "EventSessionLifetimeTests"
+      ],
+      "browserSpecs": [
+        "live-events",
+        "event-fallback",
+        "sound-notifications"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/EventOutboxIntegrationTests.java",
+        "backend/src/test/java/com/rowad/EventReplayRetentionIntegrationTests.java",
+        "backend/src/test/java/com/rowad/identity/EventSessionLifetimeTests.java",
+        "tests/e2e/live-events.spec.ts",
+        "tests/e2e/event-fallback.spec.ts",
+        "tests/e2e/sound-notifications.spec.ts"
+      ],
+      "qualificationGap": "No measured two-second emitted-event gate established; non-final payments retain 15-second polling.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "NFR06",
+      "outcome": "Verify the implemented 20,000,000-byte file limit: success at the boundary, clean rejection at 20,000,001 bytes, and bounded streaming/concurrency. This replaces every old 100 MB test.",
+      "backendClasses": [
+        "UploadPolicyTests",
+        "FileFinalizationIntegrationTests"
+      ],
+      "browserSpecs": [
+        "production-shape"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/tasks/files/UploadPolicyTests.java",
+        "backend/src/test/java/com/rowad/tasks/files/FileFinalizationIntegrationTests.java",
+        "tests/e2e/production-shape.spec.mjs"
+      ],
+      "qualificationGap": "Policy checks are not measured streaming/concurrency qualification; exact 20,000,000/20,000,001-byte upload observations required.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "NFR07",
+      "outcome": "Retain a small-document generation benchmark below ten seconds as a proposed measured-host gate. Verify one bounded renderer, job progress, failure handling and large report export rather than asserting a guaranteed time.",
+      "backendClasses": [
+        "LocalPdfRendererTest",
+        "LocalPdfRenderIntegrationTest",
+        "ReportJobLifecycleTests",
+        "ReportExportLifecycleIntegrationTests"
+      ],
+      "browserSpecs": [
+        "report-jobs",
+        "report-exports"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/documents/render/LocalPdfRendererTest.java",
+        "backend/src/test/java/com/rowad/documents/LocalPdfRenderIntegrationTest.java",
+        "backend/src/test/java/com/rowad/reporting/ReportJobLifecycleTests.java",
+        "backend/src/test/java/com/rowad/reporting/ReportExportLifecycleIntegrationTests.java",
+        "tests/e2e/report-jobs.spec.ts",
+        "tests/e2e/report-exports.spec.ts"
+      ],
+      "qualificationGap": "Ten-second small-PDF target is proposed, not agreed; large export/renderer failure checks remain separate.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "NFR08",
+      "outcome": "Prove issued/non-pending/task-linked commercial order locks, claimed-task content locks, immutable financial records, and separately permitted order-review metadata changes.",
+      "backendClasses": [
+        "CommercialLocksApiTests",
+        "LockedPriceReviewApiTests",
+        "TaskWorkflowITTests",
+        "DocumentSnapshotIntegrationTests"
+      ],
+      "browserSpecs": [
+        "financial-actions"
+      ],
+      "releaseScripts": [
+        "manual-price-review"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/identity/CommercialLocksApiTests.java",
+        "backend/src/test/java/com/rowad/identity/LockedPriceReviewApiTests.java",
+        "backend/src/test/java/com/rowad/tasks/TaskWorkflowITTests.java",
+        "backend/src/test/java/com/rowad/documents/DocumentSnapshotIntegrationTests.java",
+        "tests/e2e/financial-actions.spec.ts",
+        "tests/release/manual-price-review.Tests.ps1"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "NFR09",
+      "outcome": "Prove duplicate-safe keyed financial/claim/issue operations and database concurrency constraints. Multiple distinct legitimate installments are allowed; do not test “one payment per order” as the invariant.",
+      "backendClasses": [
+        "PaymentRefundConcurrencyITTests",
+        "TaskClaimConcurrencyITTests",
+        "InvoiceIT",
+        "CommandTransactionIntegrationTests"
+      ],
+      "browserSpecs": [
+        "payments-refunds"
+      ],
+      "releaseScripts": [
+        "manager-active-task-concurrency"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/payments/PaymentRefundConcurrencyITTests.java",
+        "backend/src/test/java/com/rowad/tasks/TaskClaimConcurrencyITTests.java",
+        "backend/src/test/java/com/rowad/documents/InvoiceIT.java",
+        "backend/src/test/java/com/rowad/CommandTransactionIntegrationTests.java",
+        "tests/e2e/payments-refunds.spec.ts",
+        "tests/release/manager-active-task-concurrency.Tests.ps1"
+      ],
+      "qualificationGap": "",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "NFR10",
+      "outcome": "Recreate containers and reboot with the same production stores; verify persistence. Test destructive loss/recovery only on disposable storage, never the sole live copy.",
+      "backendClasses": [],
+      "browserSpecs": [
+        "production-shape",
+        "restore-drill"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "tests/e2e/production-shape.spec.mjs",
+        "tests/e2e/restore-drill.spec.ts"
+      ],
+      "qualificationGap": "Production-store persistence/recreation and actual host reboot are not implied by fixture DB recovery.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "NFR11",
+      "outcome": "Correct F01/F02, then prove coherent DB plus all task/complaint file recovery, valid financial totals and application behavior. A backup process exit or nonempty archive is not complete recovery proof.",
+      "backendClasses": [
+        "BusinessProvenanceRecoveryTests",
+        "ComplaintOnlyRecoveryApiTests"
+      ],
+      "browserSpecs": [
+        "restore-drill"
+      ],
+      "releaseScripts": [
+        "business-provenance-recovery",
+        "complaint-only-recovery",
+        "restore-financial-invariants",
+        "restored-business-state",
+        "restore-drill-scopes"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/identity/BusinessProvenanceRecoveryTests.java",
+        "backend/src/test/java/com/rowad/complaints/ComplaintOnlyRecoveryApiTests.java",
+        "tests/e2e/restore-drill.spec.ts",
+        "tests/release/business-provenance-recovery.Tests.ps1",
+        "tests/release/complaint-only-recovery.Tests.ps1",
+        "tests/release/restore-financial-invariants.Tests.ps1",
+        "tests/release/restored-business-state.Tests.ps1",
+        "tests/release/restore-drill-scopes.Tests.ps1"
+      ],
+      "qualificationGap": "Full coherent DB/task/complaint file restored-application acceptance remains separate from archive/component checks.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "NFR12",
+      "outcome": "Measure the actual Windows/WSL/Docker, application, database, renderer and backup load together. Resource ceilings are configuration, not a guarantee of 20-percent total host use.",
+      "backendClasses": [],
+      "browserSpecs": [],
+      "releaseScripts": [],
+      "assets": [
+        "docs/KNOWLEDGE_BASE.md"
+      ],
+      "qualificationGap": "Owner terminated designer/combined-host verification; do not restart it or infer host impact from container limits.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "NFR13",
+      "outcome": "Inspect Arabic PDF shaping, searchable text, number direction, multi-page tables, status-stamped downloads and actual printer output. Distinguish archived originals from derived download bytes.",
+      "backendClasses": [
+        "SearchablePdfTextTest",
+        "CurrentPaymentStatusPdfTest",
+        "InvoiceTemplateV2Test",
+        "ReportPdfWriterTests"
+      ],
+      "browserSpecs": [
+        "documents",
+        "report-exports"
+      ],
+      "releaseScripts": [],
+      "assets": [
+        "backend/src/test/java/com/rowad/documents/render/SearchablePdfTextTest.java",
+        "backend/src/test/java/com/rowad/documents/CurrentPaymentStatusPdfTest.java",
+        "backend/src/test/java/com/rowad/documents/InvoiceTemplateV2Test.java",
+        "backend/src/test/java/com/rowad/reporting/ReportPdfWriterTests.java",
+        "tests/e2e/documents.spec.ts",
+        "tests/e2e/report-exports.spec.ts"
+      ],
+      "qualificationGap": "Actual printer output and manual Arabic/PDF layout inspection are not automated test passes.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "NFR14",
+      "outcome": "Verify current permissions, parent-object file/document/report authorization, protected manager checks, private maintenance control and no unintended LAN database/backend exposure.",
+      "backendClasses": [
+        "ApiSecurityIntegrationTests",
+        "AuthorizationITTests",
+        "ProtectedAndDelegatedCapabilitiesApiTests",
+        "EventAuthorizationITTests",
+        "FileDownloadIntegrationTests"
+      ],
+      "browserSpecs": [
+        "auth-and-roles",
+        "production-shape"
+      ],
+      "releaseScripts": [
+        "protected-delegated-capabilities",
+        "operations-host-dispatch",
+        "production-firewall",
+        "production-topology"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/shared/api/ApiSecurityIntegrationTests.java",
+        "backend/src/test/java/com/rowad/identity/AuthorizationITTests.java",
+        "backend/src/test/java/com/rowad/identity/ProtectedAndDelegatedCapabilitiesApiTests.java",
+        "backend/src/test/java/com/rowad/notifications/EventAuthorizationITTests.java",
+        "backend/src/test/java/com/rowad/tasks/files/FileDownloadIntegrationTests.java",
+        "tests/e2e/auth-and-roles.spec.ts",
+        "tests/e2e/production-shape.spec.mjs",
+        "tests/release/protected-delegated-capabilities.Tests.ps1",
+        "tests/release/operations-host-dispatch.Tests.ps1",
+        "tests/release/production-firewall.Tests.ps1",
+        "tests/release/production-topology.Tests.ps1"
+      ],
+      "qualificationGap": "Installed LAN exposure/private-worker controls need actual candidate topology and host verification.",
+      "releaseStatus": "NOT RUN"
+    },
+    {
+      "id": "NFR15",
+      "outcome": "Show actual backup freshness and unknown/stale operational state honestly. Document same-PC loss boundaries and obtain explicit approval for any additional backup destination.",
+      "backendClasses": [
+        "OperationsStatusServiceTests",
+        "HealthServiceTests",
+        "HostStatusReaderTests",
+        "BackupStatusManifestTests",
+        "BackupDiskStatusReaderTests",
+        "ClockMonitorTests",
+        "CertificateStatusReaderTests"
+      ],
+      "browserSpecs": [
+        "operations"
+      ],
+      "releaseScripts": [
+        "backup-status-restic",
+        "backup-preflight",
+        "backup-snapshot-integrity"
+      ],
+      "assets": [
+        "backend/src/test/java/com/rowad/operations/OperationsStatusServiceTests.java",
+        "backend/src/test/java/com/rowad/operations/HealthServiceTests.java",
+        "backend/src/test/java/com/rowad/operations/HostStatusReaderTests.java",
+        "backend/src/test/java/com/rowad/operations/BackupStatusManifestTests.java",
+        "backend/src/test/java/com/rowad/operations/BackupDiskStatusReaderTests.java",
+        "backend/src/test/java/com/rowad/operations/ClockMonitorTests.java",
+        "backend/src/test/java/com/rowad/operations/CertificateStatusReaderTests.java",
+        "tests/e2e/operations.spec.ts",
+        "tests/release/backup-status-restic.Tests.ps1",
+        "tests/release/backup-preflight.Tests.ps1",
+        "tests/release/backup-snapshot-integrity.Tests.ps1"
+      ],
+      "qualificationGap": "Freshness reader tests do not certify installed backup scheduling; same-PC failure boundary remains and no extra destination is authorized.",
+      "releaseStatus": "NOT RUN"
+    }
+  ]
+}

@@ -1,6 +1,64 @@
 ROWAD LOCAL NETWORK AND HTTPS PLAN
 ==================================
 
+CURRENT BACKUP ACCOUNT/PATH — INSTRUCTION 145, 2026-10-08
+Operator selected Windows account DESKTOP-SLO5H96\Neo. Actual local Desktop
+resolves to C:\Users\Neo\Desktop; all backup path drafts select its exact
+نسخ_رواد_الاحتياطية child. Drafts and shared runtime guards are reconciled;
+repository initialization and schedules remain pending. No network/account
+changes made. See production-backup-path-reconciliation.txt.
+
+CURRENT WAN ACCEPTANCE — INSTRUCTION 136, 2026-10-08
+Actual WAN-off/LAN-on all-device acceptance NOT RUN. Production HTTPS/TLS and
+installed host backup worker are absent; finite device/role roster pending.
+Do not use browser Offline/Wi-Fi disconnect to simulate WAN-only loss. The test
+must block IPv4/IPv6/alternate uplinks, keep LAN/HTTPS active and complete all
+devices' role-authorized work/printing/host backup without external downloads.
+See production-wan-disconnected-acceptance.txt and blank client checklist.
+No network changes made; earlier blockers OPEN; launch false.
+
+CURRENT NGINX — INSTRUCTION 135, 2026-10-08
+Exact production include tested unchanged with pinned Nginx: 15 PASS / 4 FAIL
+across 19 cases. Standard Forwarded spoof still reaches upstream on all three
+API locations; C135-R01 / C46-R01 remains blocking. Font MIME policy/browser
+review pending. Routing, sizes, security headers, PDF response preservation and
+20-second SSE heartbeat verified only against an isolated synthetic upstream.
+Real application/build/browser/LAN acceptance not established. No production
+configuration change. See production-nginx-verification.txt; launch false.
+
+CURRENT ISOLATION — INSTRUCTION 134, 2026-10-08
+30 source/tool checks PASS; private production/restore/maintenance boundaries
+preserved. Workstation checker additionally requires 404 for 18 private routes.
+Docker is now available but no containers are installed/running; no actual
+normal-client isolation proof. Host has global IPv6; router IPv6 ingress needs
+verification in addition to IPv4 forwarding/UPnP/DMZ/WAN settings. Router login
+required; owner confirms administration unavailable. These controls are UNKNOWN,
+not certified disabled. No network/runtime change. See
+production-network-isolation-verification.txt. Instruction incomplete; launch false.
+
+CURRENT FIREWALL — INSTRUCTION 133, 2026-10-08
+Guarded rule tooling now binds the selected physical interface, Private profile,
+local 192.168.1.3 TCP 443 and remote 192.168.1.0/24. 28 isolated policy checks
+PASS; no live firewall/profile change. Interface remains Public; non-elevated
+Windows session cannot enumerate ActiveStore rules. No HTTPS listener; real
+certificates and LAN/router verification pending. Separate workstation not yet
+identified: 192.168.1.3 supplied by owner is this production host. Do not claim
+host-only verification as remote. See production-firewall-verification.txt.
+Production topology/ports unchanged; live acceptance INCOMPLETE; launch false.
+
+CURRENT ADDRESS — INSTRUCTION 129, 2026-10-08 (Asia/Riyadh)
+The owner selected current PC DESKTOP-SLO5H96, MAC 20-E1-5D-F7-3E-50, to keep
+192.168.1.3/24 and HTTPS 443. It is manually assigned with DHCP disabled and
+a Public profile. Tcpip event 4199 on 7 October records an address conflict
+with historical host MAC 28-F0-76-1B-B0-08. Router allocation is not verified
+for the selected current PC; administrator sign-in/conflict resolution is
+pending. The historical reservation statement below does not establish current
+conflict freedom. Do not change only an environment variable or mark 129 done.
+See production-lan-address-verification.txt and PRODUCTION_LAN_ADDRESS_DIAGNOSTICS.json.
+No host/router/firewall/TLS configuration changed; launch NOT APPROVED.
+
+The following entries retain their original historical context.
+
 Instruction: 01.05
 Recorded: 2026-09-21 (Asia/Riyadh)
 Status: PARTIAL / BLOCKED PENDING NETWORK-OPERATOR ACTION AND CLIENT TESTS

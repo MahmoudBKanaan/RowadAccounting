@@ -1,0 +1,29 @@
+{
+  "instruction": 178,
+  "decision": "STOP_LAUNCH",
+  "launchAllowed": false,
+  "businessUseApproved": false,
+  "decisionAtUtc": "2026-10-08T18:35:13.953590+00:00",
+  "basis": "Prior STOP_LAUNCH blockers retained. Existing-data provenance/owner review incomplete; changed installer controls require affected-gate requalification.",
+  "decisionAuthority": "Owner instruction 176 requires stopping launch on critical failed qualification; this is no business approval.",
+  "explicitLaunchApproval": {
+    "state": "NOT_GRANTED",
+    "approver": null,
+    "approvedAtUtc": null,
+    "approvedCandidateManifestSha256": null,
+    "approvalEvidence": null
+  },
+  "gateReport": "tests/mandatory-gate-ledger-178.json",
+  "gateReportSha256": "2dcfaf2ddff59e3884b991bc6dbd58a0c02e42cd044de7b476216454450e8486",
+  "releaseAuditExitCode": 1,
+  "failedCaseCount": 9,
+  "gateClosureCount": 0,
+  "postLaunchDeferralAllowed": false,
+  "operatingScope": "Release decision record only; does not install or alter a host status/configuration marker.",
+  "additionalVerificationIssues": [
+    "G176-FIXTURE-01"
+  ],
+  "previousDecision": "docs/launch-decision-176.json",
+  "classificationState": "PENDING_OWNER_AND_PROVENANCE_REVIEW",
+  "freshInstallationAllowed": false
+}

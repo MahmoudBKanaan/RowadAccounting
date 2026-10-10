@@ -338,6 +338,8 @@
 .operations-disk-meter__bar--warning::-moz-progress-bar { background: var(--operations-warning); }
 .operations-disk-meter__bar--danger::-moz-progress-bar { background: var(--operations-danger); }
 
+.operations-snapshot-id { overflow-wrap: anywhere; word-break: break-all; }
+
 @media (max-width: 900px) {
   .operations-readiness__checks { grid-template-columns: 1fr; }
   .operations-grid { grid-template-columns: 1fr; }

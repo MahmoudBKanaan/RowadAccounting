@@ -1,0 +1,124 @@
+Instruction 39 — number allocation and sequence restoration
+Date: 2026-10-05 (Asia/Riyadh)
+Result: PASS LOCAL NUMBER ALLOCATION / RECOVERY SCOPE.
+Eleven actual PostgreSQL-backed tests: 11 PASS, zero failures/errors/skips.
+Production launch remains NOT APPROVED. Complete release-bound and installed
+acceptance checks remain NOT RUN; earlier open blockers are not resolved here.
+
+Executable baseline
+Order, invoice, receipt and task each have an independent bigint sequence,
+increment 1, maximum 99999999, NO CYCLE, CACHE 1. Fresh orders start at zero;
+the other namespaces start at one. Order API identifiers display eight digits;
+task/invoice/receipt identifiers retain T-/I-/R- and eight digits. Cross-namespace
+numeric overlap is intentional. Uniqueness applies within each namespace.
+
+Executed checks
+- All four real sequence contracts and fresh is_called=false states pass.
+- Each namespace executes 64 allocations with eight synchronized workers:
+  256 public-sequence allocations total, unique per namespace and in bounds.
+- Four private temporary sequences independently verify first values,
+  allocation across rollback, non-reuse of the rolled-back value, the final
+  99999999 allocation and the existing *_NUMBER_EXHAUSTED HTTP-conflict mapping.
+  They never wrap. Exhaustion testing does not exhaust production sequences.
+- Eight authenticated HTTPS workflows execute simultaneously, each creating
+  an order, issuing its legacy invoice, recording a 5.00 installment/receipt,
+  and creating a paid-order-line-linked task with its design. Forty business
+  requests succeed. Four further valid order creations supply duplicate tests:
+  44 recorded business requests total, excluding login/CSRF calls.
+- Four runtime-role INSERT attempts receive SQLSTATE 23505 specifically from
+  sales_order_number_value_key, invoice_number_value_key,
+  receipt_number_value_key and production_task_number_value_key. Entire captured
+  table/sequence state remains unchanged after each denied insertion. A number
+  conflict is not accepted as a successful transaction or a legitimate gap.
+
+Recovery evidence
+A separate zero-business-record custom dump/fresh native restore preserves all
+four never-used is_called=false states. First recovered allocations remain 0
+for orders and 1 for task/invoice/receipt. No fictitious orders or payments are
+inserted to satisfy a recovery minimum. Legitimate migration reference seeds
+and isolated user fixtures remain; the representative fixture counts below
+are test assertions, not minimum production recovery requirements.
+
+A PostgreSQL custom-format dump is actually produced by rowad_backup and
+restored with --exit-on-error by rowad_migrator into a newly created, verified
+empty database in the same owned native cluster. The dump has PGDMP magic and
+its SHA-256 is independently checked. All 46 public tables and the four
+business sequence last_value/is_called states compare exactly before any new
+allocations. Twelve order identifiers and eight identifiers in each of task,
+invoice and receipt namespaces survive unchanged, including their UUIDs,
+display strings, commercial/financial snapshots, provenance and linked rows.
+
+Each cutoff sequence is genuinely ahead of its highest retained row. Restoration
+must retain this allocated high-water mark; deriving it only from max(number_value)
+would discard legitimate gaps. Four groups of 32 synchronized restored runtime
+allocations (128 total) start strictly above cutoff, with no duplicate or
+collision with retained business rows. These allocations may remain unused;
+sequence contiguity is not an acceptance requirement.
+
+The unchanged Restore-NumberSequences.ps1 Get-RowadNumberState and
+Assert-RowadRestoreDecision functions run through an explicitly guarded native
+SQL transport adapter. Actual retained-row fallback when is_called=false is
+verified for all four namespaces; the original sequence state is restored.
+Four invalid CYCLE contracts and ten invalid synthetic decisions are rejected.
+Runtime has USAGE but no sequence UPDATE/reset grant. No Docker transport, host
+live replacement or production credentials are exercised by this adapter.
+
+Simulated externally known post-cutoff ceilings are deliberately reserved above
+both cutoff and subsequent allocations. The next four values are strictly above
+their reservations. This exercises PostgreSQL setval/nextval behavior with
+synthetic decisions, not approval by a real recovery decision-maker. Snapshot
+selection, absent/low reservation validation and actual Windows host recovery
+remain subject to the existing protected operating flow and installed tests.
+
+A subsequent real runtime-role transaction in the restored database commits a
+new order/line, legacy invoice, partial payment/receipt and linked task/design.
+All four identifiers exceed the reserved ceilings and are unique. Existing rows
+remain equivalent; additional rows are permitted only as new business records.
+This continuation is a database fixture transaction; its new synthetic PDF is
+held as evidence, and does not qualify installed FileStore/API recovery. The
+eight original API-created finalized design bytes/metadata are hash-checked.
+Synthetic SQL document fixtures are internal records, not cleared/reported
+fiscal documents. Official accounting/invoicing remains external.
+
+Tools/source/environment
+Actual Windows PowerShell 7.6.5, Java 21.0.12.1, PostgreSQL 17.11 and uploaded
+Maven wrapper distribution 3.9.16, with the verified 1,142-file licensed Maven
+closure in offline mode. Current dirty working-tree inputs were copied and
+hashed, preserving uploaded changes rather than checking out HEAD. All
+524 copied inputs remain unchanged throughout this successful run.
+Uploaded archive SHA-256:
+cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43
+Embedded/current Git HEAD: f766f2a707ce336fdc6f4cc8cf7593511aab155a
+Fixture: C:\RowadBuildCache\disposable\number-allocation-recovery\0292cafc48c3434e825b141f0cbd1d93
+All native qualification/backup/restore/state-probe subprocesses exit zero;
+the owned cluster is stopped, pg_ctl status exits 3 as expected with no PID.
+No live databases, containers, installed services or accounts were modified.
+
+Regression/gate changes and limits
+NumberAllocationRecoveryTests, the guarded Windows wrapper, native state probe
+and shared NumberAllocation qualification mode are reviewed. The complete gate
+now has 43 mandatory modules, including number-allocation-recovery. Release
+evidence guard controls and changed Windows parsing pass; their synthetic
+validator fixtures are not real release evidence. Main application code,
+applied V1-V46 migrations, production restore code, KB and build guard are unchanged.
+
+Earlier harness attempts are retained with real nonzero exits. The first run
+incorrectly sent an explicit price in CATALOG mode; the API correctly rejected
+it with CATALOG_PRICE_OVERRIDE, preventing representative business fixtures.
+Corrected qualification omits that field and requires data-bearing counts before
+the representative backup. The second run has ten PASS and one error: the
+continuation fixture attached another user's design under a new creator; the
+existing task_attachment_file_uploader_fk correctly refused it. Final qualification
+uses a new synthetic PDF with recorded bytes/SHA-256 and the matching uploader.
+Both failed attempts, their exact source and stopped clusters are retained.
+These repairs change no production contract or number guard.
+The first independent checker addressed the final UUID directory instead of
+its blob file; that read-only path failure is retained. The corrected checker
+uses the actual final/<storage_key>/blob path and compares bytes, size and SHA-256.
+
+This is local native database/API number qualification, not a complete restored
+production installation, renderer/fiscal certification or real external-document
+inventory reconciliation. Future launch still requires named operating owners,
+approved production users, supported deployment upgrades, readiness/manager and
+commercial guard fixes, security/asset dispositions and the full actual release gate.
+Historical evidence remains historical; no unexecuted check is promoted to PASS.

@@ -1,0 +1,194 @@
+REPORTING OPERATIONAL INTERPRETATIONS — REVISION 1 — INSTRUCTION 104
+2026-10-07 | Current executable formulas documented; approval tracked in separate register
+
+Classification and decision boundary
+All eight report families and dashboard values are MANAGEMENT SUMMARIES for
+local LAN order, recorded payment-status and production operations. They are
+not a full ledger, trial balance, profit statement, bank reconciliation or
+statutory return. Continue the external official accounting/invoicing process.
+The internal VAT summary is operational; a local tax-invoice-style preview is
+not a cleared or reported fiscal document. Recording payment/refund declares an
+externally verified event; it does not charge a card, move money or verify bank
+settlement. Amounts below are VAT-inclusive SAR gross unless explicitly net/VAT.
+This document explains the current implementation. It changes no calculation,
+role, grant, workflow, UI or PDF template, and grants no launch approval.
+
+Vocabulary and order-level interpretation
+For an order let G be saved gross_total and C the sum of every retained payment
+gross_amount for that order. Installments are additive, never one payment per
+order. A refund preserves the original payment/receipt records and their C.
+
+State             Outstanding balance   Retained current paid amount
+PENDING_PAYMENT   G                     0
+PARTIALLY_PAID    G-C                   C
+PAID              0                     G
+REFUNDED          0                     0
+
+"Outstanding" means the unpaid part of currently non-refunded saved orders.
+It is an operational follow-up amount, not independently established legal
+receivables or an accounts-receivable control account. "Collected partial"
+means C on orders whose CURRENT state is PARTIALLY_PAID. Once fully paid, their
+value moves into the PAID group; once refunded, it leaves the current retained
+amount. Historical payment events continue to exist in both cases.
+
+Current financial position and employee report paid totals
+Within the report's filtered order cohort define:
+P = sum G for PENDING_PAYMENT; H = sum G for PARTIALLY_PAID;
+Cpartial = sum C for PARTIALLY_PAID; F = sum G for PAID;
+R = sum G for REFUNDED; Erefund = sum retained refund-event gross for the cohort.
+
+Measure / actual API key                  Current formula
+Outstanding / pendingBalance             P + H - Cpartial
+Currently paid / currentlyPaid           F + Cpartial
+Non-refunded value / nonRefundedOrderValue P + H + F
+Refunded order value / refundedOrderValue R
+Recorded refunds / recordedRefunds        Erefund
+
+For valid current states, outstanding + currently paid = non-refunded value.
+Do not subtract Erefund again from currentlyPaid or nonRefundedOrderValue:
+REFUNDED orders already contribute zero. Refunded value and recorded refund
+events are separate measures, not another deduction from these balances.
+The current-financial-position date filter selects orders by their CREATION
+date; balances are their current state at read/snapshot time, not their state
+as of the selected end date. Its recordedRefunds counts refund events belonging
+to those selected orders regardless of when the refund happened. A September
+cohort can therefore change when an order is paid/refunded in October.
+
+In sales-by-employee, paidValue uses F+Cpartial; pendingValue uses P+H-Cpartial;
+refundedValue uses R. createdValue includes whole saved orders, and issuedValue
+includes those with a retained legacy invoice. Neither payment-created tax
+previews nor ordinary printing automatically imply that legacy issuance exists.
+The report attributes orders to their CREATOR. Date basis CREATION selects
+created orders; ISSUE selects orders with legacy invoices issued in the period.
+The paid/pending/refunded values remain current values of the selected cohort,
+not cashier collections during that period. Do not add created/issued/paid
+columns together: they overlap and describe different measures.
+
+Order register historical payment totals
+order-register.paidTotal = sum C over the filtered orders, including REFUNDED
+orders. It is cumulative recorded payment history, not current money retained.
+remainingBalance =0 for a REFUNDED order; otherwise G-C. gross/net/VAT/discount
+remain saved original commercial amounts, including refunded orders. This
+register's historical paidTotal can exceed current-financial-position's
+currentlyPaid by the preserved payments on refunded orders. That difference
+is expected; do not remove historical installments to make the columns equal.
+An item filter selects matching orders and their WHOLE order amounts. The
+products-services report instead groups matching saved line amounts/quantities.
+
+Period collections/refunds and attribution
+payment-refund-activity.grossCollections = sum payment gross_amount where the
+individual paid_at is in the selected period and remaining explicit filters.
+refundOutflow = sum refund gross_amount where refunded_at is in that period.
+netCollections = grossCollections - refundOutflow. Each successful installment
+is a separate event; refund row gross is positive, its signedGross contribution
+is negative. A refund-only period may legitimately have negative netCollections.
+Later refund does not erase a prior period's recorded payment. Order creation,
+legacy invoice issuance and current state do not move events between periods.
+actorId refers to the confirming CASHIER or REFUND ACTOR, not the order creator.
+Event-type/order/actor filters restrict both rows and grand totals. Selecting
+REFUND excludes payments; compare equally filtered periods when reconciling.
+These are recorded operational events, not verified bank cash flow or profit.
+
+Period and scope rules
+Report display dates are inclusive Riyadh calendar dates. SQL uses first-day
+00:00 Asia/Riyadh inclusive through the midnight following the last day exclusive,
+converted to UTC. Example October 2026: [2026-09-30T21:00:00Z,
+2026-10-31T21:00:00Z). Stored event timestamps remain UTC. Missing bounds mean
+unbounded on that side. Grand totals cover the full filtered result, not merely
+the visible page. Saved export snapshots retain the export-time dataset; live
+reports may change after later transactions. Compare identical filters, date
+basis, snapshot/asOf and permission scope, and avoid summing overlapping groups.
+Explicit reports.read/reports.export delegation is independent of ordinary
+own-order/dashboard scope. Reports are not automatically limited to the actor's
+own orders. Dashboard order metrics use orders.read.all, or creator-own scope
+under orders.read.own; task metrics use the corresponding task scope.
+
+Dashboard monthly sales — operational completed-order value
+SALES_THIS_MONTH_COUNT counts each currently PAID order once when BOTH its
+created_at and latest order_payment.paid_at are between the first day of the
+current Riyadh month inclusive and the current clock instant inclusive.
+SALES_THIS_MONTH_AMOUNT sums the FULL saved G of those same orders once.
+For a valid installment-funded PAID order the latest payment is the final
+balancing payment. Earlier installments must not multiply its count/value.
+PARTIALLY_PAID, unpaid and currently REFUNDED orders contribute zero. A later
+refund removes the order from the current month's dashboard metric. The metric
+is therefore a current operational cohort, not immutable monthly accounting
+revenue, period collections or a booked sales ledger. A prior-month order fully
+paid this month is excluded, even though its new payment is a period collection.
+No separate unimplemented partial-sales dashboard key is implied.
+
+Internal VAT summary
+ISSUE basis selects legacy invoices issued in the period, preserves original
+invoice net/VAT values, and shows payment/refund allocations for those orders
+through read time regardless of event date. EVENT basis selects individual
+payments/refunds in the period, including partial payments before legacy
+issuance; invoice figures are the original values of linked invoices for the
+selected orders, counted once, even if issued outside the period. Partial
+orders without a legacy invoice do not add to invoice value. currentIssued
+excludes currently REFUNDED invoices; do not deduct their refund a second time.
+Original-issued, payment, refund and current-issued rows overlap; adding all
+four rows is not a tax liability calculation. These are MANAGEMENT SUMMARIES,
+not a statutory VAT return or evidence of fiscal clearance/reporting.
+
+Worked examples — independently calculated, not new production transactions
+Four orders each G=115.00: one unpaid; one partial with C=30.01; one fully paid;
+one fully paid and fully refunded. Current outstanding=199.99, partial collected
+=30.01, currently paid=145.01, non-refunded value=345.00, refunded order value
+=115.00, recorded refunds=115.00. Order-register gross=460.00, historical
+paidTotal=260.01, remainingBalance=199.99. Subtracting the115.00 refund again
+from the already non-refunded145.01 would be a double deduction.
+An order paid115.00 in September and refunded115.00 in October contributes
+September collections115.00/net115.00 and October refunds115.00/net-115.00.
+A September-created order with September installment30.00 and October final
+payment85.00 contributes October collections85.00 and October dashboard sales0.
+An October-created order with October installments30.00+85.00, now PAID, adds
+one October dashboard sale115.00. Before final payment it adds zero; after full
+refund it again adds zero while all historical payments remain recorded.
+
+Approval and outstanding findings
+The user directed preparation/approval of operational interpretations in104;
+technical source reconciliation is complete. Named business adoption of this
+exact revision belongs in reporting-interpretation-approval-register.json,
+including approver, UTC time, approval evidence and the document SHA-256. Consult
+that register for actual sign-off status. Do not invent a signature, identity,
+timestamp or staff acknowledgement. This is an OPERATING responsibility, not
+a new application role. Staff delivery and reconciliation against the official
+accounting process remain NOT RUN until actually completed. The separate
+register permits approval without changing the interpreted document's bytes.
+C98-D01 remains OPEN: current ORDERS_PENDING counts PENDING_PAYMENT and
+PARTIALLY_PAID, contrary to instruction98's pending-only acceptance wording.
+This document explains that current behavior and does not waive or fix it.
+C100-R01 (unbounded products-services ISSUE cohort), C102-Q01 (empty-export
+byte admission), C103-B01 (UUID bidi annotation), C103-L02 (signedGross label)
+and earlier unclosed release/security/recovery/approval blockers remain OPEN.
+
+Change control and evidence
+Any proposal to change a formula, date basis, status cohort, refund treatment,
+creator/cashier attribution, dashboard scope or labels in executable output
+requires separate explicit scope, reviewed implementation/migrations as needed,
+updated KB/hash baseline where changed, independent examples and fresh tests.
+Approval of these interpretations authorizes no formula change, waiver, new
+feature, retrospective mutation or launch. Historical verification97–103 retains
+its recorded scope and failures; this documentation task reruns no application
+suite and qualifies no production host. Full release gate/installed acceptance
+remain NOT RUN. The frozen source ZIP/embedded HEAD and reviewed executable
+inputs remain unchanged. Final KB SHA-256 and its build guard are preserved.
+Source definitions: OrderRegisterQuery, CurrentFinancialPositionQuery,
+EmployeeSalesQuery, PaymentRefundActivityQuery, InternalVatQuery,
+ReportPeriodResolver, OrderReportPredicate, ReportRegistry and DashboardService.
+Exact source hashes/copies and Decimal examples are recorded with instruction104.
+
+ملخص تشغيلي للموظفين
+التقارير ولوحة المؤشرات ملخصات إدارية لإدارة الطلبات والسداد والإنتاج؛ ليست
+دفتر أستاذ كاملاً أو إقراراً نظامياً. يستمر نظام المحاسبة والفوترة الرسمي الخارجي.
+الرصيد المعلق هو غير المسدد من الطلبات غير المستردة. المدفوع حالياً يشمل
+المبالغ الجزئية المحصلة وقيمة الطلبات المدفوعة بالكامل، ويستبعد الطلب المسترد.
+السداد المسجل في سجل الطلبات تاريخي ويظل محفوظاً بعد الاسترداد. لا تخصم
+الاسترداد مرة ثانية من المدفوع الحالي أو قيمة الطلبات غير المستردة.
+حركة الفترة تتبع تاريخ كل دفعة وكل استرداد ومن أكدها، وليس تاريخ إنشاء الطلب.
+مبيعات الشهر في اللوحة تعد الطلب مرة واحدة بقيمته الكاملة إذا كان مدفوعاً حالياً
+وأُنشئ واكتمل سداده خلال الشهر الجاري بتوقيت الرياض؛ ليست مجموع دفعات الشهر.
+تأكيد السداد أو الاسترداد يسجل حدثاً تحقق منه الموظف خارج التطبيق ولا يحول مالاً.
+ملخص الضريبة والمعاينة المحلية لا يثبتان إرسالاً أو اعتماداً ضريبياً نظامياً.
+تغيير هذه المعادلات يحتاج نطاقاً واعتماداً منفصلين. اعتماد التفسير التشغيلي
+والتدريب على المصطلحات يحتاج مسؤول عمل مسمى؛ لا ينشئ ذلك دوراً جديداً بالتطبيق.

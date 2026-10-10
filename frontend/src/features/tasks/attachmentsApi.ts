@@ -9,6 +9,8 @@ export type TaskAttachmentView = {
   mimeClassification: string;
   position: number;
   orderLineId: string | null;
+  expiresAt?: string;
+  expired?: boolean;
 };
 
 function filePath(id: string, action: "download" | "thumbnail"): string {

@@ -1,0 +1,93 @@
+Instruction 35 — migration interruption, retry and readiness, 2026-10-05
+Result: FAIL qualification. Nine PostgreSQL/application cases executed:
+six PASS, three assertion FAIL, zero errors, zero skips. Launch NOT APPROVED.
+
+Final fixture: C:\RowadBuildCache\disposable\migration-startup-resilience\eccb711089854bbf9994a115d3084bac
+Execution record: ../../production-records/MIGRATION_STARTUP_RESILIENCE.json
+Raw evidence: fixture database-evidence/startup-1 through startup-9,
+startup-resilience-junit and driver logs. Failed Maven exit 1 remains FAIL.
+
+Executed results
+1 PASS: cancel actual migration SQL with pg_cancel_backend.
+2 PASS: terminate the actual migration connection with pg_terminate_backend.
+3 PASS: forcibly terminate the separate application JVM during migration.
+4 PASS: startup refuses an incompatible Flyway V46 checksum; compatible retry.
+5 PASS: startup refuses a missing mapped production_task.number_value column;
+        restoring the original column permits compatible retry.
+6 FAIL: rename complaint while an application is running. Runtime complaint
+        SELECT fails, but management readiness returns HTTP 200 instead of 503.
+7 FAIL: revoke runtime SELECT on complaint. The business query fails, but
+        readiness still returns HTTP 200 instead of 503.
+8 PASS: refuse new runtime database connections and terminate only this owned
+        database's runtime sessions. PostgreSQL and HTTP TCP ports remain
+        reachable, readiness returns HTTP 503, and repaired access returns 200.
+9 FAIL: start with complaint renamed before startup. Flyway checksums validate,
+        but runtime complaint SELECT fails and application readiness reports 200.
+All three false-ready scenarios regain usable business queries/readiness after
+the exact test-only table/grant change is reversed. These are application
+readiness defects, not waived tests or evidence of production qualification.
+
+Blocking defect C35-R01
+MigrationHealthIndicator verifies resolved/applied Flyway history and checksums.
+Hibernate validates mapped entities at startup, which rejects case 5. Complaints
+use JDBC and lack a Hibernate entity mapping. HealthService.summary checks the
+database clock, migration health and durable maintenance barrier; it does not
+inspect complaint schema/access. Therefore a healthy connection/history can
+report UP despite an unusable required business table, including at startup.
+The required readiness condition is not satisfied. Application logic was not
+changed during this VERIFY instruction; the failing regression remains mandatory.
+
+Interruption checkpoint and retry proof
+Each interruption uses a new owned V41 database, including its real seeds. An
+independent transaction locks order_payment. The real application Flyway V42
+transaction has acquired the sales_order AccessExclusiveLock after its earlier
+constraint DDL and is blocked on the later order_payment DDL. pg_stat_activity
+and pg_locks identify only this database's migrator backend. Readiness is never
+200 during that checkpoint. After interruption, the test releases its own lock
+so PostgreSQL can discover a dead client, then proves backend exit, byte-equal
+V41 history and unchanged complete public constraint definitions. Retry reaches
+46 successful history rows and usable order/payment/task/complaint/review/report
+tables through the limited runtime login. A second startup leaves history equal.
+No migration file was edited, no Flyway repair/clean used, no trigger bypassed.
+These seeded interruption fixtures do not qualify the data-bearing historical
+upgrade failures from instruction 34 or any real deployment upgrade/cutover.
+
+Isolation, commands and evidence
+Run on Windows x64 PowerShell 7.6.5, verified Java 21.0.12.1, PostgreSQL 17.11
+and uploaded Maven wrapper 3.9.16 with the verified licensed offline closure.
+Outer command from production-work/rowad:
+pwsh -NoProfile -NonInteractive -File tests/release/migration-startup-resilience.Tests.ps1 -ResultPath <fresh-result.json>
+The shared guarded driver invokes the uploaded wrapper with -o -B -ntp,
+private empty settings/private repository, -Dtest=MigrationStartupResilienceTests
+clean test. Exact native argument arrays, version logs and exit codes are in
+result.json; child Java argument files, PID/port observations and logs are sealed.
+Separate real application JVMs use loopback test ports and the existing test
+profile. Flyway, Hibernate validation and the readiness group are unmodified.
+No HTTP response before failed startup is treated as not ready, not as HTTP 503.
+Healthy long-running JVMs are intentionally terminated after their HTTP/business
+checks; Windows cleanup exit 1 is recorded, not relabelled native exit 0.
+
+The fixed control database guard, physical SHOW data_directory proof, unique
+owned database names, cache-root markers and shared test-port mutex are retained.
+All owned application JVMs and nine case databases were cleaned up; owned
+PostgreSQL shutdown returned 0. Live/development data, services, installed worker,
+credentials and production users were untouched. Working-tree inputs were copied
+and remained unchanged during the final run; no HEAD-only build was used.
+All 46 migration bytes remain identical to the uploaded frozen archive. KB SHA
+781418518cff358f950f7116816e1f70a76bcf70ceb8d63c99417e5e9facb951
+and the guarded build.ps1 SHA remain unchanged.
+
+The first eight-case attempt remains historical FAIL (four passes/four failures).
+Two fixture assertions were corrected: the dead-client lock-release sequence and
+the Hibernate diagnostic wording. Its two genuine false-ready failures remain
+in raw evidence. A complete fresh nine-case rerun produced the final six/three
+result. No failure was converted to success by editing expected business behavior.
+
+All 97 release/deployment PowerShell scripts parse. Thirty-five Windows evidence
+validator regression cases pass. migration-startup-resilience is one of 39
+mandatory complete-gate modules; its native exit 1 blocks qualification. Independent
+raw/JUnit/source/hash cross-check and final seal records distinguish evidence
+integrity PASS from application qualification FAIL.
+Complete release branch/tag execution and hosted CI remain NOT RUN. Existing
+F03, historical upgrade compatibility, security, asset rights, operating owners,
+approved users and 83 installed acceptance checks remain unresolved/unexecuted.

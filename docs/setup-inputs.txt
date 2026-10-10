@@ -1,199 +1,456 @@
-ROWAD LIVE SETUP INPUT REGISTER
-===============================
+ROWAD PRODUCTION CONFIGURATION INPUTS
+=====================================
 
-Status: BLOCKED - required real operational inputs are not yet supplied
-Prepared: 2026-09-21
-Authority: docs/KNOWLEDGE_BASE.md, especially §§3, 12.2, 21, 23 and 24.2
+Instruction 145, 2026-10-08: the operator selected local Windows account
+DESKTOP-SLO5H96\Neo. Its verified local Desktop is C:\Users\Neo\Desktop;
+the canonical backup repository is its نسخ_رواد_الاحتياطية child. Use the
+five protected drafts in C:\RowadData\config\backup-path-plan-145 and complete
+remaining installation prerequisites. The initializer owns repository creation;
+setup must not pre-create it. See production-backup-path-reconciliation.txt.
+No repository initialized or backup schedules registered by this configuration.
 
-CLASSIFICATION
---------------
-[VERIFIED] Copied exactly from the authoritative knowledge base.
-[APPROVED] Separately approved by the project owner for live use.
-[MISSING] Required before live setup; no value or asset has been invented.
-[TEST ONLY] Fixture data that must never be imported into production.
+Reconciled 2026-10-04 against the complete frozen rowad.zip working tree.
+Authority: latest explicit user instructions, then executable source, then
+docs/KNOWLEDGE_BASE.md revision 2.1 as its description. Old proposals do not
+override implemented behavior. Source presence is not production acceptance.
 
-COMPANY RECORD
---------------
-Legal display name [VERIFIED]
-  شركة رواد التقدم للدعاية و الإعلان
+# 3. Company details and Arabic presentation
 
-Commercial registration [VERIFIED]
-  1009047542
+## 3.1 Stored company baseline
 
-VAT registration [VERIFIED]
-  312329387200003
+| Field | Supplied/seed baseline |
+| --- | --- |
+| Legal display name | شركة رواد التقدم للدعاية و الإعلان |
+| Commercial registration | 1009047542 |
+| VAT registration | 312329387200003 |
+| Address, preserved as supplied | الرياض, صاحية اللبن, شارع حائل, ١٣٧٦٢ |
+| Currency | SAR, displayed as ر.س |
+| Pricing tax rate | 15%, included in prices in the current calculator |
+| Time zone | Asia/Riyadh |
+| Interface | Arabic, RTL |
 
-Address [VERIFIED - preserve exactly until an explicit correction]
-  الرياض, صاحية اللبن, شارع حائل, ١٣٧٦٢
+These values are configuration/seed facts from the supplied materials, not independent verification of registration or tax status. A deployed database may contain later authorized settings. Do not silently correct the address spelling or copy unrelated marketing contacts. Use the company-settings interface and approved logo workflow for an authorized correction.
 
-Phone [MISSING / intentionally blank]
+Issued invoice/payment document snapshots preserve their company, buyer, line and template data. Quotations are read-only renderings of the currently saved unpaid order and then-current company configuration. A current-status overlay on a downloaded document is distinct from its retained original. See section 8.
 
-Email [MISSING / intentionally blank]
+## 3.2 Customer data and Arabic vocabulary
 
-Website [MISSING / intentionally blank]
+Current create and update requests require a nonblank customer name (up to 200 code points) and a valid ten-digit Saudi mobile matching `05` followed by eight digits. Arabic-Indic/Persian digits are normalized. The same mobile can appear on multiple orders. Historical nullable fields remain readable; the current API does not accept blank new customer data. Company billing adds the structured identifiers/address described in section 6.
 
-Currency [VERIFIED]
-  SAR, displayed as ر.س
+| Internal concept | Arabic wording used by the application |
+| --- | --- |
+| Orders / tasks | الطلبات / المهام |
+| Pending / partial / paid / refunded | بانتظار السداد / مدفوع جزئياً / مدفوع / مسترد |
+| Created / in progress / completed / failed | جديدة / قيد التنفيذ / مكتملة / فاشلة |
+| Quotation | عرض سعر |
+| Receipt | إيصال |
+| Tax-invoice-style preview | فاتورة ضريبية — a local preview, not evidence of fiscal integration |
+| Partial-payment follow-up | متابعة المدفوعات الجزئية |
+| Price review | مراجعة الأسعار / مراجعة الطلبات |
+| Complaints | الشكاوى |
+| Application conditions / mockup | شروط التنفيذ / نموذج المنتج النهائي |
+| Sound activation | تفعيل التنبيهات الصوتية |
+| System state / backup | حالة النظام / النسخ الاحتياطي |
 
-VAT rate [VERIFIED for this MVP]
-  15%, included in entered prices
+Keep Arabic text joined and readable, and use LTR isolation for order numbers, phones, UUID-like values and mixed-script technical fragments. Preserve user filenames and entered brands; Arabic-only labels do not require rewriting English file names.
 
-Time zone [VERIFIED]
-  Asia/Riyadh
+Source locations: `backend/src/main/resources/db/migration/V2__identity_and_settings.sql`, `catalog/CompanySettingsService.java`, `shared/api/OrderCreateRequestDto.java`, `orders/OrderUpdateRequest.java`, `shared/validation/PhoneNormalizer.java`, and frontend Arabic labels/formatters. [S03, S06, S12]
 
-Interface [VERIFIED]
-  Arabic only, RTL
+# 23. Current catalog seeds and commercial configuration
 
-Address control:
-  The spelling صاحية اللبن must not be corrected, normalized or replaced from
-  another source. Only an explicit project-owner/company-settings approval made
-  before the first invoice issuance may change it. The approved value at issue
-  time is snapshotted into the document.
+## 23.1 Seed data versus actual production configuration
 
-APPROVED BRAND ASSETS
----------------------
-Required authority:
-  LogoSpecs.pdf, updated Arabic ر/ت monogram and turquoise/purple identity.
+The initial V11 migration contains 30 historical starter products/services with no price and inactive status. V22 adds a distinct workbook-sourced catalog of **58 active priced records, AA01–AA58**, with categories, descriptions/material fields, units, warranty and estimated-production-hour metadata. Later migrations add pricing options, including V41 acrylic thickness choices. A fresh full migration chain therefore differs materially from the old “everything is inactive and unpriced” statement.
 
-Available authoritative source:
-  [MISSING] LogoSpecs.pdf was not found in the project workspace or supplied
-  attachment store on 2026-09-21.
+The table below transcribes V22 seed values, not a live database export, a new selling-price recommendation or confirmation that the owner has approved them for launch. Managers can change current catalog data, so inspect the actual production database before using a seed value commercially. Existing order-line snapshots retain historical applied values.
 
-Approved exported variants:
-  [MISSING] No production logo files have been supplied or approved.
+## 23.2 Workbook-sourced seeded records
 
-Safe application intake prepared for 07.05:
-  The backend accepts exact, owner-approved PNG bytes only. Record the final
-  export's variant and SHA-256 in a host-protected local manifest outside the
-  repository, using deployment/templates/approved-logos.example.txt as the
-  syntax example. Point ROWAD_LOGO_APPROVAL_MANIFEST to that absolute file.
-  Do not add a digest before checking LogoSpecs.pdf and obtaining the project
-  owner's approval of that exact export. The example file approves nothing.
-  The company screen applies the KB 120 px minimum screen width and provisional
-  padding; exact clear space and print sizing still require the missing guide
-  and original exported artwork for visual sign-off.
+Prices are stored VAT-inclusive SAR unit prices; production-hour values are source metadata, not a promised delivery SLA. Preserve the exact source units when applying the configured quantity formulas in section 7.
 
-Target intake directory:
-  assets/branding/approved/
+| Code | Arabic catalog name | Unit | Seed price (SAR, VAT-inclusive) | Production hours |
+| --- | --- | --- | --- | --- |
+| AA01 | ستكر | المتر المربع | 70.00 | 24 |
+| AA02 | بنر | المتر المربع | 70.00 | 24 |
+| AA03 | كانفس | المتر المربع | 100.00 | 24 |
+| AA04 | ملابس | القطعة | 35.00 | 24 |
+| AA05 | ملابس DTF | القطعة | 50.00 | 24 |
+| AA06 | ختم | القطعة | 90.00 | 24 |
+| AA07 | ستكر مثقب | المتر المربع | 100.00 | 24 |
+| AA08 | فلم أبيض | المتر المربع | 100.00 | 24 |
+| AA09 | طاقية | القطعة | 25.00 | 24 |
+| AA10 | اكواب | القطعة | 25.00 | 24 |
+| AA11 | ميدالية | القطعة | 50.00 | 24 |
+| AA12 | وشاح | القطعة | 40.00 | 24 |
+| AA13 | أكياس | القطعة | 30.00 | 24 |
+| AA14 | بطاقات بلاستيك | القطعة | 30.00 | 24 |
+| AA15 | مجلد مدرسي | القطعة | 60.00 | 24 |
+| AA16 | رول أب | القطعة | 180.00 | 24 |
+| AA17 | تغليف فاخر | القطعة | 80.00 | 24 |
+| AA18 | لوحة فلين | المتر المربع | 120.00 | 24 |
+| AA19 | لوحة كريليك | المتر المربع | 450.00 | 24 |
+| AA20 | لوحة كانفس | المتر المربع | 100.00 | 24 |
+| AA21 | لوحة فوركس | المتر المربع | 140.00 | 24 |
+| AA22 | لوحة بنر | المتر المربع | 140.00 | 24 |
+| AA23 | بروش اكريليك | القطعة | 30.00 | 24 |
+| AA24 | بروش معدني | القطعة | 40.00 | 24 |
+| AA25 | بروش دائري | القطعة | 30.00 | 24 |
+| AA26 | صنوق فليكس | المتر المربع | 180.00 | 48 |
+| AA27 | صنوق أكريليك | المتر المربع | 600.00 | 48 |
+| AA28 | صندوق كلادينج | المتر المربع | 1200.00 | 48 |
+| AA29 | كرت شخصي | القطعة | 200.00 | 72 |
+| AA30 | بروشور | القطعة | 450.00 | 72 |
+| AA31 | كرت ورقي | المتر المربع | 150.00 | 72 |
+| AA32 | مغلف ورقي | القطعة | 5.00 | 72 |
+| AA33 | مجلة | القطعة | 5.00 | 72 |
+| AA34 | ستيل فضي | المتر الطولي | 750.00 | 150 |
+| AA35 | PVC | المتر الطولي | 450.00 | 150 |
+| AA36 | ستيل ذهبي | المتر الطولي | 750.00 | 150 |
+| AA37 | اكريليك | المتر الطولي | 600.00 | 150 |
+| AA38 | زنكور مضيء | المتر الطولي | 750.00 | 150 |
+| AA39 | زنكور | المتر الطولي | 450.00 | 150 |
+| AA40 | ستيل بدون بروز | المتر الطولي | 350.00 | 150 |
+| AA41 | كلادينج سادة | المتر المربع | 180.00 | 150 |
+| AA42 | كلادينج مموج | المتر المربع | 200.00 | 150 |
+| AA43 | درع جلد | القطعة | 140.00 | 24 |
+| AA44 | درع اكريليك | القطعة | 250.00 | 24 |
+| AA45 | درع زجاج | القطعة | 100.00 | 24 |
+| AA46 | درع تفصيل | القطعة | 80.00 | 24 |
+| AA47 | درع سيف | القطعة | 800.00 | 24 |
+| AA48 | درع خشبي | القطعة | 250.00 | 24 |
+| AA49 | درع الرتبة | القطعة | 550.00 | 24 |
+| AA50 | درع كريستال | القطعة | 60.00 | 24 |
+| AA51 | درع مع مجسم | القطعة | 550.00 | 24 |
+| AA52 | زجاج | القطعة | 180.00 | 24 |
+| AA53 | جلد | القطعة | 220.00 | 24 |
+| AA54 | فخمة | القطعة | 350.00 | 24 |
+| AA55 | تفصيل | القطعة | 150.00 | 48 |
+| AA56 | اكريليكك | المتر المربع | 350.00 | 24 |
+| AA57 | ستاند معدني | المتر المربع | 180.00 | 24 |
+| AA58 | تصميم | القطعة | 50.00 | 24 |
 
-Rules:
-  - Do not reconstruct, trace, recolor or approximate a logo.
-  - Do not use the older Latin R-style portfolio logo as an application asset.
-  - Do not import phone, email, website or the older portfolio address.
-  - The portfolio may be consulted only for secondary style/service context.
-  - After LogoSpecs.pdf and its original exports are supplied, record each exact
-    filename, variant, media type, dimensions, SHA-256 and project-owner approval
-    in assets/branding/approved/ASSET-STATUS.txt.
-  - Required variants and usage must be taken from the guide itself, not guessed.
+## 23.3 Historical starter categories
 
-LIVE STAFF ACCOUNTS
--------------------
-Status:
-  [MISSING] No actual staff identities or assignments have been supplied.
+The original P001–P030 category list is retained here as historical seed traceability, not as the only current selectable catalog and not as a requirement to duplicate the active workbook records. Source V11 creates these with null price/inactive state; activation and price changes are catalog administration, not migration edits.
 
-Required fields for each live account:
-  - Arabic display name
-  - requested username
-  - one or more roles: موظف / أمين الصندوق / مدير / فني طباعة
-  - active-at-launch decision
-  - manager confirmation of the assignment
+| Historical ID | Arabic product/service | Unit |
+| --- | --- | --- |
+| P001 | طباعة بنر | متر مربع |
+| P002 | واجهات كلادينج | متر مربع |
+| P003 | حروف بارزة مضيئة | قطعة |
+| P004 | طباعة استيكرات | متر مربع |
+| P005 | تركيب استيكر سيارات | خدمة |
+| P006 | تصنيع ستاندات | قطعة |
+| P007 | طباعة أعلام | قطعة |
+| P008 | مطبوعات ورقية | قطعة |
+| P009 | لوحات إرشادية | قطعة |
+| P010 | طباعة تيشيرتات وملبوسات | قطعة |
+| P011 | تصنيع دروع أكريليك | قطعة |
+| P012 | طباعة أختام | قطعة |
+| P013 | قواعد مكتب | قطعة |
+| P014 | دروع كريستال | قطعة |
+| P015 | تصميم هوية بصرية | خدمة |
+| P016 | طباعة منتجات دعائية | قطعة |
+| P017 | طباعة فلكس | متر مربع |
+| P018 | طباعة استيكر شفاف | متر مربع |
+| P019 | طباعة استيكر أرضيات | متر مربع |
+| P020 | طباعة كانفاس | متر مربع |
+| P021 | طباعة مباشرة على أكريليك | متر مربع |
+| P022 | طباعة مباشرة على فوركس | متر مربع |
+| P023 | طباعة بوسترات | قطعة |
+| P024 | رول أب | قطعة |
+| P025 | قص استيكر | متر مربع |
+| P026 | قص وحفر ليزر | خدمة |
+| P027 | تصميم جرافيك | خدمة |
+| P028 | تغليف مطبوعات بطبقة حماية | متر مربع |
+| P029 | تركيب لوحات | خدمة |
+| P030 | تركيب مطبوعات على الجدران | متر مربع |
 
-Credential handling:
-  Do not record passwords in this file or source control. Bootstrap/reset
-  credentials are generated locally, protected, expire through the forced-change
-  flow and are delivered out of band. Test identities must use an obvious TEST-
-  prefix and a disposable database; they are never promoted to live accounts.
+## 23.4 Qualification before commercial use
 
-Live staff intake table:
-  [MISSING - awaiting project-owner supplied roster]
+Validate active/inactive state, category, exact unit text, base price, dimensions, selected options, manual override and discount output against real agency jobs. Avoid importing the same catalog twice; identify records by stable IDs/codes rather than assuming a similar Arabic name is the same item. Do not edit already-applied seed migrations to change current selling prices. No catalog record implies stock counting, costing, supplier balances or procurement behavior.
 
-  Display name | Requested username | Role(s) | Active | Approved by | Status
-  -------------|--------------------|---------|--------|-------------|-------
-               |                    |         |        |             | MISSING
+Sources: [S04], [S16]. Portfolio-derived historical category provenance in the old KB is retained as history only; the earlier portfolio/logo PDFs were not re-supplied or independently re-evaluated in this reconciliation.
 
-INITIAL CATALOG INPUTS
-----------------------
-The KB supplies starter names and proposed units but no selling prices. Every
-record therefore remains active=false and priceGross=null until a manager supplies
-and approves the actual VAT-inclusive price and confirms or corrects the unit.
+CURRENT INSTALLATION INPUT REGISTER — instruction 8
+---------------------------------------------------
+The tables above are supplied/seed facts, not a live database export or a new
+price list. Preserve authorized current company/catalog values and saved order
+snapshots. Confirm them using existing administration workflows; do not replace
+them with old document defaults or edit already-applied seed migrations.
 
-ID   | Arabic item/service                         | KB starter unit | Live priceGross | Live activation
------|---------------------------------------------|-----------------|-----------------|----------------
-P001 | طباعة بنر                                   | متر مربع        | MISSING         | false
-P002 | واجهات كلادينج                              | متر مربع        | MISSING         | false
-P003 | حروف بارزة مضيئة                            | قطعة            | MISSING         | false
-P004 | طباعة استيكرات                              | متر مربع        | MISSING         | false
-P005 | تركيب استيكر سيارات                         | خدمة            | MISSING         | false
-P006 | تصنيع ستاندات                               | قطعة            | MISSING         | false
-P007 | طباعة أعلام                                 | قطعة            | MISSING         | false
-P008 | مطبوعات ورقية                               | قطعة            | MISSING         | false
-P009 | لوحات إرشادية                               | قطعة            | MISSING         | false
-P010 | طباعة تيشيرتات وملبوسات                     | قطعة            | MISSING         | false
-P011 | تصنيع دروع أكريليك                          | قطعة            | MISSING         | false
-P012 | طباعة أختام                                 | قطعة            | MISSING         | false
-P013 | قواعد مكتب                                  | قطعة            | MISSING         | false
-P014 | دروع كريستال                                | قطعة            | MISSING         | false
-P015 | تصميم هوية بصرية                            | خدمة            | MISSING         | false
-P016 | طباعة منتجات دعائية                         | قطعة            | MISSING         | false
-P017 | طباعة فلكس                                  | متر مربع        | MISSING         | false
-P018 | طباعة استيكر شفاف                           | متر مربع        | MISSING         | false
-P019 | طباعة استيكر أرضيات                         | متر مربع        | MISSING         | false
-P020 | طباعة كانفاس                                | متر مربع        | MISSING         | false
-P021 | طباعة مباشرة على أكريليك                    | متر مربع        | MISSING         | false
-P022 | طباعة مباشرة على فوركس                      | متر مربع        | MISSING         | false
-P023 | طباعة بوسترات                               | قطعة            | MISSING         | false
-P024 | رول أب                                      | قطعة            | MISSING         | false
-P025 | قص استيكر                                   | متر مربع        | MISSING         | false
-P026 | قص وحفر ليزر                                | خدمة            | MISSING         | false
-P027 | تصميم جرافيك                                | خدمة            | MISSING         | false
-P028 | تغليف مطبوعات بطبقة حماية                   | متر مربع        | MISSING         | false
-P029 | تركيب لوحات                                 | خدمة            | MISSING         | false
-P030 | تركيب مطبوعات على الجدران                   | متر مربع        | MISSING         | false
+No target installation verification was executed in this document update. Each
+check below is NOT RUN. Input/approval values marked PENDING are not invented.
 
-Prices must be positive VAT-inclusive SAR values with at most two decimal places.
-No price in a test fixture, portfolio or previous system may be copied into this
-table without explicit live approval.
+Input | Value or evidence status | Installation verification
+--- | --- | ---
+Operating owners | PENDING names and acknowledgements for developer, Windows host operator, business approver, backup owner and recovery decision-maker | NOT RUN
+Launch/recovery authority | Allocation recorded in ../../PRODUCTION_OPERATING_RESPONSIBILITIES.txt; human appointments/decisions PENDING | NOT RUN
+Release identity | Frozen upload is recorded; production candidate version, working-tree manifest, image/schema hashes and installed package PENDING | NOT RUN
+Host/LAN/TLS and intended clients | Actual reserved endpoint, hostname, certificates, firewall scope and current platform/support qualification PENDING | NOT RUN
+Staff/grants | Approved staff roster and effective own/all/delegated report/protected-manager grants PENDING; multiple protected managers remain allowed | NOT RUN
+Company/buyer configuration | Supplied/seed company facts above; actual installed authorized settings and printed sample approval PENDING | NOT RUN
+Logo assets | Actual selected/approved current logo versions and their document snapshots PENDING verification | NOT RUN
+Catalog/prices/units/options | V22 and later seed provenance above; confirm actual installed values against authorized agency jobs without duplicating records | NOT RUN
+Data/config/secrets/log/temp roots | Current source defaults are not installation proof; protected resolved host paths and account ACLs PENDING | NOT RUN
+Backup repository | Actual local non-cloud destination/account access PENDING; OneDrive Desktop location is not approved merely by its name | NOT RUN
+Recovery credentials | Independently recoverable protected repository secret and assigned custodians PENDING; do not record secret values here | NOT RUN
+Schedule/retention/recovery | Source defaults include 03:00 Riyadh and 14 daily/8 weekly/12 monthly; actual scheduled-account snapshot and isolated drill evidence PENDING | NOT RUN
+Storage/representative files | Actual partition capacity/growth/retention and sanitized task/complaint-only samples including file-size boundaries PENDING qualification | NOT RUN
+Staff operation | Permitted workflows, Arabic PDF/printer samples, operator health/start/backup/restore rehearsal and approved limitations PENDING | NOT RUN
 
-REAL AGENCY FILE-SAMPLE INTAKE
-------------------------------
-Status:
-  [MISSING] No actual agency Adobe/design samples were found.
+These are installation inputs and operating duties, not application roles or
+feature amendments. The business approver approves launch; the recovery
+decision-maker authorizes destructive recovery; the Windows host operator and
+backup owner manage protected credentials within the recorded allocation.
+No approval is implied by a manager permission, seed record or placeholder.
 
-Target test-only directory:
-  test-fixtures/adobe-samples/
+Historical host-check/startup/storage evidence keeps its observation date. It
+does not establish today's host state, installed software, power/time settings,
+capacity or readiness. Obtain current evidence for the exact target release.
 
-For every format the agency actually uses, collect a non-confidential or expressly
-approved representative file and record:
-  - exact extension and producing application/version when known
-  - byte size and SHA-256
-  - expected upload/download behavior
-  - whether thumbnail preview is expected or download-only
-  - project-owner approval to use it as a test fixture
+External official accounting/invoicing remains in use. Tax-invoice-style preview
+output is internal, not a cleared/reported fiscal document. Preserve the current
+customer inputs, configured pricing, installments, linked tasks, complaints,
+reviews and dashboards. Optional KB section 26 adds no required installation
+features. A second physical backup destination remains conditional on explicit
+scope approval; accept and record the existing same-PC failure boundary.
+The owner's instruction-151 decision is recorded in
+same-pc-backup-boundary-151.txt; missing extra-device storage is accepted residual
+exposure, not an unimplemented required destination. Local backup qualification
+and all other required release checks remain separate.
 
-The acceptance set must include representative native/project formats actually
-used by the agency, safe raster/PDF examples, a large valid file near the
-100,000,000-byte boundary, and separately generated hostile/invalid fixtures for
-rejection tests. Real customer artwork must not be committed without explicit
-approval and sanitization. The 100,000,001-byte rejection fixture may be generated
-test data; it is not production input.
+Instruction 18 approved production-user configuration — 2026-10-05 local:
+Production provisioning NOT RUN: approved roster/role assignments, identified
+production HTTPS destination/installed release and responsible manager/operator
+remain pending. Blank docs/production-user-approval-register.json contains no
+accounts/passwords; no development identities or credentials are promoted.
+One real HTTPS/PostgreSQL current-flow regression with five scenario checks PASS:
+random isolated users/roles, first use, recovery through a second usable manager,
+last-active/self-reset safeguards, and denied access/repeated bootstrap after last
+administrator access loss. Safe denial is not a qualified host recovery path.
+F03 remains OPEN; no application/migration/manager-count policy change was made.
+See docs/production-user-provisioning-review.txt. All 83 candidate rows stay
+NOT RUN; production untouched and launch NOT APPROVED.
 
-LIVE/TEST SEPARATION
---------------------
-- assets/branding/approved/ contains only approved production identity assets.
-- test-fixtures/adobe-samples/ contains only explicitly approved test samples.
-- Test users, customers, prices and files are visibly marked TEST and remain in
-  disposable test storage/databases.
-- Live staff rosters, bootstrap credentials and live catalog prices are loaded
-  through protected local setup input, not reused from fixtures or committed with
-  secrets.
+Instruction 25 clean build environment — 2026-10-05 local:
+Preserved declared Java 21, Node 24.19.0, npm 11.17.0 and PostgreSQL 17.11.
+Actual fresh tools report Temurin 21.0.12.1+1, Node 24.19.0, npm 11.17.0,
+PostgreSQL 17.11 and wrapper-pinned Maven 3.9.16. Vendor availability was checked
+independently; Java/Node archives match upstream SHA-256, Maven matches upstream
+SHA-512 and wrapper SHA-256, PostgreSQL matches a fresh EDB HTTPS download
+(not a claimed separately published checksum). npm's Node engine range accepts
+this Node version. See docs/build-environment-review.txt and
+deployment/build-toolchain.json. Repeat with
+pwsh -NoProfile -File tests/release/clean-build-environment.Tests.ps1.
+Fresh working-tree input copy, extracted tools, private seeded download caches,
+npm ci installations, outputs and marked loopback PostgreSQL: 36 selected
+Java/database tests, 68 frontend cases, 2 bundle checks,
+typecheck and backend/frontend/renderer packaging PASS. This is build compatibility,
+not a full passing qualification. Initial 67/68 frontend run retained; corrected
+only its superseded all-labels-in-KB assertion, preserving executable labels and
+the KB hash. No production changes or artifact publication; F03 remains OPEN,
+all 83 installed candidate rows NOT RUN, approved provisioning pending and launch
+NOT APPROVED. Existing build.ps1 and its KB guard remain unchanged.
 
-RELEASE BLOCKERS
-----------------
-1. LogoSpecs.pdf and approved original/exported updated logo variants are missing.
-2. Actual staff roster and role assignments are missing.
-3. Actual VAT-inclusive catalog prices and unit confirmations are missing.
-4. Real, approved agency design/Adobe sample files are missing.
+Instruction 26 controlled connected acquisition — 2026-10-05 local:
+Verified vendor availability/provenance, package license evidence and integrity
+before an offline freeze: Maven wrapper/distribution, 1,142 licensed Maven
+JAR/POM inputs, 80 lock-verified npm packages, six Windows browser/runtime ZIPs,
+Java/Node/PostgreSQL tools, Windows/Linux restic and three pinned Linux base images.
+Fresh app/web/maintenance images and all three bases exported; their payload blob
+hashes verified. Private-cache offline builds, 68 frontend cases and two bundle
+checks PASS. Windows Chromium/Firefox/WebKit and the actual Linux Java/Chromium
+Arabic PDF helper execute offline. Twelve input/freeze guard checks PASS.
+See docs/connected-inputs-review.txt and docs/dependency-inputs.json; retain original
+licenses/notices and corresponding source evidence with the selected inputs.
+Final packaging now checks this catalog before output mutation and selects its
+licensed caches and artifact/license handoff. Development packaging and historical
+bundle verification retain their existing behavior. No KB/toolchain/lock changes.
+Do not freeze yet: supplied logo/icon/audio redistribution rights are pending and
+F03 qualification failures remain OPEN. License evidence is not blanket approval.
+All 83 installed acceptance rows remain NOT RUN. Production users/credentials,
+installed services, live data and the frozen uploaded snapshot are unchanged;
+release NOT FROZEN, launch NOT APPROVED. No KB-only feature requirement added.
 
-Instruction 00.04 cannot be marked complete until these inputs are supplied,
-validated and recorded with hashes/approvals. No placeholder may be treated as a
-passing production asset or live setup record.
+Instruction 27 fresh lockfile installations and builds — 2026-10-05 local:
+Both frontend and browser-test npm ci installations PASS in a fresh working-tree
+copy, with private verified caches and Node 24.19.0/npm 11.17.0. Uploaded Maven
+wrapper 3.3.4 uses its verified private Maven 3.9.16 distribution and Java 21;
+clean backend/renderer package and compilation of 310 main/111 test sources PASS.
+Frontend 68 unit tests, typecheck, production build and two bundle checks PASS
+against newly generated dist. No old node_modules, target or dist imported;
+lockfiles, source, KB and existing production guards unchanged. Repeat with
+pwsh -NoProfile -File tests/release/fresh-working-tree-build.Tests.ps1.
+See docs/working-tree-build-review.txt for commands, output hashes and scope.
+Backend test execution and browser scenarios are NOT RUN in this build step;
+-DskipTests is explicit and does not qualify F03. All 83 installed acceptance
+rows remain NOT RUN. Media rights pending, offline release NOT FROZEN, production
+untouched and launch NOT APPROVED. No implemented behavior or dependency pin change.
+
+Instruction 28 declared Windows CI PostgreSQL prerequisite — 2026-10-05 local:
+CI full-suite now provisions the exact reviewed PostgreSQL 17.11 EDB Windows x64
+archive before consuming PGBIN. Install-CiPostgres.ps1 downloads into a fresh
+RUNNER_TEMP directory, checks the build-toolchain SHA-256 pin, extracts native
+DLLs/notices, verifies seven executable versions and exports PGBIN plus
+ROWAD_CI_PG_BIN through GITHUB_ENV only after success. Existing suite/version
+guards stay intact; no machine service or production database is installed.
+Eleven regressions and fresh local database dump/restore PASS. Actual workflow
+setup body and next-process PostgreSQL preflight also PASS locally; YAML and all
+86 deployment/release PowerShell scripts parse. See docs/ci-postgres-prerequisite-review.txt.
+Hosted GitHub execution and the full suite for this prerequisite-only fix are
+NOT RUN. F03 stays OPEN, all 83 installed acceptance rows NOT RUN; existing
+release/rights/ownership approvals pending. Production untouched, launch NOT APPROVED.
+
+Instruction 29 complete backend source qualification — 2026-10-05 local:
+EXECUTED, FAILED QUALIFICATION (F03). All 108 annotated Java test classes
+executed against real disposable PostgreSQL 17.11 where database integration is
+required; no H2 dependency or substitute appears on any recorded test classpath.
+Current distinct executed cases: 524 PASS, 6 FAIL, 0 ERROR. The six
+failures reproduce expired-second-manager/last-usable-manager protection defects
+in the manager API and administrative concurrency suites. Multiple valid managers
+remain permitted. The application/schema/grants were not modified to mask failures.
+Original full invocation: 478 discovered cases, 434 PASS, 1 test-helper path FAIL,
+43 conditional SKIP. The old helper hardcoded one cached cluster path; its reviewed
+test-only repair uses the existing marker and physical-server guard. Fresh isolated
+recheck of all 17 affected snapshot/guard/invoice tests PASS. All eight conditionally
+guarded source test classes were then executed in genuine fresh administration or
+source/restored recovery fixtures; their initial skips remain in raw evidence.
+Raw totals across baseline/recheck/supplements: 593 executed cases,
+584 PASS, 9 FAIL (three resolved historical harness/setup failures),
+0 ERROR, 43 original conditional SKIP. Repeated class runs and the
+two recovery phases are separate raw executions; distinct current counts deduplicate
+class/test display names, and never silently convert a skipped test into a pass.
+Schema upgrades, finance, authorization, files, complaints, reports/native PDF,
+database concurrency and actual isolated recovery ran. Two browser-bearing guarded
+attempts initially lacked Playwright in the focused copy; their raw failures remain.
+Lockfile npm ci, fresh frontend build/bundle checks and verified Chromium corrected
+the fixture, then both suites ran again in fresh destinations with unchanged code.
+InvoiceIT is now registered in default Surefire discovery.
+See docs/backend-full-suite-review.txt and retained
+production-records/BACKEND_FULL_SUITE.json. KB/build hash guards and frozen archive
+remain intact. All 83 installed-release acceptance rows remain NOT RUN; hosted CI
+NOT RUN, offline release NOT FROZEN, production untouched, launch NOT APPROVED.
+
+Instruction 30 — Windows PowerShell release/recovery guard qualification — 2026-10-05:
+EXECUTED, PASS on Windows 10.0.19045 x64 / PowerShell 7.6.5. All 93 current
+deployment/test/operator PS1 sources plus four historical fixture PS1 sources
+parse: 97 PASS, 0 errors. Historical fixtures were parsed, not executed.
+All 21 selected current release/recovery guard suites PASS in a fresh filesystem
+copy of current source inputs; no HEAD-only build or old generated output was used.
+Twelve native/binary/interruption cases PASS, with an independent byte-for-byte
+1 MiB golden comparison. Complete output with exit 37 remains FAILED; captured
+exit 23 cannot be masked by a later exit 0. All success states reject failed runs.
+Terminated native writers leave FAILED and partial bytes. Abrupt host termination
+leaves RUNNING, partial output and an abandoned mutex requiring review; RUNNING
+is not success. Interrupted host-command processing markers block replay.
+The installed maintenance mutex/worker and production stores were not exercised.
+The release audit was reviewed and aligned to 68 AT + 15 NFR, schema version 2.
+Eight fresh cases pass, including rejection of the old 65-row ledger, duplicate,
+NOT RUN, different-candidate, missing added-criterion evidence and incomplete KB
+inputs. Historical progress flags no longer impose obsolete feature demands.
+The earlier 65-row fixture acceptance and before/after guard sources are retained.
+The native regression is wired into the existing Windows CI guard job, with its
+own result path and mandatory nonzero-exit rejection. YAML and four effective
+PowerShell run blocks parse; hosted CI remains NOT RUN. PostgreSQL provisioning
+and the backend CI job retain the instruction 28 prerequisite correction.
+All 21 suites also passed in the first attempt, but the qualification wrapper's
+final inventory comparison had an operator-precedence error. That wrapper exited
+1 and wrote no success index; its failed orchestration and complete raw suite
+evidence remain intact. The comparison was corrected, equal/changed inventories
+were tested, before/after inventories were persisted, and the entire 21-suite
+qualification reran in a second fresh source copy. The latest run is PASS.
+Windows PowerShell 5.1 rejects the operator helper before mutation. Its first
+file invocation was blocked by existing Restricted policy, then the same trusted
+source was evaluated in memory to exercise the application runtime guard.
+Neither runtime's execution policy was changed. Source tests do not certify
+other PowerShell minor versions, packaged/installed production or hosted CI.
+Full current archive/file inventory, restored financial/business validation,
+empty-installation scope, last-good backup preservation and packaging guards ran.
+See docs/windows-guard-qualification.txt and production-records/WINDOWS_GUARD_QUALIFICATION.json.
+The instruction 29 six F03 last-usable-manager failures remain OPEN. Current
+83 installed-release acceptance rows remain NOT RUN; hosted CI NOT RUN,
+offline release NOT FROZEN, launch NOT APPROVED. KB/build and uploaded archive
+SHA-256 pins are unchanged. No application business logic or migration changed.
+
+
+Instruction 31 — security input qualification (2026-10-05)
+Security qualification is BLOCKED. Exact inputs and freshly built candidate images were inventoried and scanned; findings have explicit blocking dispositions, with no risk acceptance. See docs/release-security-qualification.txt and its JSON/JSONL evidence registers. Verified provenance, licensing, checksums and pinned versions do not establish vulnerability safety. No dependency declarations were changed; any future update requires rebuilding, full applicable retesting and rescanning the exact final archive/image inputs. Existing F03, asset-rights, operating-owner and installed-acceptance blockers remain.
+
+
+Instruction 32 — complete release-ref test gate (2026-10-05)
+CI now targets all pushed branches/tags and all PR targets. The stable Required release test gate rejects failed/cancelled/skipped required jobs; pushed refs additionally require the dedicated prepared Windows runner. Final packaging reruns all mandatory tests after building the exact image exports, archives full command/version/exit/source/image/test evidence and rejects incomplete, stale or tampered qualification. See docs/complete-release-test-gate.txt. Local configuration regression results do not constitute an actual release run. Release ref UNASSIGNED, remote rules/runner availability NOT VERIFIED, hosted CI and complete release qualification NOT RUN; existing F03/security/rights/owners/83-row acceptance blockers remain. KB, build hash guard and uploaded archive identity are unchanged.
+
+
+Instruction 49 (2026-10-06): catalog configuration approval is still PENDING.
+Read docs/catalog-commercial-approval.md and the pending approval register.
+The actual read-only rowad-dev export differs from fresh V1-V46 and has V47/V48
+history outside the frozen release. Confirm lineage, intended production source,
+all actual prices/units/options/category/item states and real agency samples.
+Do not treat a seed table or development edit as approval, normalize historical
+unit spellings, assume all items unpriced, edit applied migrations, or invent
+option/category administration. No production values have been applied.
+
+
+INSTRUCTION 96 — REQUIRED COMPLAINT OPERATING APPROVAL
+Review docs/complaint-operations-policy.txt and its approval register. Supply
+business approver, primary reviewer, alternate, private escalation channel and
+technical contact; approve visibility/retention/communication/escalation together.
+Deliver the private staff notice and rehearse absence/conflict/urgent escalation.
+These operating duties add no application role and no complaint expiry/job/API.
+Production must use the reviewed safe-metadata proxy configuration/image with
+ordinary debug/body/raw-URL logging disabled. Verify runtime overrides locally.
+Approval/delivery/rehearsal/production application are PENDING or NOT RUN.
+
+INSTRUCTION 97 — GOLDEN REPORTS AND DASHBOARD
+100 mandatory modules including report-dashboard; 35 evidence guards PASS.
+18 exact-candidate API cases and 29 targeted PostgreSQL backend tests PASS.
+Eight report families, all 15 dashboard metrics and six-choice preferences verified
+against installment/refund/historical/retired/deleted-task golden data. Delegated
+report scope remains separate from dashboard own/all grants. KB pending metric
+description corrected; checksum guard preserved and tested. See report-dashboard-
+verification.txt and REPORT_DASHBOARD_VERIFICATION.json for source/evidence limits.
+Complete release-ref gate and installed acceptance NOT RUN. Instruction96 business
+policy approval PENDING; previous blockers OPEN; production unchanged, launch false.
+
+Report grants must be approved separately from dashboard scope. A reports.read-only
+custom role may see every matching report record while having no dashboard keys.
+Business owners should review this exposure before production delegation.
+
+
+INSTRUCTION 104 — REPORTING INTERPRETATION INPUT
+Named business approver and explicit adoption of revision1 in
+reporting-operational-interpretations.txt are PENDING. Record name, evidence,
+UTC approval time and exact document hash in reporting-interpretation-approval-
+register.json. Management-summary classification and current formulas are the
+review scope; no formula change, finding waiver or launch approval is implied.
+Staff delivery and official-accounting reconciliation are NOT RUN.
+
+
+INSTRUCTION 179 — REPEATABLE SETUP REVIEW; ACTUAL BUSINESS IMPORT BLOCKED
+2026-10-08 | Protected business-setup-plan-179 draft and read-only planner/procedure
+configured. All 58 workbook codes map to seed UUIDs; seven price/name/unit/option
+differences require owner decisions. Fresh V1-V47 validated, repeat applied zero;
+synthetic company/price edits survived and different-UUID duplicate code refused.
+25 planner / 12 reconciliation / 48 evidence guards PASS only scoped tests.
+Actual current company/roster/catalog exports, real-job examples and owner review
+unavailable. No business import, seed recreation or opening/history balance import.
+131 mandatory modules; affected G01/G02/G04/G06/G07/G08/G09/G10 require requalification.
+0/10 gates closed; previous critical blockers and STOP_LAUNCH retained. Current:
+docs/business-setup-procedure-179.txt, business-setup-verification-179.txt/.json,
+docs/launch-decision-179.json and tests/mandatory-gate-ledger-179.json.
+
+
+INSTRUCTION 180 — SYNTHETIC PRODUCTION-SHAPED REHEARSAL; LIVE USE STILL BLOCKED
+2026-10-08 | Fresh current-source images, 47 migrations, 10 synthetic users using
+actual implemented roles, 12 orders, 18 installments, 6 linked tasks, two refunds,
+complaints and manual-price reviews exercised. Four invoices and 18 receipts READY;
+all snapshots clearly test-only. Separate project/volume/credentials/loopback URL,
+marked receipts and encrypted backup repository; ten restored-file hashes match.
+All containers stopped; test volume retained separately; existing inventory matched.
+Actual named staff/delegations remain unconfirmed. Small sample is not approved
+scale/host capacity, complete test gate or production DB recovery. Harness failures
+and corrections retained; no application failures waived. 0/10 gates closed, prior
+nine critical cases and STOP_LAUNCH unchanged. No test-data promotion/import allowed.
+See docs/production-rehearsal-180.txt/.json, docs/launch-decision-180.json and
+tests/mandatory-gate-ledger-180.json for exact identity, limitations and evidence.

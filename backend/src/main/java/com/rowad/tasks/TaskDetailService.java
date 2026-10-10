@@ -17,7 +17,8 @@ import org.springframework.transaction.annotation.Isolation;
 @Service
 public class TaskDetailService {
     public record Attachment(UUID id, String kind, int position, String originalName,
-            String downloadName, long byteSize, String mimeClassification, UUID orderLineId) {}
+            String downloadName, long byteSize, String mimeClassification, UUID orderLineId,
+            Instant expiresAt, boolean expired) {}
     public record Option(String code, String label) {}
     public record LineOption(UUID orderLineId, String code, String label) {}
     public record ActionHint(String name, boolean permitted, String reason) {
@@ -64,7 +65,9 @@ public class TaskDetailService {
         TaskPolicy.Facts facts = reads.task(id); // Scope first; inaccessible IDs look absent.
         List<Attachment> files = jdbc.query("SELECT f.id,a.kind,a.position,f.original_name,"
                 + "f.byte_size,f.mime_classification,a.order_line_id,"
-                + "l.name_snapshot,l.width_cm,l.length_cm FROM task_attachment a "
+                + "l.name_snapshot,l.width_cm,l.length_cm,f.task_expires_at,"
+                + "(f.task_expires_at<=clock_timestamp() OR f.purged_at IS NOT NULL) "
+                + "FROM task_attachment a "
                 + "JOIN file_object f ON f.id=a.file_id "
                 + "LEFT JOIN order_line l ON l.id=a.order_line_id WHERE a.task_id=? "
                 + "ORDER BY a.position", (row, index) -> new Attachment(
@@ -74,7 +77,8 @@ public class TaskDetailService {
                                         row.getBigDecimal(9), row.getBigDecimal(10),
                                         row.getString(4)),
                         row.getLong(5), row.getString(6),
-                        row.getObject(7, UUID.class)), id);
+                        row.getObject(7, UUID.class), row.getTimestamp(11).toInstant(),
+                        row.getBoolean(12)), id);
         List<Option> options = jdbc.query("SELECT option_code,label_snapshot "
                 + "FROM task_application_option WHERE task_id=? ORDER BY option_code",
                 (row, index) -> new Option(row.getString(1), row.getString(2)), id);

@@ -1,0 +1,26 @@
+{
+  "instruction": 176,
+  "decision": "STOP_LAUNCH",
+  "launchAllowed": false,
+  "businessUseApproved": false,
+  "decisionAtUtc": "2026-10-08T18:19:59.553061+00:00",
+  "basis": "Mandatory gates remain open; exact candidate evidence/approval absent and unresolved critical-scope test failures/errors retained.",
+  "decisionAuthority": "Owner instruction 176 requires stopping launch on critical failed qualification; this is no business approval.",
+  "explicitLaunchApproval": {
+    "state": "NOT_GRANTED",
+    "approver": null,
+    "approvedAtUtc": null,
+    "approvedCandidateManifestSha256": null,
+    "approvalEvidence": null
+  },
+  "gateReport": "docs/mandatory-gate-verification-176.json",
+  "gateReportSha256": "7a4e6b1ea2cc81ec8a09c09dac7d436f1039c5e31950652f9e15472f0a3e7da9",
+  "releaseAuditExitCode": 1,
+  "failedCaseCount": 9,
+  "gateClosureCount": 0,
+  "postLaunchDeferralAllowed": false,
+  "operatingScope": "Release decision record only; does not install or alter a host status/configuration marker.",
+  "additionalVerificationIssues": [
+    "G176-FIXTURE-01"
+  ]
+}

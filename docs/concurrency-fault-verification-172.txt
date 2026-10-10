@@ -1,0 +1,34 @@
+INSTRUCTION 172 — DISPOSABLE CONCURRENCY / FAULT MATRIX
+EXECUTED WITH FAILURES; NOT QUALIFIED; launch FALSE
+Fresh frozen candidate c15fa967eff34dd58868fb7caa65d350 / 1529 inputs; manifest 1aab709494c07f1487527b8ddada69559fde3b219d9f9a4f5f2ae55fb2d082a6
+Frozen source unchanged. No historical passes or previous generated bundles imported. Installed Rowad stayed stopped.
+Latest states for 152 distinct backend cases: {"PASS": 148, "FAIL": 3, "ERROR": 1, "SKIPPED": 0}. Original attempts remain preserved.
+Fresh browser cases: {"PASS": 10, "FAIL": 0, "SKIPPED": 0}. Native helper/storage/restore checks are separately recorded.
+This focused run does not supersede or waive unresolved 169/170 acceptance failures.
+
+Current failures: readiness falsely returns 200 in unusable-table/grant/JDBC-schema cases 6, 7 and 9; stale-session role-change download truncates (HTTP file stream logs ConcurrentModificationException).
+Initial renderer cancellation PID-marker read race is preserved; corrected external fixture uses atomic publication. Product code was not changed.
+Failed setup attempts and corrected harness parameters/order remain visible in raw evidence; they are not relabelled as application passes.
+
+ID | Scenario | Current outcome | Evidence and limits
+--- | --- | --- | ---
+C01 | Double payment | PASS_SCOPED | 20/20 selected backend cases pass; 1 browser cases. Simultaneous transactions/sessions, different keys, same-key response-loss replay; verify one committed effect and receipt per valid payment. No one-payment-per-order restriction is introduced; installments remain valid.
+C02 | Double refund | PASS_SCOPED | 15/15 selected backend cases pass; 1 browser cases. Concurrent real-service refund commands and separate HTTPS manager sessions; serialize refund/payment/maintenance races. Full-remaining refund semantics and permanent financial provenance retained.
+C03 | Double task claim | PASS_SCOPED | 43/43 selected backend cases pass; 2 browser cases. Competing technicians, content/attachment edits versus claim, complete versus fail; verify one assignee and terminal result. Only disposable linked-order/task fixtures used.
+F01 | Interrupted rendering | PASS_SCOPED | 10/10 selected backend cases pass; 1 browser cases. Real 90-second native timeout; interrupt waiting renderer caller and verify child termination; actual backend restart while export is claimed. Initial readiness-file PID race preserved; corrected external fixture publishes the readiness marker atomically. Frozen product/test source unchanged.
+F02 | Interrupted upload | PASS_SCOPED | 12/12 selected backend cases pass; 1 browser cases. Actual I/O interruption, disk-full-style exception, failed reference commit/orphan recovery and actual client multipart abort followed by complete retry. Client transport fault and service rollback tested; no shared-host power failure or physical disk fill.
+F03 | Interrupted migration | PASS_SCOPED | 3/3 selected backend cases pass; 0 browser cases. Cancel migration SQL, terminate migration connection, and kill the migration app JVM; restart and verify rollback/history. Only cases 1–3 qualify interruption; schema/readiness failures are recorded independently as R01.
+F04 | Interrupted backup | PASS_SCOPED | 9/9 selected backend cases pass; 0 browser cases. Kill real restic process while its repository lock is held; current native helper must publish FAILED, preserve prior snapshot and support exact last-good restore. Actual restic/current helper plus durable lease/barrier tests; full installed backup scheduler/entrypoint not qualified.
+F05 | Interrupted restore | PASS_SCOPED | 0/0 selected backend cases pass; 0 browser cases. Terminate actual pg_restore database backend during active COPY through current archive-streaming helper; verify FAILED, no committed COPY rows, unchanged source/archive and fresh-target retry. Actual streaming helper and recovery containment/timeouts; full installed Rowad activation/rollback/browser acceptance remains separate.
+S01 | Stale sessions | FAIL_CURRENT_TEST | 39/40 selected backend cases pass; 0 browser cases. Real HTTPS old-session downloads/replays after revocation; reset, logout, credential expiry, session changes and current grant checks. One stale-download role-change scenario has a truncated HTTP response with logged ConcurrentModificationException; retain as unresolved current failure.
+S02 | Role changes | PASS_SCOPED | 55/55 selected backend cases pass; 1 browser cases. Concurrent protected-manager membership/permission updates versus active commands; browser role grant/removal and session revocation. Passing authorization/race cases do not clear the failed stale-download scenario under S01.
+N01 | Network loss | PASS_SCOPED | 1/1 selected backend cases pass; 5 browser cases. Actual browser offline read/reconnect, before-send and after-commit payment-response loss with same-key retry, failed SSE and retained 15-second polling, runtime database connection refusal. Only own browser/loopback faults; shared host LAN/WAN and other software remain unchanged.
+D01 | Missing storage | PASS_SCOPED | 14/14 selected backend cases pass; 0 browser cases. Actual current FileStore directory disappears; download/verification/finalization refuse without fabricating replacement data; restore directory and verify exact bytes. Missing volume and backup preflight refusal tests supplement. Measured capacity cases use injected measurements; no physical production partition dismount or host disk fill.
+R01 | Unusable-schema readiness | FAIL_CURRENT_TEST | 0/3 selected backend cases pass; 0 browser cases. Remove required business table/grant and provide JDBC-only unusable schema; readiness must refuse health despite reachable TCP. Current code returns HTTP 200 rather than failing readiness in cases 6, 7 and 9. Three application assertions fail.
+
+All 13 scenarios have current commands/case references; scoped passing results do not approve installed release acceptance.
+Matrix includes actual restic kill/last-good restore, actual pg_restore COPY interruption/fresh-target retry, and actual temporary storage path disappearance.
+Backup/restore full installed activation, physical disk loss/power failure and broader approved production-image scenarios are not certified by component fault passes.
+No shared host network disconnect, clock change, production storage operation, generic API-audit traffic or scheduled backup activation was performed.
+See JSON for all command records, reports, hashes, original/repeated case histories, failures and exact candidate identity.
+Evidence root: C:\RowadBuildCache\disposable\qualification-172\c15fa967eff34dd58868fb7caa65d350

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "instruction": 49,
+  "status": "PENDING",
+  "approver": null,
+  "approvedAtUtc": null,
+  "sourceConfirmation": null,
+  "productionTarget": null,
+  "baselineSha256": "ef3c0a35e3813b870786574925cfaf6816dabc6a92f8b2d83340730e0283cfda",
+  "currentDevelopmentExportSha256": "ac66244479964a4410e5f1709e41d19891f7c59b17f3955e2225d615e605208a",
+  "reconciliationSha256": "063ae276fa9e32f7499372562b0a0d0f7c352d02fd11b1147c3d560f1b8c980a",
+  "reviewScope": [
+    "all item IDs/codes/names/categories/kinds/exact units/VAT-inclusive SAR prices/active states",
+    "all category states and all option IDs/labels/rules/values/exclusive groups",
+    "development-only records and database lineage",
+    "real agency configured quantities/options/discount/manual-price samples",
+    "final read-only production export and its SHA-256 after authorized administration"
+  ],
+  "itemDecisions": [],
+  "categoryDecisions": [],
+  "optionDecisions": [],
+  "configurationApplied": false,
+  "productionVerification": "NOT RUN",
+  "launchApproved": false
+}

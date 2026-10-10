@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "instruction": 189,
+  "observedAtUtc": "2026-10-08T20:30:15.5792765+00:00",
+  "state": "BLOCKED_NO_VERIFIED_INSTALLATION_OR_APPROVED_BUSINESS_INPUTS",
+  "evidenceRoot": "C:\\RowadData\\config\\post-install-189\\c027b9c029624f8a92c4b511972fba48",
+  "targetInstallationVerified": false,
+  "targetDatabaseIdentity": null,
+  "releaseEntries": [],
+  "nativeSetupStatus": {
+    "schemaVersion": 1,
+    "operation": "setup",
+    "runId": "a5a1868c98874645850d7a5ea1cf57c8",
+    "state": "FAILED",
+    "step": "setup-exception",
+    "exitCode": 1,
+    "startedAtUtc": "2026-10-08T20:04:35.4763004+00:00",
+    "updatedAtUtc": "2026-10-08T20:04:35.6293769+00:00"
+  },
+  "markers": [
+    {
+      "path": "C:\\RowadData\\config\\installation.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\release",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\secrets\\manager-initial.txt",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\secrets\\bootstrap\\manager-bootstrap-credential.txt",
+      "exists": false
+    }
+  ],
+  "requestedAdministrator": {
+    "username": "systemadmin@rowad.com",
+    "accountProvisionedOrAuthenticated": false,
+    "displayName": "System Administrator",
+    "ownerWantsSoleBackupRestoreAccount": true
+  },
+  "credentialRotation": {
+    "state": "NOT_RUN_NO_VERIFIED_MANAGER",
+    "reloginVerified": false,
+    "passwordChanged": false,
+    "permanentPasswordCollected": false,
+    "oldSessionsRevokedVerified": false,
+    "mustChangePasswordAfter": null
+  },
+  "handoffCleanup": {
+    "state": "ABSENT_NOT_REMOVED_BY_THIS_TASK",
+    "absenceIsCredentialRotationProof": false,
+    "managerInitialPath": "C:\\RowadData\\secrets\\manager-initial.txt",
+    "filesRead": false,
+    "bootstrapInputPath": "C:\\RowadData\\secrets\\bootstrap\\manager-bootstrap-credential.txt",
+    "filesDeleted": false
+  },
+  "businessConfiguration": {
+    "companyApplied": false,
+    "approvedUserCount": 0,
+    "catalogApprovalState": "PENDING",
+    "planPath": "C:\\RowadData\\config\\business-setup-plan-179\\setup-plan.json",
+    "companyPresent": false,
+    "desiredUserCount": 0,
+    "desiredPath": "C:\\RowadData\\config\\business-setup-plan-179\\desired-business-setup.json",
+    "rosterApprovalState": "AWAITING_APPROVED_ROSTER_AND_PRODUCTION_DESTINATION",
+    "versionedCurrentExportsAvailable": false,
+    "staffApplied": false,
+    "planState": "BLOCKED_MISSING_CURRENT_BUSINESS_INPUTS",
+    "catalogEditCount": 0,
+    "catalogApplied": false,
+    "approvalPresent": false
+  },
+  "permissionMatrix": {
+    "mustVerify": [
+      "Each actual approved account UUID, active status, role memberships and /auth/me effective grants after credential replacement.",
+      "Server-side OWN/ALL/assigned scopes and independent report read/export permissions.",
+      "Protected operations and negative cases for ordinary staff, revoked sessions and inactive users.",
+      "Owner-designated systemadmin@rowad.com alone may run backup/restore verification; other manager accounts must be denied those operations without requiring a single manager globally.",
+      "Preserve existing last-manager protections and grant boundaries. No browser live-replacement route."
+    ],
+    "sourceOperationsGuard": "requireProtectedManagerGrant(currentActor(), operations.read)",
+    "state": "LIVE_NOT_RUN",
+    "historicalMatrixIsLiveEvidence": false,
+    "soleNamedBackupRestoreAccountEnforcedByCurrentSource": false,
+    "actualAccountGrantRows": null,
+    "expectedLiveRosterAvailable": false,
+    "multipleProtectedManagersRemainAllowed": true
+  },
+  "liveDatasetAudit": {
+    "requiredMethod": "Complete provenance-backed target exports reconciled against approved staff/configuration and all relevant transaction identities; investigate every unmatched record without deleting immutable business history.",
+    "testTransactionsAbsent": null,
+    "historicalFixturesTreatedAsLive": false,
+    "state": "UNVERIFIED_NO_IDENTIFIED_LIVE_TARGET",
+    "syntheticAccountsAbsent": null,
+    "databaseQueried": false,
+    "usersCount": null,
+    "transactionsCount": null,
+    "cleanupOrReseedPerformed": false
+  },
+  "docker": {
+    "context": "desktop-linux",
+    "engineOutput": "||\r\nfailed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
+    "currentStorageState": "UNVERIFIED_NO_DATABASE_TARGET_SELECTED",
+    "engineAvailable": false,
+    "engineStarted": false,
+    "endpoint": "npipe:////./pipe/dockerDesktopLinuxEngine",
+    "engineExitCode": 1
+  },
+  "preservedInputHashes": [
+    {
+      "path": "C:\\RowadData\\config\\business-setup-plan-179\\desired-business-setup.json",
+      "sha256": "401390baefacbbc0a2c041bdcf00e8f04fddc55a052d194c513d029aab2a2ea8"
+    },
+    {
+      "path": "C:\\RowadData\\config\\business-setup-plan-179\\setup-plan.json",
+      "sha256": "df32a4e04afb1e6807801213f120634136cc82fb7f75d6b489f9123d7d223019"
+    },
+    {
+      "path": "C:\\RowadData\\status\\setup-last-run.json",
+      "sha256": "c6d6211462b88e80412505b6e180ab1c2635a798ef4c801a819809fcb08ed483"
+    },
+    {
+      "path": "C:\\RowadData\\config\\setup-preflight-187\\setup.pending.json",
+      "sha256": "9b9ae1c1bace7f366ead67467c0ddce49dc50be190a4ee537fb52a72e6e8357d"
+    },
+    {
+      "path": "C:\\RowadData\\config\\data-classification.json",
+      "sha256": "3d063d3368a50a03745c3b9ebed464dce178991d3f73ea7e8d885b18a6b5b12e"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\docs\\production-user-approval-register.json",
+      "sha256": "4e057de5cf02e1b97785f0c7fdf5324ca60619bd40eae121a367dd397704c8aa"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\docs\\catalog-commercial-approval-register.json",
+      "sha256": "de700b1d451a63da7fa55dc3b4e43e3225077d7392aa964629d41bb96689e920"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\export-business-setup.sql",
+      "sha256": "367fd37d18c7b3761e65d42b7bb4a037786e2a959d6ef1eb3d752c85fc44fbda"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\backend\\src\\main\\java\\com\\rowad\\identity\\AuthController.java",
+      "sha256": "6857b2c619d840ad6ab131a6d3ac66c51bc594dac110f0e34ee04236e1981b65"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\backend\\src\\main\\java\\com\\rowad\\identity\\InitialCredentialService.java",
+      "sha256": "796ee8dc999d895be7face3e71a960b2c41d7668e32e6c7df279f10c7870872e"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\backend\\src\\main\\java\\com\\rowad\\identity\\AuthorizationPolicy.java",
+      "sha256": "89c805a2f6525d5e68ad2659d93f80655c33348926e46b5d27cbef5746302d6c"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\backend\\src\\main\\java\\com\\rowad\\operations\\OperationsController.java",
+      "sha256": "366b04b79d2c835fddde271a887e9966475685ec2bf1547557ab7692c86c8578"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\backend\\src\\test\\resources\\qualification\\permission-matrix.json",
+      "sha256": "ee0fa0e97853d357938ca7f87e9c208ba3ce5e55f742226e91aaaf2837618d65"
+    }
+  ],
+  "protectedInputsAndSourcesUnchanged": true,
+  "credentialsReadOrChanged": false,
+  "businessWritesPerformed": false,
+  "bootstrapRerun": false,
+  "unknownExistingDataDeleted": false,
+  "launchAllowed": false,
+  "blockingReasons": [
+    "Item 188 installation was not run; no approved release or verified manager/database is available.",
+    "Docker engine is unavailable in the observed session; no alternate/test database is substituted.",
+    "Company, staff and catalog desired/approval data remain empty or pending in the inspected registers.",
+    "Final permissions must be verified against actual provisioned accounts; source fixtures are insufficient.",
+    "Current operations authorization is protected-manager plus operations.read, not an independently enforced sole named backup/restore account.",
+    "Absence of bootstrap files and an unavailable database cannot prove credential replacement or synthetic/test-data absence."
+  ]
+}

@@ -33,6 +33,8 @@ export function mayRefetchQuery(key: readonly unknown[], viewer: EventViewer,
       && (mayReadOrders(viewer) || mayReadTasks(viewer));
     case "orders": return key[1] === viewer.id && mayReadOrders(viewer);
     case "payment-tracking": return key[1] === viewer.id && has(viewer, "orders.read.all");
+    case "partial-orders": return key[1] === viewer.id
+      && has(viewer, "payments.confirm") && mayReadOrders(viewer);
     case "order-reviews": return key[1] === viewer.id
       && viewer.protectedManager && has(viewer, "orders.review");
     case "order-review-detail": return key[1] === viewer.id
@@ -81,6 +83,7 @@ export function shouldRefetchForEvent(key: readonly unknown[], viewer: EventView
     if (key[0] === "reports") return true;
     if (key[0] === "orders") return true;
     if (key[0] === "payment-tracking") return true;
+    if (key[0] === "partial-orders") return true;
     if (key[0] === "order-reviews") return true;
     if (key[0] === "order-review-detail") return key[2] === notice.entityId;
     if (key[0] === "order-detail") {

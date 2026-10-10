@@ -1,0 +1,123 @@
+INSTRUCTION 58 — CENT-LEVEL INSTALLMENT NET/VAT ALLOCATION
+=========================================================
+Result: PASS — 13 real production-image HTTPS/API/PostgreSQL cases, 11 fully
+paid orders, 53 unique payments and exactly 53 linked receipts. Zero JUnit
+failures/errors/skips. 228 recorded HTTPS requests; 75 saved-state
+checks and 264 ledger/immutable-receipt snapshot comparisons.
+Every one of the 53 API payment allocations was independently reconstructed
+with Python Decimal. JSON database decimal tokens are parsed directly into
+Decimal, without an intermediate binary float. Integer fixed-point assertions
+also check every API response. All 35 release-evidence guards, Node syntax and
+Windows PowerShell parsing passed. cent-allocation is mandatory in the current
+62-module gate; complete actual release-ref/CI and 83 installed checks NOT RUN.
+
+Reconciliation proved after each command
+----------------------------------------
+For each successful installment: gross > 0, net >= 0, VAT >= 0, net+VAT=gross,
+exact current collected/remaining values and the correct partial/paid state.
+Cumulative paid net follows HALF_UP rounding of paid gross times the fixed
+stored order net/gross ratio. The current installment receives the difference
+from previously paid net; its VAT is received gross minus that net difference.
+The final payment receives the complete remaining fixed order net and VAT.
+Every fully paid order has sum(payment.net)=order.net, sum(payment.VAT)=order.VAT,
+sum(payment.gross)=order.gross and remaining 0. PostgreSQL aggregate checks find
+zero mismatches or invalid payment splits. One original order ID/number remains.
+
+The independent checker first reconstructs the saved order totals from each
+request line (unit gross x quantity, HALF_UP line net at inclusive 15% VAT),
+then independently reconstructs all installment allocations. Multi-line cases
+therefore cannot pass by substituting rounded whole-order gross/1.15 for the
+implemented sum of fixed line net/VAT amounts. API detail payment records,
+database financial rows and receipt paidNet/paidVat/paidGross, cumulative totals,
+remaining balances and fixed order totals agree after every payment. Each payment
+has exactly one immutable receipt snapshot and a distinct payment/receipt ID.
+
+Tiny, boundary and last-balancing examples
+------------------------------------------
+0.01 full order: net 0.01, VAT 0.00.
+0.04 paid in four 0.01 installments: net 0.01/0.01/0.00/0.01 and
+VAT 0.00/0.00/0.01/0.00. A VAT-only middle cent is valid; final sums 0.03/0.01/0.04.
+0.08 paid as eight pennies reconciles exactly to net 0.07, VAT 0.01.
+0.40 paid as two 0.20 installments hits the half-cent cumulative boundary:
+first net/VAT 0.18/0.02, last 0.17/0.03; aggregate 0.35/0.05/0.40.
+Rounding each proportional installment independently would produce net 0.36;
+rounding each receipt as gross/1.15 independently would produce 0.34. Both fail
+the fixed net total 0.35. The independent checker retains these counterexamples.
+0.08 paid as 0.04 plus omitted-body final remainder: first net/VAT 0.04/0.00,
+last 0.03/0.01. The last payment carries the residual VAT cent, without drift.
+1.15 paid as twelve pennies plus the 1.03 remainder: final net/VAT 0.90/0.13;
+complete order net 1.00, VAT 0.15, gross 1.15.
+115.00 paid as 0.01, 0.02, 0.97, 33.33, 44.44 plus final 36.23:
+last net/VAT 31.50/4.73, complete order 100.00/15.00/115.00.
+Two separate 0.04 lines fix net/VAT 0.06/0.02 on gross 0.08; allocations
+preserve those totals rather than the single-line 0.07/0.01 result.
+Eight separate 0.01 lines fix net 0.08 and VAT 0.00; every installment retains
+zero VAT. These small supported fixtures intentionally expose line rounding.
+A supported quantity-100 order at manual unit 999999.99 gives gross 99999999.00,
+net 86956520.87, VAT 13043478.13; first 0.01, then 33333333.33, final
+66666665.66 reconcile exact cents across API responses and PostgreSQL NUMERIC.
+261.00 paid as 0.01, 0.01, 86.99, 87.00, 86.99 balances 226.96 net/34.04 VAT.
+
+Final independently verified aggregates (SAR)
+-------------------------------------------
+one-cent: 1 payments; gross 0.01, net 0.01, VAT 0.00
+four-pennies: 4 payments; gross 0.04, net 0.03, VAT 0.01
+eight-pennies: 8 payments; gross 0.08, net 0.07, VAT 0.01
+half-boundary: 2 payments; gross 0.40, net 0.35, VAT 0.05
+last-vat-cent: 2 payments; gross 0.08, net 0.07, VAT 0.01
+tiny-streak: 13 payments; gross 1.15, net 1.00, VAT 0.15
+irregular: 6 payments; gross 115.00, net 100.00, VAT 15.00
+multi-line-rounding: 4 payments; gross 0.08, net 0.06, VAT 0.02
+zero-vat-lines: 5 payments; gross 0.08, net 0.08, VAT 0.00
+large-cents: 3 payments; gross 99999999.00, net 86956520.87, VAT 13043478.13
+261-thirds: 5 payments; gross 261.00, net 226.96, VAT 34.04
+
+Final case results
+------------------
+PASS: fresh production PostgreSQL baseline permits two protected managers and real cashier API
+PASS: one-cent full order allocates one net cent and zero VAT
+PASS: four one-cent installments include a VAT-only middle cent and exact last net cent
+PASS: eight one-cent installments preserve all three aggregate amounts
+PASS: half-cent boundary rounds cumulative net up and the last equal installment balances
+PASS: last omitted balancing installment receives the residual VAT cent
+PASS: twelve tiny installments and full remainder reconcile one riyal net and fifteen VAT cents
+PASS: irregular installments carry cumulative rounding into the final balance
+PASS: multi-line fixed net and VAT are allocated instead of recalculating header VAT
+PASS: tiny multi-line order with zero stored VAT remains zero across all installments
+PASS: large supported order and tiny first installment preserve exact NUMERIC cents
+PASS: 261 riyal order with near-third installments and tiny leading amounts balances
+PASS: all fully paid database orders payments receipts and immutable snapshots reconcile exactly
+
+Source, environment and isolation
+---------------------------------
+Fresh fixture: C:\RowadBuildCache\disposable\cent-allocation\01f013a6d4dd4857ae99876f6f42f586
+Frozen uploaded working-tree SHA-256:
+cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43
+Embedded HEAD f766f2a707ce336fdc6f4cc8cf7593511aab155a; uploaded changes retained.
+555 executable source inputs, including added/omitted-file enumeration, still
+match the reviewed working-tree build. Exact image context, running JAR/frontend
+bytes and image archive hashes are checked; source, KB, build guard and all 46
+migrations are unchanged. App image:
+sha256:3d18df1ab1be7502de4139a2a3a2121271b9a5fb6fefbdab290ff133f24c8c94
+PostgreSQL image:
+sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652
+Fresh actual production-profile PostgreSQL 17.11 applies V1–V46, with distinct
+runtime/migration roles, no development seed identities and unpublished DB ports.
+Two synthetic protected managers are permitted; the payment actor also has CASHIER.
+Node 24.19.0/npm 11.17.0 use the verified archive; actual Java/Nginx/PG versions,
+native commands/exits, JUnit, request responses, order ledgers and source hashes
+are retained. Renderer cache fields are excluded from immutable financial checks.
+This is financial allocation qualification; PDF visual layout and recovery are
+not rerun in this instruction. Tax-style receipt previews are neither cleared
+nor reported fiscal documents and do not replace external official accounting.
+All transactions, catalog/company values, artwork, credentials and TLS inputs
+are synthetic and isolated. Fixture-only storage budgets are 1 GiB reserve and
+1 GiB backup forecast; production defaults and approved commercial values unchanged.
+All and only owned containers/networks/database volume were removed. Protected
+credential/certificate files were removed; 8 existing containers unchanged.
+All 361 prior instruction-57 sealed inputs rehash unchanged.
+No new product finding. Earlier OPEN findings, approved production users,
+operating owners, commercial approvals and security dispositions remain unresolved.
+Current tests/docs/gate edits require inclusion in the next exact release scan;
+prior scans remain historical. Full release gate, offline freeze, installed
+acceptance and launch remain NOT RUN/unapproved; production untouched.

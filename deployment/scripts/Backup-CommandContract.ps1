@@ -1,4 +1,5 @@
-function Read-RowadBackupCommand([string] $Path, [DateTimeOffset] $Now = [DateTimeOffset]::UtcNow) {
+function Read-RowadBackupCommand([string] $Path, [DateTimeOffset] $Now = [DateTimeOffset]::UtcNow,
+        [string[]] $AllowedActions = @('BACKUP','RESTORE_VERIFY')) {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf) -or
         (Get-Item -LiteralPath $Path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint -or
         (Get-Item -LiteralPath $Path).Length -gt 512) {
@@ -15,7 +16,7 @@ function Read-RowadBackupCommand([string] $Path, [DateTimeOffset] $Now = [DateTi
     $requestedAt = [DateTimeOffset]::MinValue
     if ($fields.Count -ne 4 -or $fields.schemaVersion -ne '1' -or
         -not [guid]::TryParseExact([string]$fields.requestId, 'D', [ref]$requestId) -or
-        $fields.action -notin @('BACKUP','RESTORE_VERIFY') -or
+        $fields.action -notin $AllowedActions -or
         -not [DateTimeOffset]::TryParse([string]$fields.requestedAtUtc,
             [Globalization.CultureInfo]::InvariantCulture,
             [Globalization.DateTimeStyles]::AssumeUniversal, [ref]$requestedAt) -or

@@ -1,0 +1,131 @@
+LOGS, QUEUE MAINTENANCE AND TRANSIENT EXPIRY — INSTRUCTION 167
+============================================================
+2026-10-08 | production-work/rowad | DESKTOP-SLO5H96 / Neo
+Result: IMPLEMENTED SOURCE AND DISPOSABLE CHECKS PASS.
+Installed-host cadence, runtime privileges and sustained maintenance: UNVERIFIED.
+
+Changes
+-------
+Production services already had json-file logs bounded to 10m x 3; the app's
+mounted host file logger already had 10 MB with two retained archives. Explicit
+10m x 3 bounds were added to production backup/restore helper container launches
+in Invoke-MaintenanceTool, Backup-SnapshotHealth, Restore-Host and
+Restore-RuntimeStage. Compose-based setup helpers inherit their service policy.
+Development-only worker-errors.log and platform Docker/Windows diagnostic stores
+are separate from this production preparation change; they were not pruned.
+
+Native common run-event logging now rotates events.jsonl at 10 MiB with two
+archives and rejects individual events over 8 KiB. New production host runs
+apply thirty-day / 200-eligible-completed-run retention to flat, validated
+diagnostics-only directories. The last 24 hours, active/unknown/malformed runs
+and directories containing extra evidence/recovery artifacts are preserved.
+Status manifests are not purged. No recursive deletion is used. A preserved
+unknown/active tree can exceed this soft count policy: this is not a hard global
+storage quota, and it does not resolve instruction 165's reserve-policy gaps.
+No live host log was changed or pruned by the verification.
+
+Protected operations status now additionally monitors file_cleanup_job and
+event_dispatch, complementing document/report jobs and host backup commands.
+It exposes sanitized pending/retrying/expired-lease/overdue counts and oldest
+pending time, plus expiry backlogs for uploads, report datasets/artifacts,
+completed and anomalous in-progress idempotency envelopes, and delivery events.
+Probes fail independently with null unknown counts and a three-second timeout.
+They inherit the page's fifteen-second freshness gate. No identities, payloads,
+raw failures or arbitrary queue actions are exposed. Five-minute overdue work
+is an investigation signal; maintenance and protected references can explain
+delays. Zero counters do not prove worker liveness.
+
+The new read-only PostgreSQL maintenance card reports global autovacuum setting,
+maximum database transaction-ID age, configured freeze maximum, estimated dead
+tuples, table count, tables without observed vacuum, latest observed vacuum/
+analyze, and stats-reset time. Missing historical times are explicit unknowns;
+an enabled setting is not a green maintenance qualification. Estimates/history
+can lag/reset and do not prove per-table maintenance, override settings, vacuum
+completion or absence of blocking transactions. No forced database maintenance,
+autovacuum tuning or statistics reset was executed on the installed database.
+
+Idempotency records previously had expires_at but no purge worker. A new hourly
+worker (five-minute initial delay) removes at most 500 expired COMPLETED replay
+envelopes per pass, using row locks, SKIP LOCKED and the maintenance barrier.
+IN_PROGRESS records are retained for investigation. The schema's existing
+minimum twenty-four-hour replay lifetime is unchanged; after expiry/purge, an
+old key is no longer a replay guarantee. Reconcile an ambiguous financial action
+against its permanent records before treating it as a new command.
+
+Transient policies retained and validated
+----------------------------------------
+Temporary uploads: created with a 24-hour expiry. Hourly cleanup (5-minute
+initial delay) handles at most 128 expired uploads and 128 cleanup jobs. Actual
+cleanup leaves active staging streams and current uploads intact. Task and
+complaint references keep finalized file metadata and bytes. Unsafe filesystem
+contents/IO failures retain evidence and queue a one-hour retry rather than
+deleting unknown files. An expired row is not necessarily removed immediately.
+
+Reports: dataset/part inputs last 24 hours from creation. Live RUNNING leases
+keep input datasets; due/expired-lease jobs whose dataset expires become FAILED.
+READY output expires 24 hours from completion, with batches of 100 and bounded
+old-orphan sweeps. Current outputs and unknown filenames survive. Expired report
+output is distinct from retained invoice/receipt snapshots and PDFs.
+
+Idempotency: expired COMPLETED envelopes are removed in batches of 500. Future,
+locked and IN_PROGRESS rows survive; the shared maintenance barrier pauses the
+worker. These are replay envelopes, not permanent financial journal records.
+
+Delivery events: domain_event is retained seven days, in 500-row hourly batches
+(5-minute initial delay), with expired dispatch rows removed by FK cascade.
+Deletion and the durable replay watermark commit together. The exact seven-day
+boundary survives the strict older-than predicate. domain_event is not a generic
+API audit archive. No API-audit store or hypothetical API-audit traffic was added.
+
+Permanent financial/review provenance
+-------------------------------------
+No TTL predicate or deletion was added to payments, refunds, invoice/receipt
+snapshots/PDFs, saved commercial snapshots or order_review_event. The full current
+migration schema was checked: no permanent financial/review table references
+idempotency_record or domain_event for delete cascading; event_dispatch is the
+delivery-only dependent. Actual file cleanup preserved task/complaint attachment
+references and bytes. Financial/review provenance remains in its permanent
+stores independently of expired replay/delivery metadata. This was a lifecycle
+verification, not a new accounting reconciliation or full recovery rehearsal.
+
+Evidence and validation
+-----------------------
+27 selected backend tests passed, including five actual PostgreSQL/filesystem
+lifecycle cases and a real Logback fixed-window rollover case. The isolated
+disposable database applied all 46 current Flyway migrations. Checks exercised
+500-row batch caps, a held concurrent row lock, maintenance pause, future and
+IN_PROGRESS replay records, seven-day event boundary/cascade/watermark, report
+input/output/orphan cleanup, live leases, upload expiry, active/future streams,
+task/complaint retention, filesystem refusal/retry, queue/database statistics,
+independent unavailable probes and sanitized unknown responses.
+
+The Logback test loaded the production profile from the real configuration and
+performed repeated fixed-window rollovers; it confirmed the 10 MB trigger
+setting and actual two-archive behavior. It did not simulate 10 MB of app traffic.
+An actual Docker container emitted 46,080,000 payload bytes; 19,682,304 payload
+bytes remained readable under actual json-file 10m / three-file rotation.
+Container logging overhead means retained payload bytes need not equal 30 MiB.
+
+17 API/command/safe-failure-log contract tests, 84 frontend tests, TypeScript
+checking, production frontend build, nine host diagnostic/launcher checks and
+20 backup schedule checks passed. Seven Chromium fixture cases additionally
+checked maintenance backlogs/disabled autovacuum, unavailable/stale observations,
+unknown vacuum history, existing protection/freshness and mobile layout. No
+operational POST was sent. Screenshots were inspected. The build retains its
+nonblocking large-chunk advisory.
+
+Fixture issues were corrected without weakening production constraints:
+deferred task-attachment requirements use one fixture transaction, and the
+standalone Logback context initializes its own MDC adapter. Shared target output
+was changed by another build during verification; final Java tests used an
+isolated source copy. Initial failure logs remain in the evidence root.
+
+Evidence root:
+C:\RowadBuildCache\disposable\operations-167\6b4019e840e24305995330ddff1ee3a0
+Structured result/source fingerprints: maintenance-expiry-verification-167.json.
+All owned disposable database/logger containers were removed by exact ID and
+ownership label. Their diagnostic evidence remains. No installed Rowad server,
+Spring application context, planned-scale dataset, designer workload, production
+cleanup task or recovery run was started. Source/runtime policies have not been
+activated or qualified on an installed Rowad host. Existing dirty work, knowledge
+bases and the frozen archive were preserved.

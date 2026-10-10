@@ -1,0 +1,165 @@
+INSTRUCTION 64 — FINANCIAL AUTHORIZATION, CURRENT STATE AND READ-ONLY PRINTING
+============================================================================
+Qualification: PASS — 16 PASS / 0 FAIL,
+16 executed cases against exact reviewed production images, production Nginx,
+real PostgreSQL 17.11 and pinned Chromium. Fresh fixture: C:\RowadBuildCache\disposable\financial-action-boundaries\78909a2730e9455e9ec456bba0672ba2
+No application, migration, KB, production-user or live-data change.
+
+Financial actions and current authorization
+-------------------------------------------
+One twelve-order synthetic ledger covers pending, partial, fully paid, refunded,
+legacy issued and manually reviewed orders. Separate creator, two pure cashiers
+and two protected managers are used. Current grants authorize every new command
+and original-key replay. A copied page/session does not retain authority after
+administrative changes. Cashier payment-grant removal invalidates the old session;
+a fresh login lacks payment authority for both a new key and an already-completed
+key. Restoring the grant permits the exact original result without a new payment.
+User reassignment from cashier to employee removes financial authority and foreign
+document access. Restoring the cashier assignment restores legitimate access.
+Removing the creator's invoice-issuance grant separately invalidates its old
+session and denies a fresh original issuance-key replay. Restoring the grant
+permits the same original 201 result without another invoice or issuance event.
+
+Protected-manager membership remains necessary for refunds, together with
+refunds.confirm. Removing only that grant preserves protected-manager membership,
+invalidates existing sessions and denies both new refunds and original refund-key
+replay after a fresh login. Restoring the grant permits the original replay.
+Both usable managers remain recoverable; there is no maximum-one manager rule.
+Print grants are tested independently: revoked document grants deny render status,
+PDF download and quotation, while an unchanged payment grant still permits a
+legitimate installment. Current scope is checked through direct APIs as well as
+real browser actions; hiding navigation is not the authorization proof.
+
+Stale financial state and manual reviews
+----------------------------------------
+A real cashier detail page holds an 85.00 installment confirmation while another
+cashier commits 80.00 against its formerly remaining 85.00 balance. Only detail
+GET revalidation is delayed; the real POST reaches the unchanged production
+controller. The stale amount rejects with PAYMENT_AMOUNT_EXCEEDS_BALANCE and no
+new financial row. Reload shows the current remaining 5.00. A stale pending
+target already funded by another cashier rejects PAYMENT_ORDER_STATE. A stale
+paid target already refunded by another protected manager rejects
+REFUND_ORDER_STATE. Exact original completed keys remain safe replays.
+
+INVESTIGATE with a reason and ACCEPT advance both the global order version and
+the separate reviewVersion. Financial commands advance the global version without
+changing the review revision. Commercial fields remain unchanged. Payments remain
+available on an unaccepted order and on an
+investigating order. Locked-order review changes preserve prior payments, receipts,
+refunds, issuance and keyed results. Review does not authorize an employee to
+record payment and does not become an approval prerequisite. The same behavior
+is checked on recovered data, including an investigating refunded order.
+
+Receipt printing and previews
+-----------------------------
+Repeated authorized receipt, retained legacy invoice and quotation PDF requests
+are compared against complete before/after financial rows, snapshot/PDF hashes,
+document job identities, review history, financial command results, all business
+events and database sequence values. Tax-invoice-style receipt previews select
+existing payment-time snapshots. Rendering a quotation creates no retained invoice.
+No read or print creates a payment, issuance event, receipt, refund, duplicate
+document/job or financial identifier. Original paid/refunded receipt history is
+retained. PDF copies may contain a current status stamp; their downloaded SHA is
+recorded separately from the original stored PDF hash. Fiscal clearance/reporting
+and bank/payment processing are not supplied by these previews.
+
+The actual frontend print links are exercised for pending, partial, paid and
+refunded orders; each opens the authorized PDF with GET. Headless window.print
+is invoked four times, and the financial state stays identical. Physical printer
+output/spooling is NOT RUN. This is an application-side read-only printing test,
+not a claim that paper was produced or a fiscal document cleared.
+
+Isolated recovery and post-recovery actions
+-------------------------------------------
+The owned source app/proxy stop before the PostgreSQL custom-format backup.
+pg_dump's native binary stdout is saved without text conversion; its PGDMP header,
+native zero exit, byte length and SHA-256 are checked. Binary input staging into
+the owned database container must reproduce that SHA before pg_restore runs.
+The full business database is dumped, restored with pg_restore --exit-on-error
+into previously absent rowad_restored, and served by fresh app/proxy containers.
+Source and destination database OIDs differ. Roles/grants/memberships, all financial
+rows/results/events/sequences, and the copied uploads file inventory match.
+The recovered file tree is a new destination. No uploaded change is omitted.
+The two test databases share an owned disposable PostgreSQL cluster and its
+existing PostgreSQL login roles; this does not qualify reconstruction of a
+separate host/cluster or production credential provisioning. Restore-Host.ps1 is
+NOT RUN in this module; earlier host-recovery evidence remains separately scoped.
+
+Every original payment, refund and issuance key replays its original result after
+fresh recovered logins without creating another transaction. Another legitimate
+cashier-role edit on the recovered database again invalidates old access and
+denies new and completed-key payment attempts until restored. Authorized new
+installments and a full installment-funded refund then commit once. Subsequent
+printing remains read-only. The stopped source database and source upload files
+remain exactly unchanged while recovered actions execute.
+
+Final ledger: 12 orders / 16 payments / 16 receipts / 3 full refunds / 1 legacy
+invoice / 17 document jobs. Recorded collections 935.00, refunds 345.00, retained
+collections 590.00 and remaining balances 445.00 SAR. Creator versus cashier,
+refund actor, receipt/issuance times and designated refund payment link are
+checked separately. These are server confirmation times, not bank settlement
+verification. All data/users/prices are synthetic qualification fixtures.
+
+Independent evidence and limits
+-------------------------------
+56 saved-state checks; 871 independently recomputed
+amount checks; 301 actor checks; 369 timestamp
+checks; 65 canonical request-hash checks.
+30 before/after read-only/denial/replay comparisons;
+53 authorized PDF downloads. All native commands and closed
+logs are checked. The original uploaded working-tree identity and all 555 reviewed
+production inputs match the tested images, including uploaded changes. Complete
+V1-V46 migrations run; Java/backend/frontend image bytes and locked Node/npm/
+Chromium inputs are verified. KB/build guard unchanged. The previous instruction
+63 seal's 1,029 files remain unchanged. All owned resources and active protected
+fixture credentials/TLS inputs are removed; prior eight containers are unchanged.
+The retained database backup contains synthetic identity/session data and is
+stored under the restricted fixture private-secrets directory.
+
+35 release evidence guards PASS; parser and Node syntax PASS. The mandatory gate
+now registers 67 modules including financial-action-boundaries. The actual clean
+release branch/tag full gate, hosted CI, offline release and 83 installed acceptance
+checks remain NOT RUN. Existing launch blockers, including C60-R01 ambiguous UI
+retry intent, remain OPEN. This test does not repair or supersede that finding.
+Staff training/owners/commercial/security approvals remain pending as recorded.
+Production unchanged; launch NOT APPROVED.
+
+Historical attempts
+-------------------
+Historical e7a4384aafbd49c7a4979f1940b99f71: FAIL, 8 PASS / 8 FAIL; original source, logs, JUnit and cleanup retained. Failed cases: review decisions use separate revisions and never gate or authorize payment or alter financial history; stale pending and paid command targets use current financial state and reject duplicate funding or refund; repeated quotation receipt invoice and tax-preview downloads create no payment issuance event record or number; complete business database and file copy restore into a fresh isolated destination with identical financial state and roles; recovered payment refund and issuance keys replay original results without duplicate records or events; recovered current-grant authorization still denies payment replay and new commands after another legitimate role edit; recovered legitimate new installments refunds and review changes commit once and subsequent printing stays read-only; final restored ledger reconciles aggregates snapshots keys events and preserves the stopped source database and files
+The first run's incorrect unchanged-global-version expectation prevented two
+planned review-case installments. A denial comparison raced a legitimate already-
+queued invoice render from PENDING to READY; financial command rows were unchanged.
+The resulting short fixture failed its representative document-count assertion.
+Docker cp could not retrieve the tmpfs backup path despite pg_dump's zero exit;
+recovery stopped and its dependent cases failed against the stopped source proxy.
+The complete failed run remains FAIL. Reviewed harness corrections align both
+review counters with V38/V39, wait for existing renders, use checked binary backup
+transport, preserve the original refund actor for actor-scoped keys and select
+only unpaid quotations. An additional stale quotation rejects after payment.
+No application rule, migration or production data was changed to obtain a pass.
+The first independent evidence check separately failed because it searched for
+the real browser's HTTP 422 in the API-helper samples. Playwright case facts
+already contained the actual 422, amount and PAYMENT_AMOUNT_EXCEEDS_BALANCE body.
+The corrected verifier checks these separately and still requires all helper
+401/403/404/409 denials. Its original failed command, log and verifier bytes are
+retained in instruction-64-before/first-check with the reviewed correction record.
+
+Executed cases
+--------------
+PASS: fresh production images full PostgreSQL migrations and separate synthetic protected managers and cashiers
+PASS: one source ledger covers unpaid partial paid refunded reviewed and legacy issued states
+PASS: review decisions use separate revisions and never gate or authorize payment or alter financial history
+PASS: stale cashier page submits old amount against current balance and reloads without another payment
+PASS: stale pending and paid command targets use current financial state and reject duplicate funding or refund
+PASS: cashier grant removal invalidates sessions and denies new commands and completed-key replay
+PASS: user reassignment to employee removes cashier authority and all-document scope with recoverable manager access
+PASS: protected manager refund-grant removal denies old and fresh sessions and reauthorizes completed refund replay
+PASS: print-grant removal reauthorizes render downloads and quotation separately from payment permission
+PASS: repeated quotation receipt invoice and tax-preview downloads create no payment issuance event record or number
+PASS: real browser print links and print invocation only fetch existing PDFs and preserve the financial ledger
+PASS: complete business database and file copy restore into a fresh isolated destination with identical financial state and roles
+PASS: recovered payment refund and issuance keys replay original results without duplicate records or events
+PASS: recovered current-grant authorization still denies payment replay and new commands after another legitimate role edit
+PASS: recovered legitimate new installments refunds and review changes commit once and subsequent printing stays read-only
+PASS: final restored ledger reconciles aggregates snapshots keys events and preserves the stopped source database and files

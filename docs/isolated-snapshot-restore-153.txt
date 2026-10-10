@@ -1,0 +1,105 @@
+ISOLATED EXACT-SNAPSHOT RESTORE — INSTRUCTION 153
+2026-10-08 | INCOMPLETE: user confirmed "no snapshot yet".
+
+Prepared reviewable destination
+C:\RowadData\restore-staging\restore153-20261008-d97be6fb
+This path remains absent. Do not pre-create it: the staging guard requires a
+new destination. A protected non-executable selection plan was written to:
+C:\RowadData\config\production-preparation\restore-153.pending.json
+ACL permits only the current Neo identity, SYSTEM and Administrators.
+The plan has null snapshot/cutoff/volume fields and false confirmation flags.
+It is not a completed recovery, approval, installation marker or backup config.
+
+Actual prerequisites observed
+Hosting identity: DESKTOP-SLO5H96\Neo.
+Canonical repository: C:\Users\Neo\Desktop\نسخ_رواد_الاحتياطية.
+Repository, repository approval record, production backup-run.json, installed
+identity marker and installed application directory are absent. Earlier
+instruction-148 production capture was refused; its synthetic/disposable
+snapshots are not selectable production recovery points for this instruction.
+The user explicitly replied "no snapshot yet" to the source/destination
+confirmation request. This confirms source absence; it does not approve a
+fictional source or the proposed destination. No full production snapshot ID
+or source cutoff is established. Docker Linux
+engine access currently fails (named pipe unavailable); existing volume and
+container state cannot be asserted from that failed query. The engine was not
+started as part of this verification.
+
+Required confirmation
+The user's instruction explicitly says: "Require explicit source snapshot and
+destination confirmation". Before execution, obtain the repository location,
+the exact full 64-character snapshot ID, and approval of the destination above.
+Resolve its recorded cutoff, generation, installation identity and matching
+offline release before proceeding. Never substitute latest, a shortened ID,
+a fixture snapshot, or an arbitrary dump for the selected recovery point.
+Current staging additionally requires the published known-good snapshot in
+the protected backup status; it does not silently select another snapshot.
+No matching-source restore command has been invoked while confirmation is
+missing. Negative tests use deliberately invalid/mismatched inputs only.
+
+Audited staged route
+restore.ps1 Stage dispatches Restore-Stage.ps1. Source and destination
+confirmation checks precede protected config/repository/installation access,
+writer shutdown, restore-directory creation and volume creation. Staging
+requires a fresh direct restore-staging child and rejects links/cloud paths.
+It acquires the backup/restore mutex, refuses unresolved leases/active restores,
+records the survivor and sets restore-active before stopping the unique known
+production app writer. Startup respects that marker. Failure leaves the
+selection closed for operator review; it does not automatically restart writes.
+Restic RestoreStage uses network none, no Docker socket/publication, a read-only
+repository and password mount, and only the isolated destination as its writable
+recovery mount. The archive helper requires exactly 64 hex characters, an empty
+destination and --no-lock for the read-only repository restore.
+Staging checks the complete include inventory, database dump/list/metadata and
+recovery-record hashes, protected configuration, finalized attachment bytes,
+cutoff, release images, schema version and installation identity. It then
+creates a previously unused local volume named:
+rowad_restore_<selected-snapshot-first12>_<8-hex-run-id>
+with label rowad.restore.snapshot=<full-selected-snapshot-id>. The generated
+exact volume name is retained in protected active/selection records; it is
+never rowad_pgdata. No live database is dropped or overwritten by this route.
+
+restore.ps1 -RestoreRuntime dispatches Restore-RuntimeStage.ps1. It rechecks the
+confirmed selection, writer absence, protected input hashes, matching offline
+images and the exact snapshot-labeled isolated volume. It requires that volume
+to be empty. All three container starts use network none and no published ports.
+Only the new volume and selected read-only dump/secret inputs are mounted;
+live database/upload paths are not restoration destinations. The fresh cluster
+gets new roles/database and pg_restore without --clean or live DROP. Recovered
+configuration/uploads stay under the selected protected destination. File and
+business-state checks run before publishing RUNTIME_RESTORED. The restored
+maintenance barrier remains RECOVERY with business writes blocked. No app is
+started and no cutover is performed. Actual restored-container mount, label,
+network/port and write-barrier inspection remains mandatory after execution.
+
+Restore-Host.ps1 -Prepare/-Activate are later recovery/activation workflows;
+they can rebuild isolated targets or hydrate a missing production volume after
+additional protected decisions. They are excluded from this staging instruction.
+No live-volume removal, production activation or number-allocation decision is
+authorized merely by the source/destination confirmation for isolated staging.
+
+Executed verification
+14 exact early-refusal cases PASS for both Stage and Runtime: mismatched source,
+mismatched destination, live/root/upload/backup targets, latest and shortened
+IDs. Docker was intercepted and call count remained zero. Assertions check the
+expected rejection reason, not just any exception.
+Existing restore-runtime parsing/four target-guard cases PASS.
+30 existing isolation/source/tool cases PASS, including three runtime containers
+with network none/no publication and mutation rejection for publish/host-network
+flags. Source hashes stayed unchanged during that qualification; its fixture
+was removed. These tests perform no selected-snapshot restoration.
+
+Disposition
+No restore started, destination/volume created, database overwritten, live file
+replaced, cutover or application start. Exact production restic readback,
+protected recovered files, labeled-volume allocation, PostgreSQL hydration and
+restored business invariants remain NOT RUN. Keep instruction 153 incomplete
+until the first verified production snapshot exists, its exact source and
+destination are confirmed, and the real isolated run passes.
+Existing readiness/release/installation/backup gates remain open; launch false.
+
+Evidence
+production-records/ISOLATED_RESTORE_153_PREPARATION.json
+production-records/ISOLATED_RESTORE_153_NETWORK_GUARDS.json
+production-records/ISOLATED_RESTORE_153_VERIFICATION.json
+provenance/verify-isolated-restore-153.ps1

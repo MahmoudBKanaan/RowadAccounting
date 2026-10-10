@@ -2,7 +2,7 @@
   "bundlePath": "C:\\OfflineRelease\\rowad-final",
   "approvedManifestSha256": "REPLACE_WITH_SEPARATELY_APPROVED_64_HEX_SHA256",
   "hostDataRoot": "C:\\RowadData",
-  "desktopBackupRoot": "C:\\Users\\REPLACE_WITH_HOST_USER\\Desktop\\RowadBackups",
+  "desktopBackupRoot": "C:\\REPLACE_WITH_RESOLVED_LOCAL_DESKTOP\\نسخ_رواد_الاحتياطية",
   "reservedIp": "192.168.1.3",
   "httpsPort": 443,
   "caCertificatePath": "C:\\RowadData\\config\\pki-public\\rowad-local-ca.crt",

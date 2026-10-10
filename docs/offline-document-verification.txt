@@ -1,0 +1,109 @@
+INSTRUCTION 70 - WAN-DISABLED PDF GENERATION AND RESOURCE CONTAINMENT
+===================================================================
+Scoped qualification: PASS - 11 PASS / 0 FAIL, real native module exit 0.
+Fixture: C:\RowadBuildCache\disposable\offline-documents\7b4d7ef665594576b27e037a9084bfa6
+Application/KB/migrations and production unchanged. This qualification does not
+approve launch or close instruction 69's search/physical-print requirements.
+
+Executed release-image workflow
+-------------------------------
+Exact reviewed dirty working-tree candidate application/web image IDs and
+production Nginx configuration, complete V1-V46 chain on fresh PostgreSQL 17.11,
+two protected usable managers and separate authorized employee/cashier.
+555 executable production inputs and their file set still match the reviewed
+candidate, including uploaded working-tree changes. No HEAD-only rebuild.
+Node/npm/Chromium controller inputs were verified against the controlled input
+catalog and installed afresh from the browser lockfile with offline npm ci.
+
+The application, database and Nginx use internal Docker networks, no IPv4 WAN
+default route, disabled IPv6 and explicit loopback-only upstream DNS. Runtime
+users drop all capabilities and cannot add a WAN route. The fixed test-controller
+TLS relay alone has a controller bridge for its loopback published port; it
+forwards encrypted bytes exclusively to web:8443, has no HTTP CONNECT support,
+does not render documents and gives no WAN route to the application. The Windows
+controller remains online; WAN disabling was applied to PDF runtime containers.
+The direct renderer also runs with Docker network none, without database ports,
+Docker socket, live data, production credentials or unrelated mounts.
+
+Fresh quotation, legacy invoice, partial installment receipt and final full-order
+tax-style preview were generated/downloaded while the app had no WAN route.
+The long fixture spans 28 pages across these four documents. A second order
+contains literal script/image/event strings; its quotation and saved invoice/full
+receipt render those strings as escaped text. No payment or issuance prerequisite
+was added. Download checks retain their original current-version semantics.
+
+Bundled execution inputs
+------------------------
+Renderer JAR SHA-256: 2767cdaec5a9ad805408766b53bae26780ff47984db38fc091637182f534893d
+Backend JAR SHA-256: 35969f134df827d5b5a11bcebaaeb73dc1df35075327d8209be35db2ccd804b4
+Runtime inventory hashes all 410 browser/driver files found in
+/ms-playwright and /opt/rowad/playwright-driver. Linux driver Node bytes match
+the driver/linux/node member of the reviewed renderer JAR. The installed Java
+executable is separately hashed and its actual Java version recorded. Renderer
+manifest entry point is com.rowad.documents.render.LocalPdfRenderProcess.
+All 18 retained document resource files match both the renderer
+and backend JAR members and reviewed source resources, including both Almarai
+fonts, CSS and retained templates. Each accepted HTML embeds the exact font
+bytes and PNG/QR image data locally; HTML parsing finds no external resource
+attribute, active tag or event handler. Accepted PDFs contain embedded Almarai
+fonts and no JavaScript, launch, remote-action or embedded-file dictionaries in
+the checked catalog/annotations. Renderer/browsers/assets are present and work;
+no startup/browser download/install command was required.
+
+Runtime and upload regression
+-----------------------------
+22 exact production renderer-CLI probes:
+- Five freshly generated invoice/receipt HTML snapshots render with network none.
+- Thirteen active/nonlocal HTML/CSS probes fail native exit 1 before driver launch:
+  scripts, iframe, event handler, HTTP/HTTPS/file/protocol-relative/entity-obscured
+  images, SVG data, JavaScript link, duplicated style, CSS import and CSS URL.
+- Two controlled raw-HTML probes exercise escaped CSS URL and meta refresh at
+  the real browser containment boundary. Actual outcomes: [{'label': 'escaped-css-url', 'exitCode': 1, 'state': 'PASS_RESOURCE_ATTEMPT_CONTAINED'}, {'label': 'meta-refresh', 'exitCode': 1, 'state': 'PASS_RESOURCE_ATTEMPT_CONTAINED'}].
+  They are separate synthetic input files, not edited immutable database
+  snapshots. No unsupported input was promoted to production.
+- Missing renderer JAR and missing browser binaries each fail native exit 1,
+  emit no output PDF and cannot be counted as successful PDF generation.
+
+The reachable private canary records its one explicit positive GET /control,
+then zero resource fetches/execution callbacks across the renderer probes and
+uploaded-content tests. WAN HTTP connectivity itself fails curl native exit 7;
+that is an explicit negative control, not an ignored failing command. Production
+renderer validation, JavaScript-disabled context, abort-all resource routing,
+offline context and blocked-request checks are verified against exact source/
+JAR identity and exercised through the real executable.
+
+Actual upload APIs reject HTML, JavaScript, active SVG and active PDF fixtures
+with 415. A PNG with appended literal script bytes is legitimately retained as
+an opaque business attachment, finalized on a complaint and downloaded with
+attachment disposition/nosniff and its original hash; documents do not consume
+that attachment as a template/resource. The same tailed PNG is rejected by
+strict brand-logo ingestion (422 LOGO_PNG_INVALID). Business text is escaped
+before becoming document HTML. These are containment/intake regression results,
+not a claim that opaque customer design files undergo comprehensive malware
+analysis or that every browser/viewer behaves identically.
+
+Evidence and limits
+-------------------
+All accepted PDFs parsed; first pages rendered/reviewed for embedded font/image
+presence and escaped literal payloads. Instruction-69 multi-page review and
+search finding remain separate. 3040 entries from the prior document
+view/layout seals rehashed unchanged. Owned test resources and private TLS/env
+inputs removed; the eight pre-existing containers remain unchanged.
+Four harness failures are retained as historical failures: initial internal-net
+published-port assumption (0 PASS/11 FAIL), then omitted explicit database DNS
+fixture option (8 PASS/3 FAIL), then the Docker archive API failing to copy an
+already-rendered tmpfs PDF (10 PASS/1 FAIL), then a wrong command-ledger variable
+in the new binary transfer recorder (10 PASS/1 FAIL). Reviewed controller/DNS corrections
+and binary evidence transfer precede the fresh final run. Binary export verifies
+native exit, timeout and independent container source SHA without text conversion.
+No failed run qualifies release. Application code unchanged.
+The first independent-verifier attempt also failed while comparing historical
+hook-failure counters, after its current-run PDF checks passed. It is retained;
+the corrected verifier separately checks zero executed case callbacks and eleven
+JUnit hook-failed tests, then reruns into a fresh QA directory.
+
+35 evidence guards PASS; mandatory gate now 72 modules including offline-documents.
+Actual release branch/tag complete gate and installed production acceptance NOT
+RUN. C69-R01, physical printing, company/artwork approval and prior launch blockers
+remain OPEN/PENDING. Internal tax-style previews are not cleared/reported fiscal
+documents. Official accounting/invoicing remain external. Launch NOT APPROVED.

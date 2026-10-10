@@ -84,7 +84,7 @@ function Assert-RowadRestoreDecision([hashtable] $Decision, [string] $SnapshotId
     if ($Decision.schemaVersion -ne 1 -or $Decision.snapshotId -ne $SnapshotId -or
         $Decision.cutoffUtc -ne $CutoffUtc -or
         $Decision.mode -notin @('COMPLETE_EVIDENCE','MANUAL_RESERVATION') -or
-        $Decision.approvedBy -notmatch '^[\p{L}0-9 ._-]{3,100}$' -or
+        $Decision.approvedBy -notmatch '^[\p{L}0-9 ._@-]{3,100}$' -or
         [string]::IsNullOrWhiteSpace([string]$Decision.rationale) -or
         $Decision.rationale.Length -gt 1000) {
         throw 'Operator allocation decision is missing or does not identify this snapshot.'

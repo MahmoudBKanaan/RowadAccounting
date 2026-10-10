@@ -1,0 +1,151 @@
+LOW-SPACE VERIFICATION — INSTRUCTION 165
+=======================================
+2026-10-08 | DESKTOP-SLO5H96 / Neo | production-work/rowad
+Result: SOURCE BOUNDARIES PASS; FULL INSTALLED VALIDATION NOT VERIFIED.
+
+Actual containing-volume queries, safe boundary injection and existing
+storage-layout tests ran. No disk was filled, no existing business file was
+deleted, no runtime threshold was changed and Rowad remained stopped. These
+tests do not establish a live low-space installation or a recovery rehearsal.
+
+Actual path mapping
+-------------------
+Uploads: C:\RowadData\uploads -> C: volume
+Backup staging: C:\RowadData\backup-staging -> same C: volume
+Repository candidate: C:\Users\Neo\Desktop\نسخ_رواد_الاحتياطية -> same C:
+Docker data candidate: C:\Users\Neo\AppData\Local\Docker\wsl\disk\docker_data.vhdx -> same C:
+
+C: volume ID is \\?\Volume{b9ee7ad4-23d4-4828-be37-5f44248381a7}\,
+Disk 1 / Partition 2. Its measured size is 1,023,616,954,368 bytes and free
+space was 927,180,312,576 bytes in the final native boundary capture.
+D: is a different volume, Disk 0 / Partition 3; its 479,813,365,760 free bytes
+are excluded from all selected C: headroom calculations. Nonexistent planned
+paths are mapped through their actual existing ancestor, not treated as an
+installed repository. Volume identity, not drive-letter similarity, determines
+whether staging/repository needs share a capacity budget.
+
+The repository candidate does not exist, backup-run.json is absent and no
+installed production database mount has been verified. The Docker VHDX is an
+observed host backing-file candidate, not proof of rowad_pgdata deployment.
+Instruction 164 recorded no production volume or running containers. No live
+database/free-space/actual mount or production backup refusal claim is made.
+
+Default/source thresholds tested (bytes)
+----------------------------------------
+Upload host warning:  free <= 204,723,390,873 (integer total/5; 80% used).
+Upload host critical: free <= 102,361,695,436 (integer total/10; 90% used).
+Upload refusal:       free <= 71,556,836,480 on either measured host or upload
+                      filesystem. This is 50,000,000,000 reserve +
+                      21,474,836,480 backup forecast + 82,000,000 active-upload
+                      multipart/staging overlap. One byte above can be admitted.
+Database warning:     physical database size >= 8,589,934,592 (80% of 10 GiB).
+Database critical:    physical database size >= 9,663,676,416 (90% of 10 GiB).
+Database refusal:     physical database size >= 10,736,369,664, leaving the
+                      configured 1,048,576-byte growth allowance before 10 GiB.
+
+WARNING and CRITICAL are warnings, not automatic upload refusal. BLOCKED
+causes STORAGE_RESERVE before new upload processing. These database-size
+thresholds participate in upload admission; they are not a universal DB-write
+guard. Failed, invalid or stale configured measurements block that upload
+check. Arithmetic overflow also fails closed. Retained/staged data is not
+deleted by the capacity check.
+
+Backup preflight, one shared Windows volume:
+  staging 21,474,836,480 + repository 88,811,160,064 + reserve 50,000,000,000
+  = 160,285,996,544 required free bytes.
+  Below this value refuses; equality clears this arithmetic check only.
+Separate volumes:
+  staging needs >= 71,474,836,480 on its own volume;
+  repository needs >= 138,811,160,064 on its own volume.
+  A shortage on either refuses even when the other volume has ample space.
+An exact-boundary pass does not bypass credentials, installation, repository,
+maintenance, health or measured-workload requirements later in the operation.
+These numbers are source/template defaults, not approved measured forecasts.
+No installed backup-run settings are available on this PC to certify instead.
+
+Verification performed
+----------------------
+18 Java tests passed across StorageCapacityThresholdTests (8 new boundary
+tests), StorageCapacityServiceTests, HostStatusReaderTests and
+BackupDiskStatusReaderTests. The new tests use this host's freshly measured
+C: total via -Drowad.test.volume.total=1023616954368. Values around thresholds
+are injected into the real capacity service; physical free space is unchanged.
+They cover exact warning/critical edges, both host/upload refusal paths,
+database growth allowance, impossible/missing measurements, overflow and no
+mutation of the measured staged/final totals.
+
+15 native path/preflight checks passed. They execute the actual parsed
+Backup-Preflight.ps1 capacity block with source-default budgets, actual volume
+identities and controlled low-space values: one byte below/equal/above shared,
+separate staging and separate repository floors, healthy unrelated-volume
+controls, empty-volume refusals and failed containing-volume query refusal.
+The actual healthy free-space observation clears the capacity arithmetic only.
+
+35 existing storage-layout checks passed, including real Windows volume/
+partition mapping, absent descendant mapping, aliases to one volume, separate
+partitions, linked/synchronized path refusal, Docker endpoint/data-disk guards
+and shared/separate preflight behavior. They explicitly leave installed
+acceptance NOT RUN. These checks do not write production status manifests.
+
+Open safety findings — why 165 is not closed
+-------------------------------------------
+1. Upload reserve and backup reserve do not protect the same envelope.
+   Upload refusal occurs at 71,556,836,480, while shared-volume backup preflight
+   requires 160,285,996,544. At 102,361,695,436 free bytes (C:'s critical level),
+   the tested capacity service still admits uploads and the tested backup
+   preflight refuses. Thus new uploads can consume space needed by the larger
+   existing backup floor. The 50 GB system reserve remains part of both formulas,
+   but that alone does not reserve the full next backup/recovery operation.
+
+2. DB-size budget is not database-filesystem headroom.
+   StorageCapacityService queries pg_database_size plus upload FileStore and
+   optional host status. It does not query the filesystem containing PGDATA or
+   separately account for pg_wal, cluster/other-database bytes or guest disk
+   fullness. BusinessMutationInterceptor admits by maintenance phase, not by
+   disk reserve; ordinary writes/PDF storage are not all stopped by this upload
+   gate. Verify actual PGDATA mount and guest capacity together with the VHDX's
+   Windows volume before accepting database safe-operation headroom.
+
+3. Host measurement wiring/freshness is not qualified on an installed system.
+   The optional host manifest accepts a measurement up to 26 hours old and has
+   no containing-volume identity field. Measure-FileHostDisk is restricted to
+   the protected uploads path and refuses linked ancestors, but actual deployed
+   publication/refresh/binding is unverified. No host status properties file was
+   present. A source reader test is not proof that a daily/stale sample tracks
+   fast consumption or the database backing volume. The backup reader's maximum
+   age is one hour; its installed measurement task is likewise not qualified.
+
+4. Backup screen warning uses a smaller estimate than preflight.
+   Measure-BackupDisk reports repository free minus untouched reserve and
+   same-volume staging scratch. The UI compares this available value against
+   the app's default 20 GiB backup forecast, whereas backup preflight requires
+   88,811,160,064 repository-growth bytes. Immediately below the shared preflight
+   floor, the UI's available value can still be 88,811,160,063, well above
+   20 GiB: the specific backup-space notice need not appear even though backup
+   preflight refuses. The general upload-volume warning may still appear.
+   This warning comparison was source-inspected; no browser/UI test was run.
+
+No forecasts or thresholds were silently raised/lowered to hide these findings.
+Instruction 164 has no representative attachment/history data, so actual future
+operation sizes and recovery peaks remain unknown. Reconcile upload/backup/
+recovery envelopes from that evidence, bind and refresh each actual-volume
+measurement, cover database guest/WAL headroom and verify installed refusal/
+warning paths. Preserve read/download/recovery access as appropriate, durability,
+referenced files and the untouched reserve; do not fill the production disk to
+test a boundary or borrow an unrelated partition's free bytes.
+
+Evidence and reproduction
+-------------------------
+Machine-readable results, exact paths, source hashes, evidence hashes, final
+native source block and copied Java logs/JUnit reports are recorded through
+docs/low-space-verification-165.json. Baseline mapping and boundary injection
+are distinct fields from installed acceptance and unresolved findings.
+
+From production-work/rowad, PowerShell 7:
+  pwsh -NoProfile -File tests/release/low-space-boundaries.Tests.ps1 -ResultPath <fresh-absolute-json>
+  pwsh -NoProfile -File tests/release/storage-layout.Tests.ps1 -ResultPath <fresh-absolute-json>
+From backend, with Java 21 and cached Maven dependencies:
+  mvn -o -Dmaven.repo.local=C:\RowadBuildCache\packages\maven-repository -Dtest=StorageCapacityThresholdTests,StorageCapacityServiceTests,BackupDiskStatusReaderTests,HostStatusReaderTests -Drowad.test.volume.total=<fresh-upload-volume-total-bytes> test
+Tests create only uniquely named disposable evidence/test files, not a running
+Rowad installation or a full-disk condition. Full item-165 acceptance remains
+open until its installed paths and the safety findings above are resolved.

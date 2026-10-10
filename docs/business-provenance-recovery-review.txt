@@ -1,0 +1,133 @@
+INSTRUCTION 19 — BUSINESS PROVENANCE AND RECOVERY
+================================================
+Result: PASS — targeted source and fresh-destination recovery verification.
+This is business actor/state/event provenance, not complete API access auditing.
+No application code, migration, role or production data was changed.
+Current candidate/installed Windows host acceptance: NOT RUN; launch NOT APPROVED.
+
+Implemented attribution and its meaning
+--------------------------------------
+Order/task creators: sales_order.created_by/created_at and
+production_task.created_by/created_at. OrderRepository and TaskDraftService take
+the authenticated current actor; these references are retained, not replaced by
+the latest editor. Current display names may change through joins to app_user.
+
+Document issuer: invoice.issued_by/issued_at, receipt.issued_by/issued_at.
+InvoiceService and PaymentService save the current issuer/cashier UUID. Stored
+document JSON/HTML retain their original issuerDisplayName/cashierDisplayName.
+The receipt composite FK (payment_id,issued_by) matches order_payment(id,confirmed_by).
+Commercial/document immutability guards preserve original snapshots. This fixture
+tests saved JSON/HTML and pending render metadata, not new PDF rendering/visual
+qualification. These tax-invoice-style documents remain internal previews; no
+fiscal clearance or reporting is claimed and external official invoicing remains.
+
+Cashier/refund actor: every order_payment.confirmed_by/paid_at and
+order_refund.confirmed_by/refunded_at/note. PaymentService and RefundService write
+the current actor within admitted, locked command transactions. Separate payment
+actors/receipts survive installments. A full refund carries the order/payment
+aggregate and separately links its designated payment; it is not attributed to
+every contributing cashier. FinancialEventQuery exposes payment/refund attribution.
+
+Technician claim/outcome: production_task.assigned_technician_id/started_at plus
+status/ended_at/failure_reason. TaskExecutionService locks the task and its policy
+and UPDATE predicate require the current assignee to close it. This gives the
+claiming technician's completed/failed outcome; there is no separate ended_by column
+or a general log of all attempted transitions. Wrong-assignee completion was denied.
+The two required order-line claims and associated design files are also retained.
+
+Complaints: complaint.submitted_by/created_at remain server-side even for anonymous
+display; current decisions retain status, decided_by/decided_at and required reply.
+ComplaintService requires a protected manager with complaints.read and an expected
+version/pending state. V44/V45/V46 preserve actor FKs and the decision lifecycle.
+Anonymous display hides the submitter label, not the stored identity, free text,
+attachment metadata or privileged host data. Complaint-only file bytes survive.
+
+Order review: sales_order.reviewed_by/reviewed_at/review_status/review_note and
+order_review_event(actor_id,action,note,order_version,created_at). OrderReviewService
+writes protected-manager ACCEPT/INVESTIGATE decisions; OrderRepository writes the
+editing actor's RESET when an eligible edit resets a prior decision. This is a
+specific price-review event history, not every order read, edit attempt or request.
+
+Database foundations: existing V3/V4/V5/V35/V37/V38/V39/V42/V44/V45/V46 and current
+OrderRepository, InvoiceService/DocumentSnapshotStore, PaymentService/Repository,
+RefundService/Repository, TaskDraftService/TaskExecutionService/TaskPolicy,
+ComplaintService, OrderReviewService and history/query services. Actor FKs use
+ON DELETE RESTRICT; the receipt/payment actor link is enforced separately.
+
+Executed source and restored fixture
+------------------------------------
+Runner: tests/release/business-provenance-recovery.Tests.ps1
+Java: backend/src/test/java/com/rowad/identity/BusinessProvenanceRecoveryTests.java
+Native PostgreSQL 17.11; Java 21; actual Flyway V1-V46; Hibernate schema validation.
+Fresh compile: 310 main and 107 test source files. Two separate JVMs: one source
+JUnit PASS and one restored JUnit PASS; zero failures/errors/skips in the final run.
+
+Nine distinct, random synthetic identities define expected actor IDs independently:
+creator, issuer, cashier1, cashier2, refund actor, completed technician, failed
+technician, complaint decider and reviewer. Identity/catalog inserts only prepare
+the disposable fixture; business records/attribution are created through actual
+authenticated Spring services and transactions using the current SessionActor.
+This run does not exercise HTTP/session login filters or a browser. Earlier API
+qualifications retain their separate recorded scopes; no service check is labelled
+a complete API audit or installed-release acceptance.
+
+Business sample: one 115.00 order, invoice, 20.00 + 95.00 installments, two receipts,
+full 115.00 refund linked to the final payment, two linked tasks (completed/failed),
+two complaints (named accepted/anonymous rejected), and four review events
+ACCEPT / RESET / INVESTIGATE / ACCEPT with known decision/editing actors and notes.
+Three final files: two task designs and a complaint file not attached to any task.
+
+Actual current administration renamed, changed roles and deactivated five historic
+actors. The expected original IDs and saved document labels remain intact in the
+source and restored phases. Nine attempted actor deletes fail existing FK guards
+in each phase; rejected statements and verification reads do not alter retained
+row fingerprints. The remaining active protected manager reads recovered business
+history; authorized owner and manager services return the recovered complaint file.
+
+Recovery: complete pg_dump custom archive through read-only rowad_backup, with
+owners/ACLs retained. File-tree copy occurs after the source JVM stops, with no
+writer. No focused actor/reference query selects the rows in this complete dump.
+The marked isolated source database is dropped; original uploads are preserved at
+an unavailable source path. A new empty database with a different OID receives the
+whole archive, plus a separate restored upload tree. Its new JVM rechecks expected
+actors, all saved rows in eight business tables and a canonical SHA-256 over all
+rows in 21 identity/business/link/file/document/idempotency/event tables.
+Existing Restore-BusinessState.ps1 seven groups and Restore-Host.ps1 financial
+invariant query execute unchanged against the restored OID: PASS/zero violations.
+Runtime does not inherit rowad_backup membership. The owned cluster is stopped.
+
+Archive SHA-256: 22c13b5b4a0bf1dc076c607f72069bd31349d7c56bd93380f981a54a4cd253aa
+Retained 21-table fingerprint: 848cf44cc355adfbee6d073a2629bd7b9bb571d77db71112c12b70edbcb733e2
+Source database OID: 16389; fresh restored OID: 17518.
+Run root: C:\RowadBuildCache\disposable\business-provenance\57f069a644db47f88541058ead693e08
+Raw evidence: ../../production-records/BUSINESS_PROVENANCE_RECOVERY_RESULTS.json
+Independent checked assertions: ../../production-records/verify_business_provenance_recovery.py
+
+Four authorized service downloads (three distinct files) match original byte size
+and SHA-256 before/after restore. Full snapshots/actor/event data match, not merely
+row counts. The independent evidence checker also compares the exported known
+actors, timestamps, review order/notes, document labels, payment/refund relationships,
+archive header/ACLs, stopped cluster, actual file bytes and unchanged source hashes.
+The first test attempt used an unsupported expected catalog version on an ordinary
+saved-line edit. It failed the implemented input guard; the fixture was corrected
+to omit that field. Its logs/build output remain retained. No application behavior
+was changed to pass the test.
+
+Explicit limits and outstanding release work
+--------------------------------------------
+domain_event is implemented workflow/notification data. Owner/recipient routing
+fields do not universally identify the actor making a request; not every workflow
+emits events. idempotency_record covers selected keyed commands/replay, not every
+API read, denial or login attempt. Session/throttle/security state is not a complete
+durable API access ledger. No such ledger, audit endpoint/table, new application
+role or maximum-one-manager constraint is implemented or required by this work.
+This proof verifies existing retained provenance, not proposed optional KB26 scope.
+
+The native database archive/file-tree restore here does not qualify the entire
+installed restic/host-wrapper/Windows/browser/PDF chain; those checks remain NOT RUN
+unless separately identified in earlier targeted records. No dev/live container,
+installed destination, production user or protected credential was changed/read.
+F03 last-usable-manager defect remains OPEN (instruction17 three failed cases).
+Instruction18 real approved roster/destination/operator remain pending; production
+provisioning NOT RUN. All 68 AT and 15 NFR candidate rows remain NOT RUN.
+Pinned KB, guard, uploaded archive and embedded HEAD remain unchanged.

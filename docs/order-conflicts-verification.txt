@@ -1,0 +1,128 @@
+INSTRUCTION110 scoped correction: diagnostic2 reproduced C53-R01; the order
+and task editors now bind draft and If-Match to one acknowledged snapshot.
+New12-case network-recovery qualification passes, including real stale-editor
+regressions. The old lock assertion now expects retained disabled input rather
+than erased work. The complete older order-conflicts module was NOT RUN again;
+its evidence and the original C53 finding below are historical.
+
+Instruction 53: stale order edits, concurrent payment/task links, Arabic conflicts
+Date: 2026-10-06 (Asia/Riyadh)
+Qualification: FAIL (11 PASS / 1 FAIL).
+Evidence integrity: PASS. Launch: NOT APPROVED.
+
+Actual qualification
+Fresh disposable PostgreSQL 17.11 (Debian 17.11-1.pgdg12+2); V1-V46 applied by the
+unchanged candidate production app, migration role separate from runtime.
+Actual production Nginx configuration, secure HTTPS sessions/CSRF, actual
+candidate frontend bundle and pinned Chromium. All 555 executable input files
+still match the reviewed working-tree build. Uploaded rowad.zip working-tree
+SHA-256 cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43;
+embedded Git HEAD f766f2a707ce336fdc6f4cc8cf7593511aab155a. Dirty dev branch,
+actual release ref UNASSIGNED. No application, migration, KB or build hash guard
+change. Synthetic users/orders/tasks/payments/files only; no production data
+or approved catalog values changed.
+
+284 recorded HTTPS API requests. 23 database-backed
+concurrency races. Each request in a race waited on a real PostgreSQL lock
+before the owned transaction released the row. The two or three API transactions use
+separate authenticated sessions and current CSRF tokens. Competing edit sessions
+share the authorized creator identity because the baseline does not implement
+orders.update.all or a manager override for someone else's commercial fields.
+Their responses,
+payment/receipt/claim counts, resulting version and ORDER_UPDATED event count
+are retained. A legitimate serialized edit followed by payment may both commit;
+this is tested separately from payment-first rejecting an old commercial edit.
+Missing/malformed If-Match HTTP 400; valid stale version HTTP 409. Stale
+commercial/customer writes and stale preview cannot emit a second edit event.
+
+01. PASS: isolated actual production API and browser identities
+02. PASS: stale version rejects customer and commercial overwrites without emitting another event
+03. PASS: missing malformed stale preconditions and stale preview cannot commit
+04. PASS: two edits truly overlap and exactly one version one event wins
+05. PASS: payment queued first prevents stale edit for small and complete installments
+06. PASS: edit queued first commits before valid payment with no lost update
+07. PASS: funded task linking and stale edit overlap without commercial mutation
+08. PASS: payment and task link serialize before and after first installment
+09. PASS: competing real tasks cannot double claim an order line
+10. PASS: real Arabic stale conflict and explicit reload replace only acknowledged unsaved text
+11. FAIL: live event refresh must not pair an old draft with another users new version
+12. PASS: browser reload exposes payment and linked task locks without overwriting
+
+Current task boundary
+V43 requires a recorded installment before order lines can be linked to tasks.
+The test respects that prerequisite. A funded order already locks commercial
+edits; races verify that the task link succeeds while an old edit fails in
+both queue orders. Payment-first permits a task; task-first against an unpaid
+order fails, after which an explicit new task command succeeds once paid.
+Separate competing tasks cannot claim the same order line twice. The file is
+uploaded through the implemented upload API and bound to its actual order line.
+No fabricated production transaction is inserted to satisfy a recovery minimum.
+
+Arabic conflict and explicit reload: PASS
+Two sessions first load version 0. The competing session saves version 1 while
+browser background GET revalidation is temporarily held solely to make the
+real stale PUT deterministic. The PUT is forwarded to the real API and returns
+409. The rendered alert is:
+تغير الطلب منذ فتحه. حدّث الصفحة وحاول مجدداً. راجع البيانات أو حمّل النسخة الأحدث.
+The explicit button is:
+تحميل أحدث نسخة (سيُستبدل النص غير المحفوظ)
+The local unsaved text remains until this explicit acknowledgment. Revalidation
+is released and the button performs the current-state GET, replacing the draft.
+An explicit new edit after reload succeeds; the original competing edit remains
+unchanged until that new submission. No API error or success is mocked.
+Full payment emits ORDER_PAID and live refresh displays the current Arabic lock.
+A first installment does not emit ORDER_PAID; for partial-payment and linked-task
+states the real stale save gets 409 and explicit reload displays the current lock.
+The editable form disappears without committing unsaved text. Screenshots retained.
+
+C53-R01 OPEN / BLOCKING: silent overwrite after live event refresh
+The separate browser test uses normal uninterrupted event revalidation, with
+no held request, mock error, simulated mutation or forced cache change.
+The user types "Unsaved old browser text" in a version-0 draft. A second
+session saves "Other session authoritative name" with count 2 / gross 230.00.
+The real event causes GET to load version 1, but OrderEditor keeps the old draft
+because its initialization effect only checks loadedId. Its current detail
+reference supplies version 1 to preview/update for that old draft. Pressing
+Save sends If-Match "1", returns 200 and stores the old browser text/count 1 /
+gross 115.00 as version 2 without a conflict or explicit reload acknowledgment.
+Backend optimistic locking correctly checks the supplied version; the browser
+has substituted a newer version for an older editable snapshot.
+
+Required remediation (not applied in this VERIFY instruction): bind an editable
+draft and its submission version to the same loaded snapshot; detect later
+server versions and require an explicit conflict/reload resolution. Never
+automatically advance the submission version while preserving old local fields.
+Retest both the deterministic HTTP-409 reload path and normal SSE/refetch path,
+including commercial lines and payment/task transitions, before disposition.
+Existing Arabic message/button alone does not satisfy the no-silent-overwrite
+requirement. Qualification remains FAIL; production source is unchanged.
+
+Evidence and cleanup
+Fixture: C:\RowadBuildCache\disposable\order-conflicts\1e1045fd8c6a4fa29dcc4d220754b300
+Primary record: C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\ORDER_CONFLICTS.json
+Independent verification: C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\ORDER_CONFLICTS_VERIFICATION.json
+Open finding: C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\ORDER_CONFLICTS_OPEN_FINDING.json
+Raw proxy/case samples, JUnit/spec, screenshots, exact image IDs, executable
+hashes and subprocess exits are preserved. Native test exit 1 is preserved.
+All owned containers/networks/volumes and temporary credential/TLS files removed;
+the eight original containers are unchanged. PS parsing and 35 evidence-guard
+tests PASS; order-conflicts is required in the current 57-module release gate.
+First attempt retained as historical evidence: 6 PASS / 6 FAIL, native exit 1.
+Missing If-Match expected 428 although strict CommandHeaders returns 400 (one
+harness failure); three task cases hit actual upload STORAGE_RESERVE admission
+because measured usable space 69,338,927,104 bytes was below default required
+reserve/backup/transient demand. One browser case incorrectly assumed a first
+installment emits ORDER_PAID; the actual implementation emits it only on complete
+payment. The real live-overwrite failure was independently preserved.
+The rerun corrects those expectations and records fixture-only positive 1 GiB
+host reserve and 1 GiB backup forecast through existing configuration. Measured
+capacity is WARNING; all actual file validation,
+transaction admission and business locks remain enabled. No source/default or
+production settings changed. Installed capacity acceptance remains NOT RUN.
+The entire module was rerun, adding two three-way edit/payment/task races.
+
+Complete release-ref gate, hosted CI and installed LAN acceptance: NOT RUN.
+Operating names, approved users/commercial values and actual target/source
+lineage approval: PENDING. Earlier C50/C51/C52 and other blockers remain OPEN.
+External official accounting/invoicing retained; internal previews are not
+cleared/reported fiscal documents. Launch remains NOT APPROVED.

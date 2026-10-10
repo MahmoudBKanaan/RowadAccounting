@@ -1,0 +1,134 @@
+INSTRUCTION 89 - AUTHENTICATED COMPLAINT SUBMISSION
+===================================================
+PASS: 15 runtime cases, native Main exit 0; 35 release-evidence guards PASS.
+Mandatory executable gate: 92 modules including complaint-submission.
+Evidence: C:\RowadBuildCache\disposable\complaint-submission\048efc68a2114415aa781522f1949da0
+Fresh real PostgreSQL 17.11 / complete V1-V46 migrations, unchanged frozen
+working-tree app/web images, actual production Nginx and pinned Chromium.
+WAN disabled at application/database networks; fixed loopback relay to Nginx.
+All 555 executable inputs unchanged. No application, KB, migration, production
+account or live-data change. No orders/payments/tasks were created as fixtures.
+
+Implemented input contract
+--------------------------
+POST /api/v1/complaints accepts anonymous, typeCode, title, body and uploadIds.
+Anonymity is an optional UI choice defaulting false. The current wire request
+MUST include an explicit boolean anonymous: omitting it is rejected with Arabic
+400 MALFORMED_REQUEST. This distinction was verified through the API and browser;
+no server default or KB-only feature was added. The browser sends the field.
+Files are optional: zero files means uploadIds:[]; omitted/null uploadIds are
+rejected. Category/title/body are required; categories are the ten implemented
+codes from GET /api/v1/complaints/types, with Arabic labels.
+
+The service trims title and body, then accepts nonempty title up to 200 UTF-16
+code units and body up to 5000. Actual maximum/minimum/padded Arabic, supplementary
+emoji and multiline/tab examples were tested. 201/5001 Arabic lengths and
+101/2501 emoji counts were rejected; emoji occupies two UTF-16 units. Trimming
+precedes the length check. Missing/null/blank fields, unknown/incorrect-case
+categories, wrong structured types, malformed UUIDs and malformed JSON were
+tested. Strict JSON also rejected string/numeric anonymity and an invented kind
+field. Embedded NUL/control/DEL, bidi override/isolate and unpaired surrogate
+inputs failed. API failures contained Arabic messages, stable implemented codes
+and request IDs, without raw Java/SQL/credential details or new complaint rows.
+
+Authentication and anonymity
+----------------------------
+Anonymous sessions, missing CSRF and invalid CSRF were rejected through the
+production proxy without business mutation. Employees, cashiers, technicians
+without tasks.create and a custom role with zero grants could upload and submit
+their own complaints. Two usable protected managers were retained; no maximum
+manager count or new role was introduced. Named submissions display the current
+creator name; anonymous submissions return creatorName=null to the owner and
+both managers, including list summaries. The database retains submitted_by for
+authenticated provenance. The browser's warning explains that text/filenames/
+contents can identify a sender; anonymity is not automatic content redaction.
+
+Files and validation
+---------------------
+Every attachment count 0,1,2,...,10 succeeded through direct APIs. A DESIGN
+category complaint with zero files succeeded. Attachments have no task DESIGN/
+MOCKUP kind or task order-line prerequisite. The current shared error code
+UNSUPPORTED_DESIGN_FILE does not create a complaint-specific design requirement.
+Duplicate UUIDs, null IDs and eleven IDs were rejected BEFORE finalization;
+the staged rows, hashes, files and business state remained unchanged.
+
+All 49 configured bundled-policy extensions were independently generated,
+uploaded, bound in batches of at most ten and downloaded through the authorized
+complaint route with exact original byte sizes/SHA-256. The policy hash/allowlist
+and disabled linked-asset ZIP setting are recorded. MIME supplied as text/html
+was not authoritative; downloaded originals remained octet-stream attachments
+with exact Content-Length and no-store. These are inert structural fixtures,
+not proof that header-only images/PDFs/native binaries are complete editable
+documents or broadly malware-free. No native customer file was opened/executed.
+
+Unsupported TXT, hard-denied JS, disabled ZIP, invalid PNG signatures, disguised
+MZ bytes, SVG script content and PDF JavaScript actions returned Arabic 415
+UNSUPPORTED_DESIGN_FILE. No business files/complaint attachments were created.
+Known earlier safety/memory/malware findings remain open; this small-format
+qualification does not close C82-S01, C83-M01 or C88-M01/M02.
+
+Foreign/nonexistent, expired and consumed upload IDs were rejected. A mixed
+valid/foreign list created no complaint or attachment. The valid file could
+already be finalized VERIFIED by the preparation step; it remained unbound,
+owned and reusable in a corrected request. The final submit consumed it exactly
+once. Tests do not pretend every rejected list rolls back earlier separately
+committed file preparation. The expired/foreign staged originals remain merely
+owned synthetic inputs, not production files.
+
+Arabic browser verification
+---------------------------
+The actual Arabic page was exercised with a technician login. Its three required
+fields, maxlength 200/5000 and unchecked initial anonymity were verified.
+Empty/whitespace input produced no complaint POST; whitespace failure showed
+the implemented Arabic message. The optional anonymity warning appeared when
+checked; a zero-file DESIGN complaint submitted successfully, then the flag
+reset. Selecting eleven files produced the Arabic ceiling error before any
+upload request. Two general PNG/PDF files submitted without task attachment
+kinds or task links. Browser text/screenshots are retained; no page errors or
+external application requests occurred. No PDF rendering/physical-print claim.
+
+Separate visual observation: C89-U01 OPEN_UI_OBSERVATION
+------------------------------------------------------
+Manual review of the retained full-page screenshot found horizontal overflow
+in the complaint list containing accepted maximum-length unbroken titles.
+The browser viewport was 1280 x 960; the full-page screenshot is 2146 x 3645.
+Arabic glyphs are joined/readable, but list rows visibly extend outside the card.
+The existing list-title CSS lacks overflow-wrap; long unbroken titles are a
+probable contributor, not a confirmed computed-layout diagnosis. No DOM overflow
+measurement or installed-host layout qualification was captured. The screenshot
+and unchanged CSS hashes are recorded in COMPLAINT_SUBMISSION_UI_OBSERVATION.json.
+This separate presentation finding remains open; the 15 input/file/authentication
+cases passed. No application/CSS repair was introduced under this VERIFY step.
+
+Independent reconciliation and evidence
+---------------------------------------
+40 complaints and 111 durable complaint attachment references
+reconciled against independent PostgreSQL rows, uploader/submitter identities,
+consecutive positions, one consumed upload per file and host finalized hashes.
+All 56 authorized downloads matched separately recorded original inputs.
+All business files had complaint_attachment references; task_attachment/claims/
+task/order/payment/document ledgers remained empty and the financial ledger was
+unchanged. This verifies complaint intake, not a new backup/restore qualification.
+
+Exact commands, native exits, source/image identities, configured formats,
+request/response examples, raw outputs, JUnit, browser evidence and checksums
+are retained. All owned containers/networks/volume and synthetic credentials/
+TLS files were removed; eight existing containers were unchanged. Prior
+instruction-88 seal: all 889 entries rehashed unchanged, retaining its NOT
+QUALIFIED_LOCAL_HOST_POLICY result rather than relabelling it as passed.
+
+Historical harness correction
+------------------------------
+An initial complete attempt returned native Main exit 1, five passing and ten
+failed cases. The harness omitted anonymous in ordinary API requests and used
+an invented upload-error code. The actual API correctly rejected omitted boolean
+input and unsupported content. Those native exits, raw fixture, original tests
+and records are archived HISTORICAL and unqualified. Only the test request and
+expected shared error code were corrected; a fresh complete run qualifies the
+unchanged implementation. Prior sealed files and historical outcomes remain
+unchanged. An empty/incomplete final reconciliation was never accepted as PASS.
+
+Installed-host acceptance and complete actual-release-ref gate remain NOT RUN.
+Earlier release blockers and pending operating/commercial approvals remain open.
+LaunchApproved=false. No complaint-specific DESIGN requirement, generic audit
+feature, new role or server anonymity default was introduced.

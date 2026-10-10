@@ -18,12 +18,9 @@ public final class HistoricalSnapshotRendererProbe {
                 + "rowad_test_0205\\?currentSchema=rowad_document_fixture_[0-9a-f]{32}")) {
             throw new IllegalArgumentException("Only the isolated disposable document fixture is allowed");
         }
-        String base = System.getenv("ROWAD_DB_URL");
-        if (!"jdbc:postgresql://127.0.0.1:55435/rowad_test_0205".equals(base)
-                || !"C:\\RowadBuildCache\\disposable\\02-05-postgres".equalsIgnoreCase(
-                    System.getenv("ROWAD_TEST_CLUSTER_DIR"))) {
-            throw new IllegalStateException("Disposable database guard failed");
-        }
+        // The fresh reader still has only test classes and the PostgreSQL driver.
+        // Verify the marked physical server instead of assuming one cached path.
+        com.rowad.testing.DisposableDatabaseGuard.verifyEnvironmentAndServer();
         UUID invoiceId = UUID.fromString(args[1]);
         UUID receiptId = UUID.fromString(args[2]);
         Path expectedRoot = Path.of("C:/RowadBuildCache/disposable").toRealPath();

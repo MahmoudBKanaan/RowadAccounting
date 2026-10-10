@@ -1,0 +1,117 @@
+INSTRUCTION 15 — RESTORED CURRENT BUSINESS STATE
+=================================================
+Technical review: Codex under explicit instruction 15, 2026-10-05 local.
+65 rich representative archive restores PASS: 10 valid accepted, 55 invalid rejected.
+One additional actual V46 complaint-only archive restore passes schema compatibility.
+Production untouched. Full candidate/installed-host qualification remains NOT RUN.
+
+Read-only implementation
+------------------------
+deployment/scripts/Restore-BusinessState.ps1 adds seven error groups:
+complaints, complaintFiles, taskClaims, taskResources, documents, priceReviews,
+managers. SQL reads existing tables; it creates no audit table or application role.
+Restore-Host invokes it in preparation, isolated rehearsal and activation checks,
+alongside the unchanged instruction-13 aggregate financial/task validator and
+existing independent file inventory, PDF hashes, counts and sequence checks.
+Restore-RuntimeStage invokes it after independent restored file-reference checks
+and before recording RUNTIME_RESTORED. Packaging and scheduled installation checks
+include the helper. Full wrapper execution and installed candidate are NOT RUN.
+Backup-SnapshotHealth continues its independent file-completeness checks; this
+change does not claim that its narrower health path runs every business invariant.
+
+Implemented relationships and historical allowances
+----------------------------------------------------
+Complaints retain submitter identity even when anonymous display is selected.
+Pending complaints have no decision metadata; accepted/rejected complaints need
+a nonblank reply and retained decision actor/time. Attached files need matching
+complaint/file submitter, bounded unique positions and valid finalized metadata.
+Files are optional on a complaint. The implementation has complaint_attachment;
+there is no separate decision-file requirement/table to invent.
+
+Linked task lines need their saved order, same creator, one order per task, a
+matching permanent claim, valid delivery hours/deadline, and consistent line files
+and option references. Legacy unlinked tasks and legacy nullable file line links
+remain valid. Permanent claims may reference a deleted first task: no first-task
+FK is fabricated. Current task links may survive a later full refund; the restore
+check permits REFUNDED instead of reapplying the task-creation prohibition.
+Retained option labels remain historical even if the current option is renamed
+or inactive. Existing file-hash/inventory checks remain separate and mandatory.
+
+Invoice/receipt JSON identity, saved order number/date/buyer, before-discount,
+discount/net/VAT/gross totals, line positions/catalog identity/category/kind/name/
+unit/quantity/prices/discount/VAT rate are checked against saved commercial rows.
+Receipt payment identity and its actual installment delta reconcile independently
+of the whole-order preview. Modern totalPaid/remainingBalance and document kind
+match cumulative payments ordered by allocated receipt number, not tied timestamps.
+Legacy receipts may omit the later cumulative/buyer-identity fields. Retained
+company and actor labels are historical and are not compared to current settings
+or renamed users. HTML/template presence, retained logo version/hash, ready original
+PDF bytes/digest/time and pending/failed render shape are validated. This does not
+rerender HTML or certify PDF layout/fiscal clearance; complete bytes/JSON/HTML are
+covered by the unchanged unfiltered archive and independent regression fingerprint.
+
+Manual-price review flags/status/metadata and ACCEPT/INVESTIGATE/RESET history must
+agree. Investigation history needs its reason. Current decisions match the latest
+event's action, actor, time and note; prior events remain retained after RESET and
+configured edits. Event order_version is checked against the actual overall order
+version, not review_version or event count; payment versions may advance afterward.
+Historical complaint/review/document actors must exist but may now be inactive or
+have changed roles. Restoration does not reauthorize old decisions using live grants.
+
+At least one active protected SYSTEM_MANAGER is required in configured business
+state. Two or more are valid. Its existing minimum users.manage/roles.manage grants
+are checked, without introducing an exactly-one-manager predicate or credentials
+policy. A pristine pre-bootstrap zero-user/zero-business state retains the existing
+unconsumed manager_bootstrap opportunity and needs no artificial sample orders.
+This limited validator case does not qualify full empty-installation recovery.
+
+Evidence and test isolation
+----------------------------
+Run ID: d7eadfedc6464c4bbcceb8f7b3f66411
+Completed UTC: 2026-10-04T22:16:34.5444888+00:00
+Fixture root: C:\RowadBuildCache\disposable\restored-business-state\d7eadfedc6464c4bbcceb8f7b3f66411
+Helper SHA-256: 2e5cd6a7968b4c4c45fe1a00b1391ce8f4ff6de689b95d42daa67a41702b9fa3
+Host script SHA-256: d8f65613fa4d487fea469c6f2c8484666a6fb46e696edb13f14e0eccaeff1716
+Every rich case is seeded only in rowad_source, archived with real custom pg_dump,
+then restored into a unique empty database using pg_restore. The source database
+is dropped before verification. Archived run/scenario identity and current_database
+prove the target. No post-restore business mutations create the test outcome.
+Independent canonical full-row fingerprints compare all existing business tables,
+including complaint identities/files, complete document JSON/HTML/PDF bytes,
+historical events and permanent tombstones, before dumping and after restoration.
+All 65 fingerprints match; all archives/SQL and results are retained and hashed.
+Relaxed representative schema constraints deliberately let corruption survive
+restore and reach the verifier. Negatives count as PASS only for the expected
+domain's nonzero error count, never SQL/parser/missing-column failures.
+
+The additional V46 archive is the instruction-11 SHA-bound source complaint fixture
+with actual migrations/constraints/ACLs, restored again into a fresh isolated DB.
+All seven queries and the prior financial validator accept it. Its complaint-only
+file and authorized API/hash recovery proof retain their instruction-11 scope;
+this extra compatibility test does not redownload blobs or qualify a full host.
+V46 archive SHA-256: a06b1f23f3f40b0be69ba4e66e8bbb245fd8552d17550fd5bb0b5dc1b4426448
+V46 restored counts: {"activeProtectedManagers": 1, "complaintAttachments": 1, "complaints": 1, "orders": 0, "taskAttachments": 0}
+Pinned PostgreSQL 17.11, --pull never, network none, no published ports. Only the
+financial function is imported via AST; no Restore-Host entry point runs. The
+owned labeled disposable container and anonymous volume are removed and absence
+is independently verified. All six changed/new PowerShell files parse; existing
+unsafe/mismatched runtime-target guards pass their four rejection checks.
+
+Scope and provenance
+---------------------
+The verifier cannot reconstruct an entire independently missing history/tombstone
+that has no surviving relationship. Full hash-bound unfiltered archive restore
+preserves those rows; tests prove their retention by independent source/target
+fingerprints rather than claiming an invariant query proves historical completeness.
+No new recovery-manifest format or live schema is introduced. Frozen rowad.zip,
+expanded working tree, embedded HEAD, adopted KB/build hash guard and every prior
+application source/migration remain unchanged. Instruction-14 financial evidence
+retains its dated 53-case scope; its financial function is unchanged here.
+All 83 candidate AT/NFR criteria remain NOT RUN; launch stays NOT APPROVED.
+Installed package/host recovery, full offline package build, Arabic/PDF inspection,
+production activation and destructive recovery are NOT RUN.
+
+Machine records: ../../production-records/RESTORED_BUSINESS_STATE.json,
+RESTORED_BUSINESS_STATE_RESULTS.json and RESTORED_BUSINESS_STATE_SYNTAX_RESULTS.json.
+Regression: tests/release/restored-business-state.Tests.ps1 (optional SHA-bound
+MigratedArchivePath/MigratedArchiveSha256 for the separate current-schema check).

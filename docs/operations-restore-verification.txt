@@ -1,0 +1,114 @@
+Instruction 23 — existing manager Backup/Restore verification
+2026-10-05 local; targeted source/API/page/recovery-component evidence
+
+Executable boundary
+-------------------
+Protected SYSTEM_MANAGER membership plus operations.read guards the operations
+status and both commands. Manager Backup POST /api/v1/admin/operations/backup
+queues BACKUP; ordinary Restore POST /api/v1/admin/operations/restore-verify
+queues RESTORE_VERIFY. Both return 202/no-store and QUEUED, not completed recovery.
+The rendered current uploaded frontend sends no request body. Queue schema v1
+has exactly schemaVersion, requestId, action and requestedAtUtc. The server has
+no bound request-body argument; client-supplied action/destination/repository/
+snapshot/password fields are ignored, never copied into its four-field command.
+This is fixed server selection, not validation of arbitrary supplied body fields.
+
+Nine actual TLS/CSRF/PostgreSQL V46 cases PASS, including the real Chromium page
+and actual isolated restore primitives. Both fixed actions, no-successful-backup
+409, stale-worker 503, unsupported service actions, protected guards, simultaneous
+202/409 single-slot submission, processing-slot denial and absent replacement
+mapping are checked. Protected action membership without its grant gives 403;
+ordinary users give 403 and anonymous callers 401. POST restore-live has no actual
+controller mapping and is blocked by SecurityConfig default deny (403). No new
+route or migration exists. Denied/queued operations preserve business rows.
+
+The page's Backup and Restore controls submit only the above routes, both disable
+while queued and re-enable after a fixture host result. The current Restore success
+text explicitly says verification used separate space and live data was not
+replaced. Failure is displayed and a retry creates a different request ID. The
+ordinary user's direct page/API access is denied. Browser host heartbeat/result
+files are synthetic fixture status; they do not claim an installed worker ran.
+Screenshot: C:\RowadBuildCache\disposable\operations-restore\c1efe9f5f9f54e51b33c8870ace906bc\operations-page.png
+Frontend dist is the exact current-working-tree bundle built and preserved under
+instruction 22; its recorded byte hashes are unchanged. The HTTPS proxy relays
+actual API responses; no endpoint responses or application code are mocked.
+
+Host chain and boundary checks
+------------------------------
+Eight contract/dispatch/argument/source checks PASS. The actual host parser accepts
+only BACKUP/RESTORE_VERIFY and rejects RESTORE_LIVE/RESTORE/DELETE. The exact parsed
+Process-BackupCommand.ps1 dispatch branch runs BACKUP -> backup.ps1 -SnapshotOnce,
+then retention.ps1; RESTORE_VERIFY -> Verify-BackupSnapshot.ps1. A nonzero verifier
+exit makes that branch throw. These callee scripts are disposable boundary stubs;
+the protected installed worker, ACLs, Windows account and scheduler are NOT RUN.
+The exact maintenance argument builder executes with filesystem boundary stubs:
+RestoreStage mounts only a fresh restore-stage target, read-only repository and
+read-only repository-password file, uses network none and mounts neither live
+uploads nor backup staging/DB password. No filesystem access occurs at installed
+C:\RowadData paths during these contract checks.
+
+Actual source Verify-BackupSnapshot calls Invoke-RowadSnapshotHealth -KeepRestored,
+using the published exact snapshot/generation/cutoff and isolated verification
+stage. The verifier runs the source manifest/inventory/byte checks and creates
+a separate rowad_verify database in a unique no-network PostgreSQL container.
+It does not call Restore-Host.ps1 or the manual Restore-Stage.ps1 writer-stop/
+replacement workflow. Those explicit host recovery scripts remain separate.
+Repository Check may use repository locks; actual RestoreStage mounts the repository
+read-only and uses restic --no-lock. The API alone checks a last-success timestamp;
+full winner identity and snapshot validity are later host responsibilities.
+
+Actual isolated restoration and surviving source
+------------------------------------------------
+A complete current V46 fixture database is dumped while its source remains serving.
+Actual restic backs up that dump and a synthetic binary file. After the cutoff,
+the source gains a changed row, an extra row and appended file bytes. The current
+uploaded maintenance-entrypoint.sh, mounted directly read-only into the locally
+cached tool image, performs actual restore-stage with the complete snapshot ID
+to an empty new directory, read-only repository and no network. The old image's
+entrypoint is overridden with the current source, so uploaded changes are included.
+The restored dump and original file match their cutoff SHA-256. The still-serving
+source retains its later rows and file; retrying a populated stage is rejected.
+
+The unmodified current Test-RowadIsolatedDatabaseArchive function actually creates
+and restores a fresh rowad_verify in pinned PostgreSQL 17.11, with no network/ports,
+only the dump mounted read-only and fresh destination storage. A transparent Docker
+observer records real commands and independently reads the restored table hashes
+before owned cleanup; it changes neither commands nor results. All 47
+public-table cutoff counts/canonical SHA-256 values match. Comparison queries use
+UTC, COLLATE C and normalized output line endings across Windows/Linux. Independent
+durable-reference reconstruction checks both task and complaint attachment parents;
+this legitimate fixture has zero durable file references. Earlier instruction 11
+contains the representative complaint-only authorized-download recovery regression.
+No fake production transaction is inserted. The synthetic binary file here tests
+byte preservation in addition to full-database restoration.
+
+Source OID 16387 and table/file hashes remain unchanged across restore;
+the source's post-backup-only row and bytes survive, proving no rollback to cutoff.
+The repository's file set and SHA-256 values remain unchanged during restoration.
+The uniquely owned destination container is inspected and removed; source fixture
+is later stopped by its marked native runner. All fixtures/evidence are retained.
+
+Evidence, limits and release status
+----------------------------------
+Final source/API/page fixture: C:\RowadBuildCache\disposable\operations-restore\c1efe9f5f9f54e51b33c8870ace906bc
+Raw results: ../../production-records/OPERATIONS_RESTORE_RESULTS.json
+Host contract results: ../../production-records/OPERATIONS_HOST_DISPATCH_RESULTS.json
+Independent checks: ../../production-records/verify_operations_restore.py
+Current tests: tests/release/operations-restore.Tests.ps1;
+operations-restore-isolation.Tests.ps1; operations-host-dispatch.Tests.ps1;
+operations-restore-page.mjs; backend identity OperationsRestoreCommandsApiTests.
+Fresh 310 main/111 test sources compiled; nine final JUnit cases PASS, zero failures,
+errors or skips. Initial failed fixtures are preserved as failed historical runs;
+incorrect absent-route status and cross-platform timestamp/hash comparisons were
+corrected in tests. No application behavior was changed to fit test expectations.
+All 627 application/frontend/renderer/deployment hashes, KB pin and embedded HEAD
+remain unchanged. No live/dev database, production users or protected credentials
+were used, and no browser live-replacement endpoint was added.
+These are source/API/page/component checks; full installed Windows worker/ACL/
+scheduler/repository/LAN qualification and actual launch remain NOT RUN.
+The legacy matrix validator initially rejected the adopted KB's 83 criteria because
+it expected 65. Its prior source/failure is preserved; current documentation-only
+validation checks all 68 AT plus 15 NFR against the KB and requires NOT RUN.
+The old TSV ledger remains historical and is not used as current execution evidence.
+All 83 installed-candidate acceptance rows remain NOT RUN; launch NOT APPROVED.
+F03 last login-usable-manager issue remains OPEN; approved provisioning is pending.

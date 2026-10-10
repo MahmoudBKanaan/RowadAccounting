@@ -1,0 +1,89 @@
+ACTUAL SNAPSHOT MODE AND VERIFIED SUCCESS PUBLICATION — INSTRUCTION 148
+====================================================================
+2026-10-08 | Guard configuration verified; actual production snapshot blocked.
+
+ACTUAL INVOCATION AND RESULT
+----------------------------
+An actual child PowerShell process invoked the current guarded source command:
+  backup.ps1 -SnapshotOnce -ConfigPath
+    C:\RowadData\config\backup-path-plan-145\backup-run.draft.json
+The explicit SnapshotOnce switch selected capture, not the preflight-only path.
+The process exited 1: Approved installed release manifest/marker is missing;
+do not dump an unknown database. The exit was checked and the protected successful
+backup status was unchanged (absent before and after). No lease, dump, restic
+snapshot or new successful recovery point was created. See
+production-records/SNAPSHOT_EXECUTION_148_ATTEMPT.json and its process log.
+
+The run config is still a protected Neo draft with an unresolved approved release
+reference. Production installation identity/release, initialized repository/path
+approval and live backup-run.json remain absent. Do not install fictitious markers,
+relax guards or use disposable mode to force this attempt through.
+
+CORRECT PRODUCTION COMMAND
+--------------------------
+After completing those prerequisites, use the approved installed package:
+  pwsh -NoProfile -File '<approved-package>\inventory\deployment\scripts\backup.ps1' `
+    -SnapshotOnce -ConfigPath 'C:\RowadData\config\backup-run.json'
+The caller must check the returned process exit and preserve protected failure
+logs. ConfigPath alone selects preflight and cannot create/publish a snapshot.
+PreflightOnly, DumpOnly and RecoverySetOnly do not establish successful recovery.
+The existing host worker and scheduled wrapper already invoke SnapshotOnce and
+check its process exit; retention runs only after successful snapshot processing.
+
+SUCCESS GATES RETAINED AND EXTENDED
+-----------------------------------
+* Capture retains the maintenance mutex, durable lease, heartbeat, database/local
+  work drain and reader-stop confirmation from instruction 147.
+* Dump and restic operations require checked exits and one completed snapshot ID.
+  The exact snapshot file listing must equal the complete verified include set.
+* Repository check must pass. The exact candidate is restored into a fresh isolated
+  directory. Facts, CSV, JSONL/include-list hashes and typed task/complaint identities
+  reconcile; all finalized blobs and protected recovery config are hash/size checked.
+* The custom archive and related files are checked before isolated database restore.
+  Instruction 148 closes two missing checks: dump-stage recovery-record SHA-256
+  and transient-reset SQL SHA-256. The same helper retains dump/list/metadata/index
+  hashes, archive byte length, canonical reset-script name and PGDMP header checks.
+* The existing verifier restores the real archive into a generated PostgreSQL
+  container with --network none, no published ports and a digest-pinned image.
+  It checks restore/SQL exits, schema/core counts and independently reconstructs
+  task/complaint file identities; same-count substitutions and omissions fail.
+  The container's exact identity and cleanup are checked.
+* Snapshot health writes archiveMetadataVerified=true only after these checks,
+  complete file checks and isolated database validation succeed. Success publication
+  now requires that boolean proof in addition to the existing exact IDs, cutoff,
+  version-2 full-restore/independent-reference marker and matching active attempt.
+  Missing, false or string-valued proof fails; old evidence cannot newly publish
+  a recovery point without rerunning the current verifier.
+* Safe lease release and protected staging cleanup must succeed before publication.
+  Failed attempts retain the known-good recovery point; they cannot relabel it as
+  a newly verified snapshot or inherit its full restore-drill result.
+
+No health-record schema/version number or historical snapshot was rewritten.
+Snapshot status remains SNAPSHOT_SANITY_CHECKED and restoreTestState=NOT_PERFORMED;
+the separate complete application recovery drill is still required.
+
+FOCUSED VERIFICATION
+--------------------
+backup-snapshot-integrity: 14 cases using protected synthetic archive/metadata
+fixtures; each required file's corruption, missing/bad proof, wrong length/header
+and unreviewed reset-script name are rejected. This module is mandatory in the
+release evidence registry. The helper also runs on actual encrypted restic-restored
+manifest fixtures through recovery-manifest.Tests.ps1.
+
+backup-database-health: real PostgreSQL pg_dump archive and actual isolated pg_restore;
+six cases check correct mixed task/complaint identities and rejection of wrong core
+counts, task-only omission, same-count wrong file ID, storage key and SHA-256. The
+schema is a disposable focused fixture, not the full deployed application database.
+
+backup-status-restic: actual encrypted restic snapshot/list/readback plus publication
+contract fixtures. Old health, missing health, wrong snapshot IDs, unavailable Docker
+and missing repository password are rejected; the prior point stays readable.
+Missing/false/string archive proof is explicitly rejected before publication.
+Health records used for the publication unit checks are synthetic and are never
+treated as executed production verifier evidence.
+
+Current source parsing, package-validator fixtures and release-evidence checks are
+recorded alongside those tests in production-records/SNAPSHOT_EXECUTION_148_*.
+No installed production repository check, full candidate pipeline or application
+recovery drill could run. Instruction 148 remains incomplete until an actual
+guarded production snapshot passes all gates. Earlier launch blockers remain open.

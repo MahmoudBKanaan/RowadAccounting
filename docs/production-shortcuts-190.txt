@@ -1,0 +1,83 @@
+INSTRUCTION 190 — DIRECT PRODUCTION SHORTCUTS PREPARED; INSTALLATION BLOCKED
+2026-10-08 | Hosting identity: DESKTOP-SLO5H96\Neo
+
+Current result
+No installed release exists in C:\RowadApp\releases. The installation marker,
+canonical C:\RowadData\config\setup.json and installed config\release are absent.
+No direct production Desktop or Startup shortcut was created. Pending setup
+configuration is not an installed configuration; a workspace script is not the
+installed release. Item 190 remains incomplete and launch remains stopped.
+
+The existing C:\Users\Neo\Desktop\Start-Rowad-Production.lnk pointed to
+C:\Users\Neo\Desktop\Accounting App\rowad\Start-Rowad-Production.cmd, an older
+workspace production wrapper. Its wrapper is guarded production code, not the
+root development launcher. It still does not satisfy the requested direct route
+to installed deployment/scripts/start.ps1 with the canonical protected config.
+The shortcut was preserved, byte/hash verified, at:
+  C:\RowadData\config\shortcuts-190\d2cde72664004472bc4ca0835f76c7e5\Start-Rowad-Production.lnk
+Its original metadata and Windows ACL are retained beside it. A same-volume move
+kept the old Desktop ACL; preparation stopped on that check, then resumed only
+against this exact preserved copy. Its archived ACL now allows only Neo, SYSTEM
+and Administrators. No underlying wrapper/development files or unrelated
+shortcuts were changed. Do not use the archived link as the production launcher.
+
+Prepared provisioning helper
+  C:\RowadHostSetup-190\Install-ProductionShortcuts.ps1
+Source:
+  provenance/Install-ProductionShortcuts-190.ps1
+This is a shortcut provisioning helper, not an application startup wrapper.
+It has -ApprovedManifestSha256 <independently-approved-64-character-lowercase-hash>
+and optional -Apply. Without -Apply it validates only. The hash must come from
+the independently recorded approved candidate; do not calculate approval from
+whatever local manifest happens to exist. No candidate/hash is approved now.
+
+After guarded installation and release approval, run this helper in normal
+PowerShell 7 x64 as Neo, first without -Apply, then with the same approved hash
+and -Apply. It requires the protected canonical config/installation marker,
+release beneath C:\RowadApp\releases, matching approved final manifest, verified
+control files and installed release/configuration identity. It checks the local
+desktop-linux context. It refuses existing destination shortcuts rather than
+overwriting them. It never initializes storage or starts Docker/the application.
+
+It will create these exact Neo Known Folder links:
+  C:\Users\Neo\Desktop\ROWAD Production.lnk
+  C:\Users\Neo\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\ROWAD Production.lnk
+Target:
+  C:\Program Files\PowerShell\7\pwsh.exe
+Arguments (the actual approved bundle path is resolved from installed setup.json):
+  -NoLogo -NoProfile -File "<installed-bundle>\inventory\deployment\scripts\start.ps1" -ConfigPath "C:\RowadData\config\setup.json"
+Working directory: the actual installed approved bundle.
+Window style: normal. No administrator/elevation setting or execution-policy
+bypass. No root Start-Rowad.ps1, development Compose, disposable/recovery flags,
+bootstrap commands, passwords, or source-workspace path in the launcher command.
+The helper stages and reads back both link definitions, copies without overwrite,
+reads them back again, and writes protected result/failure records beneath
+C:\RowadData\config\shortcuts-190. On publication failure it removes only newly
+published links whose bytes still match its own staged links. It preserves staged
+evidence. Successful installed publication has NOT been exercised on this host.
+
+Startup and verification limits
+Windows Startup runs at Neo sign-in, not before login or after logoff. Docker
+Desktop must already provide the Linux engine; installed start.ps1 explicitly
+refuses an unavailable engine. There is no automatic Docker launch, polling
+wrapper, boot service, insecure auto-logon, or availability guarantee. If the
+Startup link runs before Docker is ready, start Docker Desktop, then use the
+Desktop link. Screen lock, logoff, cold boot and power recovery need the real
+item 128 availability observations after installation. Do not treat shortcut
+creation or a container restart policy as acceptance of those cases.
+
+Evidence obtained now
+PowerShell parser: no helper parse errors. Actual protected helper invoked with
+-Apply on this uninstalled host: nonzero refusal for missing verified installation,
+before any Desktop/Startup link creation. No synthetic installation, fake marker
+or bypass was used. Setup/classification/status/deployment source hashes and all
+unrelated shortcuts were preserved. No secret contents were read; no app, engine,
+installation or live dataset operation ran. The successful creation path and real
+startup readiness remain NOT RUN.
+
+Records:
+  production-records/PRODUCTION_SHORTCUTS_190_VERIFICATION.json
+  production-records/PRODUCTION_SHORTCUTS_190_HASHES.json
+  production-records/PRODUCTION_SHORTCUTS_190_INDEPENDENT_CHECK.json
+  docs/production-shortcuts-190.json
+  docs/launch-decision-190.json (STOP_LAUNCH; no release gates closed)

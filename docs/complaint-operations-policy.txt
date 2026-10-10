@@ -1,0 +1,128 @@
+COMPLAINT OPERATING POLICY — REVIEW COPY, NOT YET BUSINESS APPROVED
+Instruction 96 | Revision 1 | 2026-10-07
+
+Approval boundary
+The business approver must approve visibility, retention, communication and
+escalation together, and name the accountable reviewer, alternate and private
+contact. No person, contact, legal retention period or approval is fabricated.
+The register is an operating record, not an application role or runtime config.
+Staff delivery, acknowledgement and a rehearsal remain NOT RUN.
+
+Visibility
+Any active ordinary authenticated user can submit and read their own complaints,
+replies and attachments. All protected SYSTEM_MANAGER members with complaints.read
+can review all complaints and decide pending ones. Multiple managers are permitted.
+Role labels, generic task/file grants and delegated reports do not grant review.
+Later disablement/revocation requires current authorization. Acceptance/rejection
+does not remove the creator's permitted access. See instruction94/95 evidence.
+
+Anonymous means the manager-facing creator display is suppressed. submitted_by
+and uploader identity remain stored; host/database/recovery operators may access
+protected data for authorized maintenance. Text, filenames and attachment metadata
+are not scrubbed and can identify a person. Do not promise absolute anonymity.
+There is no per-case manager ACL, confidential case assignment or hidden appeal
+role. A conflicted reviewer must recuse operationally. That alone does not remove
+technical access: if restriction is necessary, use approved grant administration
+while preserving usable manager access. Escalate if the available reviewers are
+all implicated; do not forward full complaint files to ordinary staff.
+
+Operational retention proposed for approval
+Retain pending and decided complaints, decision provenance and referenced files
+for the operational life of this installation. Review continued necessity annually
+and at planned data retirement. There is no complaint-delete/archive/automatic
+expiry API or job in this baseline. Annual review is an operator responsibility,
+not an implemented timer or a promise of erasure. Do not use direct SQL or file
+deletion as a substitute, and never let file cleanup remove referenced evidence.
+Any later selective disposition requires a separately reviewed, authorized and
+tested process, including references, backups, holds and recovery implications.
+No legal retention period is asserted by this operating proposal.
+
+Backups must retain complete complaint rows/files; they are sensitive business
+copies, not diagnostics. The implemented repository policy keeps 14 daily,
+8 weekly and 12 monthly snapshots after its existing verification safeguards.
+This is snapshot selection, not a guaranteed erasure date. Recovery evidence and
+approved incident holds can require separately protected copies.
+Production app logs rotate at 10MB with two archives; container rotation remains
+as configured in Compose. No time-based deletion is claimed. Ordinary support
+diagnostic exports, if created, are reviewed and removed within seven days after
+incident closure unless an explicitly recorded hold applies. This is a proposed
+manual handling target, not a deployed scheduled purge.
+
+Staff communication — private delivery before launch
+Explain own versus manager visibility, limited anonymity, required final reply,
+retention, recusal, the private escalation contact and how to check “شكاواي”.
+Use an authorized briefing or protected internal notice; record staff receipt.
+Do not send complaint title/body/reply, names, filenames, attachment previews,
+search terms or direct download links to group chat, ordinary email digests,
+desktop/lock-screen notifications or technical support tickets.
+There are no complaint SSE/sound/email/push notifications in this implementation.
+Managers inspect the review page; creators check their own results. Do not promise
+automatic delivery, notification or an urgent-response service.
+
+Arabic staff notice for approval and delivery
+يمكنك تقديم شكوى ومتابعة حالتها ورد الإدارة من «شكاواي». يمكن للمديرين
+المصرح لهم مراجعة الشكاوى ومرفقاتها. خيار «مجهول» يخفي اسمك في عرض
+الإدارة، لكنه لا يحذف الهوية المحفوظة من قاعدة البيانات، وقد تكشف الكتابة
+أو أسماء الملفات أو محتواها عن هويتك. لا ترفق معلومات لا تحتاجها المعالجة.
+لا توجد تنبيهات تلقائية للشكاوى؛ راجع الصفحة للمتابعة. نحتفظ بالسجل
+ومرفقاته طوال تشغيل هذا التثبيت، ونراجع الحاجة سنوياً. للشكوى العاجلة
+أو تضارب المصالح استخدم جهة التصعيد الخاصة المعتمدة قبل الإطلاق.
+الجهة والوسيلة الخاصة: [PENDING — must be supplied before delivery].
+
+Escalation proposed for approval
+The named primary reviewer checks the pending queue at opening and before close
+on working days; the named alternate covers absence and conflict. First triage
+target: one business day. Target final decision: five business days. These are
+manual operating targets, not application SLA timers or new complaint states.
+Do not record ACCEPTED/REJECTED merely to meet a target: a final decision is
+one-way from PENDING with a required truthful reply visible to the creator.
+For longer investigations, escalate privately to the business approver by the
+fifth business day; keep PENDING and record the operational follow-up privately.
+There is no in-app interim reply, reopen, reassignment or appeal command.
+An appeal or manager conflict goes to the named alternate/business approver via
+the approved private channel. Preserve the original terminal decision; do not
+rewrite it. Further action is an operating matter unless separately authorized.
+For immediate safety, suspected privacy exposure, retaliation, credential
+compromise or evidence loss, contact the named responsible person immediately
+using the private channel; do not wait for the app queue. Restrict further
+disclosure and preserve protected evidence. Technical incidents go to the host
+operator/developer; recovery choices remain with the existing recovery decision
+maker. No complaint process authorizes destructive recovery or credential access.
+
+Logs and diagnostics
+Production debug/TRACE, SQL/bind logging, request/response body capture, HAR dumps,
+heap dumps and indiscriminate “docker logs” exports are prohibited for routine
+complaint support. The app's safe failure logger records route templates and
+diagnostic identifiers, not input or exception messages. Complaint service/UI
+contains no direct ordinary logging or event emission. Retry storage contains
+only attempt metadata/digest, not title/body/files; do not export browser storage.
+The proxy now records fixed server-generated request ID, status, timing and byte
+count only. Raw request-context error messages are suppressed because they can
+contain search queries. Use status counts and safe application error/request IDs
+for diagnosis. Production bootstrap/config errors can still require local review.
+
+Ordinary exported diagnostic allowlist:
+UTC incident time, approved release/image identity, component, HTTP status,
+server-generated request ID, fixed error code/route template, health state,
+and aggregate counts. Omit raw URLs/query strings, headers/cookies/tokens,
+names, complaint/file IDs unless strictly necessary in a restricted incident
+record, title/body/reply/search text, filenames, file contents, DB rows/dumps,
+screenshots of complaints and full request/response objects.
+There is no automatic complaint diagnostics export API. Operators must construct
+the minimal allowlisted report and inspect it before sharing. Use synthetic
+reproduction data wherever possible. Sensitive original evidence, when required,
+belongs in a separately authorized protected incident record with named recipients
+and hold/review date, never in the ordinary diagnostic bundle.
+Backups are deliberately complete and encrypted; do not redact them and claim
+recoverability. The existing regression artifacts contain only synthetic content
+and are test evidence, not approval to export real complaint records.
+
+Approval checklist
+[ ] Business approver identified and approves all four policy areas.
+[ ] Primary reviewer, alternate, host/technical contact and private channel named.
+[ ] Existing production manager/grant roster approved through current admin flow.
+[ ] Staff notice delivered privately and receipt recorded.
+[ ] Queue/absence/conflict/urgent/privacy escalation rehearsal completed.
+[ ] Retention and backup limitations acknowledged; no unsupported purge promised.
+[ ] Actual production proxy image/config and safe logging checked after deployment.
+Until then: policy approval PENDING; operational rollout NOT RUN; launch false.

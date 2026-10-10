@@ -4,6 +4,7 @@ param([Parameter(Mandatory)] [string] $ConfigPath, [switch] $CheckOnly)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
 . (Join-Path $PSScriptRoot 'Backup-Preflight.ps1')
+. (Join-Path $PSScriptRoot 'Retention-Safety.ps1')
 
 if ([IO.Path]::GetFullPath($ConfigPath) -ne 'C:\RowadData\config\backup-run.json') {
     throw 'Retention requires the approved production backup run config.'
@@ -44,6 +45,7 @@ $image = [string]$images[0].pinnedReference
 $mutex = Enter-RowadMaintenanceMutex
 $run = $null
 try {
+    $null = Assert-RowadInstallationIdentity -Mode Storage
     $run = Start-RowadScriptRun -Operation $(if ($CheckOnly) { 'repository-check' } else { 'retention' })
     $tool = Join-Path $PSScriptRoot 'Invoke-MaintenanceTool.ps1'
     if ($CheckOnly) {
@@ -52,40 +54,21 @@ try {
         return
     }
     $status = Read-RowadBackupStatus -Root 'C:\RowadData'
-    if ($status.backupState -ne 'SUCCEEDED' -or
-        $status.lastSuccessfulVerificationLevel -ne 'SNAPSHOT_SANITY_CHECKED' -or
-        $status.lastSuccessfulSnapshotId -notmatch '^[a-f0-9]{64}$') {
-        throw 'Retention requires a newly completed, sanity-checked backup.'
-    }
-    $snapshotId = [string]$status.lastSuccessfulSnapshotId
     $lastPath = 'C:\RowadData\status\retention-snapshot.json'
+    $last = @{}
     if (Test-Path -LiteralPath $lastPath -PathType Leaf) {
+        Assert-RowadProtectedFile $lastPath
         $last = Get-Content -LiteralPath $lastPath -Raw | ConvertFrom-Json -AsHashtable
-        if ($last.state -eq 'SUCCEEDED' -and $last.snapshotId -eq $snapshotId) {
-            Write-RowadRunState -Run $run -State SUCCEEDED -Step already-retained
-            return
-        }
     }
-    $before = @(& $tool -Operation ProductionSnapshots -ImageReference $image `
-        -RepositoryPath $repository | ConvertFrom-Json -AsHashtable)
-    $latest = @($before | Sort-Object { [DateTimeOffset]::Parse([string]$_.time) }) | Select-Object -Last 1
-    if ($before.Count -lt 1 -or $latest.id -ne $snapshotId) {
-        throw 'The published backup is not the latest production snapshot; retention refused.'
+    $invokeTool = { param($operation)
+        & $tool -Operation $operation -ImageReference $image -RepositoryPath $repository
     }
-    & $tool -Operation RetentionPreview -ImageReference $image -RepositoryPath $repository | Out-Null
-    Write-RowadRunState -Run $run -State RUNNING -Step retention-preview-passed
-    & $tool -Operation RetentionApply -ImageReference $image -RepositoryPath $repository | Out-Null
-    $after = @(& $tool -Operation ProductionSnapshots -ImageReference $image `
-        -RepositoryPath $repository | ConvertFrom-Json -AsHashtable)
-    if (@($after | Where-Object id -eq $snapshotId).Count -ne 1 -or $after.Count -lt 1) {
-        throw 'Retention did not preserve the published usable snapshot.'
+    $result = Invoke-RowadRetentionCycle -Status $status -LastRetention $last -InvokeTool $invokeTool -Run $run
+    if ($result.alreadyRetained) {
+        Write-RowadRunState -Run $run -State SUCCEEDED -Step already-retained
+        return
     }
-    & $tool -Operation Prune -ImageReference $image -RepositoryPath $repository | Out-Null
-    Write-RowadAtomicJson -Path $lastPath -Value @{
-        schemaVersion = 1; state = 'SUCCEEDED'; snapshotId = $snapshotId
-        completedAtUtc = [DateTimeOffset]::UtcNow.ToString('o')
-        keepDaily = 14; keepWeekly = 8; keepMonthly = 12
-    }
+    Write-RowadAtomicJson -Path $lastPath -Value $result
     Write-RowadRunState -Run $run -State SUCCEEDED -Step retention-complete
 } catch {
     if ($run -and -not $run.Completed -and -not $run.Failed) {

@@ -1,0 +1,161 @@
+INSTRUCTION 121 - PERMANENT HOST RE-INVENTORY
+===========================================
+2026-10-08, Asia/Riyadh | Fresh local observations, not installation approval
+
+The user confirmed in this chat: "this pc is the host on which the app will
+run permanently". The measured machine is DESKTOP-SLO5H96. The September 21
+iMac/i5/24GB/Samsung inventory in host-check.txt describes a different host and
+must not be used as evidence for this installation.
+
+Evidence and reproduction
+-------------------------
+production-records/HOST_INVENTORY_121.json contains selected raw observations,
+each with its probe description, collection time, outcome/error and data.
+production-records/HOST_INVENTORY_121_ASSESSMENT.json binds the raw inventory
+and collector hashes to this assessment, records the observed Docker transition
+and distinguishes measured facts from unverified physical/administrative facts.
+
+Collector: deployment/scripts/Get-HostInventory.ps1, PowerShell 7.
+Run from production-work/rowad, using a fresh output path for each later run:
+  pwsh -NoProfile -File deployment/scripts/Get-HostInventory.ps1 -ResultPath <absolute-output-json-path>
+The optional ProductionHostConfirmation argument records operator evidence;
+without it, host identity approval is not inferred from the computer name.
+Native version/status probes have a 15-second limit. This run was unelevated.
+No installer, update search/install, WSL/distro startup command, container run,
+network/power change, restart or reboot was issued by this inventory task.
+Application secrets, product keys and device serial numbers were not collected.
+
+Windows edition, build and servicing
+-----------------------------------
+Microsoft Windows 10 Pro, Professional edition, 22H2, x64, build 19045.6466.
+CIM installation date: 2026-10-08 08:57:42 +03:00; last boot 14:34:46 +03:00.
+These are OS-reported metadata, not independent proof of clean-install provenance.
+Windows Professional reports LicenseStatus=1 (licensed), RETAIL channel.
+All enumerated ESU add-on records report LicenseStatus=0 (unlicensed).
+This does not conclusively determine every consumer enrollment mechanism;
+applicable ESU entitlement and support eligibility remain UNVERIFIED.
+
+KB5071959 is installed. Local update history identifies it as the 2025-11
+cumulative update, successfully installed on October 7, 2026. A recent install
+date does not make that cumulative security baseline current. KB5126256 is
+identified locally as an ESU licensing PREPARATION package, not entitlement.
+Windows Update and Update Orchestrator services were running. No online update
+search was requested. The retained history contains both successful and failed
+past operations; it does not establish that all applicable updates are installed.
+
+Microsoft's release table checked October 8 lists 19045.7727 (September 14,
+2026 OOB) as its latest 22H2 ESU build. The measured 19045.6466 is behind it.
+Windows 10 Home/Pro ordinary support ended October 14, 2025. Servicing readiness
+is NOT SATISFIED: establish applicable entitlement/support and a current security
+baseline before production qualification. No OS upgrade was assumed compatible.
+CBS and Windows Update reboot flags were absent; pending file-rename operations
+were present. Reboot state therefore cannot be certified clean from these probes.
+
+CPU, RAM and virtualization
+---------------------------
+Gigabyte H97M-D3H; Intel Core i7-4790 at 3.60 GHz, 4 cores / 8 logical CPUs.
+Two 8 GiB DDR3 modules at 1600 MT/s: 16 GiB installed. Computer-system usable
+memory is approximately 15.86 GiB. Free RAM is a changing snapshot in the JSON.
+American Megatrends BIOS F6, firmware date April 21, 2015.
+HypervisorPresent=true. CIM optional-feature fallback reports WSL, Virtual
+Machine Platform and Hyper-V enabled (InstallState=1); HypervisorPlatform=2.
+CPU virtualization/SLAT flags report false under this active hypervisor.
+Do not interpret those flags alone as proof that firmware virtualization is off:
+the responding WSL2 Linux engine is stronger evidence of present functionality.
+Firmware configuration itself was not inspected. Secure Boot registry value=0;
+the direct firmware query required elevation, so no firmware attestation is made.
+
+Storage capacity, health and boot dependency
+-------------------------------------------
+Disk 1: Lexar SSD NS100 1TB, SATA, GPT, Windows boot disk; C: NTFS ~953.32 GiB.
+Disk 0: KINGSTON SA400S37480G, SATA, GPT; D: NTFS ~447.02 GiB.
+Both disks report Healthy/Online; both volumes report Healthy/OK. Exact free
+bytes and collection times are in the JSON; C: had about 869 GiB free and D:
+about 446.86 GiB free during this inventory. Each exceeds the source installer's
+245 GiB minimum reserve. This is a point-in-time capacity comparison, not a
+growth/retention forecast or proof that installation/preflight has passed.
+E: is a CD-ROM/media volume, not usable persistent data/backup capacity.
+
+IMPORTANT: Disk 0 is flagged IsSystem=true and contains the 100 MiB EFI System
+partition, while Windows C: is on Disk 1. The Kingston is therefore part of the
+observed boot configuration; do not assume it can be removed as an independent
+data/backup disk. Recovery planning must account for this two-disk dependency.
+
+Detailed SSD temperature, wear, power-on hours and error counters could not be
+read: StorageReliabilityCounter/CIM access was denied. SMART failure prediction
+was also denied. Health qualification remains PARTIAL; "Healthy" is only the
+Windows storage provider summary. No scan, self-test or destructive test ran.
+Docker VHDX paths and file lengths are recorded separately; file length is not
+the guest filesystem's used/free space or proof of a production data volume.
+
+WSL and Docker Desktop/Compose
+------------------------------
+WSL 3.0.1.0, packaged kernel 6.18.40.1-1; default distro version 2.
+Later probes list docker-desktop Running, WSL version 2, for this Windows user.
+No user .wslconfig exists; historical 4 GiB/2 CPU/1 GiB swap proposals are not
+applied settings. No assumption is made about distributions owned by other users.
+
+Docker Desktop 4.94.0.241994 installed under C:\Program Files\Docker\Docker.
+Docker CLI and responding server: 29.8.2; Compose v5.5.1; context desktop-linux.
+The responding engine is Linux x86_64/amd64, kernel
+6.18.40.1-microsoft-standard-WSL2, overlayfs, /var/lib/docker, 8 CPUs and
+8,256,872,448 bytes (~7.69 GiB) engine-visible RAM. Selected Desktop settings
+report WslEngineEnabled=true and AutoStart=false. Resource settings missing from
+that JSON are unknown, not zero. LanmanServer is Running/Automatic.
+
+Temporal observation: the 14:53 probes returned "Docker Desktop is unable to
+start" and no WSL distros; later probes returned a running distro/engine.
+No startup/repair command was issued by this task. The cause of the transition
+was not established. Current engine responsiveness is recorded; unattended boot,
+automatic recovery, production images/volumes and workload capacity are untested.
+Docker's current documentation requires WSL >=2.1.5, >=8 GB RAM and an eligible
+Windows servicing timeline. WSL/RAM/version facts alone do not settle the
+unverified Windows servicing eligibility for this post-support installation.
+
+Power protection and continuous operation
+-----------------------------------------
+Balanced power scheme. AC sleep after 1800 seconds (30 min); DC after 900
+seconds (15 min). Hibernate-after timer=0. S3 sleep, hibernation and Fast Startup
+are available; availability does not prove Fast Startup is enabled. AC sleep
+policy is unsuitable for an unattended permanent host and remains unchanged.
+No Win32_Battery records or UPS-named present PnP devices were found.
+Win32_UninterruptiblePowerSupply is not implemented (Invalid class).
+These observations do NOT prove the absence of a physically connected UPS.
+UPS existence, model, battery health, loaded runtime, controlled shutdown and
+protection of router/access point remain UNVERIFIED. The user's reply confirmed
+host identity only. No mains-loss or power-restoration test was performed.
+Timezone is Arab Standard Time (UTC+03:00, Riyadh). Windows Time reports a
+successful time.windows.com synchronization, leap indicator 0 and stratum 5.
+
+Network
+-------
+TP-Link Wireless Nano USB Adapter, Wi-Fi Up, negotiated link rate 180 Mbps.
+192.168.1.3/24 is manually assigned (IPv4 DHCP disabled); gateway 192.168.1.1.
+DNS includes 192.168.1.1, 8.8.8.8 and fe80::1. No active physical wired adapter
+appeared in Get-NetAdapter. A Hyper-V virtual switch is also present; it is not
+the physical LAN link. Link rate is not a measured application throughput test.
+Wi-Fi network profile is Public. Windows firewall profiles report enabled.
+The deployment installer/firewall script requires Private on 192.168.1.3/24,
+so current profile does not satisfy that source requirement. Effective named
+ROWAD-rule inspection was denied; rule existence/absence cannot be asserted.
+No listener was observed on 443, 8443, 8080, 5432 or 9090 at probe time.
+
+Manual host addressing is not proof of router DHCP exclusion/reservation or
+exclusive allocation. Address conflict checks, router settings, Wi-Fi isolation,
+staff-PC HTTPS access, actual firewall enforcement and WAN-independent startup
+remain UNVERIFIED. No remote scan, firewall/network change or router login ran.
+
+Result
+------
+Fresh inventory RECORDED with explicit unavailable/unverified checks.
+Full host qualification is INCOMPLETE: servicing/ESU, SSD diagnostics, power
+protection, continuous operation and LAN readiness require follow-through.
+No production acceptance tests or full release gate were executed by this task.
+No prior application findings or launch restrictions were cleared.
+
+Official references checked 2026-10-08
+-------------------------------------
+https://learn.microsoft.com/en-us/lifecycle/products/windows-10-home-and-pro
+https://learn.microsoft.com/en-us/windows/release-health/release-information
+https://learn.microsoft.com/en-us/windows/whats-new/extended-security-updates
+https://docs.docker.com/desktop/setup/install/windows-install/

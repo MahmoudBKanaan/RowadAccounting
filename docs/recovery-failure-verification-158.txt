@@ -1,0 +1,109 @@
+INSTRUCTION 158 — DISPOSABLE FAILURE EXERCISES; FOUR ACCEPTANCE GAPS OPEN
+Observed 2026-10-08 under DESKTOP-SLO5H96\Neo.
+
+Result: 17 checks, 13 PASS / 4 FAIL. All seven requested fault categories
+were exercised. This is scoped fixture evidence, not production acceptance.
+No production snapshot exists (owner's 153 reply), no installed final bundle
+is available, and no independent recovery target/media exists (157 reply).
+Actual selected-snapshot acceptance remains NOT RUN; launch is not approved.
+
+Executed evidence
+-----------------
+1. Bad password: actual restic 0.19.1 against a new encrypted repository,
+   exact 64-character fixture snapshot. Restore exits 12, destination empty.
+   Correct-password restore control first passed with exact 32 MiB SHA-256.
+2. Missing blob: actual Recovery-FileInventory.ps1 helper rejects a missing
+   complaint-only finalized original. Inputs are copied metadata from the
+   disposable 155 fixture; original evidence and production files unchanged.
+3. Corrupt archives: truncated real PostgreSQL 17 custom dump fails both the
+   exact source file hash/length guard and pg_restore --single-transaction.
+   Fresh restore158 target remains empty. Docker image load also rejects an
+   invalid offline tar with exit 1 and unchanged cached image inventory.
+4. Incompatible image/schema: exact RuntimeStage release/runtime guards
+   reject schema 45 versus release 46; exact loaded-image predicate rejects
+   arm64 mock inspection. A separate check feeds real Docker inspection for
+   the cached PostgreSQL and maintenance images to the exact predicate and
+   rejects the real ID mismatch. Synthetic release manifests/tars support
+   predicate testing only; they do not qualify a candidate app release.
+5. Disk full: actual maintenance-entrypoint restore receives ENOSPC in a
+   container tmpfs limited to 64 KiB. The Windows disk is never filled.
+6. Interrupted restoration: actual restic child is paused after creating
+   destination content, then only its owned Docker worker is killed (137).
+   Partial directory contains restic-created payload directory and a harness
+   marker. Retrying the source entrypoint refuses nonempty staging (exit 2).
+   This is a process interruption, not a destructive host power-loss test.
+7. Missing offline image: exact source guard rejects missing app.tar before
+   activation; a unique absent cache tag with --pull never fails (125).
+   No image fetch, cache deletion, production activation or cutover occurs.
+
+Protection and preservation
+---------------------------
+Each main fault has a protected failure-diagnostic.json containing scenario,
+run ID, exact synthetic snapshot, isolated target, native error/exit and next
+action, plus FAILED status and flushed events written by the actual shared
+logger. ACL assertions pass for every retained fixture evidence file: only
+Neo, SYSTEM and Administrators are allowed. Attempts to promote a failed
+run to VERIFIED are refused. These detailed diagnostics are HARNESS ONLY;
+they are not evidence that the production restore catches save the cause.
+Fixture passwords are random, local and protected; neither values nor their
+hashes are exported. Production secret contents/Credentials.txt are unread.
+
+After every main fault, fingerprints match for the surrogate immutable
+financial row/original bytes, surrogate live files, read-only repository,
+existing C:\RowadData\status and the pending 153 source-selection plan.
+The actual early source-confirmation refusal also leaves production runs
+unchanged. Boundary probe reads real image metadata and stops only a new
+surrogate container with a unique fixture label; maintenance Status alone
+is stubbed to IDLE/unblocked. No production application writer is stopped.
+Owned containers and anonymous database volumes are removed with label
+checks; final Docker container inventory is empty. Existing cache retained.
+
+Open acceptance failures — no production code fix applied
+---------------------------------------------------------
+C158-R01: Exact Restore-Stage catch persists FAILED/restore-stage-failed/
+exit 1, but no cause, scenario or native failure code. RuntimeStage uses
+the same generic pattern. Invoke-MaintenanceTool emits its native error to
+the console and throws; it does not persist an actionable restore diagnostic.
+Requirement needs a protected, bounded, sanitized diagnostic with stage,
+source/target identity, native exit and safe operator recovery guidance.
+
+C158-R02: Actual confirmation mismatch is rejected before Start-RowadScriptRun
+and creates no failure run. Other Stage preflight checks and most RuntimeStage
+validation also precede run creation. The outer restore.ps1 branches add no
+failure wrapper. A safe refusal record is needed without granting an invalid
+request permission to mutate installation state or read unapproved inputs.
+
+C158-R03: Force-terminating an owned PowerShell child after the actual shared
+logger begins a restore-interrupt run leaves its protected state RUNNING.
+Catch cannot execute after process termination. Existing interruption repair
+is restricted to backup operations. Recovery needs an explicit stale restore
+owner/worker review and durable interrupted outcome, never automatic success
+or unsafe unlock/restart. The fixture's stale record is deliberately retained.
+
+C158-R04: Exact Stage stop branch really stops the disposable writer; exact
+failure catch leaves it stopped. Source ordering stops the writer and writes
+STAGING/appWriterMustRemainStopped before restore/file validation. Therefore
+failed staged content verification can change live availability and recovery
+control state, even though it does not overwrite live database/uploads.
+Preserving data is proven only within the surrogate tests; the stronger
+"live untouched" availability condition is not satisfied by this source path.
+Isolated validation should complete before an explicitly controlled live stop
+or cutover. Do not blindly restart a writer after an uncertain interruption.
+
+Retained attempts and limitations
+---------------------------------
+The first main attempt passed seven checks then timed out waiting for a file:
+restic had created its payload directory and was downloading a throttled pack.
+The corrected interruption observer pauses at first destination content.
+The first boundary probe exposed a harness PSScriptRoot binding error; the
+exact extracted stop block is now invoked from a saved fixture file. Both
+attempts, driver versions, hashes and protected fixture diagnostics remain.
+They are excluded from the final 13/4 totals; no failed attempt was called PASS.
+
+Final records:
+  production-records\RECOVERY_FAILURES_158_VERIFICATION.json
+  production-records\RECOVERY_FAILURES_158_TESTS.json
+  production-records\RECOVERY_FAILURES_158_BOUNDARY.json
+Drivers are in root provenance\verify-recovery-failures-158.ps1 and
+verify-recovery-boundary-158.ps1. Final recorder verifies retained evidence
+hashes, ACLs, owned cleanup and unchanged existing host status/153 selection.

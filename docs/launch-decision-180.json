@@ -1,0 +1,33 @@
+{
+  "instruction": 180,
+  "decision": "STOP_LAUNCH",
+  "launchAllowed": false,
+  "businessUseApproved": false,
+  "decisionAtUtc": "2026-10-08T19:11:47.734881+00:00",
+  "basis": "Scoped synthetic production-shaped rehearsal passed after documented harness corrections. No actual staff approval, complete candidate qualification or prior critical-failure closure. STOP_LAUNCH retained.",
+  "decisionAuthority": "Owner instruction 176 requires stopping launch on critical failed qualification; this is no business approval.",
+  "explicitLaunchApproval": {
+    "state": "NOT_GRANTED",
+    "approver": null,
+    "approvedAtUtc": null,
+    "approvedCandidateManifestSha256": null,
+    "approvalEvidence": null
+  },
+  "gateReport": "tests/mandatory-gate-ledger-180.json",
+  "gateReportSha256": "ffe7285f6d5d80b19ea328d25d7e9cf1950e6a706e33364294a0ca108891e488",
+  "releaseAuditExitCode": 1,
+  "failedCaseCount": 9,
+  "gateClosureCount": 0,
+  "postLaunchDeferralAllowed": false,
+  "operatingScope": "Release decision record only; does not install or alter a host status/configuration marker.",
+  "additionalVerificationIssues": [
+    "G176-FIXTURE-01"
+  ],
+  "previousDecision": "docs/launch-decision-179.json",
+  "classificationState": "PENDING_OWNER_AND_PROVENANCE_REVIEW",
+  "freshInstallationAllowed": false,
+  "setupState": "BLOCKED_MISSING_CURRENT_BUSINESS_INPUTS",
+  "businessConfigurationImportApproved": false,
+  "rehearsalState": "PASS_SCOPED_SYNTHETIC_REHEARSAL",
+  "actualStaffRosterApproved": false
+}

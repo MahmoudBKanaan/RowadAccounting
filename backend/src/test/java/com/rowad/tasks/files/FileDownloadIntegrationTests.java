@@ -3,6 +3,7 @@ package com.rowad.tasks.files;
 import com.rowad.identity.SessionActor;
 import com.rowad.identity.PasswordService;
 import com.rowad.orders.OrderService;
+import com.rowad.payments.PaymentService;
 import com.rowad.shared.api.OrderCreateRequestDto;
 import com.rowad.shared.api.OrderItemRequestDto;
 import com.rowad.shared.api.QuantityAmount;
@@ -49,7 +50,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+import org.springframework.core.io.Resource;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -133,6 +134,7 @@ class FileDownloadIntegrationTests {
     @Autowired private TemporaryUploadService uploads;
     @Autowired private TaskDraftService drafts;
     @Autowired private OrderService orders;
+    @Autowired private PaymentService payments;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private PasswordService passwords;
     @Autowired private ObjectMapper json;
@@ -312,6 +314,9 @@ class FileDownloadIntegrationTests {
         List<UUID> taskLines = jdbc.query("SELECT id FROM order_line WHERE order_id=? "
                 + "ORDER BY position", (row, index) -> row.getObject(1, UUID.class), httpOrderId);
         httpTaskLineId = taskLines.getFirst();
+        actor(user("CASHIER"));
+        payments.confirm(httpOrderId, UUID.randomUUID().toString());
+        actor(owner);
         String password = "Task-Upload-Test-2026!";
         String username = jdbc.queryForObject("SELECT username FROM app_user WHERE id=?",
                 String.class, owner);
@@ -632,7 +637,7 @@ class FileDownloadIntegrationTests {
     }
 
     private void assertDownload(UUID file, byte[] original, String name) throws Exception {
-        ResponseEntity<StreamingResponseBody> response = controller.download(file);
+        ResponseEntity<Resource> response = controller.download(file);
         assertEquals(MediaType.APPLICATION_OCTET_STREAM, response.getHeaders().getContentType());
         assertEquals(original.length, response.getHeaders().getContentLength());
         assertEquals("nosniff", response.getHeaders().getFirst("X-Content-Type-Options"));
@@ -645,7 +650,7 @@ class FileDownloadIntegrationTests {
         assertFalse(disposition.contains("../"));
         assertFalse(disposition.contains("\\"));
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        response.getBody().writeTo(output);
+        try (var input = response.getBody().getInputStream()) { input.transferTo(output); }
         assertArrayEquals(original, output.toByteArray(), name);
     }
 

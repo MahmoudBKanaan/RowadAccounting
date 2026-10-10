@@ -1,0 +1,111 @@
+{
+  "instruction": 178,
+  "observedAtUtc": "2026-10-08T18:35:13.953590+00:00",
+  "state": "CONFIGURED_FAIL_CLOSED_CLASSIFICATION_INCOMPLETE",
+  "scope": "Workspace, current Rowad host root and build-cache disposable area; excludes tools/generated caches and immutable evidence archive. No machine-wide or other-PC coverage claimed.",
+  "inventoryEvidence": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\data-classification-178\\63e19c4b8fbd45acbf53ed2b91e66993\\data-inventory-178.json",
+  "remainingCandidateEvidence": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\data-classification-178\\63e19c4b8fbd45acbf53ed2b91e66993\\remaining-data-candidates.json",
+  "counts": {
+    "emptyDockerVolumes": 41,
+    "nativeClustersWithMatchingTestProvenance": 15,
+    "unknownProtectedCandidates": 550,
+    "unknownClusterCandidates": 41,
+    "unknownDatabaseArchiveOrFileCandidates": 509,
+    "preservedBusinessReferenceWorkbooks": 2,
+    "resourcesInProtectedPlan": 609
+  },
+  "classificationRules": {
+    "directoryNamesAreEvidence": false,
+    "unknownIsDisposable": false,
+    "emptyProvesFormerUse": false,
+    "testClassificationAuthorizesDeletion": false
+  },
+  "genuineBusinessDataConfirmed": false,
+  "genuineBusinessDataRuledOut": false,
+  "ownerInput": {
+    "state": "PENDING",
+    "question": "Has any Rowad database or attachment folder on this PC been used for genuine business records? Identify known locations.",
+    "answerReceived": false
+  },
+  "configuration": {
+    "instruction": 178,
+    "canonicalPath": "C:\\RowadData\\config\\data-classification.json",
+    "sha256": "3d063d3368a50a03745c3b9ebed464dce178991d3f73ea7e8d885b18a6b5b12e",
+    "configuredState": "PENDING_OWNER_AND_PROVENANCE_REVIEW",
+    "route": "BLOCKED_REVIEW",
+    "resourceCount": 609,
+    "actualFirstInstallRefusal": "ROWAD_DATA_CLASSIFICATION: existing data classification and owner review are incomplete; preserve all sources before installation.",
+    "actualGuardExecuted": true,
+    "ownerApprovalGranted": false,
+    "dataDeleted": false,
+    "productionStarted": false
+  },
+  "selectedRoute": "BLOCKED_REVIEW",
+  "freshInstallationAllowed": false,
+  "migrationRecoveryValidated": false,
+  "routeRules": [
+    "Fresh separate installation requires complete scoped classification, explicit owner decision, matching current Docker storage identity and all existing first-install guards.",
+    "Genuine Rowad business data or unproven sources remain protected; choose and validate migration/recovery before installation.",
+    "This change adds no wipe path, does not adopt an existing database and does not validate an end-to-end migration/recovery."
+  ],
+  "runtimeChanges": {
+    "existingDataDeleted": false,
+    "existingDatabaseStarted": false,
+    "productionStarted": false,
+    "inspection": "One network-isolated, read-only ephemeral helper; existing volume and container identities unchanged before/after."
+  },
+  "tests": [
+    {
+      "module": "data-classification",
+      "nativeExitCode": 0,
+      "passedChecks": 20,
+      "evidence": "classification-guard-tests.json",
+      "evidenceSha256": "076860d9f1a20f3e077aff6af43aa126d9afb7a437329114f87e8c4904548e00",
+      "scope": "Current-source scoped safety regression; fixture/mock evidence is not installed-candidate qualification."
+    },
+    {
+      "module": "production-volume-guards",
+      "nativeExitCode": 0,
+      "passedChecks": 33,
+      "evidence": "production-volume-guards.json",
+      "evidenceSha256": "5441cd53e9fa86905d4c2ad9df6e41a127285768edbf9f972e488a6004f7fea5",
+      "scope": "Current-source scoped safety regression; fixture/mock evidence is not installed-candidate qualification."
+    },
+    {
+      "module": "release-test-evidence",
+      "nativeExitCode": 0,
+      "passedChecks": 48,
+      "evidence": "release-evidence-guards.json",
+      "evidenceSha256": "76a60acb2f16a0597f9f70ddcf27e4945a058790f6dd697a7b68fe02a417c7a7",
+      "scope": "Current-source scoped safety regression; fixture/mock evidence is not installed-candidate qualification."
+    },
+    {
+      "module": "setup",
+      "nativeExitCode": 0,
+      "result": "PASS_SCOPED_SETUP_PREFLIGHT",
+      "evidence": "setup-preflight-guards.log",
+      "evidenceSha256": "e80bbda8c739c84b9245af9c44a9c5e92b897f84050429a7c7547cd27b415de6",
+      "scope": "Owned synthetic setup fixture and refusal checks; no genuine database installation or recovery."
+    }
+  ],
+  "sourceChanges": [
+    {
+      "path": "deployment/scripts/common.ps1",
+      "sha256": "7dececf7f15c4d9375cab41fe383df36d8a3731ac107d20d9ba9b63b6f76ec26"
+    },
+    {
+      "path": "deployment/scripts/Release-TestEvidence.ps1",
+      "sha256": "81c996da48fd0b664c8102ebcf06d90de65d56787161183c6170832c2503be9e"
+    },
+    {
+      "path": "tests/release/data-classification.Tests.ps1",
+      "sha256": "ef2b8a14b39fefe0888bfb7c638da00d6eba54dfa5df0af27a24ab18f5c30e1d"
+    }
+  ],
+  "moduleCount": 130,
+  "launchDecision": "STOP_LAUNCH",
+  "priorCriticalFailuresRetained": true,
+  "finalCandidateQualificationExecuted": false,
+  "approvalGranted": false,
+  "timingScope": "Test JSON/log timestamps retained; no missing start/end duration invented."
+}

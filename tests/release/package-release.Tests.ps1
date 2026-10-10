@@ -21,6 +21,14 @@ $manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $fixtu
 
 & pwsh -NoProfile -File $validator -VerifyOnly -BundlePath $fixture *> $null
 if ($LASTEXITCODE -ne 0) { throw 'Valid fixture did not verify.' }
+$manifest.status = 'FINAL_PENDING_APPROVAL'
+$manifest.missingFinal = @()
+$manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $fixture 'manifest.json')
+$errorText = & pwsh -NoProfile -File $validator -VerifyOnly -BundlePath $fixture 2>&1 | Out-String
+if ($LASTEXITCODE -eq 0 -or $errorText -notmatch 'sealed complete test gate') { throw 'Final package without complete release evidence was accepted.' }
+$manifest.status = 'DEVELOPMENT_ONLY_NOT_APPROVED'
+$manifest.missingFinal = @('deployment/scripts/restore.ps1')
+$manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $fixture 'manifest.json')
 Set-Content -LiteralPath $payload -NoNewline -Value 'tampered-development-fixture'
 & pwsh -NoProfile -File $validator -VerifyOnly -BundlePath $fixture *> $null
 if ($LASTEXITCODE -eq 0) { throw 'Checksum corruption was accepted.' }
@@ -44,5 +52,5 @@ $errorText = & pwsh -NoProfile -File $validator -VerifyOnly -BundlePath $fixture
 if ($LASTEXITCODE -eq 0 -or $errorText -notmatch 'sensitive or unrelated') {
     throw 'Sensitive-file path was accepted.'
 }
-Write-Output "PASS valid/checksum/missing-file/sensitive-file checks: $fixture"
+Write-Output "PASS development/final-gate/checksum/missing-file/sensitive-file checks: $fixture"
 exit 0

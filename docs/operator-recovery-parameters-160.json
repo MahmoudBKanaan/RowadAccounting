@@ -1,0 +1,658 @@
+{
+  "schemaVersion": 1,
+  "instruction": 160,
+  "atUtc": "2026-10-08T15:41:43.4221683+00:00",
+  "scope": "SOURCE_PARAMETER_METADATA_ONLY",
+  "installedBundleRoot": "C:\\RowadApp",
+  "installedBundlePresent": false,
+  "installedVerification": "NOT_RUN_NO_INSTALLATION",
+  "scripts": [
+    {
+      "relativePath": "deployment/scripts/restore.ps1",
+      "sourceSha256": "c55c2b32311725b509973d6b1aaadcf3baa1e0c6caf736b24e513d0eb4367946",
+      "installedPath": null,
+      "installedHash": null,
+      "installedStatus": "NOT_INSTALLED",
+      "defaultParameterSet": null,
+      "parameterSets": [
+        {
+          "name": "Sequences",
+          "isDefault": true,
+          "syntax": "-RestoredDbContainerId <string> -SnapshotId <string> -CutoffUtc <string> [-VerifySequences] [-ApplySequenceDecision] [-SurvivingDbContainerId <string>] [-DatabaseName <string>] [-DecisionPath <string>] [-DisposableTest] [<CommonParameters>]",
+          "parameters": [
+            {
+              "name": "VerifySequences",
+              "type": "System.Management.Automation.SwitchParameter",
+              "mandatory": false,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "ApplySequenceDecision",
+              "type": "System.Management.Automation.SwitchParameter",
+              "mandatory": false,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "RestoredDbContainerId",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "SurvivingDbContainerId",
+              "type": "System.String",
+              "mandatory": false,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "DatabaseName",
+              "type": "System.String",
+              "mandatory": false,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "SnapshotId",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "CutoffUtc",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "DecisionPath",
+              "type": "System.String",
+              "mandatory": false,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "DisposableTest",
+              "type": "System.Management.Automation.SwitchParameter",
+              "mandatory": false,
+              "position": -2147483648,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "name": "VerifyRecovered",
+          "isDefault": false,
+          "syntax": "-SnapshotId <string> -ConfigPath <string> -Destination <string> -ConfirmSnapshotId <string> -ConfirmDestination <string> -VerifyRecovered -RecoveryRecordPath <string> -VerificationDecisionPath <string> [<CommonParameters>]",
+          "parameters": [
+            {
+              "name": "SnapshotId",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "ConfigPath",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "Destination",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "ConfirmSnapshotId",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "ConfirmDestination",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "VerifyRecovered",
+              "type": "System.Management.Automation.SwitchParameter",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "RecoveryRecordPath",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "VerificationDecisionPath",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "name": "Runtime",
+          "isDefault": false,
+          "syntax": "-SnapshotId <string> -ConfigPath <string> -Destination <string> -ConfirmSnapshotId <string> -ConfirmDestination <string> -RestoreRuntime [<CommonParameters>]",
+          "parameters": [
+            {
+              "name": "SnapshotId",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "ConfigPath",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "Destination",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "ConfirmSnapshotId",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "ConfirmDestination",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "RestoreRuntime",
+              "type": "System.Management.Automation.SwitchParameter",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "name": "Stage",
+          "isDefault": false,
+          "syntax": "-SnapshotId <string> -ConfigPath <string> -Destination <string> -ConfirmSnapshotId <string> -ConfirmDestination <string> [<CommonParameters>]",
+          "parameters": [
+            {
+              "name": "SnapshotId",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "ConfigPath",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "Destination",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "ConfirmSnapshotId",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "ConfirmDestination",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "relativePath": "deployment/scripts/Restore-Stage.ps1",
+      "sourceSha256": "767f3a3b93d31f6ab65b3083d2551c27f4b39589497dce95d9d825abed71b2f2",
+      "installedPath": null,
+      "installedHash": null,
+      "installedStatus": "NOT_INSTALLED",
+      "defaultParameterSet": null,
+      "parameterSets": [
+        {
+          "name": "__AllParameterSets",
+          "isDefault": false,
+          "syntax": "[-ConfigPath] <string> [-SnapshotId] <string> [-Destination] <string> [-ConfirmSnapshotId] <string> [-ConfirmDestination] <string> [<CommonParameters>]",
+          "parameters": [
+            {
+              "name": "ConfigPath",
+              "type": "System.String",
+              "mandatory": true,
+              "position": 0,
+              "aliases": []
+            },
+            {
+              "name": "SnapshotId",
+              "type": "System.String",
+              "mandatory": true,
+              "position": 1,
+              "aliases": []
+            },
+            {
+              "name": "Destination",
+              "type": "System.String",
+              "mandatory": true,
+              "position": 2,
+              "aliases": []
+            },
+            {
+              "name": "ConfirmSnapshotId",
+              "type": "System.String",
+              "mandatory": true,
+              "position": 3,
+              "aliases": []
+            },
+            {
+              "name": "ConfirmDestination",
+              "type": "System.String",
+              "mandatory": true,
+              "position": 4,
+              "aliases": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "relativePath": "deployment/scripts/Restore-RuntimeStage.ps1",
+      "sourceSha256": "752d7e4f19da4978095a5597c3a6feb1d1eb948ca90ed6fbf9aa5f70a1f9436f",
+      "installedPath": null,
+      "installedHash": null,
+      "installedStatus": "NOT_INSTALLED",
+      "defaultParameterSet": null,
+      "parameterSets": [
+        {
+          "name": "__AllParameterSets",
+          "isDefault": false,
+          "syntax": "[-ConfigPath] <string> [-SnapshotId] <string> [-Destination] <string> [-ConfirmSnapshotId] <string> [-ConfirmDestination] <string> [<CommonParameters>]",
+          "parameters": [
+            {
+              "name": "ConfigPath",
+              "type": "System.String",
+              "mandatory": true,
+              "position": 0,
+              "aliases": []
+            },
+            {
+              "name": "SnapshotId",
+              "type": "System.String",
+              "mandatory": true,
+              "position": 1,
+              "aliases": []
+            },
+            {
+              "name": "Destination",
+              "type": "System.String",
+              "mandatory": true,
+              "position": 2,
+              "aliases": []
+            },
+            {
+              "name": "ConfirmSnapshotId",
+              "type": "System.String",
+              "mandatory": true,
+              "position": 3,
+              "aliases": []
+            },
+            {
+              "name": "ConfirmDestination",
+              "type": "System.String",
+              "mandatory": true,
+              "position": 4,
+              "aliases": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "relativePath": "deployment/scripts/Restore-Host.ps1",
+      "sourceSha256": "ee4589788ffd01df6e2d8d7e3709436f468d9da8bab58e2996aba926be55e516",
+      "installedPath": null,
+      "installedHash": null,
+      "installedStatus": "NOT_INSTALLED",
+      "defaultParameterSet": null,
+      "parameterSets": [
+        {
+          "name": "Prepare",
+          "isDefault": true,
+          "syntax": "-SnapshotId <string> -Destination <string> -Prepare -DecisionPath <string> -RecoveryRecordPath <string> [<CommonParameters>]",
+          "parameters": [
+            {
+              "name": "SnapshotId",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "Destination",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "Prepare",
+              "type": "System.Management.Automation.SwitchParameter",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "DecisionPath",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "RecoveryRecordPath",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            }
+          ]
+        },
+        {
+          "name": "Activate",
+          "isDefault": false,
+          "syntax": "-SnapshotId <string> -Destination <string> -Activate -ManagerName <string> -AcknowledgedCutoffUtc <string> -StartupConfigPath <string> [-RetryIncompleteTarget] [<CommonParameters>]",
+          "parameters": [
+            {
+              "name": "SnapshotId",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "Destination",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "Activate",
+              "type": "System.Management.Automation.SwitchParameter",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "ManagerName",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "AcknowledgedCutoffUtc",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "StartupConfigPath",
+              "type": "System.String",
+              "mandatory": true,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "RetryIncompleteTarget",
+              "type": "System.Management.Automation.SwitchParameter",
+              "mandatory": false,
+              "position": -2147483648,
+              "aliases": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "relativePath": "deployment/scripts/Verify-BackupSnapshot.ps1",
+      "sourceSha256": "0cb542b50d615e52048acd0767108c3d57d23215057a02e3855c1a01f05c3845",
+      "installedPath": null,
+      "installedHash": null,
+      "installedStatus": "NOT_INSTALLED",
+      "defaultParameterSet": null,
+      "parameterSets": [
+        {
+          "name": "__AllParameterSets",
+          "isDefault": false,
+          "syntax": "[-ConfigPath] <string> [<CommonParameters>]",
+          "parameters": [
+            {
+              "name": "ConfigPath",
+              "type": "System.String",
+              "mandatory": true,
+              "position": 0,
+              "aliases": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "relativePath": "deployment/scripts/Process-BackupCommand.ps1",
+      "sourceSha256": "615f8035dd3c6cdcbcf0dfc2d67330fcdd286b6f6aa399bbcd3295fef0841ef5",
+      "installedPath": null,
+      "installedHash": null,
+      "installedStatus": "NOT_INSTALLED",
+      "defaultParameterSet": null,
+      "parameterSets": [
+        {
+          "name": "__AllParameterSets",
+          "isDefault": false,
+          "syntax": "[-ConfigPath] <string> [<CommonParameters>]",
+          "parameters": [
+            {
+              "name": "ConfigPath",
+              "type": "System.String",
+              "mandatory": true,
+              "position": 0,
+              "aliases": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "relativePath": "deployment/scripts/restore-drill.ps1",
+      "sourceSha256": "cd0e611f8d612627a78f22f047a88e6f2e6712c0972ab01ff61471307638842f",
+      "installedPath": null,
+      "installedHash": null,
+      "installedStatus": "NOT_INSTALLED",
+      "defaultParameterSet": null,
+      "parameterSets": [
+        {
+          "name": "__AllParameterSets",
+          "isDefault": false,
+          "syntax": "[-ConfigPath] <string> [<CommonParameters>]",
+          "parameters": [
+            {
+              "name": "ConfigPath",
+              "type": "System.String",
+              "mandatory": true,
+              "position": 0,
+              "aliases": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "relativePath": "deployment/scripts/start.ps1",
+      "sourceSha256": "25a1f0d015bc923b1af767c941160e4b620000ac6e147c8466d96f9855c50a53",
+      "installedPath": null,
+      "installedHash": null,
+      "installedStatus": "NOT_INSTALLED",
+      "defaultParameterSet": null,
+      "parameterSets": [
+        {
+          "name": "__AllParameterSets",
+          "isDefault": false,
+          "syntax": "[-ConfigPath] <string> [-DisposableShapeProbe] [<CommonParameters>]",
+          "parameters": [
+            {
+              "name": "ConfigPath",
+              "type": "System.String",
+              "mandatory": true,
+              "position": 0,
+              "aliases": []
+            },
+            {
+              "name": "DisposableShapeProbe",
+              "type": "System.Management.Automation.SwitchParameter",
+              "mandatory": false,
+              "position": -2147483648,
+              "aliases": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "relativePath": "deployment/scripts/Recover-InterruptedBackup.ps1",
+      "sourceSha256": "d9c533ffb6037adbd2a03bc419d671747cc4ee52a2adaad55ed51872a577a464",
+      "installedPath": null,
+      "installedHash": null,
+      "installedStatus": "NOT_INSTALLED",
+      "defaultParameterSet": null,
+      "parameterSets": [
+        {
+          "name": "__AllParameterSets",
+          "isDefault": false,
+          "syntax": "[-Recover] [-DisposableBarrierProbe] [<CommonParameters>]",
+          "parameters": [
+            {
+              "name": "Recover",
+              "type": "System.Management.Automation.SwitchParameter",
+              "mandatory": false,
+              "position": -2147483648,
+              "aliases": []
+            },
+            {
+              "name": "DisposableBarrierProbe",
+              "type": "System.Management.Automation.SwitchParameter",
+              "mandatory": false,
+              "position": -2147483648,
+              "aliases": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "relativePath": "deployment/scripts/Invoke-LocalMaintenanceControl.ps1",
+      "sourceSha256": "1d733daf67ed081d03b4c9e821c2b90af77260738f20b24e7a12c1cd5fb9749d",
+      "installedPath": null,
+      "installedHash": null,
+      "installedStatus": "NOT_INSTALLED",
+      "defaultParameterSet": null,
+      "parameterSets": [
+        {
+          "name": "__AllParameterSets",
+          "isDefault": false,
+          "syntax": "[-ContainerId] <string> [-Operation] <string> [[-Body] <hashtable>] [[-TimeoutSeconds] <int>] [<CommonParameters>]",
+          "parameters": [
+            {
+              "name": "ContainerId",
+              "type": "System.String",
+              "mandatory": true,
+              "position": 0,
+              "aliases": []
+            },
+            {
+              "name": "Operation",
+              "type": "System.String",
+              "mandatory": true,
+              "position": 1,
+              "aliases": []
+            },
+            {
+              "name": "Body",
+              "type": "System.Collections.Hashtable",
+              "mandatory": false,
+              "position": 2,
+              "aliases": []
+            },
+            {
+              "name": "TimeoutSeconds",
+              "type": "System.Int32",
+              "mandatory": false,
+              "position": 3,
+              "aliases": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "accountRequest": {
+    "soleResponsibilityPolicy": true,
+    "soleUsernameAuthorizationEnforced": false,
+    "credentialIncluded": false,
+    "grant": "operations.read",
+    "provisioned": false,
+    "username": "systemadmin@rowad.com",
+    "existingRole": "SYSTEM_MANAGER"
+  },
+  "setupMismatch": {
+    "requestedEmailRejected": true,
+    "setupSha256": "710d910916b104d585bda3860f81caa37e89d079674ca4a50f06e1f943b84a11",
+    "controlAccountProvisioned": false,
+    "exactGuardExecutedWithoutSetup": true,
+    "guardStartLine": 209,
+    "finding": "C160-R01",
+    "applicationNormalizerSourceSha256": "8176f8ed1a3b2b9512d6f2d5d88c8217f3080fd3831c7a266d0c56d986b219c9",
+    "state": "OPEN",
+    "syntheticNonEmailControlAccepted": true,
+    "guardSha256": "88fdcd1451fdb90b763c547de4ca5e678ef75fb4d5f1daee88433d0776f49976"
+  },
+  "productionTouched": false
+}

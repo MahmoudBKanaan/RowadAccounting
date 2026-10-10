@@ -1,0 +1,82 @@
+ROWAD FRESH WORKING-TREE INSTALL/BUILD — INSTRUCTION 27
+=====================================================
+Result: PASS_FRESH_WORKING_TREE_BUILDS. Full release qualification BLOCKED_F03.
+Fresh marked fixture: C:\RowadBuildCache\disposable\working-tree-build\11abe9cfeff24b4bb50e9aa0c7ac1845
+Current-source copy: C:\RowadBuildCache\disposable\working-tree-build\11abe9cfeff24b4bb50e9aa0c7ac1845\source
+Repeatable runner: tests/release/fresh-working-tree-build.Tests.ps1
+Runner SHA-256: be0a5e43fdec6920562ddb6aece51ee9be690d4c23c8fd34d634f3b2eead035c
+Detailed source/step/artifact/log manifest: production-records/WORKING_TREE_BUILD_RESULTS.json
+Independent verification: production-records/WORKING_TREE_BUILD.json
+
+Source and dependency boundary
+969 current filesystem build inputs are copied and hashed,
+including uploaded/untracked implementation changes and the adopted KB. No HEAD
+checkout is used. Generated node_modules/target/dist, Git metadata and historical
+evidence directories are excluded from build inputs. This does not alter the
+complete frozen snapshot. Source copies and original hashes agree before/after.
+All prior 627 production files match the previously reviewed baseline (including
+instruction 26 packaging changes); that step's new checksum helper is preserved.
+Neither application behavior, package declarations, lockfiles nor guard is changed.
+Original rowad.zip SHA-256: cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43
+Embedded/active HEAD: f766f2a707ce336fdc6f4cc8cf7593511aab155a
+Adopted KB SHA-256: 781418518cff358f950f7116816e1f70a76bcf70ceb8d63c99417e5e9facb951
+Input catalog SHA-256: 0476a9c4e1487159b50c38b6d79c0901ffb9d70a3d29f1b1d3a54cb59169de13
+
+Exact Node and Java vendor archives from instruction 26 are checksum-verified
+then extracted afresh inside this fixture. Actual Node v24.19.0, npm 11.17.0 and
+Temurin Java 21.0.12.1+1 execute. The uploaded wrapper/JAR/properties are unchanged
+and match source SHA-256 pins. The private wrapper distribution is freshly
+extracted from its verified Maven 3.9.16 ZIP; actual wrapper --version confirms
+that private Maven home. It does not invoke an unrelated installed Maven.
+Private Maven repository contains the proven 1,142 license-evidenced JAR/POMs.
+Private npm cacache is seeded from 80 verified original registry tarballs only;
+installed dependencies are created with npm ci rather than copied from old runs.
+No production credential, database or installed service is used. Inherited ROWAD
+settings and Maven/Node overrides are cleared for the runner; environment restored
+on exit. All generated outputs, logs and tool/source manifests remain in the fixture.
+
+Executed sequence (all actual exit codes zero)
+1. Seed private npm cache from integrity-verified tarballs.
+2. frontend: npm ci --offline --cache <private> --engine-strict --no-audit --no-fund
+3. tests/e2e: same npm ci command, from its own uploaded package-lock.json.
+   Installed metadata matches locked version/resolved URL/integrity for every
+   installed entry; frontend 33,
+   browser-test 3 packages. Both
+   package.json and package-lock.json hashes stay identical. @playwright/test
+   1.63.0 is installed; no browser scenario is claimed by this dependency install.
+4. backend: uploaded mvnw.cmd --version, confirms Apache Maven 3.9.16.
+5. backend: uploaded mvnw.cmd -o -B -ntp -s <empty private settings>
+   -Dmaven.repo.local=<private> -DskipTests clean package
+   Compiles 310 main and 111 test sources, emits backend and standalone renderer.
+   Fresh package-only scope explicitly skips Java test execution. Existing F03
+   mandatory failures are not skipped/relabelled in their qualification evidence.
+6. frontend: npm run test — 68 PASS, 0 failed/cancelled/skipped/todo.
+7. frontend: npm run typecheck — PASS (tsc --noEmit).
+8. frontend: npm run build — PASS (Vite production build).
+9. frontend: npm run verify:bundle — 2 PASS, 0 failures/skips.
+   Runs after build against this fixture's newly generated dist, not existing
+   repository output. Checks Arabic RTL HTML, bundled local HTML/CSS assets,
+   company icon/logo/fonts/OFL and all three non-silent ten-second PCM WAV sounds.
+
+Independent output checks
+Every generated backend target/frontend dist file has size and SHA-256 recorded.
+Backend archive contains 552 application classes,
+all class-file major 65 (Java 21); all 46 embedded migration bytes match source.
+Renderer has its actual LocalPdfRenderProcess and Playwright entry classes, with
+no nested BOOT-INF layout. Fresh frontend index creation follows its build start.
+Backend JAR SHA-256: 08d86811a912cf13d9d112a31b587a4b79944731483a875a8bf806804dd9b7eb
+Renderer JAR SHA-256: 0727082247921e411be79f25e5b7dff93785de60de6e357661c50594150d806e
+Frontend index.html SHA-256: 515765e3ab53067694b115bc934fd2413856bbfa714a1f69446097bc227e4082
+Source manifest SHA-256: 00d7ed9bf2f0ea89392263000e398fc1ecb52582c179706704eec78485388d7e
+Raw step commands, actual exit codes, start/end timestamps and log hashes are
+recorded; independent verification re-reads the logs and all source/output hashes.
+
+Release status
+This is the requested dependency-install/compile/frontend verification step,
+not complete backend/database/browser qualification or an installed LAN candidate.
+Browser scenarios NOT RUN; Java tests NOT RUN in this package step. Earlier
+instruction 25 Java compatibility and instruction 26 browser/runtime evidence
+remain separate historical runs. All 83 installed acceptance rows NOT RUN.
+F03 last-login-usable-manager failures remain OPEN. Supplied media redistribution
+rights and previously identified production approvals remain pending.
+Offline release NOT FROZEN; production untouched; launch NOT APPROVED.

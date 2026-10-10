@@ -1,0 +1,112 @@
+INSTRUCTION 96 — COMPLAINT OPERATING POLICY AND LOG PRIVACY
+=========================================================
+TECHNICAL CHECKS PASS; BUSINESS OPERATING APPROVAL PENDING.
+Review docs/complaint-operations-policy.txt and its SHA-256-bound approval
+register. No approver, reviewer, alternate or private contact has been invented.
+Visibility, retention, communication and escalation need the business approver's
+decision. Staff notice delivery/receipt and escalation rehearsal are NOT RUN.
+This is a concrete review copy, not recorded human approval or a new app role.
+
+Operating proposal
+------------------
+Creator-own visibility; protected SYSTEM_MANAGER plus complaints.read for all
+review/decisions. Multiple managers are allowed. Anonymous suppresses creator
+display, not stored submitted_by/uploader or identifying text/files. No per-case
+manager ACL, in-app interim reply, appeal/reopen or reassignment is introduced.
+The proposed policy retains complaints/files for the installation's operating
+life, with annual necessity review. There is no complaint purge job/API. Existing
+backup retention selects 14 daily/8 weekly/12 monthly snapshots; it does not
+guarantee an erasure date. No legal retention period is asserted. Ordinary
+allowlisted diagnostic reports have a proposed manual review/removal target of
+seven days after incident closure, subject to documented holds.
+Queue checks twice each working day, triage in one business day and a target
+final decision within five business days are proposed manual responsibilities.
+Long investigations stay pending and escalate privately; no false final decision
+is required to meet a target. Primary/alternate/conflict/urgent/technical routes
+must be named before staff delivery. The Arabic notice explains the actual
+anonymity/notification boundaries. No external message was sent.
+
+C96-L01 — reproduced and repaired in fresh candidate; NOT DEPLOYED
+----------------------------------------------------------------
+The previous Nginx configuration had access_log off but error_log at warn.
+Four actual HTTPS probes on the pinned Nginx runtime used synthetic complaint
+search/path/title/body/reply/filename canaries while the upstream was unavailable.
+The baseline emitted the search text and raw path in error output. Its historical
+REPRODUCED record and raw evidence are retained; it is not a passing privacy test.
+
+The reviewed production.conf change records only fixed response metadata:
+UTC-offset time, service/event constants, Nginx-generated request ID, HTTP status,
+request duration and response byte count. It contains no raw request variable,
+URL/query, user header, body, filename, client identity or complaint content.
+Per-server raw error context is sent to /dev/null. This deliberately trades
+verbose proxy request errors for content protection; response metadata and the
+app's safe diagnostic identifiers remain available. Compose log rotation is
+preserved. Nginx startup/configuration errors still require protected local review.
+These rotated diagnostics are not a complete API audit record and add no
+audit tables or fail-closed audit dispatch mechanism.
+
+The mounted-source configuration passed all four probes. Then a complete clean
+working-tree build installed frontend/browser dependencies from both lockfiles,
+built the backend with the uploaded wrapper, and ran frontend unit/type/build/
+bundle checks. Fresh app/web candidate images were generated from that output
+and the existing reviewed runtime capsule. The final four probes ran the new
+web image's EMBEDDED configuration, with no config override, and verified its
+actual configuration SHA-256. Every probe returned the intended upstream502,
+exposed no canary in the response/logs and retained four safe status observations.
+Nginx -t and all native probe/cleanup commands succeeded.
+Configuration SHA-256: e65ea852f6361f6c19e550dfddda66f9952c33f3dcdd989a63ffc2a99c069139
+New image record: C:\RowadBuildCache\disposable\complaint-operations-images\966ef2aded6b4d689445cfc8cd8155e7\candidate-images.json
+Only deployment/nginx/production.conf differs among the 556 production app/
+frontend/container inputs from instruction90. No backend/schema/KB change.
+Registry/test/docs changes are separately recorded.
+
+Other sensitive-content surfaces
+---------------------------------
+The current SafeFailureLogger unit tests pass (two tests): server-owned opaque
+request IDs and safe route/class diagnostic fields omit request text and
+secret-bearing exception messages. The source's production Logback root remains
+OFF, com.rowad INFO; SQL/bind request tracing is not enabled. ComplaintService
+has no ordinary logger or event writer. The domain-event enum has no complaint
+event. The retry guard persists digest/attempt metadata, not complaint text/files.
+Existing instruction91–95 access/anonymity/decision/recovery qualifications remain
+historical evidence; this task does not claim their full rerun on the new image.
+
+No complaint diagnostics export endpoint exists. The policy requires operators
+to construct and inspect an allowlisted minimal diagnostic report; it does not
+claim an automatic exporter/redactor or verified staff compliance. Full DB/file
+backups and required protected incident evidence remain sensitive complete copies
+and must not be confused with ordinary support diagnostics. No sensitive real
+complaint was read or exported for this task; all probes were synthetic.
+Production debug, HAR/body capture, screenshots, raw logs, browser storage and
+DB dumps must not enter routine diagnostics. Notifications/briefings must not
+include complaint text, names, files or unnecessary links. No new notification
+feature was added.
+
+Evidence, approval and remaining limits
+---------------------------------------
+The first evidence-check command remains historical native exit1: it correctly
+rejected a policy hash computed from pre-write LF text rather than saved Windows
+bytes. The policy text was unchanged; its register digest was corrected from the
+actual saved file, with approval still pending. The failure evidence is retained.
+The initial test harness also captured full existing-container inspect metadata.
+Only instruction96 local inspect outputs were minimized before sealing: unnecessary
+fields including environment values were removed, original byte hashes retained,
+and each changed output explicitly marked sanitized after capture. This is not
+represented as untouched raw output. The canary leak logs remain unchanged.
+The harness now projects only necessary native inspect fields, and its embedded
+image probes were rerun successfully with that projection. This test-only
+correction occurred after the clean application build; application/image inputs
+were unchanged. No unnecessary original metadata copy is retained/exported.
+
+99 mandatory modules are registered; 35 evidence guards PASS. Two safe logger
+tests PASS; four embedded-image privacy probes PASS. Native build/image/test
+commands, versions, hashes and cleanup are retained. The prior 1,607 instruction95
+sealed files rehash unchanged. Eight pre-existing containers remain unchanged;
+only labelled test resources were removed and synthetic TLS private keys removed.
+The build compiled backend tests but did not run the complete backend suite.
+Full actual release-branch/tag gate, production installation/runtime override
+inspection, staff briefing and escalation rehearsal remain NOT RUN. The pinned
+dependency/security findings are not cleared by this configuration fix.
+C95-R01, C84-D01, C44 and all earlier open blockers remain OPEN. The new candidate
+does not activate production, replace a live database or approve launch.
+Business operating approval PENDING; launchApproved=false.

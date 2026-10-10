@@ -1,0 +1,93 @@
+Instruction 41 — executable permission matrix
+Status: PASS
+Production launch: NOT APPROVED; production touched: false
+
+Run on supported Windows x64 PowerShell 7:
+  pwsh -NoProfile -File tests/release/permission-matrix.Tests.ps1 -ResultPath <new-result.json>
+The wrapper uses the verified offline dependency catalog and a fresh physically
+marked native PostgreSQL 17.11 cluster. It refuses live or unowned databases.
+Expected permissions and scopes: backend/src/test/resources/qualification/permission-matrix.json
+Executable HTTPS tests: backend/src/test/java/com/rowad/identity/PermissionMatrixApiTests.java
+
+Matrix: 24 principals; three parameterized families (72 tests), plus three
+session/export ownership/anonymous/CSRF/coverage boundary tests (75 total).
+All requests use real authenticated TLS HTTP, cookies, CSRF, controllers and
+PostgreSQL. No MockMvc, H2 or navigation visibility is used as access evidence.
+Designer maps to the implemented EMPLOYEE role; no extra application role.
+Inactive cases include valid sessions revoked through administration and fresh
+login refusal. Both valid managers retain recoverable administrative access.
+
+Account configuration                    Orders Tasks Documents Reports(read/export) Protected
+--------------------------------------- ------ ----- --------- -------------------- ---------
+employee                                OWN    OWN   OWN       False/False          False
+designer                                OWN    OWN   OWN       False/False          False
+cashier                                 ALL    ALL   ALL       False/False          False
+technician                              NONE   ALL   NONE      False/False          False
+manager_a                               ALL    ALL   ALL       True/True            True
+manager_b                               ALL    ALL   ALL       True/True            True
+custom_none                             NONE   NONE  NONE      False/False          False
+custom_own                              OWN    OWN   OWN       False/False          False
+custom_all                              ALL    ALL   ALL       False/False          False
+reports_read_only                       NONE   NONE  NONE      True/False           False
+reports_export_only                     NONE   NONE  NONE      False/True           False
+reports_read_export                     NONE   NONE  NONE      True/True            False
+employee_reports                        OWN    OWN   OWN       True/False           False
+technician_reports                      NONE   ALL   NONE      True/False           False
+employee_cashier                        ALL    ALL   ALL       False/False          False
+employee_technician                     OWN    ALL   OWN       False/False          False
+manager_employee                        ALL    ALL   ALL       True/True            True
+manager_cashier                         ALL    ALL   ALL       True/True            True
+manager_technician                      ALL    ALL   ALL       True/True            True
+inactive_employee                       OWN    OWN   OWN       False/False          False [inactive: requests 401]
+inactive_manager                        ALL    ALL   ALL       True/True            True [inactive: requests 401]
+combined_custom                         ALL    ALL   ALL       False/False          False
+custom_admin_like                       NONE   NONE  NONE      False/False          False
+custom_protected_adversarial            NONE   NONE  NONE      False/False          False
+
+The explicit JSON baseline is checked against effective /auth/me permissions.
+OWN/ALL/NONE are tested using independently tracked IDs, pagination, own and
+foreign details, absent IDs, task money redaction, authenticated task file and
+complaint attachment SHA-256 downloads, and invoice/receipt PDF access.
+Ordinary own record mutations remain creator-bound even when read access is ALL.
+Technicians may claim foreign CREATED tasks with tasks.start, but completion
+and failure remain assigned-technician-bound even for manager/technician unions.
+Catalog/settings grants may be delegated; protected manager actions require
+protected membership plus the corresponding grant. A named custom manager role
+and adversarial isolated SQL protected-grant fixture cannot bypass membership.
+The adversarial grants are fixture-only because current role APIs reject
+delegation of refunds.confirm, orders.review and complaints.read.
+
+Report read and export are independently authorized. Eight report families
+are tested. Report-only and employee/technician report delegates see all report
+records while ordinary record scopes and task commercial redaction remain intact.
+Export creates the actual materialized report dataset. READY artifact/PDF caches
+are synthetic fixtures for binary authorization; this is not renderer or fiscal
+document qualification. Other exporters and other protected managers receive
+404 for foreign jobs/downloads. Removing export preserves report read; revoked
+sessions and inactive owners lose download access. Anonymous APIs return 401;
+a valid authenticated mutation without CSRF returns 403.
+
+Executed native result: PASS
+Actual JUnit: 75.0 tests, 0.0 failures, 0.0 errors, 0.0 skips.
+Fixture: C:\RowadBuildCache\disposable\permission-matrix\01346d2680fb471ebd40913c0c9bbc2e
+Working-tree inputs unchanged: True
+Exact native commands, versions, exit codes, raw JUnit and per-case cells
+are retained in production-records/PERMISSION_MATRIX*.json and the owned
+fixture evidence. The final seal hashes every selected evidence file.
+
+Independent evidence check: 1585 expected/actual request cells matched.
+530 copied source inputs unchanged; 390 production implementation/config inputs match instruction 40.
+All 46 uploaded migrations and the KB/build guard are unchanged.
+The first native qualification failed on an overlong generated fixture
+username before matrix execution. Its native exit 1, JUnit error and
+original copied source/logs remain preserved as ATTEMPT1. The fixed
+fixture uses a new destination; both owned clusters are stopped.
+An initial launcher extension error is separately retained.
+
+Release gate: 45 mandatory modules; full clean branch/tag execution NOT RUN.
+No implementation, existing migrations, protected credentials or production
+users were changed for this verification. Production account approval remains
+pending. Prior F03 last-usable-manager, readiness C35-R01 and commercial SQL
+C38-R01 failures remain OPEN. Historical upgrade incompatibilities, security
+findings, ownership/asset approvals, exact release ref, installed acceptance
+and actual-host qualification remain unresolved; this scope grants no waiver.

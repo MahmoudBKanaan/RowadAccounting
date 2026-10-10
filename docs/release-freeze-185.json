@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "instruction": 185,
+  "state": "BLOCKED_NO_APPROVED_RELEASE_CANDIDATE",
+  "evidenceRoot": "C:\\RowadBuildCache\\disposable\\release-freeze-185\\8dff2be3dcfb432892f91860b742ba55",
+  "planPath": "C:\\RowadData\\config\\production-preparation\\release-freeze-185.pending.json",
+  "planSha256": "54f5ab9d46fcaa51757a3f654b1818eee9d9011b764b903b720d7626cb73b796",
+  "candidateManifestSha256": null,
+  "candidateFrozen": false,
+  "bundleCopied": false,
+  "actualReleaseDirectoryFiles": 0,
+  "releaseRoot": "C:\\RowadApp\\releases",
+  "releaseRootCreated": true,
+  "releaseRootInheritanceProtected": true,
+  "releaseRootAcl": [
+    {
+      "identity": "NT AUTHORITY\\SYSTEM",
+      "type": "Allow",
+      "rights": "FullControl"
+    },
+    {
+      "identity": "BUILTIN\\Administrators",
+      "type": "Allow",
+      "rights": "FullControl"
+    },
+    {
+      "identity": "DESKTOP-SLO5H96\\Neo",
+      "type": "Allow",
+      "rights": "FullControl"
+    }
+  ],
+  "preservationBefore": {
+    "C:\\Users\\Neo\\Desktop\\Accounting App\\rowad.zip": {
+      "sha256": "cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43",
+      "files": 1,
+      "state": "FILE"
+    },
+    "C:\\RowadRecovery": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": 0,
+      "state": "DIRECTORY"
+    },
+    "C:\\RowadData\\config\\production-preparation\\restore-153.pending.json": {
+      "sha256": "fd6e7ca4116c7d1618e97beeff89cefe5e0b40be3e0555764c566797cc01ed68",
+      "files": 1,
+      "state": "FILE"
+    },
+    "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\docs\\launch-decision-180.json": {
+      "sha256": "d9960845b0c431d98dc6b6f6851b1a047ce612b8cce38b3b911ef7bb01c6a0f4",
+      "files": 1,
+      "state": "FILE"
+    },
+    "C:\\RowadData\\restore-staging\\restore153-20261008-d97be6fb": {
+      "sha256": null,
+      "files": 0,
+      "state": "ABSENT"
+    },
+    "C:\\RowadData\\runs": {
+      "sha256": "244c4e4f659d1c23af203aa433c288f8f7035cffb5cdd0c5659225287844ae1c",
+      "files": 78,
+      "state": "DIRECTORY"
+    },
+    "C:\\RowadData\\config\\installation.json": {
+      "sha256": null,
+      "files": 0,
+      "state": "ABSENT"
+    },
+    "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\tests\\mandatory-gate-ledger-180.json": {
+      "sha256": "ffe7285f6d5d80b19ea328d25d7e9cf1950e6a706e33364294a0ca108891e488",
+      "files": 1,
+      "state": "FILE"
+    },
+    "C:\\Users\\Neo\\Desktop\\Accounting App\\KNOWLEDGE_BASE.md": {
+      "sha256": "781418518cff358f950f7116816e1f70a76bcf70ceb8d63c99417e5e9facb951",
+      "files": 1,
+      "state": "FILE"
+    },
+    "C:\\RowadData\\status": {
+      "sha256": "a1977a8634799cedc8cf89878b6d5a6c03eb1b5604b25d9365d6d10475fef809",
+      "files": 3,
+      "state": "DIRECTORY"
+    },
+    "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\production-rehearsal-180\\6c87ae9721344d039d75245294676a01\\frozen-source.zip": {
+      "sha256": "7933ce420a5b52489da8be2010a72e9bff546504e16c1b06d2102dd16313f3f2",
+      "files": 1,
+      "state": "FILE"
+    },
+    "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\rowad-evidence-175.zip": {
+      "sha256": "f564882a9e5c807eb361ec6841dbdd0b545f910e4eb68b0524a8c758fb0ce525",
+      "files": 1,
+      "state": "FILE"
+    }
+  },
+  "preservationAfter": {
+    "C:\\Users\\Neo\\Desktop\\Accounting App\\rowad.zip": {
+      "sha256": "cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43",
+      "files": 1,
+      "state": "FILE"
+    },
+    "C:\\RowadRecovery": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": 0,
+      "state": "DIRECTORY"
+    },
+    "C:\\RowadData\\config\\production-preparation\\restore-153.pending.json": {
+      "sha256": "fd6e7ca4116c7d1618e97beeff89cefe5e0b40be3e0555764c566797cc01ed68",
+      "files": 1,
+      "state": "FILE"
+    },
+    "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\docs\\launch-decision-180.json": {
+      "sha256": "d9960845b0c431d98dc6b6f6851b1a047ce612b8cce38b3b911ef7bb01c6a0f4",
+      "files": 1,
+      "state": "FILE"
+    },
+    "C:\\RowadData\\restore-staging\\restore153-20261008-d97be6fb": {
+      "sha256": null,
+      "files": 0,
+      "state": "ABSENT"
+    },
+    "C:\\RowadData\\runs": {
+      "sha256": "244c4e4f659d1c23af203aa433c288f8f7035cffb5cdd0c5659225287844ae1c",
+      "files": 78,
+      "state": "DIRECTORY"
+    },
+    "C:\\RowadData\\config\\installation.json": {
+      "sha256": null,
+      "files": 0,
+      "state": "ABSENT"
+    },
+    "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\tests\\mandatory-gate-ledger-180.json": {
+      "sha256": "ffe7285f6d5d80b19ea328d25d7e9cf1950e6a706e33364294a0ca108891e488",
+      "files": 1,
+      "state": "FILE"
+    },
+    "C:\\Users\\Neo\\Desktop\\Accounting App\\KNOWLEDGE_BASE.md": {
+      "sha256": "781418518cff358f950f7116816e1f70a76bcf70ceb8d63c99417e5e9facb951",
+      "files": 1,
+      "state": "FILE"
+    },
+    "C:\\RowadData\\status": {
+      "sha256": "a1977a8634799cedc8cf89878b6d5a6c03eb1b5604b25d9365d6d10475fef809",
+      "files": 3,
+      "state": "DIRECTORY"
+    },
+    "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\production-rehearsal-180\\6c87ae9721344d039d75245294676a01\\frozen-source.zip": {
+      "sha256": "7933ce420a5b52489da8be2010a72e9bff546504e16c1b06d2102dd16313f3f2",
+      "files": 1,
+      "state": "FILE"
+    },
+    "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\rowad-evidence-175.zip": {
+      "sha256": "f564882a9e5c807eb361ec6841dbdd0b545f910e4eb68b0524a8c758fb0ce525",
+      "files": 1,
+      "state": "FILE"
+    }
+  },
+  "preservationUnchanged": true,
+  "nativeReleaseAudit": {
+    "sha256": "711b0609ae2790437554bc22eab4f41e6b393897406e60a75b9078cb91a52ef8",
+    "path": "C:\\RowadBuildCache\\disposable\\release-freeze-185\\8dff2be3dcfb432892f91860b742ba55\\release-audit.json",
+    "nativeExitCode": 1,
+    "result": "BLOCKED",
+    "candidateReleaseId": null
+  },
+  "ownerConfirmedNoApprovedCandidate": true,
+  "liveCutoverWindowApproved": false,
+  "proceduralCutoverAdmission": "CLOSED",
+  "runtimeFreezeEnforcementInstalled": false,
+  "launchAllowed": false
+}

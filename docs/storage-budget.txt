@@ -1,252 +1,36 @@
-ROWAD STORAGE CAPACITY BUDGET
-============================
+ROWAD STORAGE CAPACITY QUALIFICATION
+=====================================
 
-Instruction: 01.06
-Measured: 2026-09-21 (Asia/Riyadh)
-Status: PARTIAL / BLOCKED - REPRESENTATIVE AGENCY FILES ARE MISSING
+Reconciled 2026-10-04 against the complete frozen rowad.zip working tree.
+Authority: latest explicit user instructions, then executable source, then
+docs/KNOWLEDGE_BASE.md revision 2.1 as its description. Old proposals do not
+override implemented behavior. Source presence is not production acceptance.
 
-Measurement boundary
---------------------
-The project tree and approved sample register were inspected. No real or approved
-agency attachment sample is available. The only design-like extension found is the
-228,274-byte KNOWLEDGE_BASE.pdf, which is specification material and is not a
-representative customer/agency attachment. It is excluded from workload averages.
+Current per-file limit: 20,000,000 bytes. Task and complaint references both
+belong in permanent-file and recovery forecasts. Files per task: 1–10;
+complaint files: 0–10. No measured production format mix/growth is asserted.
 
-Observed project data:
-  Files in C:\Users\mbk73\OneDrive\Desktop\Accounting App: 34
-  Total bytes: 712404
-  Design-like files: 1
-  Design-like bytes: 228274
-  Approved Adobe/design fixture entries: 0
+Illustrative attachment-only scenarios (decimal GB; not measured demand):
+  50 tasks/day x 2 files x 20,000,000 bytes = 2 GB/day; 14 GB/seven days.
+  50 tasks/day x 10 files x 20,000,000 bytes = 10 GB/day; 70 GB/seven days.
+Add complaints, immutable PDFs/database/indexes/WAL, restic unique growth,
+retention, staging/restore copies, report temp and Docker/WSL growth.
+Do not infer storage approval or change runtime thresholds from this math.
 
-Consequences:
-  - no measured attachment median, p90, p95, maximum or format mix exists;
-  - no measured daily task/file count exists;
-  - compressed Adobe-file deduplication cannot be estimated;
-  - the figures below are capacity scenarios and provisional allowances, not a
-    claim about this agency's production rate;
-  - launch capacity cannot be approved until real sanitized samples and workload
-    counts are supplied and measured.
+## 19.6 Storage growth and maintenance
 
-Target-volume measurement
--------------------------
-Target volume: C:
-Drive type: local fixed disk (Win32 DriveType 3)
-Filesystem: NTFS
-Health/operational status: Healthy / OK
+Forecast database PDFs, real design-file sizes, staged dumps, restic retention, temporary work and the Docker/WSL disk image together. Observe the actual partition containing the backup repository; stale or missing host measurements are not healthy readings from another drive. Do not delete referenced production files automatically merely to clear capacity. Test low-space admission and reserve behavior on the actual relevant volumes.
 
-Capacity: 493993586688 bytes = 460.07 GiB
-Free at measurement: 323027087360 bytes = 300.84 GiB
-Used at measurement: 170966499328 bytes = 159.22 GiB = 34.61%
+Sources: [S01], [S08–S09], [S13–S15], `deployment/scripts/Backup-ResticStage.ps1`, repository/scheduler/retention/restore scripts.
 
-Current ROWAD preparation footprint, already included in the used-space value:
-  C:\RowadApp: 0 bytes
-  C:\RowadData: 5543 bytes at the measurement point
-  C:\RowadBuildCache: 570867423 bytes
-  C:\RowadBuildTools: 497505328 bytes
+Earlier disk measurements and the 100 MB scenarios are historical only and
+remain available in the frozen archive. Re-measure actual target volumes
+and representative data before capacity approval. No business-history or
+referenced-file deletion is authorized by capacity forecasting.
 
-The future Docker/WSL virtual disk, PostgreSQL volume, release images and local
-Desktop restic repository do not yet exist. Their real allocation/compaction
-behavior is therefore unmeasured.
-
-KB 19.6 scenario arithmetic
----------------------------
-The upload limit is decimal: 100,000,000 bytes per file.
-
-Illustrative KB scenario:
-  50 tasks/day x 2 files/task x 100,000,000 bytes
-  = 10,000,000,000 bytes/day
-  = 10.00 decimal GB/day
-  = 9.31 GiB/day
-
-This is not an assertion that the agency produces 50 tasks or two maximum-size
-files per task. It is only a capacity stress scenario.
-
-Raw upload accumulation before backups:
-  1 day:   10 GB =   9.31 GiB
-  7 days:  70 GB =  65.19 GiB
-  14 days: 140 GB = 130.39 GiB
-  30 days: 300 GB = 279.40 GiB
-
-The KB's more extreme ten-file case is:
-  50 tasks/day x 10 x 100,000,000 bytes = 50 GB/day = 46.57 GiB/day.
-At that intake, even two days plus the provisional headroom below exceeds current
-free space. It is a boundary scenario, not a forecast.
-
-Provisional component allowances
---------------------------------
-Because the application and real workload do not exist, the following are explicit
-engineering allowances for initial planning, not measurements or supplied business
-requirements. They must be replaced with observed values before launch:
-
-Live uploads
-  Variable. The seven-day envelope below uses the KB 10 GB/day scenario:
-  70,000,000,000 bytes = 65.19 GiB.
-
-Database and stored invoice/receipt PDFs
-  Provisional allowance: 10 GiB.
-  Actual requirement must be measured after the NFR03-sized database, Arabic PDFs,
-  indexes, WAL behavior and database free space are available.
-
-Report artifacts (`reports-temp`)
-  Provisional simultaneous cap/headroom: 5 GiB.
-  Transient artifacts may expire under a documented cleanup rule, but completed
-  business records and historical attachments are not report-temp and may not be
-  deleted to satisfy this cap.
-
-Backup staging (`backup-staging`)
-  Provisional headroom: 20 GiB.
-  Must later be at least the measured custom-format database dump, verification
-  metadata and safe interrupted-run headroom. If the measured requirement is
-  larger, the budget and upload-admission floor increase before launch.
-
-Release/images/tooling growth
-  Provisional additional allowance: 15 GiB for approved offline images, one active
-  release and rollback/maintenance material. This does not authorize indefinite
-  accumulation of releases.
-
-Initial restic backup and retained snapshots
-  A same-disk repository stores another protected copy of unique live content.
-  For planning, the initial repository is modeled as 110% of live uploads plus the
-  10 GiB database/PDF allowance. The 10% is provisional pack/index/metadata and
-  poor-dedup headroom, not a measured restic ratio.
-
-  Seven-day initial-backup envelope:
-    1.10 x (70,000,000,000 bytes + 10 GiB)
-    = 88,811,160,064 bytes
-    = 82.71 GiB.
-
-  Snapshot count does not multiply unchanged chunks by 14 daily + 8 weekly + 12
-  monthly. However, every new unique or retained old-version chunk consumes more
-  repository space. Compressed Adobe files may deduplicate poorly. Under continuous
-  10 GB/day unique intake, the repository grows roughly with unique intake even
-  when snapshots deduplicate. Actual churn, deletion/replacement and pruning must
-  be measured with the real file set and retention policy.
-
-Operational reserve
-  Minimum untouched free-space floor: 50,000,000,000 bytes = 46.57 GiB.
-  This is deliberately just above 10% of the measured volume. It is a shared
-  failure/recovery reserve for Windows, WSL/Docker, PostgreSQL/WAL, migrations,
-  interrupted backup and operator recovery; it is not normal upload capacity.
-
-  Upload admission must stop earlier if the proposed write plus the latest measured
-  backup-staging/database forecast would cross this floor. A single 20 MB upload
-  being below the floor is not sufficient if a scheduled dump or restore cannot fit.
-
-Seven-day conservative envelope
--------------------------------
-This table answers only whether the current free space can hold an initial seven-day
-version of the KB 10 GB/day scenario plus provisional headroom:
-
-  Live uploads, 7 days                  70,000,000,000 bytes   65.19 GiB
-  Database/PDF allowance                10,737,418,240 bytes   10.00 GiB
-  Initial backup repository envelope    88,811,160,064 bytes   82.71 GiB
-  Reports-temp allowance                 5,368,709,120 bytes    5.00 GiB
-  Backup-staging allowance              21,474,836,480 bytes   20.00 GiB
-  Release/image allowance               16,106,127,360 bytes   15.00 GiB
-  Untouched reserve                     50,000,000,000 bytes   46.57 GiB
-                                         -------------------   ----------
-  Total additional envelope            262,498,251,264 bytes  244.47 GiB
-  Measured current free                 323,027,087,360 bytes  300.84 GiB
-  Remaining scenario margin             60,528,836,096 bytes   56.37 GiB
-
-Result: the current partition fits this seven-day mathematical envelope. This is
-not production approval because the component allowances and attachment workload
-are unmeasured, the backup destination is unresolved, and the configured retention
-horizon extends beyond seven days.
-
-Longer high-intake scenario check
----------------------------------
-Using the same component allowances and 110% backup model:
-
-  Window    Live uploads   Backup envelope   Total additional   Margin vs free
-  1 day       9.31 GiB        21.24 GiB          127.12 GiB       +173.72 GiB
-  7 days     65.19 GiB        82.71 GiB          244.47 GiB        +56.37 GiB
- 14 days    130.39 GiB       154.42 GiB          381.37 GiB        -80.53 GiB
- 30 days    279.40 GiB       318.34 GiB          694.30 GiB       -393.46 GiB
-
-Thus the current free space does not support even 14 days at the illustrative
-10 GB/day unique-file rate with these safety allowances. It also cannot support
-the long 14-daily/8-weekly/12-monthly policy at that sustained intake. If measured
-agency intake approaches this scenario, additional local capacity or an explicit
-architecture/retention decision is mandatory before launch; historical files may
-not be silently deleted.
-
-At the 50 GB/day ten-file boundary, the same model fits one day with approximately
-95.49 GiB margin but exceeds current free space by about 2.30 GiB after two days.
-
-Warning, critical and admission thresholds
-------------------------------------------
-The KB 80%/90% warning behavior is retained against the actual volume capacity:
-
-80% used warning
-  Used threshold: 395194869350 bytes
-  Remaining free:  98798717338 bytes = 92.01 GiB
-  Action: persistent operator/manager warning, show remaining bytes and measured
-  growth/runway, investigate backup/temp/release growth, and do not delete history.
-
-90% used critical warning
-  Used threshold: 444594228019 bytes
-  Remaining free:  49399358669 bytes = 46.01 GiB
-  Action: critical alert and mutation protection. New uploads must already have
-  stopped at or before the 50,000,000,000-byte reserve floor.
-
-Upload admission floor
-  Minimum free after the complete proposed operation: 50,000,000,000 bytes.
-  Refuse a new upload or other large artifact earlier when the forecasted database,
-  backup staging, in-flight temp file and recovery headroom would not fit. Reject
-  safely before streaming consumes the reserve and retain all existing records.
-
-These are provisional implementation thresholds based on the measured partition,
-not permission to wait until the disk is nearly full. Recalculate after Docker's
-virtual disk and the real restic repository exist.
-
-No automatic historical deletion
---------------------------------
-There is no approval to delete referenced attachments, issued documents, database
-history or successful retained snapshots merely to remain within this budget.
-Only explicitly transient uploads/reports/staging leftovers may be cleaned under
-their documented lifecycle, and backup retention/pruning follows KB 19.3 only
-after a verified successful new snapshot. Capacity insufficiency stops intake and
-requires operator action; it never converts into silent data loss.
-
-Measurements required to close 01.06
-------------------------------------
-Collect an approved, sanitized representative set spanning actual formats and large
-files (for example PSD/PSB, AI, INDD, PDF, TIFF, CDR and archives as applicable).
-For each file record format, bytes, SHA-256, compressibility/dedup behavior and
-approval. Also collect at least four representative business weeks of:
-  - tasks/day, files/task and upload bytes/day;
-  - replacement/deletion/churn behavior;
-  - orders/day and invoice/receipt PDF sizes;
-  - database, indexes and WAL growth;
-  - largest concurrent report-temp use;
-  - custom-format dump and backup-staging peak;
-  - initial restic size, daily unique growth and prune/check overhead;
-  - Docker/WSL virtual-disk growth and reclaim behavior.
-
-Recalculate median/p90/p95/max attachment and daily-intake values. Demonstrate the
-chosen initial operating window plus the full retained-snapshot policy, staging,
-restore-to-new-volume headroom and 50 GB reserve on the actual local backup layout.
-
-Completion decision
--------------------
-Current disk health and free space are measured, and a conservative seven-day KB
-scenario fits mathematically. 01.06 remains BLOCKED because no agency attachment
-or production-growth measurement exists and the same disk is insufficient for a
-sustained 10 GB/day scenario beyond seven days. Launch is not approved by this
-budget until real measurements select and prove a safe operating window.
-
-12.09 implementation note (2026-09-23)
--------------------------------------
-The upload service now starts with the provisional 50 GB free-space floor,
-20 GiB backup-staging forecast and 402 MB for two concurrent multipart-spool
-plus staging pairs. The production multipart directory must be pre-created
-on the same upload mount. It measures
-the configured upload mount's total/usable bytes and reports 80%/90% Arabic
-warning levels. Its separate 10 GiB database budget is based on measured
-database size, not PostgreSQL-volume physical free space. All four settings
-are explicit runtime overrides and are not an approval of this budget. Check
-the actual Docker/WSL/Windows mount reporting and replace provisional values
-after agency file, dump and host-growth measurements; never lower the reserve
-solely to make a failed launch check pass.
+Instruction 164, 2026-10-08: fresh host measurements and the component growth
+model are in docs/storage-projection-164.txt and storage-projection-164.json.
+The owner confirmed no representative attachment/history data is available.
+The numeric business projection remains unverified; the 2 GB/day arithmetic
+is illustrative only. Include accumulating source dump generations as well
+as restic retention: repository forget/prune does not clean backup-staging.

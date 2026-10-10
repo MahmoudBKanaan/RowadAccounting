@@ -23,6 +23,9 @@ import com.rowad.operations.BackupCommandService;
 import com.rowad.operations.ClockMonitor;
 import com.rowad.operations.HostStatusReader;
 import com.rowad.operations.OperationsStatusService;
+import com.rowad.operations.OperationalSignals;
+import com.rowad.operations.MaintenanceSignals;
+import com.rowad.operations.CertificateStatusReader;
 import com.rowad.operations.SystemNoticeController;
 import com.rowad.payments.PaymentService;
 import com.rowad.payments.PaymentController;
@@ -30,6 +33,7 @@ import com.rowad.payments.RefundRequest;
 import com.rowad.payments.RefundService;
 import com.rowad.reporting.ReportExportService;
 import com.rowad.reporting.ReportJobService;
+import com.rowad.reporting.ReportRegistry;
 import com.rowad.tasks.TaskDetailService;
 import com.rowad.tasks.TaskDraftService;
 import com.rowad.tasks.TaskExecutionService;
@@ -81,7 +85,7 @@ public final class OpenApiCatalog {
                 implemented("POST", "/complaints/{id}/decision", "protected SYSTEM_MANAGER and complaints.read; CSRF; pending only; reply required; version checked", 200, "complaintDetail"),
                 implemented("GET", "/complaints/{id}/files/{fileId}", "creator or protected SYSTEM_MANAGER with complaints.read; attached file only", 200, "binary"),
                 implemented("GET", "/catalog/items",
-                        "active: orders.create or catalog.manage; inactive/all: catalog.manage",
+                        "active: orders.create, catalog.manage or protected manager; inactive/all: catalog.manage",
                         200, "catalogPage"),
                 implemented("GET", "/catalog/categories",
                         "orders.create, catalog.manage or protected manager; active category names only",
@@ -91,19 +95,19 @@ public final class OpenApiCatalog {
                 implemented("GET", "/orders", "orders.read.own or orders.read.all; SQL-scoped", 200, "ordersPage"),
                 implemented("POST", "/orders", "orders.create; CSRF and Idempotency-Key; atomic pending order", 201, "createdOrder"),
                 implemented("GET", "/orders/{id}", "orders.read.own or orders.read.all; inaccessible ID is 404", 200, "orderDetail"),
-                implemented("PUT", "/orders/{id}", "creator and orders.update.own; pending, unissued, current version", 200, "updatedOrder"),
-                implemented("DELETE", "/orders/{id}", "creator and orders.delete.own; pending, unissued, current version", 204, "none"),
+                implemented("PUT", "/orders/{id}", "creator and orders.update.own; pending, unissued, no permanent task-line claim, current version", 200, "updatedOrder"),
+                implemented("DELETE", "/orders/{id}", "creator and orders.delete.own; pending, unissued, no permanent task-line claim or review history, current version", 204, "none"),
                 implemented("GET", "/order-reviews", "protected SYSTEM_MANAGER membership and orders.review; flagged orders only", 200, "reviewPage"),
                 implemented("GET", "/order-reviews/{id}", "protected SYSTEM_MANAGER membership and orders.review; flagged order only", 200, "reviewDetail"),
                 implemented("POST", "/order-reviews/{id}/decision", "protected SYSTEM_MANAGER membership and orders.review; CSRF and If-Match reviewVersion; ACCEPT or INVESTIGATE", 200, "reviewDetail"),
                 implemented("POST", "/orders/{id}/invoice",
-                        "invoices.issue.own or invoices.issue.all; CSRF and Idempotency-Key; one invoice per order",
+                        "invoices.issue.all or invoices.issue.own with original order ownership; CSRF and Idempotency-Key; PENDING_PAYMENT only; one internal invoice per order",
                         201, "issuedInvoice"),
                 implemented("POST", "/orders/{id}/payment",
-                        "payments.confirm; CSRF and Idempotency-Key; optional exact amount; omitted body pays remaining balance",
+                        "payments.confirm; CSRF and Idempotency-Key; PENDING_PAYMENT or PARTIALLY_PAID; positive exact installment amount no greater than remaining balance; omitted body pays remaining balance",
                         200, "confirmedPayment"),
                 implemented("POST", "/orders/{id}/refund",
-                        "protected SYSTEM_MANAGER membership and refunds.confirm; CSRF and Idempotency-Key; optional note only; full original payment",
+                        "protected SYSTEM_MANAGER membership and refunds.confirm; CSRF and Idempotency-Key; optional note only; fully paid order; full aggregate of all installments; original payment records retained",
                         200, "confirmedRefund"),
                 implemented("GET", "/orders/{id}/quotation/pdf",
                         "documents.print.own or .all; saved pending order only; read-only quotation with no payment state",
@@ -111,7 +115,7 @@ public final class OpenApiCatalog {
                 implemented("GET", "/invoices/{id}/pdf",
                         "documents.print.own or .all; current session and original order creator rechecked; no issuance", 200, "pdf"),
                 implemented("GET", "/receipts/{id}/pdf",
-                        "documents.print.own or .all; paid tax-invoice preview with current payment status; no payment mutation", 200, "pdf"),
+                        "documents.print.own or .all; original installment receipt or final full-order tax-invoice preview with current payment status; no payment mutation", 200, "pdf"),
                 implemented("GET", "/invoices/{id}/render",
                         "documents.print.own or .all; SQL-scoped to original order creator", 200, "renderStatus"),
                 implemented("POST", "/invoices/{id}/render-retry",
@@ -124,9 +128,9 @@ public final class OpenApiCatalog {
                 implemented("GET", "/tasks/options", "tasks.create or tasks.update.own; current active labels; saved task labels remain snapshotted", 200, "taskOptions"),
                 implemented("GET", "/tasks/eligible-orders", "tasks.create; only own partially or fully paid orders with unclaimed lines", 200, "taskOrderChoices"),
                 implemented("GET", "/tasks/order-items", "tasks.create; only saved lines from own partially or fully paid order; commercial amount requires order-read grant", 200, "taskOrderItems"),
-                implemented("POST", "/tasks", "tasks.create; one or more unclaimed saved lines from one own partially or fully paid order; CSRF and Idempotency-Key; STAGED uploads finalized atomically", 201, "savedTask"),
+                implemented("POST", "/tasks", "tasks.create; one or more unclaimed saved lines from one own partially or fully paid order; CSRF and Idempotency-Key; deliveryHours required; task-wide DESIGN and line-bound attachments; permanent line claims; STAGED uploads finalized atomically", 201, "savedTask"),
                 implemented("GET", "/tasks/{id}", "current tasks.read.own/all scope; no storage paths", 200, "taskDetail"),
-                implemented("PUT", "/tasks/{id}", "tasks.update.own; creator, Created and If-Match version; uploads finalized then task rechecked", 200, "savedTask"),
+                implemented("PUT", "/tasks/{id}", "tasks.update.own; creator, CREATED and If-Match version; saved order and ordered line links immutable; deliveryHours optional on update; uploads finalized then task rechecked", 200, "savedTask"),
                 implemented("DELETE", "/tasks/{id}", "tasks.delete.own; creator, Created and If-Match version; queued file cleanup", 204, "none"),
                 implemented("POST", "/tasks/{id}/start", "tasks.start; CSRF and Idempotency-Key; atomic self claim from session; 409 TASK_ALREADY_STARTED on lost race", 200, "startedTask"),
                 implemented("POST", "/tasks/{id}/complete", "tasks.complete.assigned; exact assignee, InProgress, CSRF and Idempotency-Key; no request body", 200, "terminalTask"),
@@ -138,8 +142,8 @@ public final class OpenApiCatalog {
                         "authenticated; current parent-task read scope; attachment and nosniff", 200, "binary"),
                 implemented("GET", "/files/{id}/thumbnail",
                         "authenticated; current parent-task read scope; bounded PNG/JPEG raster only", 200, "png"),
-                implemented("GET", "/events", "authenticated session; current recipient membership and entity read scope checked for replay/live event; Last-Event-ID header or after query cursor; ready.highWater distinguishes replay from new sound-eligible events; replay-gap requires authorized refetch; seven-day retention", 200, "sse"),
-                route("GET", "/reports/{type}", "reports.read delegated grant; fixed type/filter contract; available families return 200 and unimplemented families return 503", 200, "reportResult"),
+                implemented("GET", "/events", "authenticated live session and any orders.read.own/all or tasks.read.own/all grant; current recipient membership and entity read scope checked for replay/live event; Last-Event-ID header takes precedence over after query cursor; ready.highWater distinguishes replay from new sound-eligible events; replay-gap requires authorized refetch; seven-day retention", 200, "sse"),
+                implemented("GET", "/reports/{type}", "reports.read delegated grant; eight implemented families; fixed type/filter contract; not restricted to manager membership or own-order visibility", 200, "reportResult"),
                 implemented("POST", "/report-jobs", "reports.export delegated grant; CSRF and Idempotency-Key; fixed type and filters; one bounded durable snapshot", 202, "reportJobCreated"),
                 implemented("GET", "/report-jobs/{id}", "requester and current reports.export grant; durable progress and expiry", 200, "reportJobStatus"),
                 implemented("GET", "/report-jobs/{id}/download", "requester and current reports.export grant; protected 24-hour artifact", 200, "reportArtifact"),
@@ -154,8 +158,8 @@ public final class OpenApiCatalog {
                 implemented("PUT", "/admin/roles/{id}", "SYSTEM_MANAGER and roles.manage; If-Match", 200, "roleView"),
                 implemented("DELETE", "/admin/roles/{id}", "SYSTEM_MANAGER and roles.manage; If-Match", 204, "none"),
                 implemented("GET", "/admin/permissions", "SYSTEM_MANAGER and roles.manage; 28 implemented keys", 200, "permissionViews"),
-                implemented("POST", "/admin/catalog/items", "catalog.manage; CSRF", 201, "object"),
-                implemented("PUT", "/admin/catalog/items/{id}", "catalog.manage; CSRF and If-Match", 200, "object"),
+                implemented("POST", "/admin/catalog/items", "catalog.manage; CSRF", 201, "catalogItem"),
+                implemented("PUT", "/admin/catalog/items/{id}", "catalog.manage; CSRF and If-Match", 200, "catalogItem"),
                 implemented("DELETE", "/admin/catalog/items/{id}", "catalog.manage; CSRF and If-Match", 204, "none"),
                 implemented("GET", "/admin/company", "settings.manage", 200, "companySettings"),
                 implemented("PUT", "/admin/company", "settings.manage; CSRF and If-Match", 200, "companySettings"),
@@ -211,6 +215,14 @@ public final class OpenApiCatalog {
         if (type == ClockMonitor.Observation.class) return ref("ClockObservation");
         if (type == HostStatusReader.Status.class) return ref("HostStatus");
         if (type == OperationsStatusService.Disk.class) return ref("OperationsDisk");
+        if (type == OperationalSignals.Status.class) return ref("OperationalSignals");
+        if (type == MaintenanceSignals.Status.class) return ref("MaintenanceSignals");
+        if (type == MaintenanceSignals.Queue.class) return ref("MaintenanceQueue");
+        if (type == MaintenanceSignals.Expiry.class) return ref("MaintenanceExpiry");
+        if (type == MaintenanceSignals.Database.class) return ref("DatabaseMaintenance");
+        if (type == OperationalSignals.Jobs.class) return ref("OperationalJobs");
+        if (type == OperationalSignals.Logins.class) return ref("OperationalLogins");
+        if (type == CertificateStatusReader.Status.class) return ref("CertificateStatus");
         if (type == BackupStatusManifest.Status.class) return ref("BackupStatus");
         if (type == BackupDiskStatusReader.Status.class) return ref("BackupDiskStatus");
         if (type == BackupCommandService.Status.class) return ref("BackupCommandStatus");
@@ -229,6 +241,18 @@ public final class OpenApiCatalog {
                 "additionalProperties", false);
     }
 
+    private static Map<String, Object> measurementSchema(Class<?> type) {
+        Map<String, Object> schema = recordSchema(type);
+        @SuppressWarnings("unchecked") Map<String, Object> properties =
+                (Map<String, Object>) schema.get("properties");
+        for (RecordComponent field : type.getRecordComponents()) {
+            if (field.getType() == Long.class || field.getType() == Instant.class || field.getType() == Boolean.class)
+                properties.put(field.getName(), map("anyOf",
+                        List.of(shape(field.getType()), map("type", "null"))));
+        }
+        return schema;
+    }
+
     private static Map<String, Object> responseBody(String kind) {
         return switch (kind) {
             case "csrf" -> map("application/json", map("schema", ref("CsrfResponse")));
@@ -241,6 +265,7 @@ public final class OpenApiCatalog {
             case "complaintDetail" -> map("application/json", map("schema", ref("ComplaintDetail")));
             case "userPage" -> map("application/json", map("schema", ref("UserPage")));
             case "catalogPage" -> map("application/json", map("schema", ref("CatalogPage")));
+            case "catalogItem" -> map("application/json", map("schema", ref("CatalogItem")));
             case "catalogCategories" -> map("application/json", map("schema", map("type", "array",
                     "items", ref("CatalogCategory"))));
             case "companySettings" -> map("application/json", map("schema", ref("CompanySettingsView")));
@@ -381,7 +406,7 @@ public final class OpenApiCatalog {
             return "PaymentRequest";
         if ((route.method().equals("POST") && route.path().equals("/tasks"))
                 || (route.method().equals("PUT") && route.path().equals("/tasks/{id}"))) {
-            return "TaskCreateRequestDto";
+            return route.method().equals("POST") ? "TaskCreateRequestDto" : "TaskUpdateRequest";
         }
         if (route.method().equals("POST") && route.path().equals("/tasks/{id}/fail"))
             return "TaskFailureRequest";
@@ -408,7 +433,8 @@ public final class OpenApiCatalog {
             if (path.contains("{fileId}")) parameters.add(map("name", "fileId", "in", "path",
                     "required", true, "schema", map("type", "string", "format", "uuid")));
             if (path.contains("{type}")) parameters.add(map("name", "type", "in", "path",
-                    "required", true, "schema", map("type", "string")));
+                    "required", true, "schema", map("type", "string", "enum",
+                            new ReportRegistry().keys().stream().sorted().toList())));
             if (needsIdempotency(route)) parameters.add(map("name", "Idempotency-Key", "in", "header",
                     "required", true, "schema", map("type", "string", "minLength", 1,
                             "maxLength", 128, "pattern", "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")));
@@ -425,7 +451,8 @@ public final class OpenApiCatalog {
                         map("type", "integer", "minimum", 0, "default", 0)));
                 parameters.add(map("name", "size", "in", "query", "schema",
                         map("type", "integer", "minimum", 1, "maximum", 100,
-                                "default", route.path().startsWith("/complaints") ? 20 : 25)));
+                                "default", route.path().startsWith("/complaints")
+                                        || route.path().equals("/order-reviews") ? 20 : 25)));
             }
             if (route.method().equals("GET") && (route.path().equals("/complaints")
                     || route.path().equals("/complaints/mine"))) {
@@ -493,6 +520,20 @@ public final class OpenApiCatalog {
                         map("type", "boolean", "default", false,
                                 "description", "ترتيب المهام حسب أقرب مهلة تسليم أولاً")));
             }
+            if (route.method().equals("GET") && route.path().equals("/tasks/order-items")) {
+                parameters.add(map("name", "orderId", "in", "query", "required", true,
+                        "schema", map("type", "string", "format", "uuid")));
+            }
+            if (route.method().equals("GET") && route.path().equals("/tasks/eligible-orders")) {
+                parameters.add(map("name", "search", "in", "query", "schema",
+                        map("type", "string", "maxLength", 100)));
+            }
+            if (route.method().equals("GET") && route.path().equals("/events")) {
+                for (String name : List.of("Last-Event-ID", "after")) parameters.add(map("name", name,
+                        "in", name.equals("after") ? "query" : "header", "schema",
+                        map("type", "string", "pattern", "^[0-9]{1,19}$"), "description",
+                        "المؤشر لا يتجاوز highWater؛ Last-Event-ID غير الفارغة تتقدم على after."));
+            }
             if (route.method().equals("GET") && route.path().equals("/catalog/items")) {
                 parameters.add(map("name", "search", "in", "query", "schema",
                         map("type", "string", "maxLength", 200)));
@@ -508,6 +549,16 @@ public final class OpenApiCatalog {
                         map("type", "string", "maxLength", 200)));
             }
             if (route.method().equals("GET") && route.path().equals("/reports/{type}")) {
+                Map<String, Object> reportContracts = new LinkedHashMap<>();
+                for (var definition : new ReportRegistry().all()) {
+                    reportContracts.put(definition.key(), map("filters", definition.filters().keySet().stream().sorted().toList(),
+                            "dateBases", definition.dateBases().keySet().stream().sorted().toList()));
+                }
+                operation.put("x-rowad-report-contracts", reportContracts);
+                for (String name : new ReportRegistry().all().stream().flatMap(d -> d.filters().keySet().stream())
+                        .distinct().sorted().toList()) parameters.add(map("name", name, "in", "query",
+                        "schema", map("type", "string", "maxLength", 200), "description",
+                        "اختياري للتقارير التي تسمح به فقط؛ القيم تتحقق في ReportFilter."));
                 parameters.add(map("name", "dateBasis", "in", "query", "schema",
                         map("type", "string", "enum", List.of("creation", "issue", "event", "start", "finish"),
                                 "description", "يقبل كل تقرير أسس التاريخ المسجلة له فقط")));
@@ -517,8 +568,8 @@ public final class OpenApiCatalog {
                 operation.put("description", "العائلات الثماني والحقول المسموحة ثابتة في ReportRegistry. "
                         + "يرفض النوع والحقل المجهولان؛ الوصول يتطلب reports.read. "
                         + "سجل الطلبات والمركز المالي الحالي وحركة السداد والاسترداد والمبيعات حسب الموظف "
-                        + "ونظرة المهام ونشاط الفنيين تُرجع بيانات فعلية؛ "
-                        + "العائلات غير المفعلة تُرجع 503 REPORT_READ_NOT_READY.");
+                        + "والمنتجات والخدمات والضريبة الداخلية ونظرة المهام ونشاط الفنيين تُرجع بيانات فعلية. "
+                        + "البيانات المالية تشمل الدفعات دون مضاعفة المبالغ؛ التفويض بالصلاحية لا يتطلب عضوية المدير.");
             }
             if (route.method().equals("POST") && route.path().equals("/admin/brand-assets")) {
                 parameters.add(map("name", "variant", "in", "query", "required", true,
@@ -559,8 +610,9 @@ public final class OpenApiCatalog {
                         + "لا يعرض حالة السداد ولا يصدر فاتورة أو يغير الطلب. يتأكد من بقاء "
                         + "الطلب غير مسدد وبنفس النسخة بعد تجهيز الملف.");
             } else if (route.path().equals("/receipts/{id}/pdf")) {
-                operation.put("description", "نسخة PDF لفاتورة ضريبية داخلية بعد تأكيد السداد، "
-                        + "مع حالة السداد الحالية عند كل طباعة. لا يوجد ربط أو تخليص من منصة فاتورة.");
+                operation.put("description", "سند قبض للدفعة الجزئية باسم R-########.pdf أو معاينة ضريبية داخلية للطلب كاملاً باسم TI-########.pdf عند الدفعة النهائية، "
+                        + "مع حالة السداد الحالية عند كل طباعة. ليست مستنداً ضريبياً مخلصاً أو مبلغاً عنه؛ يبقى النظام الرسمي الخارجي مستخدماً. "
+                        + "المورد المخفي أو المفقود 404؛ الملف قيد التجهيز 409 DOCUMENT_PDF_PENDING والفاشل 409 DOCUMENT_PDF_FAILED. لا يسجل سداداً جديداً.");
             } else if (route.path().endsWith("/pdf") && route.state().equals("implemented")) {
                 operation.put("description", "قراءة فقط لملف PDF المحفوظ. لا إصدار أو سداد أو "
                         + "تخصيص رقم. غير الموجود أو غير المصرح به يعيد 404؛ "
@@ -628,6 +680,14 @@ public final class OpenApiCatalog {
         schemas.put("BackupDiskStatus", recordSchema(BackupDiskStatusReader.Status.class));
         schemas.put("BackupCommandStatus", recordSchema(BackupCommandService.Status.class));
         schemas.put("OperationsStatus", recordSchema(OperationsStatusService.Status.class));
+        schemas.put("OperationalSignals", recordSchema(OperationalSignals.Status.class));
+        schemas.put("MaintenanceSignals", recordSchema(MaintenanceSignals.Status.class));
+        schemas.put("MaintenanceQueue", measurementSchema(MaintenanceSignals.Queue.class));
+        schemas.put("MaintenanceExpiry", measurementSchema(MaintenanceSignals.Expiry.class));
+        schemas.put("DatabaseMaintenance", measurementSchema(MaintenanceSignals.Database.class));
+        schemas.put("OperationalJobs", measurementSchema(OperationalSignals.Jobs.class));
+        schemas.put("OperationalLogins", measurementSchema(OperationalSignals.Logins.class));
+        schemas.put("CertificateStatus", measurementSchema(CertificateStatusReader.Status.class));
         schemas.put("SystemNotice", recordSchema(SystemNoticeController.Notice.class));
         Map<String, Object> catalogItem = recordSchema(CatalogService.ItemView.class);
         @SuppressWarnings("unchecked") Map<String, Object> catalogFields =
@@ -826,8 +886,18 @@ public final class OpenApiCatalog {
                 "description", "أدخل الطول بالسنتيمتر (cm)؛ يحوّله الخادم إلى أمتار للتسعير."));
         configurationFields.put("widthCm", map("$ref", "#/components/schemas/QuantityAmount",
                 "description", "أدخل العرض بالسنتيمتر (cm)؛ يُستخدم مع الطول لحساب المساحة بالمتر المربع."));
-        configurationFields.put("selectedOptionIds", map("type", "array",
-                "items", map("type", "string", "format", "uuid")));
+        configurationFields.put("selectedOptionIds", map("type", "array", "maxItems", 3,
+                "uniqueItems", true, "items", map("type", "string", "format", "uuid")));
+        configurationFields.put("itemCount", map("type", "integer", "minimum", 1, "maximum", 100000));
+        configurationFields.put("discountPercent", map("type", List.of("integer", "null"),
+                "enum", java.util.Arrays.asList(0, 5, 10, null), "description", "الافتراضي صفر؛ السعر اليدوي لا يجتمع مع خصم البند."));
+        configurationFields.put("manualUnitGross", map("anyOf", List.of(ref("MoneyAmount"), map("type", "null"))));
+        for (String dimension : List.of("lengthCm", "widthCm")) {
+            configurationFields.put(dimension, map("anyOf", List.of(ref("QuantityAmount"), map("type", "null")),
+                    "description", "بالسنتيمتر؛ الطولي يحتاج الطول فقط، والمربع يحتاج الطول والعرض، والعددي دون أبعاد."));
+        }
+        lineConfiguration.put("required", List.of("itemCount"));
+        lineConfiguration.put("description", "مطلوبة لكل بند في مسار التسعير المهيأ؛ الحقول والأبعاد بحسب وحدة الصنف. selectedOptionIds المحذوفة أو null تصبح قائمة فارغة. يتحقق الخادم من الكمية والأسعار والخيارات.");
         schemas.put("OrderLineConfiguration", lineConfiguration);
         Map<String, Object> orderCreate = recordSchema(OrderCreateRequestDto.class);
         @SuppressWarnings("unchecked")
@@ -835,15 +905,15 @@ public final class OpenApiCatalog {
         orderCreateProperties.put("items", map("type", "array", "minItems", 1, "maxItems", 100,
                 "items", ref("OrderItemRequestDto")));
         orderCreateProperties.put("pricingMode", map("type", "string", "enum", List.of("CATALOG", "MANUAL")));
-        orderCreateProperties.put("billingType", map("type", "string", "enum",
-                List.of("CUSTOMER", "COMPANY"), "description",
-                "الشركة تتطلب تعريف المشتري وعنواناً سعودياً مفصلاً."));
+        orderCreateProperties.put("billingType", map("type", List.of("string", "null"), "enum",
+                java.util.Arrays.asList("CUSTOMER", "COMPANY", null), "description",
+                "الشركة تتطلب تعريف المشتري وعنواناً سعودياً مفصلاً. الحذف أو null يستخدم CUSTOMER للتوافق؛ بيانات العميل مطلوبة في الحالتين."));
         orderCreateProperties.put("buyerIdType", map("anyOf", List.of(
                 map("type", "string", "enum", List.of("VAT", "TIN", "CRN", "MOM",
                         "MLS", "700", "SAG", "NAT", "GCC", "IQA", "PAS", "OTH")),
                 map("type", "null"))));
         orderCreateProperties.put("discountPercent", map("type", "integer", "enum", List.of(0, 5, 10)));
-        orderCreateProperties.put("customerName", map("type", "string", "minLength", 1,
+        orderCreateProperties.put("customerName", map("type", "string", "minLength", 1, "maxLength", 200,
                 "description", "مطلوب لجميع أنواع الفواتير؛ اسم الشركة القانوني عند اختيار COMPANY."));
         orderCreateProperties.put("customerPhone", map("type", "string", "minLength", 1,
                 "description", "مطلوب لجميع أنواع الفواتير؛ تقبل الأرقام العربية والفارسية وتخزن بصيغة 05########."));
@@ -854,9 +924,15 @@ public final class OpenApiCatalog {
         }
         orderCreate.put("required", List.of("customerName", "customerPhone", "pricingMode",
                 "discountPercent", "items"));
+        orderCreate.put("description", "لا يقبل هوية المنشئ أو الرقم أو الحالة أو الإجماليات من العميل. COMPANY يتطلب buyerStreet وbuyerBuildingNumber (4 أرقام) وbuyerDistrict وbuyerCity وbuyerPostalCode (5 أرقام). buyerCountryCode الافتراضي SA. VAT يتطلب buyerVatNumber من 15 رقماً يبدأ وينتهي بـ3؛ الأنواع الأخرى تتطلب buyerIdNumber. buyerAddress حقل توافق؛ عنوان الشركة مشتق من التفاصيل.");
         schemas.put("OrderCreateRequestDto", orderCreate);
         Map<String, Object> orderItem = recordSchema(OrderItemRequestDto.class);
+        @SuppressWarnings("unchecked") Map<String, Object> itemFields = (Map<String, Object>) orderItem.get("properties");
+        itemFields.put("configuration", map("anyOf", List.of(ref("OrderLineConfiguration"), map("type", "null"))));
+        itemFields.put("unitPriceGross", map("anyOf", List.of(ref("MoneyAmount"), map("type", "null"))));
+        itemFields.put("note", map("type", List.of("string", "null"), "maxLength", 500));
         orderItem.put("required", List.of("catalogItemId", "catalogVersion", "quantity"));
+        orderItem.put("description", "configuration اختيارية في DTO للتوافق، لكنها مطلوبة لكل بند عند استعمال التسعير المهيأ؛ لا تخلط البنود المهيأة وغير المهيأة. unitPriceGross لمسار MANUAL القديم؛ manualUnitGross داخل configuration للسعر اليدوي المهيأ.");
         schemas.put("OrderItemRequestDto", orderItem);
         Map<String, Object> orderUpdate = recordSchema(OrderUpdateRequest.class);
         @SuppressWarnings("unchecked") Map<String, Object> updateFields =
@@ -876,6 +952,7 @@ public final class OpenApiCatalog {
         }
         orderUpdate.put("required", List.of("customerName", "customerPhone", "pricingMode",
                 "discountPercent", "items"));
+        orderUpdate.put("description", orderCreate.get("description"));
         schemas.put("OrderUpdateRequest", orderUpdate);
         Map<String, Object> updateLine = recordSchema(OrderUpdateRequest.Line.class);
         @SuppressWarnings("unchecked") Map<String, Object> updateLineFields =
@@ -888,7 +965,11 @@ public final class OpenApiCatalog {
                 "معرّف البند المحفوظ؛ غيابه يعني بنداً جديداً."));
         updateLineFields.put("unitPriceGross", map("anyOf", List.of(ref("MoneyAmount"),
                 map("type", "null")), "description", "سعر يدوي عند وضع MANUAL."));
-        updateLine.put("required", List.of("catalogItemId", "quantity", "refreshCatalog"));
+        updateLineFields.put("configuration", itemFields.get("configuration"));
+        updateLineFields.put("note", itemFields.get("note"));
+        updateLineFields.put("refreshCatalog", map("type", "boolean", "default", false,
+                "description", "الحذف يستخدم false؛ true يحدث المرجع المحفوظ ويتطلب catalogVersion الحالية."));
+        updateLine.put("required", List.of("catalogItemId", "quantity"));
         schemas.put("OrderUpdateLine", updateLine);
         Map<String, Object> updatedOrder = recordSchema(OrderService.UpdatedOrder.class);
         @SuppressWarnings("unchecked") Map<String, Object> updatedFields =
@@ -903,10 +984,15 @@ public final class OpenApiCatalog {
         createdFields.put("availableActions", map("type", "array",
                 "items", ref("OrderActionHint")));
         schemas.put("OrderCreated", createdOrder);
-        schemas.put("IssuedInvoice", recordSchema(InvoiceService.IssuedInvoice.class));
-        schemas.put("ConfirmedPayment", recordSchema(PaymentService.ConfirmedPayment.class));
+        Map<String, Object> issuedInvoice = recordSchema(InvoiceService.IssuedInvoice.class);
+        issuedInvoice.put("description", "JSON لهوية المستند الداخلي وحالة تجهيز PDF؛ ليست استجابة PDF أو اعتماداً ضريبياً. 201 عند الإنشاء و200 عند وجوده مسبقاً لطلب غير مسدد؛ PENDING لا تعني أن PDF جاهز.");
+        schemas.put("IssuedInvoice", issuedInvoice);
+        Map<String, Object> confirmedPayment = recordSchema(PaymentService.ConfirmedPayment.class);
+        confirmedPayment.put("description", "netAmount وvatAmount وgrossAmount تخص الدفعة الجديدة فقط. totalPaid مجموع الدفعات بعد الأمر وremainingBalance رصيد الطلب المتبقي. receiptId وreceiptNumber لسند هذه الدفعة؛ الدفعة النهائية تختار معاينة داخلية للطلب كاملاً دون تغيير مبالغ الدفعة في JSON.");
+        schemas.put("ConfirmedPayment", confirmedPayment);
         Map<String, Object> paymentRequest = recordSchema(PaymentController.PaymentRequest.class);
         paymentRequest.put("required", List.of("amount"));
+        paymentRequest.put("description", "الجسم اختياري: عدم إرساله يسدد الرصيد المتبقي. عند إرساله يجب أن يحتوي amount كسلسلة بعشريتين مثل 57.50، أكبر من صفر وحتى الرصيد المتبقي. {} أو amount:null غير صالحين. الأمر يسجل مبلغاً مستلماً خارج التطبيق ولا ينقل المال.");
         schemas.put("PaymentRequest", paymentRequest);
         Map<String, Object> refundRequest = recordSchema(RefundRequest.class);
         @SuppressWarnings("unchecked") Map<String, Object> refundRequestFields =
@@ -919,6 +1005,7 @@ public final class OpenApiCatalog {
         @SuppressWarnings("unchecked") Map<String, Object> confirmedRefundFields =
                 (Map<String, Object>) confirmedRefund.get("properties");
         confirmedRefundFields.put("note", map("type", List.of("string", "null")));
+        confirmedRefund.put("description", "المبالغ هي مجموع جميع دفعات الطلب المسترد بالكامل؛ paymentId مرجع آخر دفعة حسب paid_at ثم id وليس حد مبلغ الاسترداد. يحتفظ بالسداد الأصلي؛ لا نقل أموال ولا مستند ضريبي معتمد.");
         schemas.put("ConfirmedRefund", confirmedRefund);
         Map<String, Object> renderStatus = recordSchema(DocumentRenderService.Status.class);
         @SuppressWarnings("unchecked") Map<String, Object> renderFields =
@@ -967,7 +1054,10 @@ public final class OpenApiCatalog {
                 "description", "معرف بند محفوظ لمعاينة تعديل مسودة."));
         previewItemFields.put("refreshCatalog", map("type", "boolean",
                 "description", "تحديث صريح لمرجع كتالوج بند محفوظ؛ الافتراضي false."));
+        previewItemFields.put("configuration", itemFields.get("configuration"));
+        previewItemFields.put("unitPriceGross", itemFields.get("unitPriceGross"));
         previewItem.put("required", List.of("catalogItemId", "quantity"));
+        previewItem.put("description", orderItem.get("description"));
         schemas.put("OrderPreviewItem", previewItem);
         Map<String, Object> previewResponse = recordSchema(OrderDraftResolver.PreviewResponse.class);
         @SuppressWarnings("unchecked") Map<String, Object> previewResponseFields =
@@ -986,18 +1076,33 @@ public final class OpenApiCatalog {
         Map<String, Object> taskCreate = recordSchema(TaskCreateRequestDto.class);
         @SuppressWarnings("unchecked")
         Map<String, Object> taskCreateProperties = (Map<String, Object>) taskCreate.get("properties");
-        taskCreateProperties.put("applicationOptions", map("type", "array", "items", map("type", "string")));
-        taskCreateProperties.put("lineOptions", map("type", "array",
+        taskCreateProperties.put("applicationOptions", map("type", List.of("array", "null"), "items", map("type", "string")));
+        taskCreateProperties.put("title", map("type", "string", "minLength", 1, "maxLength", 200));
+        taskCreateProperties.put("description", map("type", List.of("string", "null"), "maxLength", 5000));
+        taskCreateProperties.put("conditions", map("type", List.of("string", "null"), "maxLength", 2000));
+        taskCreateProperties.put("lineOptions", map("type", List.of("array", "null"),
                 "items", ref("TaskLineOptionRequestDto")));
-        taskCreateProperties.put("attachments", map("type", "array", "minItems", 1,
+        taskCreateProperties.put("attachments", map("type", "array", "minItems", 1, "maxItems", 10,
                 "items", ref("TaskAttachmentRequestDto")));
-        taskCreateProperties.put("orderLineIds", map("type", "array", "minItems", 1,
+        taskCreateProperties.put("orderLineIds", map("type", "array", "minItems", 1, "maxItems", 100,
                 "uniqueItems", true, "items", map("type", "string", "format", "uuid")));
         taskCreateProperties.put("deliveryHours", map("type", "integer", "minimum", 1,
                 "maximum", 8760, "description", "عدد الساعات من وقت إنشاء المهمة حتى التسليم"));
         taskCreate.put("required", List.of("title", "attachments", "orderId", "orderLineIds",
                 "deliveryHours"));
+        taskCreate.put("description", "الإنشاء الحالي يتطلب orderId و1–100 orderLineIds محفوظة ومختلفة وdeliveryHours من 1 إلى 8760. الطلب من إنشاء المستخدم ومسدد جزئياً أو كلياً، وبنوده لم تستخدم سابقاً. applicationOptions محذوفة أو فارغة؛ الخيارات الحالية عبر lineOptions. لكل مرفق جديد orderLineId محدد، وDESIGN واحد على الأقل على مستوى المهمة كلها. حذف المهمة لا يحرر المطالبات الدائمة.");
         schemas.put("TaskCreateRequestDto", taskCreate);
+        Map<String, Object> taskUpdate = new LinkedHashMap<>(taskCreate);
+        taskUpdate.put("required", List.of("title", "attachments"));
+        taskUpdate.put("description", "نفس حقول الإنشاء. أعد إرسال orderId وorderLineIds المحفوظة وبترتيبها للمهمة المرتبطة؛ الروابط لا تتغير. deliveryHours اختيارية/nullable وتحافظ على المهلة الحالية عند حذفها. المهلة من وقت إنشاء المهمة الأصلي. المهمة القديمة غير المرتبطة تبقى قابلة للتعديل دون إضافة روابط. الموارد العامة القديمة تحفظ فقط؛ الملفات والخيارات الجديدة ترتبط ببند.");
+        Map<String, Object> taskUpdateProperties = new LinkedHashMap<>(taskCreateProperties);
+        taskUpdateProperties.put("orderId", map("type", List.of("string", "null"), "format", "uuid"));
+        taskUpdateProperties.put("orderLineIds", map("type", List.of("array", "null"), "maxItems", 100,
+                "uniqueItems", true, "items", map("type", "string", "format", "uuid")));
+        taskUpdateProperties.put("deliveryHours", map("type", List.of("integer", "null"),
+                "minimum", 1, "maximum", 8760));
+        taskUpdate.put("properties", taskUpdateProperties);
+        schemas.put("TaskUpdateRequest", taskUpdate);
         Map<String, Object> taskAttachmentInput = recordSchema(TaskAttachmentRequestDto.class);
         @SuppressWarnings("unchecked") Map<String, Object> taskAttachmentInputFields =
                 (Map<String, Object>) taskAttachmentInput.get("properties");
@@ -1012,7 +1117,7 @@ public final class OpenApiCatalog {
                 "format", "uuid", "description", "بند الطلب الذي يخصه الملف"));
         taskAttachmentInput.put("required", List.of("kind", "position"));
         taskAttachmentInput.put("description", "يجب تقديم uploadId أو retainedFileId فقط؛ "
-                + "المرجع المحفوظ مسموح في تعديل المهمة نفسها فقط.");
+                + "المرجع المحفوظ مسموح في تعديل المهمة نفسها فقط. الإنشاء الحالي وكل ملف جديد لمهمة مرتبطة يتطلب orderLineId من البنود المحددة؛ المراجع القديمة العامة يمكن حفظها أثناء التعديل. position مميزة بين 1 و10، وتصميم واحد مطلوب عبر المهمة كلها.");
         schemas.put("TaskAttachmentRequestDto", taskAttachmentInput);
         Map<String, Object> taskLineOptionInput = recordSchema(TaskLineOptionRequestDto.class);
         @SuppressWarnings("unchecked") Map<String, Object> taskLineOptionFields =
@@ -1113,7 +1218,7 @@ public final class OpenApiCatalog {
                 "page", map("type", "integer"), "size", map("type", "integer"),
                 "totalElements", map("type", "integer", "format", "int64"))));
         schemas.put("ReportJobRequest", map("type", "object", "required", List.of("type", "filters"),
-                "additionalProperties", false, "properties", map(
+                "additionalProperties", false, "description", "نوع من العائلات الثماني وفلاتر نصية بحسب ReportRegistry وReportFilter. page وsize محظورتان في التصدير؛ internal-vat يتطلب dateBasis صريحة.", "properties", map(
                 "type", map("type", "string", "enum", List.of("order-register",
                         "current-financial-position", "payment-refund-activity",
                         "sales-by-employee", "products-services", "internal-vat",
@@ -1133,7 +1238,7 @@ public final class OpenApiCatalog {
         }
         Map<String, Object> doc = map("openapi", "3.1.0",
                 "info", map("title", "رواد — عقد واجهة البرمجة", "version", "0.7.1",
-                        "description", "إدارة الكتالوج تتطلب صلاحية catalog.manage، وإعدادات الشركة ما زالت محجوبة."),
+                        "description", "وصف المسارات والحقول المنفذة في نسخة العمل المرفوعة. الصلاحيات والحالات تتحقق على الخادم؛ إعدادات الشركة تتطلب settings.manage. المستندات داخلية ولا تستبدل نظام الفوترة الرسمي الخارجي."),
                 "servers", List.of(map("url", "/")),
                 "paths", paths,
                 "components", map("securitySchemes", map("sessionCookie", map("type", "apiKey",

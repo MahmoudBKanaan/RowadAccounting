@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../../shared/api/client";
-import { uncertainMutationFailure } from "../../shared/api/commands";
+import { uncertainMutationFailure, findCommand } from "../../shared/api/commands";
 import { useConnectionState } from "../../shared/api/connection";
 import { OrderNumber } from "../../shared/format/identifiers";
 import { ConfirmationDialog } from "../../shared/forms/ConfirmationDialog";
@@ -95,12 +95,14 @@ export function OrderDetailPage() {
     await order.refetch();
     await cache.invalidateQueries({ queryKey: ["orders"] });
     await cache.invalidateQueries({ queryKey: ["payment-tracking"] });
+    await cache.invalidateQueries({ queryKey: ["partial-orders"] });
     await cache.invalidateQueries({ queryKey: ["task-eligible-orders"] });
     await cache.invalidateQueries({ queryKey: ["task-order-items", detail.id] });
   }
 
   const canConfirmPayment = Boolean(me?.permissions.includes("payments.confirm")
-    && (detail.status === "PENDING_PAYMENT" || detail.status === "PARTIALLY_PAID"));
+    && (detail.status === "PENDING_PAYMENT" || detail.status === "PARTIALLY_PAID"
+      || ["sending", "uncertain"].includes(findCommand(`payment:${detail.id}`)?.state.kind ?? "")));
   const canConfirmRefund = Boolean(me?.protectedManager
     && me.permissions.includes("refunds.confirm") && detail.status === "PAID");
 
@@ -111,7 +113,7 @@ export function OrderDetailPage() {
       <button type="button" onClick={() => { void order.refetch(); }}>تحديث</button>
     </div>}
     <OrderDetail detail={detail} />
-    {canConfirmPayment && <PaymentActions key={`payment:${detail.id}:${detail.version}`} order={detail}
+    {canConfirmPayment && <PaymentActions key={`payment:${detail.id}`} order={detail}
       writable={connection === "online" && !order.isError} onRefresh={refreshAfterPayment} />}
     {canConfirmRefund && <RefundDialog key={`refund:${detail.id}`} order={detail}
       writable={connection === "online" && !order.isError} onRefresh={refreshAfterPayment} />}

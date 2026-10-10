@@ -1,0 +1,8 @@
+# Proposed non-secret additions to the protected app.env; review capacity first.
+# Do not deploy this example or replace an existing secret file with it.
+# Existing production Compose mounts this host status directory read-only.
+ROWAD_HOST_STATUS_MANIFEST=/var/lib/rowad/status/rowad-host-status.properties
+ROWAD_STORAGE_HOST_RESERVE_BYTES=50000000000
+ROWAD_STORAGE_BACKUP_FORECAST_BYTES=21474836480
+ROWAD_STORAGE_DATABASE_BUDGET_BYTES=10737418240
+ROWAD_STORAGE_DATABASE_FORECAST_BYTES=1048576

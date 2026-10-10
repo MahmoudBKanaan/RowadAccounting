@@ -1,6 +1,8 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { pathToFileURL } from "node:url";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { readFileSync, realpathSync } from "node:fs";
+import { resolve } from "node:path";
 import { startRealServiceOrigin } from "./fixtures/real-service.mjs";
 
 async function login(context: BrowserContext, origin: string, username: string,
@@ -31,6 +33,29 @@ test("a claimed export survives an actual backend process restart with its saved
     test.skip(!process.env.ROWAD_TEST_BACKEND_PID || !process.env.ROWAD_TEST_BACKEND_JAR
       || !process.env.ROWAD_TEST_JAVA || !process.env.ROWAD_REAL_AUTH_PFX,
     "Requires the disposable restart-capable HTTPS runner");
+    // Prove ownership before killing a process or changing a lease. Ports may
+    // differ between isolated runners; the physical marked cluster may not.
+    const database = /^jdbc:postgresql:\/\/127\.0\.0\.1:(\d+)\/rowad_test_0205$/
+      .exec(process.env.ROWAD_DB_URL ?? "");
+    expect(database, "restart requires the loopback test database").not.toBeNull();
+    const cluster = realpathSync(process.env.ROWAD_TEST_CLUSTER_DIR!);
+    expect(cluster.toLowerCase().startsWith("c:\\rowadbuildcache\\disposable\\")).toBe(true);
+    const marker = process.env.ROWAD_TEST_CLUSTER_MARKER ?? "ROWAD_TEST_ONLY.marker";
+    expect(["ROWAD_TEST_ONLY.marker", "ROWAD_171_TEST_ONLY.marker"]).toContain(marker);
+    expect(readFileSync(resolve(cluster, marker), "utf8").trim()).toBe(
+      marker === "ROWAD_171_TEST_ONLY.marker" ? "ROWAD_171_TEST_ONLY"
+        : "ROWAD_DISPOSABLE_TEST_CLUSTER_0205");
+    const psql = "C:\\RowadBuildTools\\postgresql-17.11\\pgsql\\bin\\psql.exe";
+    const psqlArgs = ["-X", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1", "-p",
+      database![1], "-U", "rowad_migrator", "-d", "rowad_test_0205"];
+    const databaseEnvironment = { ...process.env,
+      PGPASSWORD: process.env.ROWAD_DB_MIGRATION_PASSWORD };
+    const actualCluster = execFileSync(psql, [...psqlArgs, "-tA", "-c", "SHOW data_directory"],
+      { env: databaseEnvironment, encoding: "utf8" }).trim();
+    expect(realpathSync(actualCluster).toLowerCase()).toBe(cluster.toLowerCase());
+    const backend = new URL(process.env.ROWAD_REAL_AUTH_ORIGIN!);
+    expect(backend.protocol).toBe("https:");
+    expect(backend.hostname).toBe("127.0.0.1");
     const service = await startRealServiceOrigin();
     const context = await browser.newContext({ ignoreHTTPSErrors: true });
     let replacement: ChildProcess | null = null;
@@ -50,18 +75,14 @@ test("a claimed export survives an actual backend process restart with its saved
       await expect.poll(async () => (await context.request.get(
         `${service.origin}/api/v1/auth/csrf`)).status(),
       { timeout: 10_000 }).toBe(502);
-      expect(process.env.ROWAD_DB_URL).toBe(
-        "jdbc:postgresql://127.0.0.1:55435/rowad_test_0205");
-      const psql = "C:\\RowadBuildTools\\postgresql-17.11\\pgsql\\bin\\psql.exe";
-      const updated = execFileSync(psql, ["-X", "-v", "ON_ERROR_STOP=1", "-h",
-        "127.0.0.1", "-p", "55435", "-U", "rowad_migrator", "-d",
-        "rowad_test_0205", "-c", `UPDATE report_job SET lease_expires_at=`
+      const updated = execFileSync(psql, [...psqlArgs, "-c", `UPDATE report_job SET lease_expires_at=`
           + `claimed_at+INTERVAL '1 microsecond' WHERE id='${id}' AND state='RUNNING'`],
-      { env: { ...process.env, PGPASSWORD: process.env.ROWAD_DB_MIGRATION_PASSWORD },
+      { env: databaseEnvironment,
         encoding: "utf8" });
       expect(updated).toContain("UPDATE 1");
       const args = ["-jar", process.env.ROWAD_TEST_BACKEND_JAR!,
-        "--spring.profiles.active=test", "--server.port=55436",
+        "--spring.profiles.active=test", `--server.port=${backend.port}`,
+        "--server.address=127.0.0.1",
         "--spring.datasource.hikari.maximum-pool-size=10",
         "--management.server.port=0", "--server.ssl.enabled=true",
         `--server.ssl.key-store=${pathToFileURL(process.env.ROWAD_REAL_AUTH_PFX!).href}`,

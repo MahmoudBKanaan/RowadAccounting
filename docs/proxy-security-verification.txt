@@ -1,0 +1,125 @@
+Instruction 43 — production proxy browser session and CSRF verification
+Status: PASS for the isolated executable baseline
+Production launch NOT APPROVED; installed LAN proxy and full release gate NOT RUN
+
+Command:
+  pwsh -NoProfile -File tests/release/proxy-security.Tests.ps1 -ResultPath <new-result.json>
+Prerequisites: Docker Desktop Linux/amd64; the reviewed candidate build/image
+records; checksum-verified instruction-26 input vault; bundled Python with
+cryptography 50.0.1 for a synthetic two-day loopback test certificate. Actual
+helper executable/module/license hashes are in PROXY_SECURITY_TOOL_INPUTS.json.
+Bundled installation identity and availability are recorded; independent vendor
+acquisition/closure/vulnerability qualification of this test helper for a hosted
+or offline release environment is NOT RUN. It is not included in app/web images.
+Candidate record
+paths may be supplied through -CandidateBuildRecord and -CandidateImagesRecord.
+A changed, missing or added executable input requires a newly reviewed build;
+this verifier rejects source/image drift and never substitutes a HEAD checkout.
+
+Eleven actual Node test executions passed with no failures or skips. The exact
+production Nginx configuration is unmodified, SHA-256:
+  1d166ff5540ca7d9b479a2fd92af19652fb5266398c8911aac4e51082db62429
+Actual Nginx: nginx version: nginx/1.28.0
+Actual PostgreSQL: 17.11 (Debian 17.11-1.pgdg12+2); Chromium: 153.0.8010.12
+Linux app runtime: Java 21.0.12; source build used Windows Java 21.0.12.1.
+Node 24.19.0/npm 11.17.0 and the browser archive were checksum verified and
+extracted privately. Browser dependencies were installed with offline npm ci
+against the committed lockfile; no runtime download or image pull occurred.
+
+The app/web images were generated previously by the recorded fresh working-tree
+build and image build. Every current executable source/public input and relevant
+build/config input is compared with that sealed build before reuse. The backend
+JAR and every frontend file inside the running containers are rehashed against
+the reviewed image context. This is execution of those matching binaries, not
+a claim that instruction 43 rebuilt them or reran the complete frontend suite.
+  App image: sha256:3d18df1ab1be7502de4139a2a3a2121271b9a5fb6fefbdab290ff133f24c8c94
+  Web image: sha256:acc0c77fc85785ae468c9fc2eb37a1821dec8d59fce9a9229813d173aeab92e2
+
+Qualified cases:
+1. Actual Set-Cookie and browser storage require Secure, HttpOnly, SameSite=Lax
+   and Path=/; document.cookie cannot expose SESSION. Secure cookies are absent
+   on HTTP to the same non-loopback hostname. The pinned Chromium allows Secure
+   cookies on its special HTTP loopback context, so the transport test uses
+   rowad.test mapped to 127.0.0.1 only inside the owned browser. System DNS and
+   hosts files are unchanged. Nginx CSP/no-store/frame/content headers and five
+   internal/unversioned API exclusions are exercised through HTTPS.
+2. Login POST rejects missing, invalid and another session's CSRF tokens with
+   CSRF_INVALID/403; there is no successful authentication or throttle change.
+3. Nine authenticated POST/PUT/PATCH/DELETE/multipart routes reject both missing
+   and invalid tokens: orders, tasks, preferences, user/role edits, order delete,
+   password change, logout and upload. Rejected logout preserves authentication.
+4. Login rotates session and CSRF; old anonymous cookie cannot authenticate,
+   old token cannot log out, valid CSRF reaches the real controller, and legitimate
+   logout returns 204 and removes session access.
+5. Repository expiry, a fresh anonymous CSRF token and human idle expiry enforce
+   the actual filter order. An expired JDBC row is absent: missing/old CSRF is
+   403; reads or mutation with fresh anonymous CSRF are 401. A still-persisted
+   authenticated session with its human Long timestamp aged past 60 minutes is
+   SESSION_EXPIRED/401 before CSRF, with or without a token. Only physically
+   guarded synthetic timestamps change; host/system clocks remain unchanged.
+   Credentials and business rows remain unchanged and fresh login works.
+6. A hostile sibling HTTPS origin cannot read CSRF through browser CORS or
+   execute a custom-header mutation even when given a known fixture token.
+   Preflight has no Access-Control-Allow-Origin; the authenticated session survives.
+7. Cross-site blind POST omits Lax cookie; same-site blind POST really sends the
+   cookie and still receives 403. Blind login is also 403. Original authenticated
+   server sessions remain usable and business/credential rows are unchanged.
+8. Forged Origin without CSRF is 403. A non-browser client already holding BOTH
+   a valid session and CSRF token can log out with an arbitrary Origin (204).
+   This baseline has browser SOP/CORS and CSRF protections, not an independent
+   Origin allowlist. No additional allowlist was implemented or falsely claimed.
+9. Twelve unsafe LoginPage history-state destinations and three valid local
+   controls are exercised in the real built browser bundle. All 15 land on the
+   expected local paths, with zero external navigation/request attempts. The
+   already-authenticated GuestRoute separately rejects a protocol-relative URL.
+10. Four external redirect query parameters produce login JSON, no Location
+    redirect, and secure cookies despite spoofed forwarding headers. The exact
+    proxy configuration overwrites forwarding values before they reach Spring.
+11. Wrong ownership labels are rejected, a real native exit 1 is retained as an
+    expected refusal, all 46 fresh migrations and two protected managers plus one
+    synthetic employee are verified, and durable business/credential fingerprints
+    remain unchanged. No production accounts are provisioned.
+
+Observed cookie boundary: a denied cross-site anonymous request can issue an
+anonymous CSRF session cookie and replace the browser jar's cookie. This test
+explicitly records that behavior and proves the original authenticated server
+session is not invalidated. It does not claim the browser cookie jar is unchanged.
+No password, authentication grant or business state is changed by that request.
+
+Fixture scope:
+  C:\RowadBuildCache\disposable\proxy-security\8ab3660e9b8c4422bdfc2325bf26a084
+Only its UUID-labelled containers, two networks and fresh database volume are
+removed. Eight existing containers retain their before/after IDs, images, status,
+mount and published-port metadata. No existing container/network/volume is mutated.
+The app/database/management ports are not published. Proxy and hostile test servers
+bind loopback; local Host/test paths replace approved installation paths. Runtime
+is non-root/read-only/capability-free with prepared disposable upload/multipart,
+report and log directories. No live volume or protected credential is mounted.
+The test-only self-signed certificate is accepted only by these test clients;
+installed certificate chain/SAN/trust, approved LAN IP, clients, firewall and
+real wall-clock expiry remain NOT RUN. Synthetic credential/TLS inputs are removed.
+
+Independent evidence check: 93 API observations;
+statuses {"200": 51, "204": 2, "401": 10, "403": 25, "404": 5}; 15 browser return cases;
+564 input hashes unchanged, including
+555 matching reviewed production inputs. Actual Node JUnit,
+native commands/exits, image/source identities, case facts, final-output secret
+digest checks and ownership/cleanup evidence are retained. Five earlier attempts
+remain historical failures: network-ID guard, internal application network,
+unprepared multipart storage/native exit 137, and incorrect test assumptions
+about loopback Secure cookies, relative API URLs and expiry status precedence,
+then an incomplete expiry fixture that aged only the derived expiry_time column.
+That fifth fixture still had a live last_access_time and allowed an ordinary
+authorized synthetic password change; the guard/fingerprint assertions caught
+it and returned native exit 1. Final expiry setup ages coherent last-access,
+maximum-inactive and derived-expiry fields and verifies their relation before
+sending requests. Human-idle aging is separate and checks actual Long encoding.
+No failed native attempt is relabelled as success. Attempt 1's unused owned
+network was removed only after exact identity/labels/no-container verification.
+
+The 47-module mandatory gate is configured; full clean release-ref run NOT RUN.
+PowerShell parsing and 35 release evidence validators pass. All applied migration
+bytes, adopted KB and build hash guard remain unchanged. No production proxy,
+application behavior, role, schema, browser live restore or audit table changed.
+Previous readiness C35-R01, commercial SQL C38-R01, last-usable-manager F03,
+historical upgrade, security, approvals and installed-host blockers remain OPEN.

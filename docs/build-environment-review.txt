@@ -1,0 +1,105 @@
+ROWAD CLEAN BUILD ENVIRONMENT — INSTRUCTION 25
+=============================================
+
+Result: PASS_CLEAN_BUILD_COMPATIBILITY. Full release qualification BLOCKED_F03.
+Fresh fixture: C:\RowadBuildCache\disposable\build-environment\159c8ab2986b46f58cf1d2ca1588552d
+All generated artifacts, private tools/caches, source manifests and logs retained.
+Its PostgreSQL cluster is stopped; no installed host worker or live database used.
+
+Tool declaration / executed version
+Java release 21 / Temurin 21.0.12.1+1-LTS, application class-file major 65
+Node 24.19.0 / v24.19.0
+npm 11.17.0 / 11.17.0, bundled in the verified Node archive
+PostgreSQL 17.11 / native server and client 17.11
+Maven wrapper 3.9.16 / Apache Maven 3.9.16 from the wrapper-pinned archive
+No declared version, package.json, lockfile, pom.xml or wrapper change required.
+
+Independent vendor availability and artifact comparisons
+- https://nodejs.org/en/blog/release/v24.19.0
+- https://nodejs.org/dist/v24.19.0/SHASUMS256.txt
+- https://github.com/npm/cli/releases/tag/v11.17.0
+- https://registry.npmjs.org/npm/11.17.0
+- https://adoptium.net/temurin/releases/?arch=x64&os=windows&version=21
+- https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.12.1%2B1
+- https://www.postgresql.org/docs/17/release-17-11.html
+- https://www.postgresql.org/download/windows/
+- https://www.enterprisedb.com/download-postgresql-binaries
+- https://get.enterprisedb.com/postgresql/postgresql-17.11-1-windows-x64-binaries.zip
+- https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip.sha512
+
+Java/Node ZIP SHA-256 matches freshly fetched vendor checksum material. Maven's
+fresh vendor SHA-512 and uploaded wrapper SHA-256 both match. EDB's binary ZIP
+matches a separate HTTPS download in size and SHA-256; this does not assert a
+separately published or signed EDB checksum. The first EDB landing-page retrieval
+was not an archive and was rejected, with evidence retained. npm registry version
+and the fresh bundled semver library confirm ^20.17.0 || >=22.9.0 accepts Node
+24.19.0. Vendor publication facts, local archive integrity, runtime version output
+and executed compatibility are separate evidence; declarations alone prove none.
+Native execution on this Windows build host is not vendor certification of every
+Windows edition or independent verification of every application dependency.
+
+Isolation and complete implementation inputs
+The runner copies 1122 filesystem build inputs from the uploaded
+working tree plus reviewed changes, including ignored/untracked sources. It
+does not check out or compile HEAD alone. Copy/input SHA-256 equality and all
+627 prior application/deployment file hashes
+were independently checked. Existing target, node_modules and dist, historical
+test evidence, Git metadata, release outputs and operating credential directories
+are not imported as build inputs. The complete frozen snapshot remains intact.
+All actual backend/frontend/deployment/test inputs are enumerated in
+source-inputs.json; missing or changed input bytes fail verification.
+
+Exact archives are extracted into a new marked C:\RowadBuildCache fixture.
+Maven/npm downloads seed private caches; installed dependencies and compiled
+outputs are created fresh. npm ci is offline with engine-strict and uploaded
+locks. Fresh Maven uses offline resolution and empty user settings. Overrides
+and PATH/JAVA_HOME are scoped to the runner process and restored on exit; no
+system/user tool installation, production credential or account mutation occurs.
+The PostgreSQL server is a new marked loopback-only test cluster. Test-only trust
+credentials never configure production. Physical data_directory and server
+version are verified, a mutex guards the port, and only the owned server is stopped.
+
+Executed validation
+Fresh Java compilation: 310 production source files and 111 test source files.
+36 existing Java/PostgreSQL compatibility tests in six classes PASS;
+no failures, errors or skips. These exercise payment installments, refunds,
+complaints, task order-line links, review history and report reads on PostgreSQL
+17.11 with the actual Spring/JDBC implementation and all 46 migrations.
+68 frontend cases PASS, plus typecheck, Vite build and
+2 emitted-bundle checks. Fresh e2e dependency installation PASS;
+the full development-identity browser suite is NOT RUN by this qualification.
+Backend application and standalone renderer packaging PASS. The package step
+uses -DskipTests only after the explicit compatibility run; it does not claim
+execution of the full Java suite. The JAR embeds all 46 source migrations with
+matching hashes and Java 21 application classes; renderer has its entry point
+and Playwright with no nested BOOT-INF application. Artifact SHA-256 values are
+recorded; no release/out publication or candidate installation occurs.
+
+First run and correction
+Initial fixture a764a8b935d64bdb872f527c456b2ddd remains FAILED: 67/68 frontend
+cases passed. The superseded vocabulary test required every helper/role label
+and a historical navigation-table format to appear verbatim in the adopted KB.
+Only that documentation assertion was aligned to the currently documented
+order states, task states and business navigation. Executable labels, business
+behavior and KB bytes were preserved. The final run used a separate fresh
+fixture; failed evidence is not relabelled PASS.
+
+Provenance and limits
+rowad.zip SHA-256: cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43
+Embedded/active Git HEAD: f766f2a707ce336fdc6f4cc8cf7593511aab155a
+Adopted KB SHA-256: 781418518cff358f950f7116816e1f70a76bcf70ceb8d63c99417e5e9facb951
+Existing build.ps1 and KB checksum guard unchanged. Version/package declarations
+retained; deployment/build-toolchain.json records the verified environment.
+F03 last-login-usable-manager defect remains OPEN; instruction-24 mandatory
+regressions retain six failures. No release qualification or production launch
+approval follows from a successful toolchain/compatibility build. All 83 installed
+candidate acceptance rows remain NOT RUN. Production user approvals, operating
+responsibility names, protected host worker and LAN acceptance remain pending.
+Before launch, mandatory regression qualification must pass independently.
+
+Evidence outside the working repository
+production-records/BUILD_ENVIRONMENT_VENDOR.json — upstream material/hashes
+production-records/BUILD_ENVIRONMENT_RESULTS.json — actual fresh execution
+production-records/BUILD_ENVIRONMENT.json — independent validation/provenance
+production-records/BUILD_ENVIRONMENT_INITIAL_FAILURE.json — retained first failure
+production-records/provenance/instruction-25-before — reviewed baseline and failures

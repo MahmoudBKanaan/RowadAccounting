@@ -1,0 +1,75 @@
+INSTRUCTION 73 - PUBLIC TASK CREATOR-ORDER ADMISSION
+==================================================
+Qualification PASS: 16 PASS / 0 FAIL; module native exit 0.
+Evidence integrity PASS. 35 individually recorded admission/read checks.
+HTTP statuses: {"201": 4, "400": 2, "403": 1, "404": 3, "409": 12, "422": 13}.
+Fixture: C:\RowadBuildCache\disposable\task-order-admission\c5c186a7a54c481c87e10f5c03d14cef
+Original reviewed app/web images, production Nginx, PostgreSQL 17.11 and genuine
+V1-V46 migrations. All 555 executable production inputs match the reviewed dirty
+working-tree build. Application, KB, migrations, production data/config unchanged.
+
+Scope and results
+-----------------
+POST /api/v1/tasks is exercised with genuine creator-owned orders, saved line IDs,
+deliveryHours and uploaded DESIGN files bound to selected lines. Two creators,
+separate cashier and two usable protected managers remain isolated test identities.
+Seven orders each retain three saved lines. Gross totals SAR 345.00; partial
+payments SAR 10.00. States include PENDING_PAYMENT, PARTIALLY_PAID, PAID and a
+genuine single full REFUNDED transaction; no status is forged for admission.
+GET /api/v1/tasks/eligible-orders and /tasks/order-items?orderId=... are checked
+against payment, creator and permanent claim state.
+
+Missing/null orderId; missing/null/empty orderLineIds; missing/null deliveryHours;
+zero/negative/over-8760 hours and malformed integer input are rejected. Duplicate,
+null and malformed line IDs also fail. Direct POST rejects unpaid/refunded orders,
+foreign creator orders, mixed same-creator orders, foreign lines, unknown saved
+lines, wrong-order lines and already claimed lines. Protected manager membership
+does not supply an absent tasks.create grant; the default manager returns 403.
+The foreign employee creator receives 404 from the creator-order ownership check.
+Each rejected command compares complete tasks, links, claims, attachments, task
+options, task command results and task events before/after, along with the financial
+ledger. Upload preparation can legitimately verify/finalize an unbound upload;
+the no-effect assertion covers business tasks/claims/finance rather than requiring
+absence of every staging-file side effect. Legitimate sequence gaps are not treated
+as duplicate numbers.
+
+Positive creation uses one saved line from a partially paid order with one-hour
+delivery, and multiple selected lines from a fully paid order with 8760-hour
+delivery. Selection order, creator, CREATED state, version, exact deadline offset,
+saved names/quantities/notes and durable line claims are checked. Remaining lines
+can create separate tasks; fully claimed orders leave the eligibility list.
+Deleting an eligible CREATED draft removes its live links but retains the first
+task claim; re-creation is rejected. Two simultaneous direct API commands use
+separate connections and different keys against one unclaimed saved line. Exactly
+one creates a task and claim; the other must return the unavailable-line conflict.
+These are actual database-backed API requests, not an in-memory lock substitute.
+
+A synthetic historical independent task is inserted only in the private fixture,
+with pre-V30/V33-shaped null order linkage and null delivery fields, a verified
+DESIGN file reference and all current constraints/triggers enabled. The reference
+is reused from a genuine finalized same-creator file; no artificial renderer or
+payment output is produced. Owner and manager detail/list reads remain supported;
+another own-scope creator cannot read it. A new unlinked public task is still
+rejected. This verifies the current historical projection and does not claim an
+upgrade of an unavailable actual old customer database or historical workflow.
+
+Evidence and limits
+-------------------
+Sixteen cases; JUnit and native exit agree. Node syntax and Windows PowerShell
+parsing PASS; mandatory gate now 75 modules. All 35 evidence guard tests PASS.
+839 instruction-72 sealed file entries rehashed unchanged.
+All owned containers/networks/volumes and private TLS/credential inputs removed;
+the eight pre-existing containers remain unchanged. Initial preparation succeeded,
+then its verification-only replay failed because Python defaulted to Windows
+cp1252 for Arabic source. Native exit 1 and executed helper were retained; explicit
+UTF-8 verification subsequently passed. This was a fixture preparation failure.
+The first Main run retained 15 PASS / 1 FAIL: its extra default-manager probe
+expected ownership 404, but the current manager lacks tasks.create and correctly
+received permission 403 first. The corrected expected status/code preserves the
+actual default grants and does not add task-create authority to a manager.
+Original executed source, raw results and native exit 1 remain historical.
+
+Actual release-ref full gate and installed production acceptance NOT RUN. Prior
+security, recovery, readiness, commercial, Arabic-search, renderer and approval
+blockers remain unresolved. Tax-style previews are not cleared/reported fiscal
+documents; official accounting/invoicing remain external. Launch NOT APPROVED.

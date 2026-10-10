@@ -1,0 +1,96 @@
+EVENT INVALIDATION, PAGE REFETCH AND SAFE PAYMENT RETRIES — INSTRUCTION106
+2026-10-07 | PASS8/8 new independent-session scenarios;15/15 cashier retry
+regressions and4/4 payment-freshness regressions on the same rebuilt candidate.
+
+Existing behavior verified
+Independent cashier, creator-own and protected-manager-all sessions used actual
+Chromium, native SSE, HTTPS Nginx and fresh PostgreSQL17.11 with V1–V46. A separate
+cashier chooser session tested final-payment invalidation of the installment list.
+Non-final payments return authoritative totalPaid/remainingBalance to their
+initiator and emit no domain event. Manager tracking polls every15seconds even
+with healthy SSE. Creator detail can remain stale until an explicit read; reload
+returns the current balance. This intended freshness boundary is not an arithmetic
+defect or a mandatory two-second installment deadline. Existing ORDER_PAID and
+ORDER_REFUNDED hints refetch currently authorized data in independent sessions.
+Final payment removes the order from tracking and the installment chooser and
+refreshes creator/cashier details. Refund retains historical collected115.00 and
+remaining0.00; it creates no new payment through refetch. Actual SSE failure uses
+active-view fallback polling; ready/reconnect reconciles the creator's latest
+balance without inventing an installment event. Own/all permission boundaries are
+checked in scoped API reads and account-keyed query policy, not inferred from menus.
+
+Defects corrected and qualified
+C60-R01: PaymentActions no longer remounts on order-version changes. A shared,
+per-order command in the signed-in tab retains its key and original payload across
+reconnect, fresh-version reads, PAID state and SPA route remount. Ambiguous full
+payment keeps an explicit same-key reconciliation control despite a zero current
+balance. Reconciliation does not apply new-payment amount/status validation to
+the already-dispatched original command. Successful reconciliation refetches the
+current order; immutable old command responses do not overwrite current balances.
+The lost5.00 response originally said collected30.00. Another cashier session collected
+10.00, making current collected40.00. Reconciliation reused the original key/body,
+returned its original30.00 result and displayed40.00 from the fresh order API.
+No duplicate payment/receipt was created; changed-payload key reuse still rejected.
+The15-case existing cashier suite, including both previously failing reconnect/
+full-payment cases, now passes unchanged against this candidate. Its historical
+13PASS/2FAIL qualification and raw native exit1 remain preserved as historical.
+
+C106-E01: The existing installment chooser was missing from the authorized event/
+ready/fallback query policy. It is now account-keyed and requires current order-read
+and payment-confirm grants. Existing final/refund events invalidate it. The local
+order-detail payment path also invalidates that cache after confirmed collection.
+No new event, timer, grant, application role or database migration was introduced.
+
+Review also prevented an unsent full-payment draft from replacing a later explicit
+installment. Only sending/uncertain commands are recovered as immutable intentions.
+Ready/unsubmitted drafts can be replaced explicitly before dispatch. The actual
+browser opened and closed an unpaid-order full-payment dialog, an authorized cashier
+session collected1.00, then the cashier selected5.00 in the installment form. Actual payload
+was5.00, collected became6.00 and remaining109.00; the remaining114.00 was not
+silently collected. Both unit and real browser/PostgreSQL regressions cover it.
+A protected manager without payments.confirm received403 and created no payment;
+manager membership alone was not treated as a cashier grant.
+
+Retry and optional-scope boundaries
+Reconciliation is explicit; no automatic payment replay or offline mutation queue
+was added. The registry is in-memory within the signed-in tab. Browser reload,
+browser closure, logout or identity/access reset are not durable intent storage.
+If the original key/control is unavailable, stop and reconcile payment history
+against external receipt evidence; do not declare another collection merely to
+retry an ambiguous outcome. Payment recording still does not charge/move money.
+Optional item204 is now explicitly in KB section26: a new durable event for EVERY
+installment and its broader cross-client invalidation require separate scope and
+are not automatic launch prerequisites. Wrong actual balances and unsafe existing
+retries remain defects; this instruction corrected the demonstrated defects.
+
+Validation and provenance
+Fresh lockfile npm ci, backend wrapper clean/package,79 frontend unit tests,
+typecheck, production build and2 fresh-bundle checks PASS. Focused17 unit cases,
+35 release-evidence checks, PowerShell/Node parsing and4 actual KB guard cases PASS.
+The current KB SHA-256 is6978d0a8743c507a3c4e365080826ea1059121096e70460411b890c52d1e225d.
+The reviewed baseline change preserves the build guard and rejects prior/tampered/
+missing KB bytes. The intermediate build/image set is recorded separately; only
+the refined candidate was used for qualification. All556 executable inputs match
+the current build;6 reviewed frontend files changed and550 match candidate97.
+Backend source, event enum, dependencies, migrations and runtime assets unchanged.
+The original uploaded ZIP/embeddedHEAD remain immutable provenance, not the new
+patch's identity. No HEAD-only build replaced the working-tree snapshot.
+The first session-fixture run passed3cases then failed with native exit1. Its
+ambiguous link selector and assumption that SYSTEM_MANAGER automatically includes
+payments.confirm were fixture errors; dependent main-order checks also failed.
+Its raw failed evidence/source are retained. The corrected fixture preserves the
+403 denial as a negative authorization check and uses an authorized cashier for
+concurrent collection. Balance and same-key safety assertions were not inverted.
+The second fixture run passed7/8. A250ms browser-offline simulation did not close
+the established SSE stream, so its assertion requiring a new ready event failed.
+That native exit1 and raw evidence are also retained. The final fixture closes
+the real upstream streams by stopping/starting only its owned disposable app,
+then requires an observed new ready event and the authoritative10.00 balance.
+Exact commands/native exits, image digests, HTTP/SSE observations, database state,
+screenshots, source delta, before copies and prior seals are retained in
+EVENT_SESSIONS_* records. Only owned labelled resources were removed; preexisting
+containers and production data remain unchanged.105 mandatory test modules are
+registered; this is not evidence of executing that complete release-ref gate.
+Installed multi-PC LAN/load acceptance/full release gate/physical printing are
+NOT RUN. Reporting business sign-off remains PENDING. All unrelated earlier
+findings remain OPEN; launch is NOT APPROVED.

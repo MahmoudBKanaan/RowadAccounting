@@ -1,0 +1,110 @@
+INSTRUCTION 155 — SCOPED RESTORED BACKEND PASS; FULL APPLICATION NOT RUN
+2026-10-08 | Hosting identity DESKTOP-SLO5H96\Neo
+
+Status: INCOMPLETE_NO_SELECTED_PRODUCTION_SNAPSHOT_OR_RESTORED_RELEASE.
+The owner confirmed "no snapshot yet" under 153. That protected plan still has
+no source snapshot, cutoff, restore volume or execution confirmation. Its proposed
+production restore destination is uncreated. There is no production installation
+marker, selected restored application or approved matching four-image release to
+open. No production restore/activation/cutover or live data change was performed.
+Launch approval remains false; the 154 manager credential-expiry failure is open.
+
+Application-level execution actually completed:
+Ran the current ComplaintOnlyRecoveryApiTests twice against newly compiled current
+source: one source phase, then one restored phase. Each real HTTPS Spring backend
+test executed 1 test with 0 failures/errors/skips. This is backend API recovery
+evidence, not a browser/frontend or complete installed-release acceptance result.
+
+The fixture created three synthetic accounts and a complaint attachment with
+zero task references. Actual maintenance pg_dump, durable-reference export and
+encrypted restic backup produced one exact disposable snapshot:
+ d85c4d6cd58907b22c345ae2e6289f82a3866e6cac4c73d7effe0cb8392a9d1a
+It was restored into new fixture directories and a separate fresh PostgreSQL
+container. Before application verification, the source database was stopped and
+the original blob moved aside within its checked fixture directory. Independent
+restored-reference validation and transient/session reset completed. The new
+application then used restored database/file/TLS paths and fresh logins.
+
+Restored HTTPS results:
+ - Owner, manager and unrelated user authentication plus /auth/me identity: PASS.
+ - Anonymous complaint-file request: HTTP 401.
+ - Unrelated authenticated complaint-file request: HTTP 404.
+ - Owner and protected manager complaint-file requests: HTTP 200, safe download
+   headers, exact original bytes/length/SHA-256.
+ - Complaint-only attachment: 1 complaint reference, 0 task references.
+ - Restored authenticated sessions initially empty; no source session inherited.
+Original and both restored downloads are 72 bytes, SHA-256:
+ 4e4ac83334f6bb7aa50e2df786128cdded0b2533ef56333b9f8ebb65e2e44cb8
+This small attachment is a synthetic byte fixture with a PDF header. It does not
+prove valid PDF rendering, report export or offline PDF generation.
+
+Isolation and reproducibility:
+Current backend/deployment inputs were copied with hashes into a new physical
+fixture. All 1142 private Maven dependencies were checked against the catalog;
+compilation ran offline. Only fixture harness copies changed: Maven cache path,
+the locally inspected disposable maintenance-tools image, and server.address set
+to 127.0.0.1. Original application code and tests remained unchanged. PostgreSQL
+ports were localhost-only, the source/target containers and network had checked
+run labels, and cleanup removed their anonymous volumes. Test JVMs ended; final
+Docker container inventory is empty. No persistent app was left running.
+Offline Maven compilation does not establish WAN-disabled application operation.
+The synthetic release metadata/tools image is not a production release identity.
+
+Production restored application acceptance matrix — ALL NOT RUN:
+1 Login: open the restored Arabic frontend on an isolated HTTPS loopback origin;
+  verify existing authorized account login, /auth/me, expired/disabled credential
+  behavior and fresh-session handling. Do not infer this from HTTP 200 at root.
+2 Authorization: test actual manager, creator/cashier/technician and unrelated
+  identities against allowed/denied routes and direct resource URLs; retain the
+  existing multi-manager model. The 154 usable-last-manager defect remains open.
+3 Orders/receipts: open retained order detail/list and its receipt views; compare
+  IDs, saved customer/company/line snapshots, document number and current state
+  to the restored database, not freshly inserted substitute business rows.
+4 Installments: use a representative restored partial-payment case; reconcile
+  every payment/receipt, paidTotal, remainingBalance, net/VAT/gross and final/full
+  refund state. Full payment alone is not partial-installment evidence. A source
+  with no installment data must be reported as such, with separate representative
+  recovery qualification rather than fabricated history.
+5 Tasks: open retained task links and source order/line references, claimed-line
+  state, deadlines and finalized attachments. Check permitted technician access
+  and unrelated-user denial. Keep historical/deleted-task tombstones valid.
+6 Complaint-only attachments: repeat the above successful fixture checks with
+  the selected snapshot's existing complaint-only blob, comparing original and
+  restored hash/length/identity and verifying source data is unavailable.
+7 Reports: open supported restored report screens, reconcile filters/Riyadh date
+  bases and totals to restored data, complete export jobs and inspect output
+  contents/rows rather than merely observing a downloadable file.
+8 Offline PDFs: run the restored matching application/renderer with WAN egress
+  prevented and positive controls proving that boundary. Generate representative
+  receipt/quotation/report PDFs through actual app endpoints; inspect searchable
+  Arabic, pagination and totals. Separately verify archived original hashes and
+  supported derived current-status/legacy-preview views. No PDF regeneration may
+  replace archived originals to make a comparison pass.
+
+Browser/runner coverage gaps found by current source inspection:
+C155-R01: SNAPSHOT_RECOVERY in restore-drill.ps1 checks HTTPS root readiness and
+business fingerprints; that scoped result is not the requested functional smoke.
+REPRESENTATIVE invokes the browser workflow and must be assessed separately.
+C155-R02: tests/e2e/restore-drill.spec.ts has a direct full-payment operation but
+no partial-installment balance cases and no complaint-only attachment workflow.
+C155-R03: the browser spec treats downloaded invoice/receipt hashes as universally
+identical to stored originals and unchanged after refund. DocumentPdfController
+stamps current payment status; legacy receipt templates can render a derived
+preview. Original preservation and derived-download correctness need separate
+assertions. Universal equality is not an acceptance rule.
+C155-R04: that spec does not prove WAN egress is disabled. Browser success or an
+offline dependency build alone cannot certify offline PDF generation.
+These gaps are recorded, not silently marked passed or changed without execution.
+
+Required next step:
+Complete the first verified production snapshot and instruction 153's explicitly
+selected isolated restore. Use its matching schema/release and existing identities
+for read-only acceptance. Qualify any write/generation scenarios in a separately
+owned representative recovered copy, preserving the selected snapshot's business
+fingerprint and original documents. Execute all eight application areas above
+and correct the browser coverage gaps before claiming instruction 155 passed.
+
+Evidence: root production-records/RESTORED_APPLICATION_155_VERIFICATION.json,
+RESTORED_APPLICATION_155_COMPLAINT.json/.log and RESTORED_APPLICATION_155_DRIVER.json.
+Native complaint result retains historical instruction 11; aggregate evidence
+maps this new execution to 155 without rewriting its original result.

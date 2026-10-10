@@ -15,6 +15,26 @@ import org.springframework.stereotype.Component;
 @Component("businessReadinessHealthIndicator")
 public class HealthService implements HealthIndicator {
     private static final Logger LOG = LoggerFactory.getLogger(HealthService.class);
+    // Resolves business tables/columns and checks SELECT grants using the runtime
+    // connection, without reading business records. Flyway history alone cannot
+    // detect removed tables, revoked grants or post-migration schema damage.
+    static final String RUNTIME_PROBE = "SELECT count(*) FROM (SELECT "
+            + "complaint.decision_reply, app_user.auth_version, sales_order.gross_total, "
+            + "order_payment.net_amount, order_refund.vat_amount, invoice.snapshot_json, "
+            + "receipt.pdf_bytes, file_object.storage_key, file_object.uploaded_at, "
+            + "file_object.task_expires_at, file_object.purged_at "
+            + "FROM app_user, app_role, permission, user_role, role_permission, "
+            + "brand_asset, company_settings, catalog_category, catalog_item, catalog_option, "
+            + "sales_order, order_line, invoice, order_payment, order_refund, receipt, "
+            + "production_task, application_option, task_application_option, file_object, "
+            + "task_attachment, temporary_upload, domain_event, document_job, report_job, "
+            + "maintenance_state, idempotency_record, event_dispatch, manager_bootstrap, "
+            + "login_throttle, file_cleanup_job, event_retention_state, report_job_dataset, "
+            + "report_job_dataset_part, task_order_line, task_order_line_claim, "
+            + "user_dashboard_preference, order_review_event, catalog_item_usage, "
+            + "catalog_category_usage, task_line_application_option, complaint, "
+            + "complaint_attachment, spring_session, spring_session_attributes "
+            + "WHERE false) runtime_schema";
     private final JdbcTemplate jdbc;
     private final MigrationHealthIndicator migrations;
     private final MaintenanceService maintenance;
@@ -41,6 +61,8 @@ public class HealthService implements HealthIndicator {
         try {
             Timestamp value = jdbc.queryForObject("SELECT clock_timestamp()", Timestamp.class);
             if (value != null) {
+                Integer rows = jdbc.queryForObject(RUNTIME_PROBE, Integer.class);
+                if (rows == null || rows != 0) throw new IllegalStateException("Runtime probe failed");
                 database = "UP";
                 observation = clock.observeDatabaseClock(value.toInstant());
             }

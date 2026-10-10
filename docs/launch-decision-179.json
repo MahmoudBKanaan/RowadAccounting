@@ -1,0 +1,31 @@
+{
+  "instruction": 179,
+  "decision": "STOP_LAUNCH",
+  "launchAllowed": false,
+  "businessUseApproved": false,
+  "decisionAtUtc": "2026-10-08T18:51:18.230250+00:00",
+  "basis": "Prior STOP_LAUNCH and critical blockers retained. Setup rehearsal is scoped; existing-data classification and authoritative business configuration/reconciliation/approval remain incomplete.",
+  "decisionAuthority": "Owner instruction 176 requires stopping launch on critical failed qualification; this is no business approval.",
+  "explicitLaunchApproval": {
+    "state": "NOT_GRANTED",
+    "approver": null,
+    "approvedAtUtc": null,
+    "approvedCandidateManifestSha256": null,
+    "approvalEvidence": null
+  },
+  "gateReport": "tests/mandatory-gate-ledger-179.json",
+  "gateReportSha256": "9128e6f2a1afa4ea51ffbc32425d51f2f21022a8babb6a8c1fc906bc7436a5cc",
+  "releaseAuditExitCode": 1,
+  "failedCaseCount": 9,
+  "gateClosureCount": 0,
+  "postLaunchDeferralAllowed": false,
+  "operatingScope": "Release decision record only; does not install or alter a host status/configuration marker.",
+  "additionalVerificationIssues": [
+    "G176-FIXTURE-01"
+  ],
+  "previousDecision": "docs/launch-decision-178.json",
+  "classificationState": "PENDING_OWNER_AND_PROVENANCE_REVIEW",
+  "freshInstallationAllowed": false,
+  "setupState": "BLOCKED_MISSING_CURRENT_BUSINESS_INPUTS",
+  "businessConfigurationImportApproved": false
+}

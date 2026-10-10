@@ -1,0 +1,102 @@
+INSTRUCTION 14 — FINANCIAL STATES VERIFIED AFTER INDIVIDUAL ARCHIVE RESTORES
+=========================================================================
+Technical review: Codex under explicit instruction 14, 2026-10-05 local.
+Result: 53 real PostgreSQL archive-restored cases PASS (16 accepted, 37 rejected).
+No production-code change. Restore-Host validator and all business code unchanged.
+Production untouched. Installed candidate/host acceptance remains NOT RUN.
+
+Strengthening the regression
+----------------------------
+Instructions 12/13 restored a mixed valid archive, then constructed further cases
+inside that restored test database. Instruction 14 strengthens the boundary:
+every scenario, valid or invalid, is constructed only in the source fixture,
+dumped with real PostgreSQL custom-format pg_dump, and restored with pg_restore
+into its own unique fresh database before the actual production function runs.
+No scenario business rows are inserted/updated/deleted after restoration.
+
+All 53 target databases have zero application tables before restore. An archived
+run/scenario marker plus current_database() independently identifies each target.
+The test's Sql callback permits only owned target names, never rowad_source.
+Every archive is retained and SHA-256-bound to its case. Relaxed source constraints
+allow deliberate invalid business states to survive archive restore and reach
+the production verifier. This tests rejection by the verifier, not earlier fixture
+constraint enforcement or a mock SQL response.
+
+Thirteen independently specified financial rows check exact NUMERIC cents in the
+restored data: status, payment and receipt counts, collected gross/net/VAT, remaining
+balance, refund count and refund gross/net/VAT. Expected values are literal test
+expectations, not calculated by the production validator. Golden diagnostics use
+separate scalar queries rather than its payment/refund CTEs.
+
+Required restored-state coverage
+-------------------------------
+Unpaid: PENDING_PAYMENT with no payments/receipts/refund and 115.00 remaining.
+Small initial installment: 0.01 gross/net, 0.00 VAT, one payment/receipt,
+PARTIALLY_PAID with 114.99 remaining.
+Several installments: two installments total 11.50 and three installments
+20.00+30.00+40.00 total 90.00; the latter has net 78.26, VAT 11.74,
+three receipts and 25.00 remaining while PARTIALLY_PAID.
+Fully paid installment order: two installments 57.50+57.50 and four installments
+20.00+30.00+40.00+25.00. Each collection totals 115.00/100.00/15.00 gross/net/VAT,
+with one receipt per payment, PAID state and zero remaining balance.
+Full refund after installments: two- and three-payment orders retain complete
+115.00/100.00/15.00 original collections and one matching full refund. The
+designated payment is checked independently of the other installments.
+Legacy one-payment orders: direct full 115.00 payment and its full-refunded
+counterpart each retain one payment/receipt and correct state/aggregate amounts.
+Cent rounding: 0.04 order net 0.03/VAT 0.01 funded by four 0.01 installments,
+including zero net or zero VAT rows; before the final balancing cent, the partial
+collection is 0.03/0.02/0.01 gross/net/VAT and balance is 0.01.
+
+Invalid restored states still fail
+----------------------------------
+All 37 invalid cases archive and restore successfully, then fail the actual
+Restore-Host verification. They include pending orders with payments, partial
+orders without payments or at full balance, paid orders without complete collection,
+missing/duplicate/partial refunds, wrong refund totals/link/timing, aggregate
+overpayment and wrong net/VAT allocation, missing/duplicate/foreign/early receipts,
+actor mismatches, orphan events, nonpositive/malformed amounts and unknown states.
+The new cent-drift case keeps full gross 0.04 but shifts aggregate net/VAT to
+0.02/0.02; it is restored and rejected instead of being accepted merely because
+gross and balance look correct. Existing task/file attribution negative cases
+also fail verification. No invalid state is counted as PASS unless it is rejected.
+
+Execution and retained evidence
+-------------------------------
+From production-work/rowad:
+pwsh -NoProfile -File tests/release/restore-financial-invariants.Tests.ps1 -Instruction 14 -ResultPath <result.json>
+Pinned PostgreSQL 17.11, --pull never, network none, no published DB ports.
+Only AssertBusinessInvariants is imported via the PowerShell AST; the production
+Restore-Host entry point/activation is never invoked. The test file parses.
+The original superseded guard again rejects valid installment data, reproducing
+the uploaded defect without changing that historical evidence.
+
+Run ID: e971e4e67aac4b578d0278c20869aa01
+Completed UTC: 2026-10-04T21:41:27.7451765+00:00
+Evidence root: C:\RowadBuildCache\disposable\restore-financial-invariants\e971e4e67aac4b578d0278c20869aa01
+Validator SHA-256 (unchanged from instruction 13): 791af1a08f2addd028e861f4a0b272db9df160857ad06fbc9221bed5270e30ce
+Main mixed archive: 7817ff2d52b382fa9307014038f941d0fc5f505de60f15ace6c95376fa544725
+Retained files: schema.sql, baseline.sql, validator-function.ps1, result.json,
+financial.dump and cases/case-0001..0052.sql/.dump. Each result records the exact
+fresh target name, restored identity, actual financial rows, expected cents,
+archive SHA-256 and acceptance/rejection outcome. The labeled disposable container
+and its anonymous volume are removed; container absence is independently checked.
+
+Qualification limits
+--------------------
+Fixtures use representative current column types, not complete V1-V46 application
+tables/constraints. Deliberately relaxed constraints enable invalid restored-state
+tests. This verifies the exact production financial query against real archive
+restores; it does not qualify full migrated-app behavior, packaged images, documents,
+files, customer permissions, number sequences or an installed-host recovery drill.
+Empty-business-table coverage is not complete empty/new-installation qualification.
+All 83 candidate-bound AT/NFR criteria remain NOT RUN and launch NOT APPROVED.
+Instructions 12/13 retain their dated 43/49-case scope and hashes; these 53 actual
+restores are new evidence. No production deployment, customer data or credentials
+are touched. Frozen archive, embedded HEAD, adopted KB and tested build guard stay
+unchanged, as do all existing production implementation files.
+
+Machine records: ../../production-records/RESTORED_FINANCIAL_STATES.json,
+RESTORED_FINANCIAL_STATES_RESULTS.json and RESTORED_FINANCIAL_STATES_SYNTAX_RESULTS.json.
+They bind source/test/document hashes, all case archive/SQL hashes, required-scenario
+coverage and unchanged-implementation checks.

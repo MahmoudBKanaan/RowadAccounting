@@ -1,0 +1,84 @@
+INSTRUCTION 75 - PERMANENT TASK LINE CLAIMS AFTER DELETION
+=======================================================
+Qualification PASS: 10 PASS / 0 FAIL; main native exit 0.
+Evidence integrity PASS. 8 deletion/negative observations,
+15 actual runtime PostgreSQL sessions; 7 expected nonzero SQL rejections.
+Fixture: C:\RowadBuildCache\disposable\task-tombstone\bffc4709f386463383fbe4330ae4be5e
+Original reviewed app/web images, production Nginx, PostgreSQL 17.11, real V1-V46
+migrations. All 555 executable production inputs match the reviewed dirty
+working-tree build. Application/KB/migrations/live data/configuration unchanged.
+
+Operating meaning
+-----------------
+Deleting an eligible CREATED task removes that task and its live order-line links.
+It does not release or make its consumed order lines reusable. Their permanent
+task_order_line_claim rows retain the original first_task_id, even though the
+referenced task has been deleted. The identifier deliberately has no task foreign
+key that could cascade away this history. Unconsumed lines remain eligible for
+their first task. Do not treat deletion as a retry or a way to allocate another
+task to the same lines. No automatic reuse or failed-task retry route is added.
+حذف المهمة لا يجعل بنود الطلب المستهلكة متاحة للاستخدام مرة أخرى.
+
+Executed qualification
+----------------------
+Creator-owned orders contain ten saved lines each, with a genuine SAR 10.00
+installment on a SAR 1,150.00 order and a separately fully paid order. A valid
+retained same-creator DESIGN file on an undeleted anchor task supports direct
+runtime SQL parent fixtures; all original triggers and constraints stay enabled.
+
+Authorized API deletion of a CREATED task consuming two lines returns 204,
+removes its live task/link/attachment rows, preserves every stored claim exactly
+and records exactly one TASK_DELETED business event. Detail reads
+return 404; the order-item API still marks both consumed lines unavailable.
+Direct runtime SQL deletion of another two-line CREATED task likewise retains
+both original first-task claims. This SQL test does not claim an API deletion
+event for an action performed outside the API.
+
+Two concurrent API commands with fresh keys against a deleted task's line both
+return 409/TASK_ORDER_ITEM_UNAVAILABLE. Two concurrent direct runtime INSERTs
+against a committed deleted-task claim both exit 3/23505. Original task/link/
+claim/attachment/command snapshots remain unchanged by these rejected commands.
+Upload staging/finalization can have legitimate unbound-file side effects and
+is not misrepresented as an absence of every file-table mutation.
+
+A direct database deletion is held uncommitted while simultaneous API and SQL
+re-creation attempts run. Both are rejected by the already committed durable
+claim; committing the deletion retains that claim. A separate held deletion is
+rolled back: the original task/link/claim state returns unchanged and attempted
+re-creation still fails. Two concurrent authorized DELETEs of one eligible task
+produce exactly one 204 and one 404/NOT_FOUND; subsequent API/SQL creation remains
+blocked by the same first-task tombstone. These are real database transactions
+and HTTP requests, not mocks of lock or deletion behavior.
+
+Stale-version deletion returns 409/ACTION_UNAVAILABLE; a different creator gets
+403. Runtime UPDATE or DELETE of a tombstone fails 42501. Privileged database
+administrators are not claimed to be unable to modify their own database.
+Successful creation from an unconsumed line proves the permanent guard does not
+disable legitimate remaining work. Final state retains six consumed tombstones
+for four deleted tasks, three live linked lines, nine total claims and unchanged
+original claim identifiers. The final claim table has only its order-line foreign
+key; all four original link/design triggers remain enabled. The original task
+controller's POST mappings are create, start, complete and fail, with no hidden
+failed-task retry or reuse mapping. Source mappings and database facts are retained.
+Financial/order/document ledger hashes match before and after each deletion and
+re-creation case; the initial fixture establishes that ledger through real payments.
+
+Evidence and limits
+-------------------
+Ten executable cases, JUnit and native exits agree. Fresh lockfile npm ci, verified
+pinned runtime/browser inputs, Node syntax and Windows PowerShell parsing PASS.
+Mandatory complete gate: 77 modules including task-tombstone. 35 evidence guard
+tests PASS. 806 instruction-74 sealed entries rehashed unchanged.
+Private fixture containers/networks/volumes and protected TLS/credential files
+removed; the eight pre-existing containers remain unchanged. No live recovery or
+destructive production operation was performed.
+The first run retained 10 business PASS / 0 FAIL and Main native exit 0, but the
+evidence Check exited 1: the shared case recorder overwrote the separate deletion
+observation file with an empty list. That run is historical and does not qualify
+this instruction. Original executed source, raw results, native commands and
+failure log are retained. The recorder now uses the shared observation collection;
+the complete suite ran again in a fresh destination and its evidence is checked
+independently. No application behavior was changed to repair this fixture error.
+Actual release-ref full gate and installed production acceptance remain NOT RUN.
+Earlier launch/security/recovery/renderer/commercial/approval blockers remain
+unresolved. Official accounting/invoicing remain external. Launch NOT APPROVED.

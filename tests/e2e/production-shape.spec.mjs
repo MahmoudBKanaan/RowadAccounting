@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 const origin = process.env.ROWAD_SHAPE_ORIGIN;
-const largeUploadBytes = 64 * 1024 * 1024;
+const largeUploadBytes = 20_000_000;
 test.skip(!origin, 'Set ROWAD_SHAPE_ORIGIN for the isolated Compose test.');
 
 async function login(browser, username) {
@@ -47,14 +47,15 @@ test('production HTTPS order, payment, task, large upload and PDF flows', async 
     const orderId = order.body.id;
     const orderDetail = await request(employee.page, 'GET', `/api/v1/orders/${orderId}`);
     expect(orderDetail.status).toBe(200);
+    const issued = await request(employee.page, 'POST', `/api/v1/orders/${orderId}/invoice`);
+    expect(issued.status, JSON.stringify(issued.body)).toBe(201);
+    const invoiceId = issued.body.id;
     const payment = await request(cashier.page, 'POST', `/api/v1/orders/${orderId}/payment`);
     expect(payment.status).toBe(200);
     const paid = await request(cashier.page, 'GET', `/api/v1/orders/${orderId}`);
     expect(paid.body.status).toBe('PAID');
-
-    const issued = await request(employee.page, 'POST', `/api/v1/orders/${orderId}/invoice`);
-    expect(issued.status).toBe(201);
-    const invoiceId = issued.body.id;
+    expect((await request(employee.page, 'POST', `/api/v1/orders/${orderId}/invoice`)).status)
+      .toBe(409);
     await expect.poll(async () => {
       const result = await request(employee.page, 'GET', `/api/v1/invoices/${invoiceId}/render`);
       return result.body.renderState;
@@ -68,9 +69,9 @@ test('production HTTPS order, payment, task, large upload and PDF flows', async 
     expect(pdf).toMatchObject({ status: 200, header: '%PDF-' });
     expect(pdf.length).toBeGreaterThan(1000);
 
-    const staged = await employee.page.evaluate(async () => {
+    const staged = await employee.page.evaluate(async (largeUploadBytes) => {
       const { token } = await (await fetch('/api/v1/auth/csrf', { credentials: 'same-origin' })).json();
-      const bytes = new Uint8Array(64 * 1024 * 1024);
+      const bytes = new Uint8Array(largeUploadBytes);
       bytes.set(new TextEncoder().encode('%PDF-1.7\n'), 0);
       bytes.set(new TextEncoder().encode('\n%%EOF\n'), bytes.length - 7);
       const form = new FormData();
@@ -78,17 +79,28 @@ test('production HTTPS order, payment, task, large upload and PDF flows', async 
       const response = await fetch('/api/v1/uploads', { method: 'POST', credentials: 'same-origin',
         headers: { 'X-CSRF-TOKEN': token }, body: form });
       return { status: response.status, body: await response.json() };
-    });
+    }, largeUploadBytes);
     expect(staged.status).toBe(201);
     expect(staged.body.byteSize).toBe(largeUploadBytes);
+    const oversized = await employee.page.evaluate(async (limit) => {
+      const { token } = await (await fetch('/api/v1/auth/csrf')).json();
+      const bytes = new Uint8Array(limit + 1);
+      bytes.set(new TextEncoder().encode('%PDF-1.7\n'));
+      const form = new FormData();
+      form.append('file', new File([bytes], 'too-large.pdf', { type: 'application/pdf' }));
+      return (await fetch('/api/v1/uploads', { method: 'POST',
+        headers: { 'X-CSRF-TOKEN': token }, body: form })).status;
+    }, largeUploadBytes);
+    expect(oversized).toBe(413);
 
     const task = await request(employee.page, 'POST', '/api/v1/tasks', {
       title: 'مهمة شكل الإنتاج', description: 'اختبار الحفظ', conditions: 'اختبار الحفظ',
       orderId, orderLineIds: [orderDetail.body.lines[0].id], deliveryHours: 24,
+      lineOptions: [{ orderLineId: orderDetail.body.lines[0].id, optionCodes: [] }],
       applicationOptions: [], attachments: [{ uploadId: staged.body.uploadId,
-        kind: 'DESIGN', position: 1 }],
+        kind: 'DESIGN', position: 1, orderLineId: orderDetail.body.lines[0].id }],
     });
-    expect(task.status).toBe(201);
+    expect(task.status, JSON.stringify(task.body)).toBe(201);
     const taskId = task.body.id;
     expect((await request(technician.page, 'POST', `/api/v1/tasks/${taskId}/start`)).status).toBe(200);
     expect((await request(technician.page, 'POST', `/api/v1/tasks/${taskId}/complete`)).status).toBe(200);

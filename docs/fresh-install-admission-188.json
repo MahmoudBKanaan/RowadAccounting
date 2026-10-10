@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "instruction": 188,
+  "state": "FRESH_INSTALL_NOT_VERIFIED_SETUP_APPLY_NOT_RUN",
+  "observedAtUtc": "2026-10-08T20:14:13.8557903+00:00",
+  "windowsIdentity": "DESKTOP-SLO5H96\\Neo",
+  "elevated": false,
+  "evidenceRoot": "C:\\RowadData\\config\\fresh-install-admission-188\\edba655c1a9d40d0b9ca2841eb1852cf",
+  "configPath": "C:\\RowadData\\config\\setup-preflight-187\\setup.pending.json",
+  "approvedConfigurationAvailable": false,
+  "bundlePath": null,
+  "approvedManifestSha256": null,
+  "releaseEntries": [],
+  "freshInstallationVerified": false,
+  "nativePreflightState": {
+    "schemaVersion": 1,
+    "operation": "setup",
+    "runId": "a5a1868c98874645850d7a5ea1cf57c8",
+    "state": "FAILED",
+    "step": "setup-exception",
+    "exitCode": 1,
+    "startedAtUtc": "2026-10-08T20:04:35.4763004+00:00",
+    "updatedAtUtc": "2026-10-08T20:04:35.6293769+00:00"
+  },
+  "nativeSetupLastRunUnchanged": true,
+  "classification": {
+    "selectedRoute": "BLOCKED_REVIEW",
+    "inventoryStillMatchesReviewedRecord": null,
+    "wipeAuthorized": false,
+    "actualInventorySha256": null,
+    "recordedInventorySha256": "e3728208eec45f2e9d01568e84e9cc81ff327aeefdd118d1c9d6e267e53303f4",
+    "status": "PENDING_OWNER_AND_PROVENANCE_REVIEW",
+    "matchingInventoryAloneIsApproval": false
+  },
+  "approvedStorageGuard": {
+    "hostRoot": "C:\\RowadData",
+    "refused": true,
+    "scope": "DIRECT_READ_ONLY_APPROVED_STORAGE_GUARD",
+    "setupInvoked": false,
+    "state": "REFUSED",
+    "function": "Assert-RowadFirstInstallStorage",
+    "error": "ROWAD_DATA_CLASSIFICATION: existing data classification and owner review are incomplete; preserve all sources before installation."
+  },
+  "docker": {
+    "platform": null,
+    "engineId": null,
+    "volumeCount": null,
+    "containerMetadata": null,
+    "engineAvailable": false,
+    "storageAndContainersUnchanged": null,
+    "volumeInventory": null,
+    "endpoint": "npipe:////./pipe/dockerDesktopLinuxEngine",
+    "context": "desktop-linux",
+    "engineQueryExitCode": 1,
+    "engineQueryOutput": "/\r\nfailed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
+    "productionQueries": [
+      {
+        "absenceProven": false,
+        "result": null,
+        "arguments": [
+          "volume",
+          "ls",
+          "--filter",
+          "name=^rowad_pgdata$",
+          "--format",
+          "{{.Name}}"
+        ],
+        "state": "UNVERIFIED_ENGINE_UNAVAILABLE"
+      },
+      {
+        "absenceProven": false,
+        "result": null,
+        "arguments": [
+          "ps",
+          "-a",
+          "--filter",
+          "label=com.docker.compose.project=rowad",
+          "--format",
+          "{{.ID}}"
+        ],
+        "state": "UNVERIFIED_ENGINE_UNAVAILABLE"
+      },
+      {
+        "absenceProven": false,
+        "result": null,
+        "arguments": [
+          "ps",
+          "-a",
+          "--filter",
+          "name=^/rowad-(db|app|web|db-volume-init)-",
+          "--format",
+          "{{.ID}}"
+        ],
+        "state": "UNVERIFIED_ENGINE_UNAVAILABLE"
+      },
+      {
+        "absenceProven": false,
+        "result": null,
+        "arguments": [
+          "network",
+          "ls",
+          "--filter",
+          "name=^rowad_(application|database)$",
+          "--format",
+          "{{.Name}}"
+        ],
+        "state": "UNVERIFIED_ENGINE_UNAVAILABLE"
+      }
+    ]
+  },
+  "hostStorage": [
+    {
+      "emptyDirectoriesProveFreshInstall": false,
+      "root": "C:\\RowadData\\uploads",
+      "observedFiles": 0,
+      "contentsRead": false,
+      "observedBytes": 0
+    },
+    {
+      "emptyDirectoriesProveFreshInstall": false,
+      "root": "C:\\RowadData\\reports-temp",
+      "observedFiles": 0,
+      "contentsRead": false,
+      "observedBytes": 0
+    },
+    {
+      "emptyDirectoriesProveFreshInstall": false,
+      "root": "C:\\RowadData\\status",
+      "observedFiles": 3,
+      "contentsRead": false,
+      "observedBytes": 740.0
+    }
+  ],
+  "installationRecoveryBootstrapMarkers": [
+    {
+      "path": "C:\\RowadData\\config\\installation.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\status\\restore-active.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\secrets\\manager-initial.txt",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\secrets\\bootstrap\\manager-bootstrap-credential.txt",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\release",
+      "exists": false
+    }
+  ],
+  "lan": {
+    "profile": "Public",
+    "ip": "192.168.1.3",
+    "prefixLength": 24,
+    "interfaceIndex": 17
+  },
+  "freeGiB": 820.18,
+  "minimumFreeGiB": 245,
+  "preservedInputs": [
+    {
+      "sha256": "9b9ae1c1bace7f366ead67467c0ddce49dc50be190a4ee537fb52a72e6e8357d",
+      "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+      "path": "C:\\RowadData\\config\\setup-preflight-187\\setup.pending.json"
+    },
+    {
+      "sha256": "3d063d3368a50a03745c3b9ebed464dce178991d3f73ea7e8d885b18a6b5b12e",
+      "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+      "path": "C:\\RowadData\\config\\data-classification.json"
+    },
+    {
+      "sha256": "c6d6211462b88e80412505b6e180ab1c2635a798ef4c801a819809fcb08ed483",
+      "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+      "path": "C:\\RowadData\\status\\setup-last-run.json"
+    },
+    {
+      "sha256": "fd6e7ca4116c7d1618e97beeff89cefe5e0b40be3e0555764c566797cc01ed68",
+      "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+      "path": "C:\\RowadData\\config\\production-preparation\\restore-153.pending.json"
+    },
+    {
+      "sha256": "176cb911363463ba8365a4a644d043434e90a89420a13c007f1e14c69095c4fa",
+      "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:AI(A;ID;0x1200a9;;;S-1-5-21-2414911386-406608017-4276950127-1002)(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\setup.ps1"
+    },
+    {
+      "sha256": "7dececf7f15c4d9375cab41fe383df36d8a3731ac107d20d9ba9b63b6f76ec26",
+      "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:AI(A;ID;0x1200a9;;;S-1-5-21-2414911386-406608017-4276950127-1002)(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\common.ps1"
+    }
+  ],
+  "setupWithoutPreflightInvoked": false,
+  "firstInstallVolumeCreatorInvoked": false,
+  "storageRolesSchemaBootstrapCreated": false,
+  "missingVolumeTreatedAsFreshPermission": false,
+  "disposableBypassUsed": false,
+  "credentialsReadOrChanged": false,
+  "existingDataDeletedOrReclassified": false,
+  "installationPerformed": false,
+  "launchAllowed": false,
+  "blockingReasons": [
+    "No approved final bundle, independent manifest hash or approved setup configuration.",
+    "Item 187 native preflight failed; later native checks were not reached.",
+    "Actual data classification remains pending; fresh route not approved.",
+    "Missing rowad_pgdata/installation marker does not establish absence of business data or grant initialization permission.",
+    "Setup/bootstrap username mismatch remains; selected display name is retained.",
+    "Actual LAN profile remains Public; item 186 elevated network/trust completion is outstanding.",
+    "Current Docker engine API is unavailable; storage/container state remains UNVERIFIED, never empty by inference."
+  ],
+  "nextPermittedRoute": "Complete current storage provenance/owner review and exact candidate qualification/approval. If business/existing installation data is identified, use a separately verified upgrade/recovery path; no blank initialization. Only a verified fresh separate install with passing exact-bundle preflight may invoke the unchanged setup apply flow."
+}

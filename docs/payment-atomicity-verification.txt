@@ -1,0 +1,187 @@
+INSTRUCTION 59 — PAYMENT TRANSACTION ATOMICITY AND CRASH/RETRY
+============================================================
+Result: PASS — 16 real production-image HTTPS/API/PostgreSQL cases; 19 fully
+paid orders, 53 successful payment units, exactly 53 receipts, 53 receipt jobs
+and 53 completed payment idempotency results. Zero JUnit failures/errors/skips.
+124 independent saved-state checks; 212 ledger/receipt/job/result comparisons
+and 212 independent normalized-request SHA-256 checks. Python Decimal
+reconstructs all 53 unique net/VAT/gross allocations directly from decimal JSON.
+578 recorded HTTPS requests/transport outcomes. All 35 release-evidence guards,
+Windows PowerShell parsing and Node syntax PASS. payment-atomicity is mandatory
+in the current 63-module gate. Complete release-ref/CI and 83 installed checks
+remain NOT RUN; this scoped PASS does not close earlier OPEN release findings.
+
+Transaction boundary actually exercised
+--------------------------------------
+IdempotencyService.execute is transactional. It claims the actor/operation/key,
+then PaymentService locks the order and inserts the payment. ReceiptCreationService
+inserts the immutable receipt and initial document job, PaymentRepository updates
+order status/version, and final payment writes ORDER_PAID. IdempotencyService
+stores the completed resource/status/location/response before the transaction
+commits. A replay reauthorizes the current actor before reading that result.
+The tests execute the unchanged application code, not an alternate payment model.
+
+Each committed payment has one receipt with correct order/payment/actor/time,
+paid amounts, cumulative collected/remaining balances and fixed order snapshots;
+one job targets that receipt; one completed keyed result refers to the payment,
+receipt, committed status/version and exact original JSON response. Receipt/job
+IDs do not duplicate. Job creation and command creation share the PostgreSQL
+transaction timestamp. Header version increases once per successful installment;
+no failed attempt or replay increments it. Final financial totals are 100 net,
+15 VAT and 115 gross for each of the 19 fixture orders, with one ORDER_PAID event.
+
+Controlled rollback failures
+----------------------------
+Seven private PostgreSQL trigger failures cover after payment insert, after receipt
+insert, after job insert, after order status/version update, before idempotency
+completion, deferred commit of its completion, and a late ORDER_PAID event.
+Each failed business request is recorded as failure and leaves the earlier committed
+installment, immutable receipt/job identities, order version/status and completed
+results unchanged. No new key claim or financial component survives rollback.
+Removing only the private injected trigger and retrying the same key succeeds;
+an exact replay creates nothing further. Final balancing payments reconcile.
+Receipt-number sequences may advance during rolled-back work: gaps are allowed;
+duplicate numbers and receipt relationships are not. No original migration,
+financial/history guard, application transaction annotation or schema rule changed.
+
+Proven pre-commit checkpoint
+---------------------------
+Ten test transactions reach a private AFTER-completion advisory-lock gate. Its
+fixture trigger first asserts that payment, immutable receipt, receipt job,
+updated order status/version and completed result agree inside the transaction.
+An independent connection observes the exact runtime backend PID waiting on that
+owned advisory lock. The same connection still sees only the old committed graph;
+all newly staged components and the completed result remain invisible together.
+This gate is fixture-only SQL installed with an owned physical database marker;
+it is not a production endpoint, application hook or new migration.
+
+Actual interruptions and crash recovery
+---------------------------------------
+Two identified runtime PostgreSQL backends are terminated before commit, covering
+partial and final payments. Both roll back, retain earlier payment history and
+permit one complete same-key retry and immutable replay.
+The actual Java PID-1 application container and actual PostgreSQL container are
+SIGKILLed at the fully staged pre-commit checkpoint in separate cases. PostgreSQL
+uses fsync, synchronous_commit and full_page_writes enabled on its isolated named
+volume. Restart recovers the old complete graph, without payment/receipt/job/key
+fragments. Application/database instances are restarted from their exact images;
+current authorization is re-established and the same keys retry successfully.
+
+app PRE_COMMIT_AFTER_COMPLETED_RESULT: actual container exit 137, OOM=False
+db PRE_COMMIT_AFTER_COMPLETED_RESULT: actual container exit 137, OOM=False
+app POST_COMMIT_BEFORE_PROXY_RESPONSE: actual container exit 137, OOM=False
+db POST_COMMIT_BEFORE_PROXY_RESPONSE: actual container exit 137, OOM=False
+
+Lost responses after durable commit
+----------------------------------
+For post-commit crash tests, the real production Nginx container is paused only
+after it forwarded the request and the database gate was observed. Releasing the
+gate commits the full graph; independent SQL observes the completed result and
+new version while the paused proxy demonstrably cannot deliver a response.
+The client discards its connection. The application or PostgreSQL container is
+then SIGKILLed, in separate tests. The committed payment, immutable snapshot,
+job identity, order version and cached result survive. After restart/unpause,
+the same actor/key returns the exact original result without a second payment.
+These checks use the production proxy and real sockets, with no API response mock.
+
+A separate client disconnect while the transaction is still gated observes
+COMMITTED. The test permits the two valid atomic outcomes
+(old graph unchanged, or complete new graph) before retry, and rejects fragments.
+Only one durable payment/result exists after same-key retry and replay.
+
+Concurrent requests and the installment invariant
+-------------------------------------------------
+Two sessions for the same actor submit the same key while the first transaction
+is gated. The second runtime backend is observed waiting on the first transaction's
+unique idempotency claim. Both responses agree and only one new payment, receipt,
+job, result and version increment commit. A separate distinct-key race waits on
+the order row: both valid installments commit, each with its own complete unit.
+Two competing 70.00 installments serialize; the loser exceeds remaining balance,
+returns 422 and rolls back its claim. Reusing that failed key with valid remaining
+45.00 succeeds because the rejected request did not leave a committed claim.
+
+The current invariant is one receipt per successful payment. Multiple payments
+and receipts per order are demonstrated throughout; no maximum-one constraint
+was added. PostgreSQL rejects a transaction leaving a payment without a receipt
+(23514), changing a saved receipt's payment link (23514), and inserting a second
+receipt for one payment (23505). Exact native exit 3 and verbose SQLSTATE evidence
+are retained for each expected rejection; their business operations never succeed.
+Catalog inspection confirms the receipt payment-ID uniqueness constraint and
+absence of UNIQUE(order_id) on both payment and receipt. V42 remains unchanged.
+
+Native/process evidence and final relationships
+-----------------------------------------------
+Every native command exit is checked and archived. A PostgreSQL gate subprocess
+interrupted by the intentional database SIGKILL records its actual nonzero exit
+as EXPECTED_INTERRUPTION; it cannot be reported as an ordinary successful command.
+Final SQL finds zero incomplete payment keys, orphan payment/receipt/job links,
+invalid order versions, failed migrations or leftover private test triggers/functions.
+All HTTP errors, discarded sockets, SIGKILL exits, lock observations, fault SQL,
+raw state records, complete command responses, JUnit and native logs are retained.
+Asynchronous rendering occurs after the payment commit: mutable render/claim/cache
+fields are excluded from immutable financial equality checks. The original payment
+result legitimately retains receiptRenderState=PENDING even if rendering advances.
+PDF completion/layout is not an added payment prerequisite or qualified here.
+Tax-invoice-style previews are neither cleared nor reported fiscal documents.
+
+Harness correction and historical failed attempt
+------------------------------------------------
+The first fresh run passed seven cases, then rejected the HTTP 403 FORBIDDEN
+returned after the intentional PostgreSQL pre-commit SIGKILL. Its strict helper
+allowed only transport loss or server errors. The exact runtime transaction had
+already been observed at the private completed-result advisory-lock checkpoint;
+403 was a failed response, not proof that the business transaction succeeded.
+That assertion stopped database restart and caused the remaining dependent cases
+to fail. Actual native exit 1, failed JUnit, original test source and all raw
+fixture evidence are retained unchanged. The corrected fixture accepts that
+specific FORBIDDEN response only after proven database SIGKILL, then still
+requires old-graph WAL recovery, same-key retry, exact replay and complete final
+relationships. Ordinary injected-fault checks retain their stricter failure
+statuses. The complete corrected suite runs in another fresh destination;
+the historical failed run is not relabelled as passing. No product code changed.
+
+Final cases
+-----------
+PASS: fresh production PostgreSQL baseline permits two protected managers and real cashier API
+PASS: several installments commit payment receipt snapshot job version and completed command together
+PASS: six failure boundaries roll back all new components and preserve earlier installments
+PASS: late ORDER_PAID event failure rolls back final installment paid status version job and result
+PASS: terminate PostgreSQL backend before partial commit then retry with earlier payment intact
+PASS: terminate PostgreSQL backend before final commit then retry without duplicate payment
+PASS: SIGKILL application before commit rolls back complete staged graph and key claim
+PASS: SIGKILL PostgreSQL before commit recovers WAL without partial payment receipt job or key
+PASS: lost client response during request execution retries exactly one durable payment result
+PASS: committed payment survives application SIGKILL before proxy response delivery
+PASS: committed payment result snapshot and job survive PostgreSQL SIGKILL before response delivery
+PASS: simultaneous same-actor same-key retries wait on PostgreSQL and commit only one new unit
+PASS: simultaneous distinct-key installments each get their own receipt job and completed result
+PASS: competing overpayments roll back losing key and permit a valid corrected retry
+PASS: database rejects missing receipt duplicate receipt and changed payment link without one-payment maximum
+PASS: all committed orders payment receipt snapshot job keys and paid events survive without orphan relationships
+
+Source and isolation
+--------------------
+Fresh fixture: C:\RowadBuildCache\disposable\payment-atomicity\9010e7134dc145499c6d454c6d2a6361
+Uploaded working-tree archive SHA-256:
+cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43
+Embedded HEAD f766f2a707ce336fdc6f4cc8cf7593511aab155a; uploaded changes retained.
+All 555 executable inputs and added/omitted-file enumeration match the reviewed
+working-tree build. Exact image context/running JAR/frontend/archive hashes are
+checked; application source, KB/build guard and V1–V46 migrations unchanged.
+Fresh PostgreSQL 17.11 uses separate migration/runtime roles and unpublished ports;
+two protected manager fixtures are permitted, payment actor additionally CASHIER.
+Node 24.19.0/npm 11.17.0 use the verified archive; actual Java/Nginx/PG versions
+and native commands are recorded. App image:
+sha256:3d18df1ab1be7502de4139a2a3a2121271b9a5fb6fefbdab290ff133f24c8c94
+PostgreSQL image:
+sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652
+Every account, commercial value, payment, company setting, artwork, password and
+TLS certificate is synthetic. Fixture storage budgets are 1 GiB reserve and 1 GiB
+backup forecast; production defaults unchanged. Only exact owned labelled objects
+are paused/killed/restarted/removed, guarded by the physical database marker.
+All owned resources and protected credential/certificate files were removed;
+8 existing containers unchanged. All 360 prior instruction-58 sealed
+inputs rehash unchanged. Production untouched and no new product finding.
+Earlier OPEN findings and pending users/owners/approvals/security dispositions
+remain unresolved. Current tests/docs/gate need the next exact release-input scan;
+prior scans are historical. Full gate/offline/installed launch NOT RUN/unapproved.

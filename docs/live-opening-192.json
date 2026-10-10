@@ -1,0 +1,143 @@
+{
+  "instruction": 192,
+  "observedAtUtc": "2026-10-08T20:46:13.0252699+00:00",
+  "state": "BLOCKED_UNAPPROVED_UNINSTALLED_RELEASE",
+  "evidenceRoot": "C:\\RowadData\\config\\live-opening-192\\8791f1d609e94394a45b0c356c4ba1b2",
+  "priorDecisionPath": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\docs\\launch-decision-191.json",
+  "priorDecision": "STOP_LAUNCH",
+  "mandatoryGateCount": 10,
+  "closedMandatoryGates": 0,
+  "allMandatoryGatesPassed": false,
+  "candidateManifestSha256": null,
+  "installedMarkers": [
+    {
+      "exists": false,
+      "path": "C:\\RowadData\\config\\installation.json"
+    },
+    {
+      "exists": false,
+      "path": "C:\\RowadData\\config\\setup.json"
+    },
+    {
+      "exists": false,
+      "path": "C:\\RowadData\\config\\backup-run.json"
+    }
+  ],
+  "installedReleaseEntries": [],
+  "approvalRecord": {
+    "approverNamesKnown": false,
+    "protectedPath": "C:\\RowadData\\config\\live-opening-192\\8791f1d609e94394a45b0c356c4ba1b2\\release-approval.pending.json",
+    "messagesSentToApprovers": false,
+    "approved": false,
+    "state": "DRAFT_BLOCKED_DO_NOT_SIGN_AS_READY",
+    "signaturesReceived": 0,
+    "signaturesFabricated": false
+  },
+  "responsibleAccount": "systemadmin@rowad.com",
+  "hostingIdentity": "DESKTOP-SLO5H96\\Neo",
+  "humanCustodianAndContact": "PENDING_USER_REPLY",
+  "additionalRecoveryAccountRequired": false,
+  "staffRoster": {
+    "provisionedUserCount": 0,
+    "approvedUserCount": 0,
+    "state": "AWAITING_APPROVED_ROSTER_AND_PRODUCTION_DESTINATION",
+    "accountsActivated": false
+  },
+  "access": {
+    "accessClosedFileExists": false,
+    "httpsPortListeners": [],
+    "actualServiceState": "NO_VERIFIED_INSTALLED_SERVICE",
+    "staffAccessOpened": false,
+    "accessGateModified": false,
+    "admission": "NOT_ADMITTED",
+    "accessGateEntries": [],
+    "webStarted": false,
+    "firewallChanged": false,
+    "absenceIsOpenOrClosedProof": false
+  },
+  "docker": {
+    "started": false,
+    "exitCode": 1,
+    "output": "/\r\nfailed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
+    "available": false
+  },
+  "realBusiness": {
+    "installmentsObserved": null,
+    "syntheticTransactionsCreated": false,
+    "ordersObserved": null,
+    "recordsCreated": false,
+    "databaseQueried": false,
+    "tasksObserved": null,
+    "reconciliationsCompleted": false,
+    "supervisionStarted": false
+  },
+  "monitoring": {
+    "initialLivePeriodStarted": false,
+    "continuousObservationClaimed": false,
+    "state": "PLAN_ONLY_NOT_ACTIVE",
+    "recurringTaskOrAutomationCreated": false,
+    "humanAvailabilityAcknowledged": false
+  },
+  "recovery": {
+    "decisionMakerAccount": "systemadmin@rowad.com",
+    "availableHumanConfirmed": false,
+    "cutoverOrRollbackApproved": false,
+    "verifiedInitialBackupAvailable": false,
+    "recoveryInvoked": false
+  },
+  "protectedInputHashes": [
+    {
+      "sha256": "499cb07699439329e8f4eedb51912889b944572451a0282cf5b210a858852435",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\docs\\launch-decision-191.json"
+    },
+    {
+      "sha256": "ffe7285f6d5d80b19ea328d25d7e9cf1950e6a706e33364294a0ca108891e488",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\tests\\mandatory-gate-ledger-180.json"
+    },
+    {
+      "sha256": "86615eae40f948bb334cf616d617a6d0c95cd98ea7279d1e37aed989aa15472b",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\docs\\operator-ownership.txt"
+    },
+    {
+      "sha256": "372a14da57bf903afa2a3f66bb6d491f6550f1478234e9664d10e986eb88c4f6",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\docs\\operator-recovery-runbook-160.txt"
+    },
+    {
+      "sha256": "4e057de5cf02e1b97785f0c7fdf5324ca60619bd40eae121a367dd397704c8aa",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\docs\\production-user-approval-register.json"
+    },
+    {
+      "sha256": "de700b1d451a63da7fa55dc3b4e43e3225077d7392aa964629d41bb96689e920",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\docs\\catalog-commercial-approval-register.json"
+    },
+    {
+      "sha256": "1313a2539fc7d502ccb48233db9125b1329c7af52588ccdda8c3aaeb88b263cd",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\docs\\reporting-interpretation-approval-register.json"
+    },
+    {
+      "sha256": "71a955be0d87499c224f3392008ff3ec9adeb99a6439f566ea8eaca364e0bed3",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\docs\\complaint-operations-approval-register.json"
+    },
+    {
+      "sha256": "3d063d3368a50a03745c3b9ebed464dce178991d3f73ea7e8d885b18a6b5b12e",
+      "path": "C:\\RowadData\\config\\data-classification.json"
+    },
+    {
+      "sha256": "c6d6211462b88e80412505b6e180ab1c2635a798ef4c801a819809fcb08ed483",
+      "path": "C:\\RowadData\\status\\setup-last-run.json"
+    },
+    {
+      "sha256": "d6a4bce750cba7529f9c46128d75128b0efa9e5a6b2571aa342e96e2b223f732",
+      "path": "C:\\RowadData\\status\\backup-last-run.json"
+    },
+    {
+      "sha256": "401390baefacbbc0a2c041bdcf00e8f04fddc55a052d194c513d029aab2a2ea8",
+      "path": "C:\\RowadData\\config\\business-setup-plan-179\\desired-business-setup.json"
+    }
+  ],
+  "protectedInputsUnchanged": true,
+  "setupInvoked": false,
+  "backupInvoked": false,
+  "liveDatasetWrites": false,
+  "launchAllowed": false
+}

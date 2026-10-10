@@ -1,0 +1,108 @@
+Instruction 10 — coordinated recovery formats and independent completeness
+Technical reviewer: Codex under explicit user instruction 10; 2026-10-04.
+Working copy: production-work/rowad. The immutable uploaded snapshot is unchanged.
+
+Format contract
+---------------
+recovery-manifest.json.schemaVersion:              2
+recovery-manifest.json.inventory.schemaVersion:    2
+database-facts.json.schemaVersion:                 2
+references.csv semantic schema:                    2 (seven columns)
+file-references.jsonl record schemaVersion:         2 (each record)
+finalizedFiles.referenceSchemaVersion:              2
+include-files.txt syntax schema:                    1 (restic text paths)
+snapshot-health.json.schemaVersion:                 2, recoveryManifestVersion=2
+
+Version 2 requires explicit task_attachment and complaint_attachment coverage,
+including zero counts. The recovery manifest declares CSV/index/include formats
+and hashes database-facts.json and include-files.txt, in addition to its existing
+CSV and JSONL hashes. The include list is written before the manifest so its final
+bytes can be hash-bound. It remains directly consumable by restic --files-from;
+its syntax needs no header or incompatible restic change. Each JSONL record declares
+its version and retains typed counts, unique file/storage identities, size and hash.
+
+All current production consumers require this contract. Version 1 manifests,
+task-only facts and old generic database-health evidence fail closed, even for
+older migrations; they cannot prove current completeness. Regenerate from the
+original database/files and independently requalify. Do not simply edit a version
+number or relabel historical snapshots. This intentionally supersedes instruction
+9's pre-complaint legacy input compatibility. No historical evidence is rewritten.
+Unrelated operational lease/status/release-bundle schemas retain their own versions.
+
+Cross-artifact and filesystem checks
+-----------------------------------
+Recovery-FileInventory.ps1 validates versions, typed count coverage and all four
+artifact hashes. It reconciles every CSV record against the JSONL identity/metadata/
+type counts, rejects duplicate IDs/keys, and compares aggregates with facts and
+manifest. It reconstructs the exact required include set from mandatory recovery
+metadata, protected configuration and unique blob records; missing, additional or
+duplicate include entries are rejected. Blob size/SHA-256 checks remain mandatory.
+
+Backup-SnapshotHealth uses this validation after restoring the encrypted snapshot;
+the actual restic file listing must equal the include set. Restore-Stage,
+Restore-RuntimeStage and Restore-Host use the same format/filesystem checks at their
+boundaries. Facts/manifest cutoff reads retain JSON strings to avoid local timezone
+conversion changing the apparent cutoff. The CSV header read and JSONL stream are
+disposed correctly, including error exits. The new helper and changed runtime
+restore consumer are included in the offline package inventory; schedule registration
+also requires the helper.
+
+Independent restored-database proof
+----------------------------------
+The exporter uses UNION ALL and GROUP BY over both attachment tables. The verifier
+deliberately reconstructs the expected file set from file_object using separate
+EXISTS and per-file count queries for each parent. It never reuses the export query
+or accepts the export's aggregates as database truth. Exact file IDs, storage keys,
+byte sizes, SHA-256 values and task/complaint counts must agree with the index.
+Independent direct parent counts and orphan-file checks also run. Database FK
+catalogue inspection rejects newly introduced unsupported file-parent tables rather
+than silently claiming exhaustive coverage. temporary_upload remains a known
+transient parent; only durable task/complaint references require finalized blobs.
+
+The checks run after a real isolated pg_restore during snapshot health, after the
+runtime database restore, during host prepare and before/after controlled host
+hydration. Snapshot publication requires the version 2 verification marker
+RESTIC_CHECK_FULL_RESTORE_HASHES_AND_INDEPENDENT_DB_FILE_IDENTITIES and declared
+reference types/counts. A manifest and incomplete verifier agreeing on counts
+therefore cannot publish a successful current recovery point.
+
+Scoped executed evidence
+------------------------
+- Four PostgreSQL export/count/independent identity cases: mixed shared references,
+  complaint-only, task-only and empty. Wrong complaint counts remain rejected.
+- Eight manifest fixture cases, with real encrypted restic backup and restore of
+  the mixed fixture. The recovered set passes format/hash/identity/include checks.
+  Old versions, a rehashed duplicate include and a rehashed CSV identity mismatch
+  are rejected. Empty inventory construction passes; old task-only input fails.
+- The decisive negative fixture rewrites facts, CSV, JSONL, include list and
+  manifest together, updates every artifact hash/count and omits complaint-only
+  data and shared complaint links. Local cross-artifact checks pass, as expected
+  for a coherent set. A separately populated real PostgreSQL database reconstructs
+  the original references and rejects that incomplete inventory.
+- Six actual isolated archive-restore health cases: valid mixed identities, wrong
+  core count, coherent task-only omission, same-count wrong file ID, storage key or
+  hash. All intended failures are rejected; generated health containers are removed.
+- The existing real-restic status/publication regression passed with the new health
+  evidence contract, including old health evidence rejection and failure preserving
+  the last successful snapshot. Syntax checks passed for all nine affected production
+  scripts and four focused test scripts.
+
+Initial manifest harness runs exposed a cutoff string/DateTime mismatch and a lazy
+CSV header iterator retaining a file handle. Both were corrected before complete
+passing reruns. Earlier failures are not counted as passing evidence.
+
+Detailed commands, source hashes, timestamps and result JSON:
+../../../production-records/RECOVERY_COMPLETENESS.json
+../../../production-records/RECOVERY_COMPLETENESS_SQL_RESULTS.json
+../../../production-records/RECOVERY_COMPLETENESS_MANIFEST_RESULTS.json
+../../../production-records/RECOVERY_COMPLETENESS_DATABASE_HEALTH_RESULTS.json
+
+Limits and qualification state
+------------------------------
+These are current focused fixture checks, not an installed production rehearsal.
+Full production snapshot-health orchestration through the approved host wrapper,
+fresh offline image/package build, installed target recovery, authorized complaint
+API download/SHA comparison (AT63), scheduled-account recovery drill and launch
+remain NOT RUN / NOT APPROVED. F02 financial/installment invariants were not changed.
+No application controller/service, database migration, pricing or customer workflow
+was changed. The adopted KB and its reviewed build checksum guard remain unchanged.

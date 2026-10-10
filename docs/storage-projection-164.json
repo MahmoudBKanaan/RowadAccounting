@@ -1,0 +1,486 @@
+{
+  "schemaVersion": 1,
+  "instruction": 164,
+  "createdAtUtc": "2026-10-08T15:02:23.1527910+00:00",
+  "state": "BASELINE_MEASURED_DISTRIBUTION_BASED_PROJECTION_UNVERIFIED",
+  "capacityQualified": false,
+  "launchApproved": false,
+  "forecastVerified": false,
+  "scope": "Read-only storage baseline and source-reconciled conditional model; item-163 workload qualification remains terminated",
+  "appStarted": false,
+  "productionMutated": false,
+  "limitsChanged": false,
+  "pruneOrDeletionRun": false,
+  "sourceTree": "production-work/rowad",
+  "sourceHead": "f766f2a707ce336fdc6f4cc8cf7593511aab155a",
+  "sourceIdentity": "Tracked tree has pre-existing changes; reviewed file hashes are authoritative for this assessment",
+  "evidenceDirectory": "C:\\RowadBuildCache\\disposable\\storage-projection-164\\cffa5768c5a7463d89e2a138f770c956",
+  "evidenceManifestSha256": "f76afaee32d06e998d23e72613e687d6317000d66fd9745c93691a4684b657c0",
+  "measured": {
+    "instruction": 164,
+    "state": "FOOTPRINT_ONLY_NOT_CAPACITY_QUALIFIED",
+    "startedAtUtc": "2026-10-08T14:57:59.0385772+00:00",
+    "host": "DESKTOP-SLO5H96",
+    "appStarted": false,
+    "limitsChanged": false,
+    "deletedFiles": false,
+    "directories": [
+      {
+        "path": "C:\\RowadData\\uploads\\final",
+        "exists": false,
+        "state": "ABSENT_NOT_ZERO_BUSINESS_DEMAND",
+        "files": 0,
+        "logicalBytes": 0,
+        "skippedReparsePoints": 0,
+        "errors": 0
+      },
+      {
+        "path": "C:\\RowadData\\uploads\\staging",
+        "exists": false,
+        "state": "ABSENT_NOT_ZERO_BUSINESS_DEMAND",
+        "files": 0,
+        "logicalBytes": 0,
+        "skippedReparsePoints": 0,
+        "errors": 0
+      },
+      {
+        "path": "C:\\RowadData\\uploads\\multipart-temp",
+        "exists": true,
+        "state": "MEASURED",
+        "files": 0,
+        "logicalBytes": 0,
+        "skippedReparsePoints": 0,
+        "errors": 0
+      },
+      {
+        "path": "C:\\RowadData\\reports-temp",
+        "exists": true,
+        "state": "MEASURED",
+        "files": 0,
+        "logicalBytes": 0,
+        "skippedReparsePoints": 0,
+        "errors": 0
+      },
+      {
+        "path": "C:\\RowadData\\backup-staging",
+        "exists": true,
+        "state": "MEASURED",
+        "files": 0,
+        "logicalBytes": 0,
+        "skippedReparsePoints": 0,
+        "errors": 0
+      },
+      {
+        "path": "C:\\RowadData\\logs",
+        "exists": true,
+        "state": "MEASURED",
+        "files": 0,
+        "logicalBytes": 0,
+        "skippedReparsePoints": 0,
+        "errors": 0
+      },
+      {
+        "path": "C:\\RowadData\\runs",
+        "exists": true,
+        "state": "MEASURED",
+        "files": 42,
+        "logicalBytes": 15125,
+        "skippedReparsePoints": 0,
+        "errors": 0
+      },
+      {
+        "path": "C:\\RowadData\\status",
+        "exists": true,
+        "state": "MEASURED",
+        "files": 3,
+        "logicalBytes": 740,
+        "skippedReparsePoints": 0,
+        "errors": 0
+      },
+      {
+        "path": "C:\\RowadApp",
+        "exists": false,
+        "state": "ABSENT_NOT_ZERO_BUSINESS_DEMAND",
+        "files": 0,
+        "logicalBytes": 0,
+        "skippedReparsePoints": 0,
+        "errors": 0
+      },
+      {
+        "path": "C:\\Users\\Neo\\Desktop\\نسخ_رواد_الاحتياطية",
+        "exists": false,
+        "state": "ABSENT_NOT_ZERO_BUSINESS_DEMAND",
+        "files": 0,
+        "logicalBytes": 0,
+        "skippedReparsePoints": 0,
+        "errors": 0
+      }
+    ],
+    "vhdx": [
+      {
+        "allocatedHostBytes": 6236930048,
+        "path": "C:\\Users\\Neo\\AppData\\Local\\Docker\\wsl\\disk\\docker_data.vhdx",
+        "allocationWin32Error": 0,
+        "fileLengthBytes": 6236930048,
+        "lastWriteUtc": "2026-10-08T14:52:39.1180951Z"
+      },
+      {
+        "allocatedHostBytes": 100663296,
+        "path": "C:\\Users\\Neo\\AppData\\Local\\Docker\\wsl\\main\\ext4.vhdx",
+        "allocationWin32Error": 0,
+        "fileLengthBytes": 100663296,
+        "lastWriteUtc": "2026-10-08T14:52:14.2804694Z"
+      }
+    ],
+    "probes": [
+      {
+        "state": "MEASURED",
+        "exitCode": 0,
+        "stdoutFile": "docker-context.txt",
+        "name": "docker-context",
+        "stderr": ""
+      },
+      {
+        "state": "MEASURED",
+        "exitCode": 0,
+        "stdoutFile": "docker-info.txt",
+        "name": "docker-info",
+        "stderr": ""
+      },
+      {
+        "state": "MEASURED",
+        "exitCode": 0,
+        "stdoutFile": "docker-storage.txt",
+        "name": "docker-storage",
+        "stderr": ""
+      },
+      {
+        "state": "MEASURED",
+        "exitCode": 0,
+        "stdoutFile": "docker-containers.txt",
+        "name": "docker-containers",
+        "stderr": ""
+      },
+      {
+        "state": "MEASURED",
+        "exitCode": 0,
+        "stdoutFile": "docker-production-volume.txt",
+        "name": "docker-production-volume",
+        "stderr": ""
+      },
+      {
+        "state": "MEASURED",
+        "exitCode": 0,
+        "stdoutFile": "wsl-running.txt",
+        "name": "wsl-running",
+        "stderr": ""
+      },
+      {
+        "state": "MEASURED",
+        "exitCode": 0,
+        "stdoutFile": "wsl-filesystems.txt",
+        "name": "wsl-filesystems",
+        "stderr": ""
+      }
+    ],
+    "representativeDatasetAvailable": false,
+    "projectionBytes": null,
+    "volumes": [
+      {
+        "DriveLetter": "D",
+        "UniqueId": "\\\\?\\Volume{6f21659d-c79d-4334-ad64-037e349a5cf0}\\",
+        "FileSystem": "NTFS",
+        "Size": 479979368448,
+        "SizeRemaining": 479813365760
+      },
+      {
+        "DriveLetter": "C",
+        "UniqueId": "\\\\?\\Volume{b9ee7ad4-23d4-4828-be37-5f44248381a7}\\",
+        "FileSystem": "NTFS",
+        "Size": 1023616954368,
+        "SizeRemaining": 927175135232
+      }
+    ],
+    "diagnostics": [],
+    "completedAtUtc": "2026-10-08T14:58:02.6012854+00:00"
+  },
+  "topology": {
+    "dSelectedForRowad": false,
+    "samePcBackupProvidesIndependentDiskFailureProtection": false,
+    "windowsPartitionDiskMap": [
+      {
+        "DriveLetter": "D",
+        "DiskNumber": 0,
+        "PartitionNumber": 3,
+        "Size": 479979372544
+      },
+      {
+        "DriveLetter": "C",
+        "DiskNumber": 1,
+        "PartitionNumber": 2,
+        "Size": 1023616957440
+      }
+    ],
+    "pathsShareVolume": "C"
+  },
+  "actualInputs": {
+    "taskFilesPerItemDistribution": null,
+    "confirmedMaximumFileBytes": 20000000,
+    "representativeBusinessFileCount": null,
+    "plannedTasks": 18250,
+    "installmentReceiptFrequency": null,
+    "ownerDataAvailabilityConfirmation": {
+      "representativeAttachmentOrHistoryDataAvailable": false,
+      "sourceMessage": "none is available",
+      "recordedOn": "2026-10-08"
+    },
+    "reviewAndComplaintFrequency": null,
+    "plannedSimultaneousUsers": 10,
+    "stagedGenerationCleanupPolicyVerified": false,
+    "maximumIsTypicalSize": false,
+    "complaintFilesPerItemDistribution": null,
+    "resticMeasuredUniqueGrowth": null,
+    "actualBusinessCalendar": null,
+    "representativeDatasetAvailable": false,
+    "representativeHistoryDays": null,
+    "backupCompressionOrDeduplicationRatio": null,
+    "documentCoverageAndSizes": null,
+    "sizeAndFormatDistributions": null,
+    "plannedOrders": 36500,
+    "workload161Confirmed": false,
+    "otherHostGrowthAllowanceBytes": null,
+    "inspectedFinalizedStoreExists": false
+  },
+  "illustrativeIntake": {
+    "state": "ARITHMETIC_ONLY_NOT_PREDICTION_OR_QUOTA",
+    "year365DaysBytes": 730000000000,
+    "thirtyDaysBytes": 60000000000,
+    "excludes": [
+      "complaint blobs",
+      "database/PDFs/reviews",
+      "WAL/indexes/bloat",
+      "staging/backlog",
+      "restic retention and prune",
+      "restore work",
+      "Docker/WSL growth",
+      "other host growth"
+    ],
+    "tasksPerDay": 50,
+    "sevenDaysBytes": 14000000000,
+    "filesPerTask": 2,
+    "dailyBytes": 2000000000,
+    "bytesPerFile": 20000000
+  },
+  "projection": {
+    "horizonsDays": [
+      7,
+      30,
+      365
+    ],
+    "scenarioApproved": false,
+    "untouchedReserveBytes": 50000000000,
+    "horizons": [
+      {
+        "hostAllocatedVhdxGrowthBytes": null,
+        "repositoryGrowthBytes": null,
+        "dbPdfReviewComplaintGrowthBytes": null,
+        "otherHostGrowthBytes": null,
+        "transientRestorePrunePeakBytes": null,
+        "days": 7,
+        "projectedFreeBytes": null,
+        "newLiveBlobBytes": null,
+        "stagedGenerationGrowthBytes": null
+      },
+      {
+        "hostAllocatedVhdxGrowthBytes": null,
+        "repositoryGrowthBytes": null,
+        "dbPdfReviewComplaintGrowthBytes": null,
+        "otherHostGrowthBytes": null,
+        "transientRestorePrunePeakBytes": null,
+        "days": 30,
+        "projectedFreeBytes": null,
+        "newLiveBlobBytes": null,
+        "stagedGenerationGrowthBytes": null
+      },
+      {
+        "hostAllocatedVhdxGrowthBytes": null,
+        "repositoryGrowthBytes": null,
+        "dbPdfReviewComplaintGrowthBytes": null,
+        "otherHostGrowthBytes": null,
+        "transientRestorePrunePeakBytes": null,
+        "days": 365,
+        "projectedFreeBytes": null,
+        "newLiveBlobBytes": null,
+        "stagedGenerationGrowthBytes": null
+      }
+    ],
+    "totalDemandBytes": null,
+    "method": "Incremental component growth above measured footprint, assigned once per actual containing volume; unknown components remain null",
+    "finalHeadroomVerdict": "UNKNOWN_REPRESENTATIVE_COMPONENTS_NOT_MEASURED",
+    "formula": "free(H)=measuredFree - newLiveBlobBytes(H) - addedHostAllocatedVhdxBytes(H) - addedRepositoryBytes(H) - addedStagedGenerationBytes(H) - addedReleaseAndOtherHostBytes(H) - simultaneousIncrementalTemporaryPeakBytes(H)",
+    "timeToFullDays": null,
+    "baselineFreeCBytes": 927175135232
+  },
+  "configuredFloorsNotForecast": {
+    "backupStagingRequiredBytes": 21474836480,
+    "reportDatasetAccountingLimitBytes": 536870912,
+    "sharedVolumePreflightSumBytes": 160285996544,
+    "reportActiveJobLimit": 32,
+    "configuredValuesChanged": false,
+    "repositoryRequiredBytes": 88811160064,
+    "untouchedReserveBytes": 50000000000,
+    "appDatabaseBudgetBytes": 10737418240,
+    "appDatabaseForecastBytes": 1048576,
+    "appBackupForecastBytes": 21474836480,
+    "activeUploadOverlapBytes": 82000000
+  },
+  "retention": {
+    "resticForgetPruneRemovesSourceDumps": false,
+    "sourcePolicy": {
+      "groupBy": "",
+      "tag": "rowad-production",
+      "keepWeekly": 8,
+      "defaultsChanged": false,
+      "keepMonthly": 12,
+      "keepDaily": 14,
+      "keepLast": 2
+    },
+    "backupRetentionBoundsLiveHistory": false,
+    "operatorConfirmation": {
+      "state": "PENDING",
+      "requested": true,
+      "question": "Confirm 14 daily, 8 weekly, 12 monthly and minimum latest 2 production snapshots",
+      "countsActivatedOnProduction": false,
+      "replyReceived": false
+    },
+    "businessHistoryAgePurgeAssumed": false,
+    "snapshotBucketCountsAreAdditive": false,
+    "sourceStaging": "Sum every locally retained full dump generation, failed/in-flight generations and copied config/metadata; no automatic old-generation deletion found in reviewed path",
+    "repository": "Measure physical first/full point, incremental new stored bytes and retained unique chunks across actual policy selections plus prune/repack peak; no assumed ratio"
+  },
+  "exclusions": {
+    "hypotheticalApiAuditTrafficGenerated": false,
+    "hypotheticalApiAuditStoreBudgeted": false,
+    "existingImplementedBusinessAndOperationalTablesIncluded": true,
+    "syntheticFixturesTreatedAsRealSamples": false
+  },
+  "closureRequires": [
+    "Representative owner-confirmed attachment and business distributions",
+    "Actual database/PDF/review/complaint and physical-blob size measurements",
+    "Measured staged-dump growth and explicit local-generation retention decision",
+    "Observed repository retention/prune and isolated restore peaks",
+    "Matched-phase Docker/WSL allocation growth and other host growth allowance",
+    "Per-volume horizon calculation and capacity decision from those measurements"
+  ],
+  "sources": [
+    {
+      "path": "backend/src/main/java/com/rowad/tasks/files/UploadPolicy.java",
+      "sha256": "3dd87119cb24436fe2272dabddab759936700937c88764cf5a20fd3952e8c4dd"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/tasks/files/FileStore.java",
+      "sha256": "c3cf06a707d6afd9192e90cc47c8a7ae983a8276809d0ac702b3a357e37c33b1"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/tasks/files/TemporaryUploadService.java",
+      "sha256": "406841ca9676412c631b1cff961af0e710b385e6185d7f8f3f7ef142df4e6394"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/tasks/files/FileCleanupWorker.java",
+      "sha256": "6f99dadf8a022ab8bab85ba7a0754e112456651d179a8a2c81fc55ef245b4387"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/operations/StorageCapacityService.java",
+      "sha256": "dc0807cbe59cdac82498f4f15c487a760a372fed8ef6a1682a5749b3e6ae2acf"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/reporting/ReportExportService.java",
+      "sha256": "fb498b43fa47281d1952a2e8dc33f56c7128ef57fbff6d698bc318b3d75e3c13"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/reporting/ReportDatasetExpiry.java",
+      "sha256": "16492ad61dca4e35428bc52ebe451fb324af1c59702358caf84b8522d6a25496"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/reporting/ReportArtifactStore.java",
+      "sha256": "e91d966f6902f012d7627a4420d9c26f8b4afbcf8f0b0149208d97c426d24a52"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/reporting/ReportJobRepository.java",
+      "sha256": "a3a2cb79690cc1b6c0356436aa501f060cd1d6e75ae876e09830276f1c221a26"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/notifications/EventRetentionWorker.java",
+      "sha256": "7da1293d672196c10261937c47f8aeafafb6d101b207e132254fefcb533d2767"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V4__documents_and_finance.sql",
+      "sha256": "0c686a78cc5313aa25866fef9df07fc956be75af5e88e239859519e3281a6024"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V21__report_export_datasets.sql",
+      "sha256": "ae33ab14802af7ff4ead3dab201283b2ad018cea4588bf939f25a8b966a2afa1"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V35__order_review_workflow.sql",
+      "sha256": "2e4735ceaf5f32839e2226f8b712e0744b4db342f9f43ccafc3e0952744e1836"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V44__complaints.sql",
+      "sha256": "019aedb0bf84191582ffddb718f746bcaac7a81f2460fa54756964373575c7c5"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V46__require_complaint_decision_reply.sql",
+      "sha256": "7b7e38ef120b305d7fd39b2cac30788a020afce9a7b79efc60e12f28151ecf54"
+    },
+    {
+      "path": "backend/src/main/resources/logback-spring.xml",
+      "sha256": "a7e2123398488689bec3a38f829786be6b0b576570906e87375fa998ec851f27"
+    },
+    {
+      "path": "deployment/compose.yaml",
+      "sha256": "bd7e534be6804bb8a03ae4606a4684a30ce14d5482ea19590f592da02990d0c7"
+    },
+    {
+      "path": "deployment/scripts/Backup-DumpStage.ps1",
+      "sha256": "50960810092cb428267b3af0bc299c3c32c59bf6bc33958e31fbd9721d93faf8"
+    },
+    {
+      "path": "deployment/scripts/Build-RecoveryManifest.ps1",
+      "sha256": "c59196b8c104d2574f21df32e814af86f3c7a94050262a37781580f2cc194a90"
+    },
+    {
+      "path": "deployment/scripts/Backup-ResticStage.ps1",
+      "sha256": "4c59b800feefc7246fdeee1aee63d2f6efbf3d14683abb7b850a5194cd468b98"
+    },
+    {
+      "path": "deployment/scripts/Backup-Preflight.ps1",
+      "sha256": "adc414796af87d1a7a8d0152234fdc2d8b512914ba678b163186cd60fc93b2c4"
+    },
+    {
+      "path": "deployment/scripts/Retention-Safety.ps1",
+      "sha256": "ee4c580dffc55a1eeb1340e6c5f35e6c6dfa5d78144ddacd7d692991a4980c61"
+    },
+    {
+      "path": "deployment/scripts/retention.ps1",
+      "sha256": "45599c8c53dbac60e30174b28a60f0f79ca33102bee1c4e1c360dae1ac4d55c7"
+    },
+    {
+      "path": "deployment/scripts/backup.ps1",
+      "sha256": "0e9d4c83c2e348441db2d37feb8fcbf76bbc2a342a6181825b495440cff47eb1"
+    },
+    {
+      "path": "docs/workload-inputs-161.json",
+      "sha256": "dea3589fd52efd812378202025d40629bf16c33019f65e04568cfda4a9629384"
+    },
+    {
+      "path": "tests/load/Measure-StorageFootprint.ps1",
+      "sha256": "3f441afe6051503fabc04780f8a09521a76ed535edd078cdc2152a2bf1191504"
+    }
+  ],
+  "primaryDocumentation": [
+    "https://learn.microsoft.com/en-us/windows/wsl/disk-space",
+    "https://docs.docker.com/desktop/features/wsl/",
+    "https://restic.readthedocs.io/en/stable/060_forget.html"
+  ]
+}

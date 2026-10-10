@@ -1,0 +1,128 @@
+INSTRUCTION112 — STATIC ASSETS, RELEASE CHANGE AND LOGOUT VERIFICATION
+2026-10-07 | REVIEW EXECUTED; PRODUCT ACCEPTANCE FAILED/PENDING
+
+All11 browser/API scenarios completed with native0,0 skipped and
+16 screenshots.25 focused frontend tests and48 release-evidence
+guard tests pass. These results prove test execution, not product acceptance:
+7 finding observations represent 5 distinct finding codes.
+The default wrapper refuses acceptance; -ReviewOnly collects open findings.
+The111-module gate requires a separately sealed results/asset-release.json
+with current source identity, completed checks, no open findings, recovered
+old-tab/API behavior and cleared private UI. Review-only zero exits cannot pass.
+
+Candidate identity and isolation
+All557 production inputs match the freshly generated instruction110 working-tree
+candidate, including uploaded changes. No application,backend,dependency,
+migration,Nginx configuration or KB changes were made in112. Candidate hashes,
+running JAR/web bytes and effective production proxy configuration are checked.
+KB hash remains 6978d0a8743c507a3c4e365080826ea1059121096e70460411b890c52d1e225d.
+Fresh PostgreSQL17.11/Flyway V1–V46 and isolated real synthetic users/orders were
+used behind TLS Nginx. Eight preexisting containers were preserved unchanged.
+Only112-labelled containers/networks/volumes/private test credentials and TLS
+inputs were removed; all completed112 fixtures have complete cleanup.
+The earlier interrupted111 TLS cleanup remains a historical unresolved item;
+112 did not touch it. No production or host backup/recovery command was run.
+
+Cache behavior actually tested
+Root,index.html and deep-link shell responses use Cache-Control:no-store.
+Authenticated API responses use no-cache/no-store and browser fetch uses
+cache:no-store. APIs were not served from disk cache or a service worker.
+Hashed JavaScript has ETag/Last-Modified validators; real If-None-Match and
+If-Modified-Since requests return304 with no body. Native browser CDP records
+conditional304/cache events separately from its merged logical200 responses.
+The observed native cache-hit events include hashed JavaScript/CSS and local
+fonts/logo. They report fromDiskCache:false; native extra-info304 count is
+recorded separately. Direct conditional HTTP tests prove the proxy's304 path.
+Hashed static assets do not declare immutable/max-age; that configuration is
+recorded, not automatically treated as a product defect. Native cache hits and
+revalidation are measured, not inferred from seeing the same file twice.
+The valid unhashed task-new.wav sound path retains no-store. Unknown /assets
+paths return404 rather than a SPA HTML200. No service worker/CacheStorage
+offline copy or financial replay queue was introduced.
+
+Release-change probe
+The baseline is the exact candidate entry. A second test entry appends only an
+inert comment, obtains a different filename/hash, and changes the owned test
+HTML reference. This changes no application behavior and is NOT a distinct
+production release. Both inputs and bytes are retained. Only the marked
+fixture's mounted web directory is changed; production proxy configuration
+and backend remain the reviewed candidate. The original test shell is restored.
+An already loaded old tab continues eager SPA navigation without route chunk
+fetches; explicit reload obtains the new shell/hash and saved authorized data.
+The current router is eagerly bundled: late lazy-route chunk recovery is not
+an existing workflow. No order/payment/task is replayed by reload.
+
+OPEN C112A01 — shell/entry cutover gap
+A tab that already received HTML but has not cached/downloaded its old entry
+becomes blank when that entry is removed. The missing file is404, not HTML,
+but there is no Arabic upgrade/reload fallback before React boots. Explicit
+browser reload recovers after the new shell is available. Old loaded-tab success
+does not prove this different loading boundary safe.
+
+Incompatible API probes
+Browser transport deliberately substitutes marked response variants after
+normal authentication:200 invalid list shape,200 invalid detail shape,200 HTML,
+and426 malformed error envelope. These are controlled contract failures,
+not a new backend deployment. List shape validation produces an Arabic generic
+error and retry control; restoring the contract plus explicit reload recovers.
+OPEN C112A02 — the invalid detail DTO crashes the React tree and leaves a blank
+page (Cannot read properties of undefined,reading find). No app-level recovery
+boundary renders. This is the detail route, not a failure of list shape checking.
+OPEN C112A03 — generic list/parse errors explain retry/connectivity, not an
+upgrade/reload requirement; malformed error JSON also loses the fallback detail
+message because responseError trusts the error shape. There is no generic
+version negotiation or client release marker. This records observed behavior;
+the requirement does not prescribe a particular version-negotiation design.
+A correctly shaped,controlled426 payment error renders an Arabic
+server-provided instruction to inspect the saved payment before reloading.
+OPEN C112A04 — actual hit testing and screenshot review distinguish DOM presence
+from readable text: the still-open confirmation modal obscures the instruction.
+Explicitly dismissing the dialog exposes it without resubmitting payment.
+Exactly one intercepted command occurs; it is NOT forwarded, no payment commits,
+and neither waiting nor reload automatically replays it. That scenario proves
+UI handling of the supplied contract, not an implemented backend426 mechanism.
+Instruction110's malformed/lost committed financial-response evidence remains
+historical; it was not rerun as a complete network-recovery module here.
+
+Logout and private state
+Successful logout removes the topbar identity, confidential order and unsaved form,
+clears private event cursors, prevents a delayed protected GET from repopulating
+the UI, and prevents history-back or another employee login from seeing the
+prior employee's order. No draft is submitted.
+Login intentionally retains rowad:lastUsername and may prefill that username;
+the app does not retain the password in web storage. Browser password-manager
+storage is an independent existing convenience, not cleared by app logout.
+This review does not claim every local preference or login convenience is erased.
+The same-session second tab
+clears on focus reauthorization; instant unfocused-tab broadcast is not claimed.
+Current30s identity polling and source cleanup owners are recorded; installed
+browser BFCache behavior and all previously open tabs still need acceptance.
+OPEN C112P01 — a failed logout leaves authenticated identity and protected
+order/amounts visible, alongside the Arabic connection/retry error. The local
+API token state clears, but SessionProvider only clears private UI after a
+successful logout/401. An explicit online retry succeeds. A failed transport
+does not establish server logout, and the current UI does not satisfy local
+privacy clearing on this failure path.
+
+User instructions
+release-reload-instructions.txt supplies plain Arabic operational guidance for
+stopping writes, resolving uncertain payments with the same key before reload,
+loss of unsaved text/in-memory keys, safe explicit reload, and failed logout.
+It is a draft requiring staff/business acceptance and is not an app feature
+or repair of the blank screen/logout defects. No cache purge or automatic
+financial resend is recommended. Human comprehension NOT RUN.
+
+NOT RUN and release status
+No approved previous/current production release pair was supplied; real backend
+upgrade/rollback and incompatible version transition are NOT RUN. Installed
+staff browsers, trusted certificate/cache behavior, native BFCache and staff
+comprehension remain NOT RUN. Full backend suite and actual release-branch/tag
+gate remain NOT RUN. Earlier unrelated findings/approvals are preserved.
+Instruction112 remains OPEN; launch NOT APPROVED; production unchanged.
+
+Raw evidence: ASSET_RELEASE_PROXY.json/.log, ASSET_RELEASE_VERIFICATION.json,
+ASSET_RELEASE_SOURCE_INVENTORY.json, fixture release-observations.json,
+asset-rollout-inputs.json,node-tests.log,junit.xml,screens and native command logs.
+Earlier completed10-case and11-case reviews are retained in
+ASSET_RELEASE_DRAFT_HISTORY; they are historical, not the final11-case execution
+which checks actual instruction visibility and safe dialog dismissal.

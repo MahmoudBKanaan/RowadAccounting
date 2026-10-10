@@ -37,11 +37,27 @@ class HealthServiceTests {
         when(jdbc.queryForObject("SELECT clock_timestamp()", Timestamp.class))
                 .thenReturn(Timestamp.from(Instant.parse("2026-09-22T02:00:00Z")));
         when(migration.health()).thenReturn(Health.down().build());
+        when(jdbc.queryForObject(HealthService.RUNTIME_PROBE, Integer.class)).thenReturn(0);
         when(maintenance.status()).thenReturn(new MaintenanceService.Status(
                 MaintenancePhase.QUIESCED, true, "operator", null, null, 0));
         HealthService service = new HealthService(jdbc, migration, maintenance, clock);
         assertEquals("DOWN", service.summary().businessReadiness());
         assertEquals("QUIESCED", service.summary().maintenancePhase());
         assertEquals(Status.DOWN, service.health().getStatus());
+    }
+
+    @Test
+    void damagedRuntimeSchemaFailsReadinessAndRecoversAfterRepair() {
+        when(jdbc.queryForObject("SELECT clock_timestamp()", Timestamp.class))
+                .thenReturn(Timestamp.from(Instant.parse("2026-09-22T02:00:00Z")));
+        when(migration.health()).thenReturn(Health.up().build());
+        when(maintenance.status()).thenReturn(new MaintenanceService.Status(
+                MaintenancePhase.IDLE, false, null, null, null, 0));
+        when(jdbc.queryForObject(HealthService.RUNTIME_PROBE, Integer.class))
+                .thenThrow(new DataAccessResourceFailureException("private database diagnostic"))
+                .thenReturn(0);
+        HealthService service = new HealthService(jdbc, migration, maintenance, clock);
+        assertEquals("DOWN", service.summary().businessReadiness());
+        assertEquals(Status.UP, service.health().getStatus());
     }
 }

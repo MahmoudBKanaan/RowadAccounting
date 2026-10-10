@@ -1,0 +1,126 @@
+Instruction 34 — historical database-copy upgrade qualification, 2026-10-05
+Result: FAIL upgrade qualification. 46 cases executed: 23 passed, 23 errors,
+zero assertion failures and zero skips. Production launch remains NOT APPROVED.
+
+Final run: C:\RowadBuildCache\disposable\database-upgrade-copies\0834d7ac2534453b84cfdcb4ab3458da
+Execution record: C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\DATABASE_UPGRADE_COPIES_FINAL.json
+Independent archive/history/hash cross-check: DATABASE_UPGRADE_EVIDENCE_INTEGRITY.json
+
+All 46 sources were populated, validated, backed up and restored into fresh
+destinations. Every donor and copied working-tree input remained unchanged.
+All owned source/destination databases were archived as applicable and removed;
+the owned cluster stopped successfully. Live data/services/users were untouched.
+
+PASS schema/data-preservation cases: V1-V2, V23-V25, V29-V46 -> V46.
+FAIL cases: V3-V22 and V26-V28 -> V46. These histories are not qualified by this
+matrix; their compatibility path must be resolved before promising support.
+
+Confirmed blockers:
+* V3: V23__configured_order_lines.sql line 15 cannot ALTER sales_order because
+  the manual-order backfill leaves pending deferred-trigger events (55006).
+* V4-V22: V23 line 11 updates paid manual order lines while the existing
+  immutable-line guard is active (23514). The failed copies roll back to V22.
+* V26-V28: V29__order_dimensions_centimetres.sql line 6 converts dimensions
+  while the paid/issued-line guard is active (23514). Copies roll back to V28.
+The unpaid manual V3 copy likewise retains only successful V1-V22 history.
+Independent pg_restore extraction from every destination archive confirmed
+contiguous installed ranks/versions, no failed or duplicate history entries,
+V46 for passing copies and V22/V28 for blocked copies. No live guard was disabled.
+
+Scope: all 46 numeric Flyway prefixes in the uploaded working-tree snapshot,
+V1 through V46, on native PostgreSQL 17.11. These are synthetic historical
+schema/data fixtures, not copies of a named existing production deployment.
+No production release ID, installed migration version or deployment dump has
+been supplied. Actual deployment-copy qualification remains NOT RUN. The
+supported production-version list is therefore not established by this test.
+The broad synthetic matrix does not declare every historical prefix supported.
+Any later support-boundary decision must name the deployed release/history and
+retain qualification of its actual copies; failing histories cannot be approved
+by relabelling this evidence.
+
+Each historical database is built with its original migration prefix, filled
+only with business objects its schema supports, dumped in PostgreSQL custom
+format, then restored into a separately created empty database. Every original
+table row, historical Flyway history and sequence position is compared before
+upgrading only the destination. The donor is compared again after success or
+failure. Dumps are retained inside real ZIP containers, with dump/archive
+SHA-256, exact subprocess arguments, native exits, logs and JUnit evidence.
+
+Historical fixtures include binary session attributes; custom users, roles,
+settings and catalog price; unpaid, paid/manual and refunded legacy orders;
+immutable invoice/receipt snapshots and actors; task files, technician claim
+and completion, copied application options; linked task lines and tombstones;
+price-investigation history; small, multiple, paid and refunded installments;
+pending, accepted and rejected complaints and complaint-only file references.
+V26-V28 also contain metre dimensions on unpaid and paid order lines. Synthetic
+attachment bytes are retained separately and have matching metadata hashes.
+This test is database preservation qualification, not a host-backup/API download
+requalification or fiscal-document certification.
+
+Historical fixture construction correction: V23-V25 cannot commit new order
+rows because their polymorphic assert_order_manual_review trigger references
+OLD.order_id on sales_order. The uploaded V26 is the existing forward fix.
+Those three final-run sources therefore inherit catalog-only unpaid, paid and
+refunded orders from a populated V22 database, then apply their actual prefix
+without bypassing any guard. Their newly added dimension columns remain NULL.
+V26-V28 contain newly entered metre dimensions, including paid order lines.
+Each case records fixtureSeedVersion and inheritedCatalogOnly explicitly.
+
+The passing-case assertions compare historical business-row columns, custom
+settings/prices/roles and existing catalog options, allowing only the
+documented metre-to-centimetre conversion for renamed dimension columns.
+They validate Flyway checksums/history, enabled triggers, validated constraints,
+ready/live/valid indexes, runtime schema and new business-table grants, expected
+manual-review initialization, legacy task independence, claims/tombstones and
+complaint-only references. Repeated migration must apply nothing and preserve
+the full upgraded snapshot. Two seeded-manager assignments are retained for
+prefixes with the role seeds; no maximum-one-manager constraint is introduced.
+
+Command:
+pwsh -NoProfile -NonInteractive -File tests/release/database-upgrade-copies.Tests.ps1 -ResultPath C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\DATABASE_UPGRADE_COPIES_FINAL.json
+
+The driver shares the verified input closure, current working-tree source-copy
+and physically owned/marked disposable cluster lifecycle of fresh-installation
+qualification. It uses the uploaded Maven wrapper offline, Java 21.0.12.1,
+Maven 3.9.16 and Windows x64 PowerShell 7.6.5. No H2, live database, installed
+account, protected production credential or production service is used.
+
+All 46 applied SQL migration files remain bit-identical to the frozen expanded
+upload. KB SHA-256 remains 781418518cff358f950f7116816e1f70a76bcf70ceb8d63c99417e5e9facb951;
+build.ps1 guard SHA-256 remains a0477cff0ce2da282f45739ad5f98f3563ea791500ff00954d97aad88dd2b175.
+Original archive SHA-256: cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43.
+Embedded/actual Git HEAD: f766f2a707ce336fdc6f4cc8cf7593511aab155a.
+The dirty current working tree was copied and built; HEAD alone was not used.
+
+The Maven wrapper returns native exit 1 for the 23 real upgrade errors. Every
+pg_dump/pg_restore/archive extraction command succeeded. Expected negative
+controls rejected an altered applied checksum and an invalid V45 NULL complaint
+reply; the invalid V46 migration rolled back without inventing a decision reply.
+Original file-byte SHA-256/size and both attachment reference types/counts were
+independently checked against every source snapshot. Fifty release/package/audit
+guard cases and parsing of 96 PowerShell scripts passed. This is one executed
+upgrade-test class, not a claim that the full release/backend/API suite passed.
+
+Historical attempts remain failed and retained: attempt 1 had a receipt fixture
+missing its invoice link and a default shutdown timeout (later owned cleanup
+exit 0); attempt 2 exposed V23-V25's historical trigger problem while constructing
+new-order fixtures. Both precede the final valid fixture construction above.
+The independent parser's first attempt rejected physical COPY row order after
+the deliberate checksum-control UPDATE; it was corrected to validate ordered
+installed_rank plus version, without relaxing duplicate/failure checks.
+No earlier failure was relabelled PASS. See DATABASE_UPGRADE_ATTEMPT_NOTES.json
+and DATABASE_UPGRADE_EVIDENCE_INTEGRITY_attempt-1.json/log.
+
+Update-Preflight already rejects changed/removed applied migration bytes and
+requires candidate versions above the old highest version. No migration file
+is edited by this qualification. A new database rule belongs in a forward
+migration. A failure inside an earlier applied migration cannot be repaired
+merely by appending a later migration: the blocked compatibility path itself
+requires a reviewed solution and a full rerun against these historical copies.
+Do not disable live guards or rewrite historical money/documents to get a pass.
+
+All release gates and prior OPEN/PENDING/NOT RUN conditions remain effective.
+The production update.ps1 Action=Apply boundary remains blocked. PostgreSQL
+engine-version upgrades, live cutover, rollback and deployment-copy acceptance
+are separate and NOT RUN. Historical V9 schema-only and fresh-empty-chain
+evidence does not qualify all historical data-bearing database versions.

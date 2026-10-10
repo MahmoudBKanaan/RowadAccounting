@@ -66,4 +66,24 @@ class BackupCommandServiceTests {
         assertEquals("UNAVAILABLE", commands.read().availability());
         assertThrows(BusinessRuleException.class, () -> commands.request("BACKUP"));
     }
+
+    @Test void failedHostResultAllowsASeparateRetryAndKeepsItsRequestIdentity() throws Exception {
+        var commands = service();
+        var first = commands.request("RESTORE_VERIFY");
+        Files.move(root.resolve("commands/request.pending"),
+                root.resolve("commands/request.processing"));
+        Files.writeString(root.resolve("status/rowad-backup-command.properties"),
+                "schemaVersion=1\nrequestId=" + first.requestId()
+                        + "\naction=RESTORE_VERIFY\nstate=FAILED\natUtc=2026-09-27T12:01:00Z\n");
+        Files.delete(root.resolve("commands/request.processing"));
+        var failed = commands.read();
+        assertEquals("FAILED", failed.state());
+        assertEquals(first.requestId(), failed.requestId());
+        assertEquals("RESTORE_VERIFY", failed.action());
+
+        var retry = commands.request("RESTORE_VERIFY");
+        assertNotEquals(first.requestId(), retry.requestId());
+        assertEquals("QUEUED", commands.read().state());
+        assertEquals(retry.requestId(), commands.read().requestId());
+    }
 }

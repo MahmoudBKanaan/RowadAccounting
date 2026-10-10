@@ -1,0 +1,169 @@
+INSTRUCTION 127 - STORAGE, UPS, WIRED LAN AND SAFE RECOVERY REHEARSAL
+=================================================================
+2026-10-08, Asia/Riyadh. PARTIAL: disposable graceful shutdown/restart/restore
+PASS, 18/18 checks. Physical wired LAN and tested UPS remain NOT ESTABLISHED.
+No production launch or destructive physical test is approved by this record.
+
+Fresh storage observations
+--------------------------
+Administrator read-only collection completed 15:59:29 +03:00. Source collector:
+deployment/scripts/Get-StoragePowerNetworkInventory.ps1. The unelevated and
+elevated inventories are retained separately, including unavailable counters.
+
+Disk 1, Lexar NS100 1 TB SATA SSD: Healthy/Online, C: NTFS Healthy; temperature
+30 C, reported power-on hours 4651, read-errors-total 0. Disk 0, Kingston A400
+480 GB SATA SSD: Healthy/Online, D: NTFS Healthy; 26 C, power-on hours 11189.
+Provider Wear=0 on both, but several error counters are null and maximum
+temperature=0. Do not translate those zeros into a measured remaining lifetime
+or claim every error counter passed. Two active SMART prediction records report
+PredictFailure=false / Reason=0. No extended vendor media/self-test ran; SMART
+and Windows health summaries cannot rule out sudden failure or prove power-loss
+protection. No disk firmware, write-cache, partition or filesystem policy changed.
+
+C: about 870.75 GiB free at this administrator snapshot, D: about 446.86 GiB.
+Item 126's 245 GiB installer floor remains unchanged. Data, Docker VHD, backup
+and restore staging compete for real C: capacity. Disk 0 holds the EFI system
+partition while Windows boots from Disk 1: preserve both in boot recovery plans.
+D: is not an offline copy or an independent complete system recovery solution.
+The retained test dump/tar and its restored volumes share the host failure
+domain; this rehearsal does not prove off-host disaster recovery.
+
+Seven-day selected System warning/error query found three Kernel-Power 41 and
+three associated EventLog 6008 records on October 7, at approximately 22:18,
+22:43 and 22:47 +03:00. No selected disk/Ntfs/storage/WHEA warning was returned
+by that query. Event 41/6008 establishes an unclean shutdown, not its cause;
+power loss, crashes and forced resets must not be conflated. Ask the operator
+about those incidents and investigate recurring events before relying on uptime.
+
+UPS observations and required physical follow-through
+-----------------------------------------------------
+No battery-class device, UPS-named present device or common UPS service was
+enumerated. This does not prove a physical UPS is absent: it may lack telemetry
+or use a different agent/name. The owner has been asked for make/model, battery
+age, any loaded-runtime result, and whether wired connection is feasible.
+At this record no reply has established those facts. Do not mark UPS infeasible,
+tested, installed or absent from this inventory alone.
+
+Before UPS acceptance, record model/serial privately, battery replacement date,
+vendor-supported Windows/software/connection requirements, protected outlets,
+actual PC and network-equipment watt load, rated watts/VA and measured usable
+runtime. Include router/switch/access point needed for LAN operation in the
+protected load where feasible. A surge-only outlet does not establish battery
+backup. Select capacity from the actual load and shutdown duration with battery
+aging margin; ten app users or a nominal VA rating do not determine runtime.
+
+Only after identifying the UPS, install its currently supported signed vendor
+agent/driver and telemetry connection, then test model-specific settings. Check
+support against the resolved Windows servicing baseline (item 122). Configure
+low-runtime shutdown early enough for the measured app/DB/Docker/Windows stop
+sequence plus safety margin. Prefer a supported agent simulation or a separate
+disposable host/load before any mains interruption. A brief UPS self-test is
+not proof of loaded runtime or of the application's shutdown hook.
+
+Do not blindly run a Docker hook as LocalSystem: Desktop/WSL belongs to a user
+environment. Qualify the actual service token, qualified RowadHost session,
+Docker endpoint and protected script paths; do not grant staff administrators
+or configure automatic login to make an untested hook work. Item 124 is still
+incomplete, so no UPS shutdown service/hook or scheduled shutdown was installed.
+
+Wired LAN observations and required physical follow-through
+-----------------------------------------------------------
+Only the TP-Link Wireless Nano USB Adapter is a physical active NIC: Wi-Fi,
+180 Mbps negotiated link, 192.168.1.3/24, gateway 192.168.1.1, Public profile.
+No physical Ethernet NIC appears even in the hidden/present-device inventory.
+Hyper-V/WSL 10 Gbps virtual adapters and the kernel debug adapter are not a
+wired physical LAN uplink. No non-OK Ethernet-controller device was found.
+Actual onboard port, BIOS enablement, cabling and driver suitability are unknown.
+
+Connect the host through a sound Ethernet cable to the LAN switch/router after
+physical inspection. If onboard Ethernet remains unavailable, identify the
+exact motherboard revision/NIC and use its current official compatible driver,
+or qualify a suitable wired adapter; no blind driver/firmware change or purchase
+was made. Coordinate addressing with the router: reservation/exclusion and IP
+conflict checks must pass before moving the service address. Do not assign
+192.168.1.3 simultaneously on Wi-Fi and Ethernet. Keep the current remote work
+path until the wired route and router reachability are confirmed, then qualify
+the actual trusted LAN profile and scoped firewall/HTTPS access. Coordinate
+items 128/129; this task changed no IP, firewall rule, adapter or router setting.
+Test stability and LAN-client access under representative work and WAN-off
+conditions; negotiated link speed is not a measured throughput/availability pass.
+
+Disposable graceful shutdown and recovery result
+-------------------------------------------------
+Rehearsal completed 16:01:12 +03:00, run 2d2af0e0f4a0432d97c3a0697a7aa24d.
+Script: deployment/scripts/Test-GracefulStorageRecovery.ps1.
+All 18 checks PASS; fixture container/volume cleanup PASS. Only GUID-named,
+ownership-labelled fixture resources were removed; no broad prune was used.
+Unrelated resources from concurrent work are outside this fixture's scope.
+
+Docker Official Image postgres:17.11-bookworm resolved to linux/amd64 manifest:
+  postgres@sha256:66aafa11cf15800a3c94763f7e11d1e7b2e37e5e84bc4ce027cb6e1e4bfaf4df
+Runtime reports PostgreSQL 17.11 (Debian 17.11-1.pgdg12+2). Cached Alpine uses
+the item-123 digest. This download is for the disposable fixture; it did not
+replace the production Compose pin or authorize production runtime pulling.
+
+The rehearsal created 100 generic integrity rows and one random 256 KiB file,
+not fake production accounting records. PostgreSQL ran as UID/GID 999 with a
+read-only root, isolated network none, no published ports, memory/CPU/PID limits
+and fsync/synchronous_commit/full_page_writes verified on. The synthetic file
+writer handled SIGTERM, persisted a clean-shutdown marker and exited zero.
+After quiescing fixture writes, a custom pg_dump and file tar were retained.
+The database stopped with exit zero, no OOM and a shutdown-complete log;
+pg_controldata independently reported the source cluster 'shut down'.
+
+Restarting the same source volume preserved the 100-row fingerprint and file
+hash reference. A different fresh database volume restored the real dump using
+pg_restore --single-transaction --exit-on-error. A different fresh file volume
+restored the tar; complete row fingerprint, referenced SHA-256, restored file
+SHA-256 and writer shutdown marker matched. Both databases then stopped cleanly.
+Small fixture stop times below one second are not a UPS sizing measurement.
+
+Retained non-secret proof under:
+  C:\RowadBuildCache\disposable\graceful-127-2d2af0e0f4a0432d97c3a0697a7aa24d
+  database.dump, files.tar, sample.bin; hashes in the rehearsal JSON.
+No production ROWAD app/schema, real backup/restic repository, physical UPS,
+Windows shutdown/boot, Docker Desktop restart or crash/power-loss test was run.
+The synthetic file writer is not evidence that ROWAD drains pending PDF jobs.
+
+Production shutdown and recovery acceptance still required
+-----------------------------------------------------------
+During the selected Friday 06:00-08:00 Riyadh maintenance window, after resolving
+host/identity and release prerequisites, rehearse the exact approved app release
+with disposable representative data and independent verified recovery copies.
+Stop new ingress, allow/verify app jobs and backup/restore activity to finish or
+reach an explicitly safe bounded stop, then stop web/app before PostgreSQL.
+Coordinate the shared maintenance lock and record each stop result and timeout.
+Do not infer graceful draining from Docker's restart policy or from this generic
+test. Docker stop can forcibly kill after its timeout; inspect exit/OOM/log and
+database control-state evidence. Do not choose an unmeasured short timeout.
+
+Then stop Desktop/WSL cleanly, shut down Windows normally, restore service under
+the qualified hosting identity and verify volumes, database invariants, immutable
+file/document hashes, app health and staff-PC HTTPS. Measure the whole sequence
+at representative load, including an active render and backup coordination. Use
+that measured duration to qualify UPS shutdown timing and power-return behavior.
+Do not begin a lengthy backup on a nearly exhausted battery as the sole safety
+plan: keep an already verified recoverable backup available.
+
+Any later destructive/crash/mains-loss test requires a separate disposable
+environment/load and independent verified recoverable copies. Never pull power,
+unplug a boot disk, force-reset, corrupt or overwrite the only live copy. This
+record neither schedules nor performs such a test. A software graceful rehearsal
+does not prove resilience to sudden physical power loss. Physical UPS, wired LAN,
+full installed shutdown/boot/recovery and prior launch gates remain OPEN.
+
+Official references checked 2026-10-08
+------------------------------------
+Storage counters and their scope:
+https://learn.microsoft.com/en-us/powershell/module/storage/get-storagereliabilitycounter
+Meaning and limits of Event ID 41:
+https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/event-id-41-restart
+Container stop signal/timeout behavior:
+https://docs.docker.com/reference/cli/docker/container/stop/
+PostgreSQL 17 clean shutdown and logical backup/restore:
+https://www.postgresql.org/docs/17/server-shutdown.html
+https://www.postgresql.org/docs/17/backup-dump.html
+Docker Official Image provenance:
+https://github.com/docker-library/postgres
+UPS vendor-agent example, not a selected model or installed entitlement:
+https://www.apc.com/us/en/support/product-support/ups-management-software-guide.jsp

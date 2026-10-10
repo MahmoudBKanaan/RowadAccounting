@@ -1,3 +1,8 @@
+RELEASE SCOPE: local authenticated LAN orders, payment status, production tasks
+and reporting. Retain external official accounting/invoicing. The tax-invoice-
+style preview is internal and is not a cleared or reported fiscal document.
+See docs/release-boundary.txt; no full accounting/fiscal replacement is included.
+
 ROWAD BUILD OUTPUT AND DEVELOPMENT PACKAGING
 ============================================
 
@@ -39,8 +44,9 @@ directory for inspection; it is not a published release and is never read by
 production. The operator may remove such a directory only after checking its
 exact path and marker.
 
-Missing approved sounds, updated logos and final release approval are recorded
-as gaps. The Java renderer helper is bundled; the browser and its native
+Local sound files exist; their actual approved bytes and audible client behavior
+require qualification. Verify installed logo/company assets and final release
+approval; do not infer missing assets solely from historical metadata. The Java renderer helper is bundled; the browser and its native
 libraries are installed only in the connected image build.
 The current backend JAR embeds its Java runtime dependencies in BOOT-INF/lib;
 the frontend bundle includes its local fonts and assets. No feature that needs
@@ -64,8 +70,9 @@ SECTION 19 IMAGE EXPORT/IMPORT PREPARATION
 `deployment/scripts/package-release.ps1` builds and exports four Linux/amd64
 images into an ignored versioned development bundle, records their archive
 hashes, and includes separate source/lockfile/compiler handover ZIPs. Final
-mode rejects missing start/restore scripts, the backup placeholder and missing
-approved assets. `deployment/scripts/setup.ps1` requires a final-format bundle
+mode validates required scripts and approved assets. Production start/restore
+and backup source now exist; source presence is not proof of a completed backup
+or successful recovery. F01/F02 and final bundle qualification remain open. `deployment/scripts/setup.ps1` requires a final-format bundle
 and an independently approved manifest SHA-256 in protected local config.
 Keep a previous known-good bundle and coherent data backup; image archives do
 not contain live volumes.

@@ -1,12 +1,12 @@
 [CmdletBinding()]
-param()
+param([string] $ResticExecutable = 'C:\RowadOperatorTools\restic\0.19.1\restic.exe')
 
 $ErrorActionPreference = 'Stop'
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $backup = Join-Path $repo 'deployment/scripts/backup.ps1'
 $root = Join-Path 'C:\RowadBuildCache\disposable\20-01-repository-probe' ([guid]::NewGuid().ToString('N'))
 if (Test-Path -LiteralPath $root) { throw 'Disposable repository probe root already exists; do not overwrite it.' }
-$restic = 'C:\RowadApp\releases\18-07-maintenance-build-only\maintenance\restic.exe'
+$restic = $ResticExecutable
 if (-not (Test-Path -LiteralPath $restic -PathType Leaf)) { throw 'Pinned local restic.exe is unavailable.' }
 
 function Protect([string] $path) {
@@ -40,6 +40,7 @@ $secret = $null
 Protect $passwordFile
 $config = [ordered]@{
     expectedWindowsIdentity = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+    repositoryPath = Join-Path (Join-Path $root 'Desktop') 'نسخ_رواد_الاحتياطية'
     resticExecutable = $restic
     passwordFile = $passwordFile
     recoveryRecordPath = Join-Path $root 'recovery\restic-recovery-secret.txt'
@@ -60,8 +61,8 @@ $cloudConfigPath = Join-Path $root 'config\cloud-reject.json'
 [IO.File]::WriteAllText($cloudConfigPath, ($cloudConfig | ConvertTo-Json -Depth 4))
 Protect $cloudConfigPath
 $cloudOutput = & pwsh -NoProfile -File $backup -ConfigPath $cloudConfigPath -InitializeRepository 2>&1 | Out-String
-if ($LASTEXITCODE -eq 0 -or $cloudOutput -notmatch 'non-cloud Windows path' -or
-    (Test-Path -LiteralPath $repoPath)) { throw 'Cloud Desktop was not rejected before writes.' }
+if ($LASTEXITCODE -eq 0 -or $cloudOutput -notmatch 'non-cloud|non-synchronized|synchronization root|exact نسخ_رواد' -or
+    (Test-Path -LiteralPath $repoPath)) { throw 'Noncanonical or cloud Desktop was not rejected before writes.' }
 
 & pwsh -NoProfile -File $backup -ConfigPath $configPath -InitializeRepository -DisposableRepositoryProbe | Out-Null
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $repoPath 'config'))) {
@@ -95,4 +96,4 @@ if ($LASTEXITCODE -eq 0 -or $retryOutput -notmatch 'refusing reinitialization' -
     (Get-FileHash -LiteralPath (Join-Path $repoPath 'config') -Algorithm SHA256).Hash -ne $before) {
     throw 'Repository reinitialization guard failed.'
 }
-Write-Output "PASS cloud refusal, local restic init/check, separate recovery unlock, and reinit refusal: $root"
+Write-Output "PASS production Desktop mismatch refusal, local restic init/check, separate recovery unlock, and reinit refusal: $root"

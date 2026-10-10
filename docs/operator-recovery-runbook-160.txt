@@ -1,0 +1,365 @@
+ROWAD OPERATOR RECOVERY RUNBOOK — 160 / 2026-10-08
+================================================
+Use this guide for manager Restore verification and separately controlled host
+recovery. Current parameter contracts are source-verified, not installed-verified:
+C:\RowadApp, installation.json and backup-run.json do not exist on this PC.
+No production snapshot is selected. Commands below are future operator references,
+not evidence of installation, account provisioning, approval or successful recovery.
+The old recovery-ar.txt sequence is superseded by this guide.
+
+1. RESPONSIBLE ACCOUNT AND APPROVALS
+-----------------------------------
+The owner's designated SINGLE responsible application account for backup/recovery
+is systemadmin@rowad.com. Its requested administrator role maps to the existing
+protected SYSTEM_MANAGER role plus operations.read. No new role is introduced.
+The same administrator performs recovery and approves the exact snapshot/cutoff,
+identifier reservations, live switch, rollback and reopening as separate recorded
+decisions. No second responsible application account or mandatory separate approver
+is added. An observer may help, but is not assigned another recovery account here.
+
+Windows sign-in remains DESKTOP-SLO5H96\Neo, as explicitly selected by the owner.
+The application login is not a Windows account, restic password or Docker identity.
+The responsible person's display name/contact and emergency contact are not supplied.
+Record these locally when appointing the actual operator. Never sign as Codex.
+
+ACCOUNT STATUS: requested, NOT provisioned/verified on a production installation.
+Passwords are never part of this guide, examples, screenshots or incident records.
+Enter credentials only in the approved local application/setup credential flow.
+Current authorization permits other protected SYSTEM_MANAGER members with the grant;
+sole documented responsibility is not a username allowlist. Do not delete other
+managers or remove last-manager protections to manufacture a single-manager system.
+
+PROVISIONING GAP C160-R01: UsernameNormalizer/user administration accepts the
+requested email name, but setup.ps1 managerUsername currently rejects @. Do not
+substitute a different account or bypass setup validation. Resolve/qualify the
+setup mismatch before first installation. Restore-Host -ManagerName also excludes
+@; it is a recorded display label, not an authenticated account lookup. Keep the
+actual approving account in the incident record and map its approved display label
+to ManagerName. The label alone does not establish that approval was given.
+
+2. CURRENT HOST FACTS AND STOP CONDITIONS
+----------------------------------------
+Host: permanent LAN host, at most 10 app users; Windows operator identity Neo.
+Normal managed update window: Friday 06:00–08:00 Riyadh. This is not blanket
+authorization for a recovery outage or data loss. Record incident times in UTC
+and Riyadh time, including host/runtime provisioning and manual dependencies.
+
+Production source register:
+  repository: C:\Users\Neo\Desktop\نسخ_رواد_الاحتياطية (currently ABSENT)
+  selected snapshot ID / cutoff: NONE / NONE (owner confirmed no snapshot yet)
+  proposed destination: C:\RowadData\restore-staging\restore153-20261008-d97be6fb
+  destination approval: NOT RECEIVED; directory/volume NOT CREATED
+  pending source record: C:\RowadData\config\production-preparation\restore-153.pending.json
+  approved release ID / manifest hash / installed bundle: NOT AVAILABLE
+  independent recovery PC/VM/media: NOT AVAILABLE (owner confirmed)
+  C:\RowadRecovery: local directory, currently EMPTY
+
+Do not use a disposable test snapshot ID from evidence as a production source.
+Do not run source-workspace scripts as substitutes for the installed approved bundle.
+Stop if source/destination, release identity, approvals, space, credentials, account,
+file hashes or schema cannot be established. Keep access closed on uncertainty.
+The existing 245 GiB setup guard is not waived by this guide.
+
+3. EXACT LOCAL PATHS AND KEY CUSTODY (NO SECRET VALUES)
+-----------------------------------------------------
+Future bundle root: C:\RowadApp\releases\<approved-release-id>
+Bundled operator scripts: <bundle>\inventory\deployment\scripts
+Protected installed config: C:\RowadData\config\backup-run.json
+Installed release config: C:\RowadData\config\release\{compose.yaml,production.env,manifest.json}
+Installation identity: C:\RowadData\config\installation.json
+Repository approval: C:\RowadData\config\backup-repository-path.txt
+Protected runtime environment: C:\RowadData\secrets\app.env
+Database admin credential: C:\RowadData\secrets\postgres-admin-password.txt
+Backup DB credential: C:\RowadData\secrets\backup-db-password.txt
+Restic unlock credential: C:\RowadData\secrets\backup-repository-password.txt
+TLS private key / chain: C:\RowadData\secrets\tls-server\{privkey.pem,fullchain.pem}
+Local CA private PFX: C:\RowadData\secrets\pki-ca\rowad-local-ca.pfx
+Public client CA: C:\RowadData\config\pki-public\rowad-local-ca.crt
+Issuance metadata: C:\RowadData\config\pki-public\issuance.json
+Independent secret record required by Host Prepare: an explicitly selected protected
+file under C:\RowadRecovery\; NONE exists yet. Do not invent an existing filename.
+CA PFX recovery password custody/location: NOT RECORDED; never print/export it here.
+
+The four runtime/DB/restic secret files exist as preparation inputs; their contents
+were not read. Presence does not establish a working installed credential. TLS/CA
+files and installed config are absent. C:\RowadData\config\production-preparation\
+setup.pending.json is a draft, not the installed StartupConfigPath.
+Only the hosting identity, SYSTEM and Administrators may access protected material.
+Private keys/passwords must not be shared with LAN clients; clients get public CA
+material only. Accepted same-PC storage risk (151) remains recorded; a local empty
+recovery directory proves no independent/offline credential recovery (157).
+
+4. QUICK TRIAGE
+---------------
+A. Engine stopped, surviving DB volume and files intact: start Docker under Neo,
+   verify Linux amd64, then use the matching approved start.ps1/config. Do not
+   restore an older snapshot merely because Docker or PDF generation failed.
+B. Manager wants to check a backup: use ordinary manager Restore (section 5).
+   This verifies a separate copy and is not a live replacement or data-loss approval.
+C. Missing production DB volume: only the separately approved Host Prepare/Activate
+   procedure is relevant. Its acceptance gaps below still block live use.
+D. Surviving live DB requires replacement: existing Host Activate refuses it. There
+   is no qualified surviving-volume switch/rollback command. Preserve it and remain
+   closed pending an approved, tested host procedure; never delete it to pass a guard.
+
+Read-only engine checks, after manual Windows sign-in and Docker Desktop start:
+  docker info --format '{{.OSType}}/{{.Architecture}}'
+  docker compose version --short
+Container restart policies do not start the engine before sign-in. No auto-logon
+is authorized. Power recovery/locked/logged-off operation must follow the separately
+verified startup observations; do not assume it from a restart policy.
+
+5. ORDINARY MANAGER RESTORE — ISOLATED VERIFICATION
+--------------------------------------------------
+Sign in as the designated account when provisioned. Open system/backup status and
+choose "استعادة نسخة للتحقق". It POSTs /api/v1/admin/operations/restore-verify.
+202/QUEUED means request accepted, not restoration completed. Wait for terminal
+status; refresh and record request ID, action and result. Do not submit concurrent
+commands or clear a processing request to force a retry.
+
+The server queues exactly schemaVersion, requestId, action=RESTORE_VERIFY and
+requestedAtUtc. Client-supplied snapshots/paths/passwords/actions are not used.
+It selects the latest published successful snapshot. No verified winner -> 409;
+unavailable worker -> 503; unauthorized callers -> 401/403. Protected manager
+membership AND operations.read are required; the display title alone is insufficient.
+
+Installed worker: Process-BackupCommand.ps1 -ConfigPath
+  'C:\RowadData\config\backup-run.json'
+dispatches RESTORE_VERIFY only to Verify-BackupSnapshot.ps1 with that config.
+It does not dispatch Restore-Host -Activate or manual writer-stopping Stage.
+The verifier reads the published exact snapshot/generation/cutoff, checks the
+repository, restores to a fresh verify-<snapshot-first12>-<8hex> directory under
+C:\RowadData\restore-staging, and restores a separate rowad_verify database in a
+unique no-network PostgreSQL container with a read-only dump mount. It validates
+inventory, original bytes, configuration/archive hashes, schema/core counts and
+independently reconstructed task AND complaint file references. The check container
+is removed; -KeepRestored retains protected staging. Live DB/uploads are not targets.
+
+Evidence/status:
+  C:\RowadData\backup-commands\{request.pending,request.processing}
+  C:\RowadData\status\rowad-backup-{worker,command,status}.properties
+  C:\RowadData\status\restore-verify-last-run.json
+  C:\RowadData\runs\restore-verify-<run-id>\{status.json,events.jsonl,snapshot-health.json}
+The JSON contains the exact verified source/destination; inspect it locally without
+copying restored secure-config/secret material into tickets. Verification success
+does not open live data, authorize live cutover, prove full browser/PDF acceptance,
+or set an independent full-recovery qualification merely by listing a repository.
+
+Sealed-source proof for 160: 9 actual TLS/CSRF/V46 API+browser/isolation cases and 8 exact
+host contract/dispatch checks PASS. A real full dump/restic restore matches all 47
+cutoff table fingerprints and original-file SHA-256. Live post-backup rows/file
+changes survive; repository unchanged; nonempty destination refused. restore-live
+has no controller mapping and a real POST is denied (403). Browser host results
+are synthetic fixtures; installed worker/ACL/scheduler/LAN execution remains NOT RUN.
+Browser used copied, hashed existing frontend dist (not a fresh frontend rebuild).
+After execution, concurrent working-tree changes added maintenance-status UI/API
+and shared logging/retention behavior. The evidence records tested and newer hashes;
+17 passing checks certify the saved source copy, not the newer working tree or a
+final release. Requalify the approved final release before installation/launch.
+See OPERATOR_RUNBOOK_160_VERIFICATION.json and retained API/browser/native evidence.
+
+6. FREEZE AN EXACT HOST RECOVERY CASE BEFORE MUTATION
+---------------------------------------------------
+The responsible administrator records case ID, actor/account, approval times,
+full 64 lowercase hex snapshot ID, exact published cutoff string, repository,
+release ID/manifest SHA-256/four offline image identities/schema, new destination,
+preserved prior DB/files/release/identity locations, identifier evidence, credential
+record path, startup config path and closure/reopen/rollback decisions. Do not put
+passwords or key bytes in the case. No approval fields are prefilled as approved.
+
+Confirm exact SOURCE and DESTINATION explicitly. The proposed 153 destination is
+still unapproved; choose/confirm a NEW direct child of restore-staging matching
+[A-Za-z0-9][A-Za-z0-9_-]{7,63}. Never target C:\RowadData or uploads or a nonempty
+directory. A new DB volume is rowad_restore_<snapshot-first12>_<8hex>, with label
+rowad.restore.snapshot=<full-id>. Inspect selected container/volume labels locally.
+Preserve current prior state after access/write closure, including post-snapshot
+records and issued identifiers. Snapshot cutoff is not the current live state.
+
+Set these variables ONLY from the completed approved case; placeholders do not run:
+  $bundle = 'C:\RowadApp\releases\<approved-release-id>'
+  $scripts = Join-Path $bundle 'inventory\deployment\scripts'
+  $snapshot = '<exact-64-lowercase-hex-production-snapshot-id>'
+  $cutoff = '<exact-published-UTC-cutoff>'
+  $stage = '<explicitly-confirmed-new-protected-destination>'
+  $config = 'C:\RowadData\config\backup-run.json'
+  $decision = "C:\RowadData\recovery-decisions\$snapshot.json"
+  $recoveryRecord = '<confirmed-existing-protected-file-under-C:\RowadRecovery>'
+  $startup = '<confirmed-installed-protected-startup-config-under-C:\RowadData\config>'
+
+Before invocation, compare installed manifest/script hashes and Get-Command
+parameter sets against the approved bundle and this source inventory. No installed
+script is present to compare today. Get-Command parses metadata; it does not run it.
+  (Get-Command (Join-Path $scripts 'restore.ps1')).ParameterSets
+  (Get-Command (Join-Path $scripts 'Restore-Host.ps1')).ParameterSets
+The companion operator-recovery-parameters-160.json records exact source hashes,
+set names, types, mandatory flags and syntax. Re-inventory after an approved release.
+
+7. HOST STAGING AND VERIFICATION PARAMETER SETS
+---------------------------------------------
+These are HOST recovery tools. Unlike ordinary manager Restore, manual Stage stops
+the live writer and creates restore-active. Obtain closure/host-mutation approval
+and preserve prior state FIRST. It is not a harmless manager verify command.
+
+Stage set — no -Stage switch exists; parameter binding selects it:
+  & "$scripts\restore.ps1" -ConfigPath $config -SnapshotId $snapshot `
+    -Destination $stage -ConfirmSnapshotId $snapshot -ConfirmDestination $stage
+
+Runtime set — same exact selections, additionally -RestoreRuntime:
+  & "$scripts\restore.ps1" -RestoreRuntime -ConfigPath $config `
+    -SnapshotId $snapshot -Destination $stage `
+    -ConfirmSnapshotId $snapshot -ConfirmDestination $stage
+
+VerifyRecovered set delegates to Host Prepare (not live activation):
+  & "$scripts\restore.ps1" -VerifyRecovered -ConfigPath $config `
+    -SnapshotId $snapshot -Destination $stage `
+    -ConfirmSnapshotId $snapshot -ConfirmDestination $stage `
+    -RecoveryRecordPath $recoveryRecord -VerificationDecisionPath $decision
+
+Direct Host Prepare is the alternate missing-volume recovery preparation entry:
+  & "$scripts\Restore-Host.ps1" -Prepare -SnapshotId $snapshot `
+    -Destination $stage -DecisionPath $decision -RecoveryRecordPath $recoveryRecord
+It performs guarded Stage if absent, rebuilds ONLY the labeled isolated DB volume,
+rehydrates the original dump, clears approved transient metadata, checks integrity,
+reconciles four sequences and records PREPARED with writes blocked. Prepare can
+rebuild a previously staged isolated candidate; do not stack these routes assuming
+candidate test writes or prior low-level sequence changes will be retained.
+No drill database containing fabricated transactions is copied into production.
+
+8. IDENTIFIER RECONCILIATION — KEEP CREATION BLOCKED
+--------------------------------------------------
+Inspect restored rows AND sequence allocated high-water, surviving DB allocation,
+and any independently surviving issue registers/printed identifiers after cutoff.
+For order/order_number_seq the first number is 0; invoice/invoice_number_seq,
+receipt/receipt_number_seq and task/task_number_seq start at 1. Maximum 99999999,
+increment 1, cache 1, no cycle. Gaps can represent allocated/issued identifiers.
+Do not rewind to max(rows), reuse a deleted/rolled-back allocation, or edit immutable
+orders/payments/refunds/documents to make reconciliation pass.
+
+Exact Sequences set requires one and only one of the two switches below.
+$restoredDb and optional $survivingDb are observed container IDs (12–64 hex), not
+names. Restored project must be rowad-restore-*; its app must be stopped. When
+supplying surviving evidence, its approved live/surviving app must also be stopped.
+
+  & "$scripts\restore.ps1" -VerifySequences -RestoredDbContainerId $restoredDb `
+    -DatabaseName rowad -SnapshotId $snapshot -CutoffUtc $cutoff
+  # Add -SurvivingDbContainerId $survivingDb only when that evidence is present.
+
+Build the protected exact-snapshot decision from recovery-allocation.example.json.
+COMPLETE_EVIDENCE must have valid documented external high-water and references
+for every kind. MANUAL_RESERVATION needs a concrete loss-window/reservation rationale
+when evidence is incomplete. Record approvedBy, cutoffUtc, unrecoverableWindowEndUtc,
+knownExternalHighWater, evidenceReferences and reservedHighWater for all four kinds.
+Reservation >= restored allocated/row maximum, surviving allocations and all known
+issued identifiers. Independently review external bounds: order sentinel -1 or
+invoice/receipt/task sentinel 0 indicate none, actual identifiers cannot be below
+their first value or above 99999999. The Host Prepare validation gap C156-R01 accepts
+impossible negative external values; never approve them because the script accepts.
+The template's 99999999 ceilings are placeholders that exhaust creation capacity,
+not recommended working reservations. Never copy them blindly.
+
+  & "$scripts\restore.ps1" -ApplySequenceDecision `
+    -RestoredDbContainerId $restoredDb -DatabaseName rowad `
+    -SnapshotId $snapshot -CutoffUtc $cutoff -DecisionPath $decision
+  # Add -SurvivingDbContainerId $survivingDb if inspected and approved.
+
+Verify number-sequence-inspection/plan/reconciliation.json under the run. Apply
+advances sequences only on the isolated copy and does not reopen writes. Host
+Prepare also reconciles numbers from its protected decision. Compare that result
+to surviving allocation evidence before accepting it; it is not a live-history fix.
+
+9. VERIFICATION AND QUALIFICATION BEFORE ANY REOPEN
+--------------------------------------------------
+Verify archive/schema/four-image identity; finance/installment/refund invariants;
+all task AND complaint links, originals and hashes; archived invoice/receipt bytes;
+number reservations and effective next allocations; existing usable-manager
+protections. Multiple managers are legitimate; no unimplemented audit table is
+required. Transient reset is limited to the approved script: sessions, report jobs,
+temporary uploads/cleanup jobs and RUNNING document-job retry metadata. Retain
+business history and original bytes. Keep RECOVERY blocked throughout verification.
+
+Use isolated application access for login, protected role/permission denial,
+order/receipt views, installment balances, task links, complaint-only attachments,
+reports and offline PDF. Distinguish DB availability, completed migrations/business
+readiness and web HTTPS readiness. pg_restore success/listing or root-page 200 alone
+is insufficient. Private diagnostic/maintenance ports and PostgreSQL/app are never
+published to LAN. Only approved web HTTPS is the client entry.
+
+Full drill command, after actual protected evidence/config has been created:
+  & "$scripts\restore-drill.ps1" -ConfigPath 'C:\RowadData\config\restore-drill.json'
+Use the matching REPRESENTATIVE or SNAPSHOT_RECOVERY config template and real
+hash-bound verified-restore/selection records. Representative writes remain inside
+the disposable qualification copy; snapshot-only scope must preserve its records.
+Do not invent finance/attachments to make a sparse production snapshot representative.
+Record full elapsed recovery time and manual dependencies; the script's timer from
+Docker availability/7200-second gate is not a measured complete clean-host RTO.
+Missing independent environment/media/credentials cannot be replaced by warm cache.
+Existing 118 readiness, 154 manager, 155 functional/offline, 156 identifiers,
+157 independence and 158/159 failure/cutover findings remain unresolved evidence.
+
+10. SEPARATELY CONTROLLED LIVE CUTOVER AND ROLLBACK
+-------------------------------------------------
+DO NOT EXECUTE LIVE ACTIVATION TODAY. Candidate/input/approval gates are incomplete,
+and C159-R01/R02/R03 remain open. No browser live-replacement route is introduced.
+The single responsible administrator must record explicit approval of the exact
+candidate/cutoff, acceptable later-data loss, number ceilings, preserved prior state,
+compatible return path, user-access closure and final reopening, with timestamps.
+
+Exact existing missing-volume Activate syntax (reference only):
+  & "$scripts\Restore-Host.ps1" -Activate -SnapshotId $snapshot `
+    -Destination $stage -ManagerName $approvedDisplayLabel `
+    -AcknowledgedCutoffUtc $cutoff -StartupConfigPath $startup
+This requires PREPARED identity, matching release/snapshot qualification and published
+restore result. It refuses a surviving rowad_pgdata. It creates a fresh production
+target from the ORIGINAL dump, copies missing finalized files with conflict checks,
+reconciles numbers and rebinds installation identity under its guarded path.
+It is not a command to overwrite or swap a healthy surviving volume.
+
+-RetryIncompleteTarget is optional only for a recorded unopened INCOMPLETE target
+with the same snapshot label, no activation record, PREPARED active selection and
+no running production containers. It is not permission to delete a surviving copy,
+an OPENING/ACTIVATION_FAILED target, or a target that may have served business writes.
+
+Control user access separately while switching and probing. Source releases the DB
+barrier before start.ps1; web starts before its final Summary. The stop-failure path
+can skip reblocking and leave IDLE/unblocked. Independently establish both client
+closure and stopped/blocked writer outcomes; a warning or restore-active file alone
+does not prove either. Do not clear that file or unlock SQL to force startup.
+No qualified surviving-volume switch/rollback command exists. Do not improvise one.
+
+On uncertainty, keep access closed, preserve current target/prior evidence and stop
+financial retries. Return only to the preserved compatible DB+files+release+identity
+under a separately reviewed tested host procedure. Never attach an older app to an
+incompatible newer schema. Verify prior readiness/business probes before reopening;
+if return cannot be established, remain closed and escalate locally. A snapshot from
+before cutoff is not a substitute for preserved post-cutover prior state.
+
+11. FAILURE RECORDS AND OPERATOR CLOSEOUT
+----------------------------------------
+Protected runs: C:\RowadData\runs\<operation>-<run-id>\status.json and events.jsonl.
+Host state: C:\RowadData\status\restore-{active,host-prepared,host-target,host-activation,
+manager-ack,drill-qualified,snapshot-qualified}.json. Stage selection is under
+runs\restore-stage-<run-id>\restore-selection.json. Read locally; avoid secret exports.
+Record bounded sanitized native error/exit, exact source/target, last confirmed step,
+failure time and safe next action. Current catches often save generic cause-free
+failure, early refusals can have no run, and killed processes can leave RUNNING (158).
+RUNNING/stale evidence is not success. Keep an operator record of the missing detail.
+Never repair a restore interruption using the backup-only lease recovery helper.
+
+Recover-InterruptedBackup.ps1 without -Recover inspects backup lease state;
+-Recover is restricted to a proven stopped/stale backup owner and its workers.
+It does not provide restore abort, live rollback or general write-barrier release.
+No independent safe abort/reopen helper is qualified for manual restore state.
+
+Closeout checklist, filled AFTER observation:
+  case / responsible account / operator Windows identity / display-label mapping
+  snapshot + exact cutoff / release hash + images/schema / approved source/destination
+  closure and write-stop evidence / preserved prior DB/files/release/identity hashes
+  surviving issued-number evidence / approved ceilings / reconciliation output
+  independent recovery input locations and custody (locations only, no secrets)
+  DB/migration/business/web probes + authenticated functionality/offline documents
+  explicit cutover/rollback/reopen approval events / result / observed LAN access
+  full timing/manual dependencies / protected evidence locations / next drill owner
+  open failures and who will resolve them; never prefill PASSED or OPENED
+
+160 source/API/component proof is recorded separately from installed acceptance.
+No production snapshot, account creation, live switch or launch is certified here.

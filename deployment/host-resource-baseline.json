@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "instruction": 126,
+  "recordedOn": "2026-10-08",
+  "computerName": "DESKTOP-SLO5H96",
+  "status": "CONFIGURED_TEST_PROFILE_CAPACITY_ACCEPTANCE_OPEN",
+  "effectiveWindowsAccount": "Neo",
+  "permanentHostingAccount": "RowadHost",
+  "permanentHostingAccountConfigured": false,
+  "wsl": {
+    "memoryCapBytes": 5368709120,
+    "logicalProcessors": 4,
+    "swapBytes": 2147483648,
+    "autoMemoryReclaim": "gradual",
+    "effectiveEngineMemoryBytes": 5160316928,
+    "effectiveEngineLogicalProcessors": 4,
+    "effectiveSwapKiB": 2097152,
+    "template": "deployment/templates/hosting.wslconfig.example"
+  },
+  "containerStartingEnvelopeMiB": {
+    "appIncludingChromium": 1792,
+    "database": 768,
+    "web": 128,
+    "longRunningTotal": 2688,
+    "maintenanceContainer": 256,
+    "servicesPlusMaintenance": 2944,
+    "effectiveGuestRemaining": 1977.26171875,
+    "oneShotInitializerSeparate": 64,
+    "cpuTrialOverrideApplied": false
+  },
+  "disk": {
+    "hostVolume": "C:",
+    "hostVolumeCapacityBytes": 1023616954368,
+    "hostVolumeFreeBytesAtReadback": 934976745472,
+    "unchangedSetupMinimumGiB": 245,
+    "freeAboveSetupMinimumGiBAtReadback": 625.765,
+    "dockerDataVhdVirtualBytes": 1099511627776,
+    "dockerDataVhdHostFileLengthBytes": 6002049024,
+    "virtualCeilingIsPhysicalReservation": false,
+    "vhdResizedOrMoved": false,
+    "newDiskQuotaOrAlertInstalled": false,
+    "businessGrowthAndRestorePeakQualified": false
+  },
+  "isolatedRuntimeChecksPassed": 13,
+  "fixtureCleanup": "PASS",
+  "combinedDesignRendererBackupAndTenUserCapacityQualified": false,
+  "fixedSmallHostUsagePercentagePromised": false,
+  "windowsServicingResolved": false,
+  "launchApproved": false,
+  "report": "docs/wsl-resource-allocation-126.txt",
+  "evidence": "production-records/WSL_RESOURCE_ALLOCATION_126.json"
+}

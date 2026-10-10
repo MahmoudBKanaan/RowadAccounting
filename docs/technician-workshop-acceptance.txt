@@ -1,0 +1,107 @@
+INSTRUCTION 80 - ACTUAL TECHNICIAN WORKSHOP ACCEPTANCE
+====================================================
+Status NOT RUN. This is a procedure and blank record, not evidence of completion.
+Copy this file before filling it. Retain the completed copy with release evidence;
+do not overwrite sealed reports. Automated fixture destinations have been removed.
+Screenshots/raw API records illustrate tested behavior; they are not physical jobs.
+
+Arrange a supervised isolated acceptance installation matching the candidate image,
+KB hash and migration chain. Use only explicitly approved acceptance accounts and
+role assignments through current administration; do not impose a development roster
+or provision unapproved production users. Primary technician checks use TECHNICIAN
+without additional commercial/report grants. Separately document any intentional
+delegation. Operating responsibilities remain human duties, not application roles.
+Have the creator prepare eligible saved paid/part-paid orders, selected unclaimed
+lines, deadlines, approved production designs and per-line options. Price data and
+customer/payment/invoice details do not belong in technician-facing free text or
+design filenames/files. Inspect originals before binding; retain their hashes.
+C45-R01 is OPEN: the app does not automatically redact uploader-controlled content.
+Content preparation is a proposed operating control requiring business disposition,
+not a claim that the application enforces it or that it closes the finding.
+
+Record setup
+------------
+Candidate image/source/KB identity: _____________________
+Acceptance host address/certificate/database identity: _____________________
+Host operator / approving supervisor / date: _____________________
+Technician name and real workshop responsibility: _____________________
+Account / actual grants / client PC / browser version: _____________________
+LAN wired/Wi-Fi / clock offset / printer or relevant equipment: _____________________
+Approved design/material source, SHA-256 and safety/work instructions: _____________________
+
+Representative job A - simple print and cut
+-----------------------------------------
+Open the task queue. Identify the task number, deadline and responsible creator.
+Open task detail; locate order/line identity, title, description, conditions,
+quantity/unit, application option and DESIGN file. Download and verify the file
+against its approved original. Confirm that no commercial price/customer/payment
+details appear in the task text, filenames, original file or current view.
+Use 'بدء التنفيذ'. Perform the approved physical workshop job, check result/quality,
+then use 'إكمال المهمة' and 'تأكيد الإكمال'. Confirm permanent closure wording and
+creator notification. A button click without the physical job is a simulation.
+Task/order/line IDs and approved counts: _____________________
+Physical work, quality check, start/finish date/times and evidence: _____________________
+Missing information / confusing labels / supervisor follow-up: _____________________
+Technician confirms job completed and understood controls: _____________________
+
+Representative job B - configured count/dimensions/options
+--------------------------------------------------------
+Use an approved dimension-based job with several pieces, centimetre dimensions,
+saved thickness/finishing options, long Arabic instructions and per-line design
+binding. The synthetic automated example uses AA37, two pieces, 75 cm and quantity
+1.500; the real job must use its approved saved specification, not invented values.
+Before claim, explain each displayed unit/count/dimension/option in workshop terms.
+Identify file/design for each line, download approved originals and complete the
+physical work. Record any omitted information or ambiguity before declaring finish.
+Use the assigned technician's completion controls and confirm recorded timestamps.
+Task/order/line IDs, measured specification and physical outcome: _____________________
+Instructions sufficient? Details missing? Proposed wording: _____________________
+Actual technician name/date/sign-off and supervisor evidence: _____________________
+
+Representative job C - multi-line exception/failure exercise
+----------------------------------------------------------
+Use a supervised acceptance simulation of a legitimate workshop exception; do not
+damage material or mark a real customer job failed just to test the app. Identify
+the DESIGN/MOCKUP and options for each saved line. Verify 'سبب الفشل' rejects an
+empty reason, enter the technician's actual useful description, and review 'تأكيد
+تسجيل الفشل'. Confirm that failure is permanent and no reopen/reassign action is
+available. Previously claimed lines remain consumed; a later eligible job needs
+new unclaimed saved lines. Review the phrase 'مهمة جديدة مستقلة' with the supervisor
+so it is not mistaken for automatic reuse of the same claimed line.
+Task IDs, approved scenario, reason and records preserved: _____________________
+Does 'تسجيل فشل المهمة' match local workshop practice? _____________________
+Proposed Arabic change and whether meaning changes: _____________________
+Actual technician/supervisor/date: _____________________
+
+Notifications on intended PCs
+-----------------------------
+Sound starts inactive. In Account, use 'تفعيل التنبيهات الصوتية' and 'تجربة الصوت'.
+The three bundled sounds are 10 seconds; their current type uses the same WAV.
+Keep the tab visible and record speaker/headset volume and browser mute state.
+Have another authorized creator submit a new task. Record acknowledgement time,
+first visible task time and whether a single alert was actually heard. Open the
+task to read its current specification; the notification itself contains hints.
+Complete/fail a test task; the creator should check its own completion/failure
+alerts. Check reconnect/backlog without repeated old sounds. Record a muted/closed
+tab as a browser/device limit, not a successful audible alarm. SSE/polling is a
+local open-tab aid, not cloud push or a guaranteed workshop alarm.
+PC/technician/creator / command and first-visible times / heard alert: _____________________
+Latency / missed events / audio issue / reproducible steps: _____________________
+
+Wording review and disposition
+------------------------------
+For each exact label below, record UNDERSTOOD / AMBIGUOUS / CHANGE REQUESTED and
+the technician's words. Do not prefill acceptance or silently change the application.
+'بنود الطلب المرتبطة' / 'الكمية' / 'عدد القطع' / 'الطول' / 'العرض' / 'المواصفات'
+'خيارات التطبيق' / 'موعد التسليم' / 'مهلة التسليم' / 'ملف تصميم' / 'صورة نموذجية'
+'بدء التنفيذ' / 'الفني المسند' / 'إكمال المهمة' / 'تأكيد الإكمال'
+'تسجيل فشل المهمة' / 'سبب الفشل' / 'تأكيد تسجيل الفشل' / permanent closure warnings
+'تفعيل التنبيهات الصوتية' / 'تجربة الصوت' / reconnect/uncertain-command messages
+Term / observed problem / proposed Arabic text / technician: _____________________
+Business approver's C45-R01 content-boundary disposition: _____________________
+Workshop supervisor's sufficient-information and wording decision: _____________________
+Actual technicians, completed job evidence and final date: _____________________
+Unresolved items and required implementation/retest: _____________________
+Acceptance PASS only when real technicians complete approved representative jobs,
+production information is sufficient, unauthorized content is dispositioned and
+workshop wording is confirmed. Current status remains NOT RUN / NOT QUALIFIED.

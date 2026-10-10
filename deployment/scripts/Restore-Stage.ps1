@@ -9,7 +9,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
+. (Join-Path $PSScriptRoot 'Recovery-FileInventory.ps1')
 . (Join-Path $PSScriptRoot 'Backup-Preflight.ps1')
+. (Join-Path $PSScriptRoot 'Recovery-Failure.ps1')
 
 function Get-StageSha([string] $Path) {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf) -or
@@ -42,6 +44,9 @@ function Get-StagedPath([string] $Root, [string] $ResticPath) {
     return $full
 }
 
+$run = $null; $mutex = $null; $recoveryStep = 'preflight'
+try {
+    $run = Start-RowadRecoveryRun -Operation restore-stage
 if ($ConfirmSnapshotId -cne $SnapshotId) { throw 'Confirm the exact 64-character snapshot ID.' }
 $target = [IO.Path]::GetFullPath($Destination).TrimEnd('\')
 if (-not $target.Equals([IO.Path]::GetFullPath($ConfirmDestination).TrimEnd('\'),
@@ -58,7 +63,7 @@ if ([IO.Path]::GetFullPath($ConfigPath) -ne 'C:\RowadData\config\backup-run.json
 }
 $configPath = Assert-RowadLocalBackupPath $ConfigPath 'Restore config'
 Assert-RowadProtectedFile $configPath
-$config = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json -AsHashtable
+$config = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json -AsHashtable -DateKind String
 if ($config.expectedWindowsIdentity -ne [Security.Principal.WindowsIdentity]::GetCurrent().Name) {
     throw 'Restore requires the approved host/backup account.'
 }
@@ -82,7 +87,7 @@ if ($published.lastSuccessfulSnapshotId -ne $SnapshotId -or
 }
 $releaseManifestPath = Join-Path $bundle 'manifest.json'
 $releaseManifestSha = Get-StageSha $releaseManifestPath
-$release = Get-Content -LiteralPath $releaseManifestPath -Raw | ConvertFrom-Json -AsHashtable
+$release = Get-Content -LiteralPath $releaseManifestPath -Raw | ConvertFrom-Json -AsHashtable -DateKind String
 if ($release.manifestVersion -ne 2 -or $release.status -ne 'FINAL_PENDING_APPROVAL' -or
     $release.targetPlatform -ne 'linux/amd64' -or @($release.images).Count -ne 4) {
     throw 'Offline release manifest is not the approved complete Linux release.'
@@ -93,13 +98,16 @@ if ($images.Count -ne 1 -or $images[0].pinnedReference -notmatch
     throw 'Matching pinned maintenance image is unavailable.'
 }
 $image = [string]$images[0].pinnedReference
+Write-RowadAtomicJson -Path (Join-Path $run.RunDirectory 'recovery-context.json') -Value @{
+    schemaVersion=1; snapshotId=$SnapshotId; destination=$target
+    liveSourceMayBeReplaced=$false; retryRequiresOperatorReview=$true
+}
 $mutex = Enter-RowadMaintenanceMutex
-$run = $null
-try {
-    $run = Start-RowadScriptRun -Operation restore-stage
+    $recoveryStep = 'validate-recovery-selection'
+    $identityMarker = Assert-RowadInstallationIdentity -Mode Configuration
     $leasePath = 'C:\RowadData\status\backup-active-lease.json'
     if (Test-Path -LiteralPath $leasePath -PathType Leaf) {
-        $lease = Get-Content -LiteralPath $leasePath -Raw | ConvertFrom-Json -AsHashtable
+        $lease = Get-Content -LiteralPath $leasePath -Raw | ConvertFrom-Json -AsHashtable -DateKind String
         if ($lease.state -notin @('RELEASED','RECOVERED')) {
             throw 'An unfinished backup lease must be resolved before restore staging.'
         }
@@ -109,7 +117,7 @@ try {
         -RepositoryPath $repository -SnapshotId $SnapshotId)
     $files = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($line in $listing) {
-        $entry = $line | ConvertFrom-Json -AsHashtable
+        $entry = $line | ConvertFrom-Json -AsHashtable -DateKind String
         if ($entry.struct_type -eq 'node' -and $entry.type -notin @('file','dir')) {
             throw 'Snapshot contains a non-file recovery object.'
         }
@@ -150,35 +158,19 @@ try {
         liveUploadsUntouched = (Test-Path -LiteralPath 'C:\RowadData\uploads' -PathType Container)
         liveDatabaseUntouched = $true; cutoverPerformed = $false }
     Write-RowadAtomicJson -Path (Join-Path $run.RunDirectory 'surviving-state.json') -Value $survivor
-    Write-RowadAtomicJson -Path $restoreActive -Value @{
-        schemaVersion = 1; state = 'STAGING'; snapshotId = $SnapshotId
-        destination = $target; runId = $run.RunId
-        appWriterMustRemainStopped = $true
-        startedAtUtc = [DateTimeOffset]::UtcNow.ToString('o')
-    }
-    if ($writers.Count -eq 1) {
-        $control = Join-Path $PSScriptRoot 'Invoke-LocalMaintenanceControl.ps1'
-        $state = & $control -ContainerId $writers[0] -Operation Status
-        if ($state.phase -ne 'IDLE' -or $state.blocked -ne $false) {
-            throw 'Live app is already under maintenance; do not bypass its lease.'
-        }
-        & docker stop --time 30 $writers[0] | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw 'Could not stop the live app writer.' }
-    }
-    $remaining = @(& docker ps --filter 'label=com.docker.compose.project=rowad' `
-        --filter 'label=com.docker.compose.service=app' --format '{{.ID}}')
-    if ($LASTEXITCODE -ne 0 -or $remaining.Count -ne 0) {
-        throw 'Live application writes are not stopped.'
-    }
     $stageRoot = 'C:\RowadData\restore-staging'
     New-RowadProtectedDirectory $stageRoot
     New-RowadProtectedDirectory $target
-    Write-RowadRunState -Run $run -State RUNNING -Step app-writes-stopped
+    Write-RowadRunState -Run $run -State RUNNING -Step validating-isolated-snapshot
+    $recoveryStep = 'restore-isolated-snapshot'
     & $tool -Operation RestoreStage -ImageReference $image `
         -RepositoryPath $repository -SnapshotId $SnapshotId -Destination $target | Out-Null
+    $recoveryStep = 'validate-isolated-content'
     $manifestPath = Get-StagedPath $target "/staging/$generation/recovery-manifest.json"
     [void](Get-StageSha $manifestPath)
-    $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json -AsHashtable
+    $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json -AsHashtable -DateKind String
+    Assert-RowadRecoveryInstallationIdentity -Manifest $manifest -Marker $identityMarker
+    [void](Assert-RowadRecoveryFileInventory -Manifest $manifest -ResolveFile { param($p) Get-StagedPath $target $p })
     $includePath = Get-StagedPath $target "/staging/$generation/include-files.txt"
     $included = @([IO.File]::ReadAllLines($includePath, [Text.Encoding]::UTF8) |
         Where-Object { $_ -ne '' })
@@ -190,7 +182,7 @@ try {
         -not [DateTimeOffset]::TryParse([string]$published.lastSuccessfulCutoffUtc,
             [Globalization.CultureInfo]::InvariantCulture,
             [Globalization.DateTimeStyles]::AdjustToUniversal, [ref]$publishedCutoff) -or
-        $manifest.schemaVersion -ne 1 -or $manifest.generationId -ne $generation -or
+        $manifest.schemaVersion -ne 2 -or $manifest.generationId -ne $generation -or
         $cutoff -ne $publishedCutoff -or
         $included.Count -ne $files.Count) {
         throw 'Staged manifest, source cutoff or file inventory differs from the published backup.'
@@ -224,7 +216,7 @@ try {
     $references = Get-StagedPath $target "/staging/$generation/file-references.jsonl"
     $count = 0
     foreach ($line in [IO.File]::ReadLines($references)) {
-        $reference = $line | ConvertFrom-Json -AsHashtable
+        $reference = $line | ConvertFrom-Json -AsHashtable -DateKind String
         if ($reference.storageKey -notmatch '^[a-f0-9-]{36}$') { throw 'Invalid restored file key.' }
         $blob = Get-StagedPath $target "/uploads/final/$($reference.storageKey)/blob"
         if ((Get-Item -LiteralPath $blob).Length -ne [long]$reference.bytes -or
@@ -250,9 +242,9 @@ try {
         throw 'Staged image identity set is incomplete.'
     }
     $runtime = Get-Content -LiteralPath (Join-Path $bundle 'runtime\manifest.json') -Raw |
-        ConvertFrom-Json -AsHashtable
+        ConvertFrom-Json -AsHashtable -DateKind String
     $dumpStage = Get-Content -LiteralPath (Get-StagedPath $target "/staging/$generation.recovery.json") -Raw |
-        ConvertFrom-Json -AsHashtable
+        ConvertFrom-Json -AsHashtable -DateKind String
     if ([string]$runtime.schema.latestVersion -ne [string]$manifest.database.migrationVersion -or
         [string]$dumpStage.migrationVersion -ne [string]$manifest.database.migrationVersion -or
         [string]$dumpStage.databaseMajor -ne '17') {
@@ -267,6 +259,28 @@ try {
     & docker volume create --driver local --label "rowad.restore.snapshot=$SnapshotId" `
         --name $volumeName | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Could not create the new isolated database volume.' }
+    $recoveryStep = 'controlled-writer-stop'
+    Write-RowadAtomicJson -Path $restoreActive -Value @{
+        schemaVersion = 1; state = 'STAGING'; snapshotId = $SnapshotId
+        destination = $target; runId = $run.RunId
+        appWriterMustRemainStopped = $true
+        startedAtUtc = [DateTimeOffset]::UtcNow.ToString('o')
+    }
+    if ($writers.Count -eq 1) {
+        $control = Join-Path $PSScriptRoot 'Invoke-LocalMaintenanceControl.ps1'
+        $state = & $control -ContainerId $writers[0] -Operation Status
+        if ($state.phase -ne 'IDLE' -or $state.blocked -ne $false) {
+            throw 'Live app is already under maintenance; do not bypass its lease.'
+        }
+        & docker stop --time 30 $writers[0] | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'Could not stop the live app writer.' }
+    }
+    $remaining = @(& docker ps --filter 'label=com.docker.compose.project=rowad' `
+        --filter 'label=com.docker.compose.service=app' --format '{{.ID}}')
+    if ($LASTEXITCODE -ne 0 -or $remaining.Count -ne 0) {
+        throw 'Live application writes are not stopped.'
+    }
+    Write-RowadRunState -Run $run -State RUNNING -Step app-writes-stopped
     Write-RowadAtomicJson -Path (Join-Path $run.RunDirectory 'restore-selection.json') -Value @{
         schemaVersion = 1; state = 'STAGED'; snapshotId = $SnapshotId
         generationId = $generation; sourceCutoffUtc = $manifest.sourceCutoffUtc
@@ -287,9 +301,9 @@ try {
     Write-RowadRunState -Run $run -State VERIFIED -Step restore-staged-no-cutover
     Write-Output "تم تجهيز اللقطة المحددة في مجلد منفصل. بقيت البيانات الحية دون استبدال والكتابة متوقفة. سجل التشغيل: $($run.RunDirectory)"
 } catch {
-    if ($run -and -not $run.Failed -and -not $run.Completed) {
-        try { Write-RowadRunState -Run $run -State FAILED -Step restore-stage-failed -ExitCode 1 }
-        catch { Write-Warning 'Could not record restore staging failure.' }
+    if ($run) {
+        try { Write-RowadRecoveryFailure -Run $run -ErrorRecord $_ -Step $recoveryStep }
+        catch { Write-Warning 'Could not persist protected recovery failure diagnostics.' }
     }
     throw
 } finally {

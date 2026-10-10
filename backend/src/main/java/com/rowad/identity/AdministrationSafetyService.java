@@ -35,7 +35,7 @@ public final class AdministrationSafetyService {
     }
 
     public void checkCanDeactivate(UUID targetId, UUID managerRole, boolean emergency) {
-        if (hasRole(targetId, managerRole) && activeManagerCount(managerRole) <= 1) {
+        if (hasRole(targetId, managerRole) && usableManagersExcept(targetId, managerRole) == 0) {
             throw lastManager();
         }
         if (!emergency) requireNoInProgressTasks(targetId);
@@ -44,7 +44,7 @@ public final class AdministrationSafetyService {
     public void checkRoleAssignment(UUID targetId, Set<UUID> before, Set<UUID> requested,
             UUID managerRole, boolean active) {
         if (active && before.contains(managerRole) && !requested.contains(managerRole)
-                && activeManagerCount(managerRole) <= 1) {
+                && usableManagersExcept(targetId, managerRole) == 0) {
             throw lastManager();
         }
         if (!inProgressTaskNumbers(targetId).isEmpty()
@@ -103,10 +103,18 @@ public final class AdministrationSafetyService {
                 + "WHERE user_id = ? AND role_id = ?)", Boolean.class, userId, roleId));
     }
 
-    private long activeManagerCount(UUID managerRole) {
+    private long usableManagersExcept(UUID targetId, UUID managerRole) {
+        // An active account with expired/consumed temporary credentials cannot
+        // replace the manager being removed. Count the resulting usable set,
+        // rather than subtracting one from an active-account count.
         Long count = jdbc.queryForObject("SELECT count(*) FROM app_user u JOIN user_role ur "
-                + "ON ur.user_id = u.id WHERE u.active = true AND ur.role_id = ?", Long.class,
-                managerRole);
+                + "ON ur.user_id = u.id WHERE u.active = true AND ur.role_id = ? AND u.id <> ? "
+                + "AND (NOT u.must_change_password OR ("
+                + "(u.temporary_credential_expires_at IS NULL "
+                + "OR u.temporary_credential_expires_at > clock_timestamp()) "
+                + "AND (NOT u.temporary_credential_one_use "
+                + "OR u.temporary_credential_used_at IS NULL)))", Long.class,
+                managerRole, targetId);
         return count == null ? 0 : count;
     }
 

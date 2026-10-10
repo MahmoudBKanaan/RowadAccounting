@@ -1,0 +1,340 @@
+{
+  "schemaVersion": 1,
+  "instruction": 186,
+  "state": "PARTIALLY_PROVISIONED_INSTALLATION_BLOCKED",
+  "recordedAtUtc": "2026-10-08T19:56:37.6339477+00:00",
+  "evidenceRoot": "C:\\RowadBuildCache\\disposable\\host-provisioning-186\\f20da0e46cb54dd786123c2bc8ea211d",
+  "protectedConfigurationRoot": "C:\\RowadData\\config\\host-provisioning-186",
+  "preflight": {
+    "observedAtUtc": "2026-10-08T19:55:08.7120693+00:00",
+    "identity": "DESKTOP-SLO5H96\\Neo",
+    "elevated": false,
+    "powerShell": "7.6.6",
+    "docker": {
+      "context": "desktop-linux",
+      "engineId": "32073a37-2cd5-4c65-b904-4cf6002e4d01",
+      "endpoint": "npipe:////./pipe/dockerDesktopLinuxEngine",
+      "version": "29.8.2",
+      "environmentOverridesAbsent": true,
+      "architecture": "x86_64",
+      "os": "linux"
+    },
+    "storage": {
+      "minimumFreeGiB": 245,
+      "availableBytes": 881159081984,
+      "volume": "C:",
+      "availableGiB": 820.64,
+      "guard": "PASS_UNMODIFIED",
+      "filesystem": "NTFS"
+    },
+    "lan": {
+      "interfaceIndex": 18,
+      "prefixLength": 24,
+      "ip": "192.168.1.3",
+      "gateway": [
+        "192.168.1.1"
+      ],
+      "macAddress": "20-E1-5D-F7-3E-50",
+      "profile": "Public",
+      "interfaceAlias": "Wi-Fi",
+      "hardwareInterface": true
+    },
+    "routerAttestation": {
+      "routerIndependentlyInspected": false,
+      "source": "Owner reply in this session",
+      "noWanPortForwardingOrUpnpExposure": true,
+      "exclusiveReservation": true,
+      "answer": "Both verified"
+    },
+    "hostRootAcl": {
+      "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+      "directory": true,
+      "path": "C:\\RowadData",
+      "exists": true,
+      "lastWriteUtc": "2026-10-08T12:53:46.6701649Z",
+      "aclVerified": true,
+      "acl": [
+        {
+          "rights": "FullControl",
+          "identity": "NT AUTHORITY\\SYSTEM",
+          "inherited": false
+        },
+        {
+          "rights": "FullControl",
+          "identity": "BUILTIN\\Administrators",
+          "inherited": false
+        },
+        {
+          "rights": "FullControl",
+          "identity": "DESKTOP-SLO5H96\\Neo",
+          "inherited": false
+        }
+      ],
+      "inheritanceProtected": true,
+      "length": null
+    },
+    "existingSecrets": [
+      {
+        "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+        "directory": false,
+        "path": "C:\\RowadData\\secrets\\app.env",
+        "exists": true,
+        "lastWriteUtc": "2026-10-08T12:53:46.7766346Z",
+        "aclVerified": true,
+        "acl": [
+          {
+            "rights": "FullControl",
+            "identity": "NT AUTHORITY\\SYSTEM",
+            "inherited": false
+          },
+          {
+            "rights": "FullControl",
+            "identity": "BUILTIN\\Administrators",
+            "inherited": false
+          },
+          {
+            "rights": "FullControl",
+            "identity": "DESKTOP-SLO5H96\\Neo",
+            "inherited": false
+          }
+        ],
+        "inheritanceProtected": true,
+        "length": 1419
+      },
+      {
+        "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+        "directory": false,
+        "path": "C:\\RowadData\\secrets\\postgres-admin-password.txt",
+        "exists": true,
+        "lastWriteUtc": "2026-10-08T12:53:46.8160276Z",
+        "aclVerified": true,
+        "acl": [
+          {
+            "rights": "FullControl",
+            "identity": "NT AUTHORITY\\SYSTEM",
+            "inherited": false
+          },
+          {
+            "rights": "FullControl",
+            "identity": "BUILTIN\\Administrators",
+            "inherited": false
+          },
+          {
+            "rights": "FullControl",
+            "identity": "DESKTOP-SLO5H96\\Neo",
+            "inherited": false
+          }
+        ],
+        "inheritanceProtected": true,
+        "length": 97
+      },
+      {
+        "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+        "directory": false,
+        "path": "C:\\RowadData\\secrets\\backup-db-password.txt",
+        "exists": true,
+        "lastWriteUtc": "2026-10-08T12:53:46.8541960Z",
+        "aclVerified": true,
+        "acl": [
+          {
+            "rights": "FullControl",
+            "identity": "NT AUTHORITY\\SYSTEM",
+            "inherited": false
+          },
+          {
+            "rights": "FullControl",
+            "identity": "BUILTIN\\Administrators",
+            "inherited": false
+          },
+          {
+            "rights": "FullControl",
+            "identity": "DESKTOP-SLO5H96\\Neo",
+            "inherited": false
+          }
+        ],
+        "inheritanceProtected": true,
+        "length": 97
+      },
+      {
+        "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+        "directory": false,
+        "path": "C:\\RowadData\\secrets\\backup-repository-password.txt",
+        "exists": true,
+        "lastWriteUtc": "2026-10-08T12:53:46.9045738Z",
+        "aclVerified": true,
+        "acl": [
+          {
+            "rights": "FullControl",
+            "identity": "NT AUTHORITY\\SYSTEM",
+            "inherited": false
+          },
+          {
+            "rights": "FullControl",
+            "identity": "BUILTIN\\Administrators",
+            "inherited": false
+          },
+          {
+            "rights": "FullControl",
+            "identity": "DESKTOP-SLO5H96\\Neo",
+            "inherited": false
+          }
+        ],
+        "inheritanceProtected": true,
+        "length": 97
+      }
+    ],
+    "secretValuesReadOrLogged": false,
+    "desktopBackupRoot": "C:\\Users\\Neo\\Desktop\\نسخ_رواد_الاحتياطية"
+  },
+  "directoriesVerified": 20,
+  "directoriesCreated": [
+    "C:\\RowadData\\uploads\\final",
+    "C:\\RowadData\\uploads\\staging",
+    "C:\\RowadData\\status\\access-gate"
+  ],
+  "existingCredentialFilesPreservedByMetadata": true,
+  "existingCredentialContentsInspected": false,
+  "existingCredentialAuthenticationTested": false,
+  "tls": {
+    "publicExport": "C:\\RowadData\\config\\host-provisioning-186\\public-ca",
+    "state": "OK",
+    "servedCertificateVerified": false,
+    "server": {
+      "expiresAtUtc": "2027-11-09T19:55:18.0000000+00:00",
+      "daysRemaining": 396.0,
+      "notBeforeUtc": "2026-10-08T19:50:18.0000000Z",
+      "renewByUtc": "2027-10-10T19:55:18.0000000+00:00",
+      "sha256": "E5CA57772B4C0DE8AEDCB1A0B83AB527445876F77DB624419371CAEB2D339F5A"
+    },
+    "localTrust": {
+      "thumbprint": "CC0B9169D5A1635224BE467DBCFD882A13FCC6BF",
+      "servedHttpsVerified": false,
+      "machineWideTrustInstalled": false,
+      "caSha256": "14584A86DFAB87BE3839EDE5FD6CCE9E16506EAC254D62838B5CA05CC58DB1AC",
+      "otherLanClientsVerified": false,
+      "state": "INSTALLED_MATCHING_PUBLIC_CA",
+      "scope": "CurrentUser Root for Neo only"
+    },
+    "serverSha256": "E5CA57772B4C0DE8AEDCB1A0B83AB527445876F77DB624419371CAEB2D339F5A",
+    "caSha256": "14584A86DFAB87BE3839EDE5FD6CCE9E16506EAC254D62838B5CA05CC58DB1AC",
+    "ca": {
+      "expiresAtUtc": "2036-10-08T19:55:18.0000000+00:00",
+      "daysRemaining": 3652.0,
+      "notBeforeUtc": "2026-10-08T19:50:18.0000000Z",
+      "renewByUtc": "2036-07-10T19:55:18.0000000+00:00",
+      "sha256": "14584A86DFAB87BE3839EDE5FD6CCE9E16506EAC254D62838B5CA05CC58DB1AC"
+    },
+    "independentRecoveryCopyEstablished": false,
+    "caPfxPasswordRecoveryPath": "C:\\RowadRecovery\\production-ca-password.txt"
+  },
+  "firewall": {
+    "validateOnlyExit": 1,
+    "ruleQueryError": "Access is denied. ",
+    "elevated": false,
+    "reason": "Approved script requires elevation; current approved LAN is Public. Elevated inspection, Private profile and scoped rule application remain pending.",
+    "ownerRouterAttestation": true,
+    "ruleAbsenceProven": false,
+    "networkProfileChanged": false,
+    "currentProfile": "Public",
+    "applied": false,
+    "profiles": [
+      {
+        "Name": "Domain",
+        "Enabled": 1,
+        "DefaultInboundAction": 4,
+        "AllowInboundRules": 1,
+        "AllowLocalFirewallRules": 1
+      },
+      {
+        "Name": "Private",
+        "Enabled": 1,
+        "DefaultInboundAction": 4,
+        "AllowInboundRules": 1,
+        "AllowLocalFirewallRules": 1
+      },
+      {
+        "Name": "Public",
+        "Enabled": 1,
+        "DefaultInboundAction": 4,
+        "AllowInboundRules": 1,
+        "AllowLocalFirewallRules": 1
+      }
+    ]
+  },
+  "configuration": {
+    "requestedApplicationAccount": "systemadmin@rowad.com",
+    "backupRepositoryInitialized": false,
+    "backupRepositoryExists": false,
+    "backupBudgetSource": "Unmodified installed template values; forecast only, must be recalculated against candidate and live data before activation",
+    "reason": "Installed setup username regex rejects @; requested identity retained in pending config, no alternate account invented.",
+    "setupPending": "C:\\RowadData\\config\\host-provisioning-186\\setup.pending.json",
+    "setupAcceptsRequestedAccount": false,
+    "repositoryRequiredBytes": 88811160064,
+    "repositoryConfigReconciled": true,
+    "untouchedReserveBytes": 50000000000,
+    "fixedDiskReservePromise": false,
+    "repositoryInitializerRequiresRunningApprovedInstallation": true,
+    "activated": false,
+    "stagingRequiredBytes": 21474836480,
+    "backupPending": "C:\\RowadData\\config\\host-provisioning-186\\backup-run.pending.json"
+  },
+  "blockingGates": [
+    "No approved release candidate or independently approved manifest hash (owner-confirmed item 185).",
+    "Data classification remains pending; no install/wipe permission inferred.",
+    "Public LAN profile and non-elevated session: production firewall not applied or fully inspected.",
+    "Requested systemadmin@rowad.com is incompatible with installed bootstrap username validator; manager display name not supplied.",
+    "Machine-wide and separate LAN client trust/served HTTPS/browser verification pending.",
+    "CA recovery password/PFX need independently stored recovery media; same-PC file is only local escrow.",
+    "Backup initialization and active run/schedule require the approved running installation."
+  ],
+  "dataClassificationState": "PENDING_OWNER_AND_PROVENANCE_REVIEW",
+  "installationMarkerExists": false,
+  "installationMutated": false,
+  "dockerContextChanged": false,
+  "imagesLoaded": false,
+  "applicationStarted": false,
+  "liveDataTouched": false,
+  "launchAllowed": false,
+  "approvedSourceHashes": [
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\common.ps1",
+      "sha256": "7dececf7f15c4d9375cab41fe383df36d8a3731ac107d20d9ba9b63b6f76ec26"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\New-ProductionTls.ps1",
+      "sha256": "f24a9aee07b9d3a9d2907fd45904ab004743e791e748207e6d2877d39649e0cd"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\Manage-ProductionTls.ps1",
+      "sha256": "a890c17ad077ecefa98b6f08bd91f1675bffe79f2cfdada4f4546b3c314d6887"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\Export-OperatingPcCertificate.ps1",
+      "sha256": "94a3f41218fd7acd6874b45793421f454eabf8b1437a6657739aa20b6ef08616"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\Set-ProductionFirewall.ps1",
+      "sha256": "5e16d74dd174cd911fe98eafb7b3efa468a9efc0d393f1f7ae955c7a4646d5b9"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\Production-FirewallPolicy.ps1",
+      "sha256": "689cd0b4ec66c54bf8485f51c58da7ff775c25fd51c2713edda6827ee5c1f463"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\Get-ProductionStorageLayout.ps1",
+      "sha256": "a48edcc7a9109717366ecb3732ea18a45f438f6f3dc2a08417db31cda81e5e33"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\Initialize-BackupRepository.ps1",
+      "sha256": "b0c7ea2b0813235bbc23012e5f5dc7eb474461ebde1f3f92a16646feb0a00eab"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\Initialize-ProductionHostFiles.ps1",
+      "sha256": "49ec1e0fad638a3a09ea8aacd8441d87abefc50b92cd17ebb9d01d254b1f873a"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\setup.ps1",
+      "sha256": "176cb911363463ba8365a4a644d043434e90a89420a13c007f1e14c69095c4fa"
+    }
+  ]
+}

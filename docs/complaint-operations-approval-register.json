@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "instruction": 96,
+  "recordType": "OPERATING_APPROVAL_NOT_APPLICATION_CONFIGURATION",
+  "status": "PENDING_BUSINESS_APPROVAL",
+  "policyRevision": 1,
+  "policyPath": "docs/complaint-operations-policy.txt",
+  "policySha256": "acef58a965b6155f8034c3edff06f540d1d9916b99d82b652ad4d6915c79b469",
+  "businessApprover": null,
+  "approvedAtUtc": null,
+  "approvalEvidence": null,
+  "primaryReviewer": null,
+  "alternateReviewer": null,
+  "privateEscalationChannel": null,
+  "technicalContact": null,
+  "areas": {
+    "visibility": "PENDING",
+    "operationalRetention": "PENDING",
+    "staffCommunication": "PENDING",
+    "escalation": "PENDING"
+  },
+  "proposedRetention": "Operational life of installation; annual necessity review; no automatic purge",
+  "triageBusinessDays": 1,
+  "decisionTargetBusinessDays": 5,
+  "queueChecksPerWorkingDay": 2,
+  "diagnosticReviewDaysAfterIncidentClosure": 7,
+  "staffDelivery": "NOT RUN",
+  "staffAcknowledgements": [],
+  "escalationRehearsal": "NOT RUN",
+  "productionApplied": false,
+  "launchApproved": false
+}

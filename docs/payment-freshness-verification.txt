@@ -1,0 +1,76 @@
+PAYMENT FRESHNESS VERIFICATION — INSTRUCTION 105
+2026-10-07 | PASS — 4 API/browser/SSE cases, disposable PostgreSQL 17.11
+
+Current executable behavior
+The initiating POST /api/v1/orders/{id}/payment returns the order status/version,
+totalPaid and remainingBalance. A non-final installment changes the order to
+PARTIALLY_PAID, commits its payment/receipt and returns the updated balances.
+PaymentService.confirmLocked writes no domain event for that installment.
+There is no installment event type in DomainEventWriter.
+
+The initiating OrderDetailPage refetches its own order and invalidates its local
+orders/payment-tracking/task-eligibility queries after confirmation. That cache
+invalidation does not cross browser sessions. PaymentTrackingPage independently
+uses refetchInterval: 15_000, including while SSE is connected, and offers
+تحديث القائمة (manual refresh). This is normal foreground tracking behavior.
+
+Final payment changes status to PAID and writes ORDER_PAID. The committed scoped
+event is delivered through SSE to authorized clients. EventQueryPolicy then
+invalidates the permitted order/tracking/report/dashboard query families; the
+UI obtains balances through a new authorized API read, not from event payloads.
+The event itself contains only ID/type/entity/version metadata.
+
+Measured exact-candidate regression
+Two independent authenticated Chromium contexts used the real HTTPS Nginx
+proxy, a cashier initiating in order detail and a protected manager observing
+payment tracking. Both streams remained connected; real timers and native SSE
+were observed without route mocks, synthetic events or accelerated clocks.
+One synthetic SAR115.00 order received SAR15.00, SAR10.00 and final SAR90.00.
+Each initiating response and its visible UI reconciled to the new balances.
+After each non-final payment the observer remained stale beyond 2400ms, its
+domain-event rows stayed identical and no order event or reconnect was observed.
+It updated through real polls 15778ms and 15049ms after the preceding
+tracking reads. The regression accepts 14–20 seconds to allow scheduling/HTTP
+overhead around the configured15-second timer; that is a test tolerance, not a
+production latency guarantee. Final ORDER_PAID was observed
+1596ms relative to the initiating response and
+the observer refreshed 1652ms relative to it,
+before its next regular poll. Relative times can be negative when SSE arrives
+before the initiating response is observed. Same-key final-payment replay kept
+exactly3 payments,3 receipts and1 ORDER_PAID event.
+
+Operational freshness boundary
+Healthy visible tracking normally discovers an installment on its next poll:
+up to roughly15 seconds plus request, scheduling and rendering time. No strict
+maximum follows from a browser timer. Hidden/suspended tabs, offline clients,
+session expiry, unavailable APIs and host load can extend that interval. The
+query does not opt into background polling. Refresh the tracking page manually
+when current balances are needed immediately, and verify server confirmation.
+Other clients' open order details/reports/dashboards have no new installment
+event to trigger refresh; do not assign them the tracking page's15-second rule.
+They reconcile through their own reads, manual/navigation/focus behavior or
+authorized ready/reconnect/fallback invalidations as implemented.
+SSE failure fallback also uses15-second checks of active permitted views and
+skips hidden documents. It is separate from healthy tracking-page polling.
+
+The inherited NFR05 two-second event benchmark applies only to emitted events
+under its qualified LAN conditions. It is not a mandatory non-final-installment
+cross-client deadline. Faster installment events are optional scope under KB
+section26; this verification adds no such event or application feature.
+
+Evidence and limits
+Module: tests/release/payment-freshness.Tests.ps1 (mandatory gate module104).
+PAYMENT_FRESHNESS_PROXY.json records exact commands, native exit0, source identity,
+image digests,4 passing cases, HTTP/SSE timings, screenshots and cleanup.
+All556 executable inputs match the reviewed working-tree candidate; uploaded
+changes were preserved. KB/build hash guard is unchanged. PowerShell/Node parsing
+and35 release-evidence guard checks PASS. Fresh V1–V46 migration chain exercised.
+The first fixture attempt omitted the required order-create idempotency key and
+failed with400 MALFORMED_IDEMPOTENCY_KEY before browser qualification. Its native
+exit1, raw evidence and source are retained. Correcting that synthetic request
+changed no application behavior or acceptance assertion.
+Only labelled disposable resources were removed;8 preexisting containers stayed
+unchanged. Production data and application behavior were not changed.
+Actual installed LAN multi-PC/load acceptance, audible notifications and full
+release-ref gate: NOT RUN. Prior findings remain OPEN; reporting business sign-off
+remains PENDING. Launch approval: false.

@@ -1,0 +1,88 @@
+{
+  "instruction": 161,
+  "schemaVersion": 1,
+  "state": "PENDING_OWNER_WORKLOAD_CONFIRMATION",
+  "datasetLoaded": false,
+  "productionTouched": false,
+  "workload": {
+    "orders": 36500,
+    "tasks": 18250,
+    "simultaneousUsers": 10,
+    "countAuthority": "Current user request; root KNOWLEDGE_BASE.md NFR03",
+    "proposedHistoryDays": 365,
+    "timeZone": "Asia/Riyadh",
+    "proposedRoleCounts": {
+      "SYSTEM_MANAGER": 1,
+      "EMPLOYEE": 3,
+      "CASHIER": 2,
+      "TECHNICIAN": 4
+    },
+    "roleMixAuthority": "Proposal retained from the old load fixture; not yet owner-confirmed",
+    "orderStatusCounts": null,
+    "installmentsPerOrderDistribution": null,
+    "installmentAmountsAndSpacing": null,
+    "refundFrequency": null,
+    "linesPerOrderDistribution": null,
+    "taskStatusCounts": null,
+    "taskDeliveryHoursDistribution": null,
+    "complaintCountAndStatusMix": null,
+    "complaintAttachmentFrequency": null,
+    "manualPriceReviewCountAndStatusMix": null,
+    "invoiceIssueAndRenderedPdfFrequency": null,
+    "designFilesPerTaskDistribution": null,
+    "designFileFormatsAndSizeDistribution": {
+      "ownerConfirmedPrograms": ["Adobe Illustrator", "Adobe Photoshop"],
+      "ownerConfirmedMaximumFileBytes": 20000000,
+      "sizeUnits": "20 MB interpreted as decimal bytes, consistent with the current upload limit",
+      "ownerConfirmedCombinedDesignActions": ["open", "edit", "save", "export"],
+      "confirmationSourceMessage": "Up to 20 MB per file; use the proposed design work",
+      "confirmationRecordedOn": "2026-10-08",
+      "typicalSizeDistribution": null,
+      "fileFormatMix": null,
+      "fullWorkloadProfileConfirmedByThisAnswer": false
+    },
+    "sanitizedDesignSampleInventory": null
+  },
+  "ownerConfirmation": {
+    "confirmed": false,
+    "confirmedBy": null,
+    "confirmedAt": null,
+    "confirmedProfileSha256": null,
+    "sourceMessage": null
+  },
+  "executionContract": {
+    "sourceTree": "production-work/rowad",
+    "schema": "Current production-preparation migrations V1 through V46",
+    "rootPrefix": "C:/RowadBuildCache/disposable/workload-161/",
+    "runDirectory": "Fresh unique run ID, marked as disposable; do not reuse an existing cluster",
+    "database": "Fresh physically owned cluster/database, never rowad or rowad_dev",
+    "businessDataLoadRequiresConfirmedProfile": true,
+    "runtimeSqlRole": "rowad_runtime",
+    "businessConstraintsAndTriggersEnabled": true,
+    "realApplicationLeftStopped": true,
+    "hypotheticalApiAuditTraffic": false,
+    "hypotheticalApiAuditRows": false,
+    "serviceOrApiTrafficNeededForDatasetLoad": false,
+    "fileLimitBytesFromCurrentUploadPolicy": 20000000,
+    "opaqueAdobeSizeFixturesMayBeCalledRealAgencySamples": false
+  },
+  "verificationRequiredBeforePass": [
+    "Record the owner-confirmed profile and its SHA-256 before loading",
+    "Verify exact order/task/user counts and approved status/role distributions",
+    "Reconcile installments, balances, net/VAT/gross, receipts and full refunds",
+    "Verify valid retained document snapshots, template versions, PDF coverage and hashes",
+    "Verify complaints, mandatory decision replies, review actors/history and their approved frequency",
+    "Verify linked task lines, payment eligibility, ownership, permanent claims and delivery timestamps",
+    "Verify every referenced design/complaint file exists with matching bytes and SHA-256",
+    "Report file format/size distributions and distinguish valid synthetic files from sanitized real samples",
+    "Verify zero foreign-key orphans and all business triggers remain enabled",
+    "Record schema/source/profile identity, dates, dataset size, seed duration and actual result",
+    "Retain the disposable dataset stopped; report its exact restart/cleanup paths without touching production"
+  ],
+  "excludedClaims": [
+    "Ten seeded accounts alone do not prove ten concurrent clients",
+    "Successful seeding does not prove latency, backup or release capacity",
+    "Historical evidence from another host or source snapshot is not this run's verification",
+    "No generic API-audit functionality is required by this verification"
+  ]
+}

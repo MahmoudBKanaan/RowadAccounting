@@ -1,0 +1,1442 @@
+OPERATIONAL READINESS REMEDIATION — 2026-10-10
+Readiness/schema checks, empty-export quota, issue-date products/services
+filtering, pending dashboard semantics, JDBC-session/download race, host gate
+mount validation, font MIME types, installer/recovery account labels and
+release-runner defects repaired. See operational-readiness-remediation-20261010.txt
+and its JSON for causes, source hashes, scoped tests and preserved failed attempts.
+498 baseline backend tests executed PASS (130 fixture-gated skips); 9 startup,
+17 HTTPS revocation, 14 final status-reader and 2 native Arabic PDF tests PASS.
+84 frontend unit tests PASS. 64 browser cases PASS; the browser gate correctly
+FAILED for one skipped full restored workflow. This is not complete acceptance.
+Update/rollback and fresh monthly target orchestration remain incomplete;
+approved business/asset inputs, full dependency closure, frozen candidate,
+installation, initial live backup/schedules and physical acceptance remain OPEN.
+Launch is NOT APPROVED; no production business data or historical decision changed.
+
+SECURITY AND RELIABILITY REMEDIATION — 2026-10-08
+Production-preparation source repairs proxy trust (C46-R01), Arabic PDF search
+(C69-R01), renderer cancellation/shutdown (C71-R02/R03), archive access
+(C95-R01), and recovery failure/access containment (C158, C159-R02/R03).
+26 backend/real-HTTPS/native renderer tests PASS; 103 native PDF search/pixel
+checks PASS; 27 recovery fault checks PASS; 13 actual nginx checks PASS.
+48 release-evidence guards and 29 topology checks PASS. See
+security-reliability-remediation-20261008.txt for causes, changes and limits.
+Three new regression modules are mandatory. Historical candidate-image and
+installed/physical acceptance results remain unchanged. No live deployment
+or launch approval was performed; remaining release gates stay OPEN.
+
+APPLICATION DEFECT REMEDIATION — 2026-10-08
+Production-preparation source: F03, C38-R01, C50-R01, C51-R01/R02 and
+C52-R01 fixed. 119 native PostgreSQL/real-HTTPS/service regressions PASS,
+zero failures/errors/skips; populated V46 dump/restore upgrades to V47 with
+business history preserved. See application-defects-remediation-20261008.txt.
+The application-defects regression module is now mandatory. Historical failed
+reports remain evidence of their original source, not results of this revision.
+No live deployment, release freeze or full release acceptance was performed.
+All other launch gates remain OPEN; production launch remains NOT APPROVED.
+
+INSTRUCTION 152 — OWNER'S DATA-LOSS WINDOW AND MONITORING DOCUMENTED
+2026-10-08 | Explicit owner decision: up to 24 hours, daily 03:00 Riyadh retained.
+Source cutoff drives 22-hour warning, >24-hour breach and >26-hour escalation.
+Safe manager-only display includes the verified cutoff/ID, actual exposure age,
+failure reason, measured backup capacity and last full restore verification.
+Legacy/missing/invalid input never invents verified identity or a healthy window.
+Parser boundaries/privacy, protected logger/wrapper, actual manager API/browser
+and mobile layout checks are recorded in BACKUP_WINDOW_152_VERIFICATION.json;
+historical host-status UI inputs and isolated restore data are disposable fixtures.
+No production schedule activated or verified production point created; RPO
+achievement and installed behavior NOT RUN. Earlier gates OPEN; launch false.
+
+INSTRUCTION 151 — OWNER'S SAME-PC EXPOSURE RECORDED; EXTRA DEVICE OPTIONAL
+2026-10-08 | Current local-only choice and whole-PC/C:-disk-loss exposure
+documented from the owner's instructions. Recommend a verified encrypted
+separate physical/offline copy; no approval or additional destination configured.
+Absence of that destination is accepted residual exposure, not an unimplemented
+mandatory dependency or independent release blocker. Required local snapshots,
+installation/recovery qualification and existing defects remain separate OPEN
+work. See same-pc-backup-boundary-151.txt and SAME_PC_BOUNDARY_151_VERIFICATION.json.
+
+INSTRUCTION 150 — RETENTION DEFAULTS PRESERVED; LAST-TWO FAILURE GUARDS VERIFIED
+2026-10-08 | 14 daily/8 weekly/12 monthly/keep-last 2 remain unchanged; operator
+confirmation requested, tracked in RETENTION_150_VERIFICATION.json. Nineteen
+retention checks PASS, including actual encrypted restic calendar preview,
+forget, injected prune failure, retry/prune/check and readable latest-two bytes.
+Nineteen wrapper checks PASS: no retention without new verified publication.
+Complete preview/inventory and pre/post-prune protected-ID guards added; new
+retention-safety module mandatory. Actual production invocation refused missing
+live config, status unchanged. No production retention/prune. See
+production-retention-150.txt. Installation/new point pending; launch false.
+
+INSTRUCTION 149 — PRODUCTION SCHEDULE BLOCKED; CATCH-UP/FAILURE REPORTING VERIFIED
+2026-10-08 | Actual registration process exit 1 at absent approved installed
+release. No production task active. Real Neo one-time timed dispatch PASS/exit 0,
+owned probe removed; 18 isolated policy/child-wrapper tests PASS. Latest Riyadh
+03:00 due-point catch-up and durable pre-backup Docker failure status configured.
+Mandatory backup-schedule module added. Existing Interactive/Limited session
+requirement retained. Windows denied Operational log enable (OS exit 5).
+Actual production unattended, failure/retry, missed-run, locked and post-reboot
+qualification NOT RUN. See production-backup-schedule-149.txt and
+BACKUP_SCHEDULE_149_* records. Instruction incomplete; launch false.
+
+INSTRUCTION 148 — REAL SNAPSHOTONCE ATTEMPT REFUSED; PUBLICATION GUARDS EXTENDED
+2026-10-08 | Actual backup.ps1 -SnapshotOnce process exited 1 at missing installed
+release/identity; successful status unchanged, no production snapshot. Snapshot
+health now hash-checks dump-stage record and reset SQL; publication requires its
+boolean archive-metadata proof after existing repository/full-file/isolated DB
+verification. Focused corruption, encrypted-restic and actual isolated PostgreSQL
+archive tests recorded separately from production acceptance. See
+production-snapshot-execution-148.txt and SNAPSHOT_EXECUTION_148_* records.
+Instruction incomplete; installed release/repository/config pending; launch false.
+
+INSTRUCTION 147 — COHERENT SNAPSHOT PLAN PREPARED; PRODUCTION CAPTURE PENDING
+2026-10-08 | Complete SnapshotOnce route retains DB/task/complaint/protected-
+config capture under the existing lease/drain/heartbeat/reader-stop barriers.
+Repository initialization config is now staged when present. Focused real
+PostgreSQL references and encrypted restic fixture recovery checks PASS; these
+are not installed lease or full application DB restore acceptance. Neo capture
+plan protected locally; release, repository and live run config remain absent.
+See production-coherent-snapshot-147.txt and COHERENT_SNAPSHOT_147_* records.
+Production instruction incomplete; earlier blockers OPEN; launch false.
+
+INSTRUCTION 146 — INITIALIZATION BLOCKED; LOCAL RECOVERY INPUTS PROTECTED
+2026-10-08 | Protected Neo initialization config and local recovery directory
+prepared; pinned restic and existing password checks PASS. Actual initializer
+refused missing production installation identity before repository/recovery
+creation. Disposable init/check, recovery unlock, ACL and repeat refusal PASS.
+User chose local recovery; instruction 151 records accepted whole-PC/disk-loss
+exposure. An extra physical/offline destination is conditional on approval,
+not an unimplemented mandatory requirement. Initialization remains pending.
+See production-backup-repository-146.txt and BACKUP_REPOSITORY_146_* records.
+Instruction incomplete; earlier blockers OPEN; launch false.
+
+INSTRUCTION 145 — NEO BACKUP PATH CONFIGURATION RECONCILED
+2026-10-08 | User selected existing Windows account DESKTOP-SLO5H96\Neo.
+Actual local Desktop: C:\Users\Neo\Desktop. Canonical repository:
+C:\Users\Neo\Desktop\نسخ_رواد_الاحتياطية. Five protected configuration drafts
+prepared in C:\RowadData\config\backup-path-plan-145. Shared exact-path guards
+cover setup, initializer, production preflight and scheduler. The mandatory
+backup-paths release module verifies this contract. No repository initialized
+or tasks registered. See production-backup-path-reconciliation.txt and
+BACKUP_PATH_145_VERIFICATION.json. Earlier blockers OPEN; launch false.
+
+INSTRUCTION 144 — STORAGE SAFETY PUBLISHED AND TESTED ON DISPOSABLE COPIES
+2026-10-08 | 28 native lifecycle/audit checks PASS; 48 release-evidence checks PASS.
+Actual container replacement preserves the same external volume and SHA-256;
+writable-layer bytes disappear. Disposable volume teardown deletes managed data,
+retains declared external data; explicit external deletion causes startup refusal.
+Current Desktop production shortcut and six additional launch-chain scripts audited.
+No destructive storage operations in checked launchers; shortcut configuration
+handover remains separate. No global prune/reset, Docker data/disk destruction,
+production write or reboot performed. Whole-engine/disk loss remains a risk.
+See storage-safety-procedures-144.md and PRODUCTION_STORAGE_SAFETY_144.json.
+storage-safety is mandatory in the release registry. Instruction 143 remains
+BLOCKED/NOT RUN. Prior blockers OPEN; production launch remains unapproved.
+
+INSTRUCTION 142 — LOCAL SYNC GUARDS AND PHYSICAL STORAGE MAP CONFIGURED
+2026-10-08 | 35 storage/sync checks PASS. Guards detect renamed registered
+sync roots and linked/cloud-placeholder ancestors; startup checks local Docker
+endpoint and data-VHD candidates. Capacity uses actual Windows volume identity.
+Current uploads, Docker VHDX and planned local-Desktop repository share C:
+on Disk 1 (Lexar SSD). D: is Disk 0 (Kingston), also the EFI system disk:
+separate device, shared host risks and boot dependency. No repository is yet
+configured; no disk-failure-independent/off-host backup is evidenced.
+See production-storage-layout-142.md and PRODUCTION_STORAGE_LAYOUT_142_ASSESSMENT.json.
+No data/VHD/partition/boot/sync relocation or repository initialization performed.
+Installed recovery/account acceptance remains pending. Prior blockers OPEN; launch false.
+
+INSTRUCTION 141 — PROTECTED HOST PERSISTENCE CONFIGURED; INSTALLED PROOF PENDING
+2026-10-08 | Host mount/path/ACL guards added before first-install/runtime
+startup. Canonical config/setup.json is retained without conflict overwrite
+and included in encrypted recovery configuration; both multipart roots remain
+inside protected uploads. Provisioning includes final/staging and command paths.
+59 focused native-Compose/temporary-file checks PASS. Required original bytes,
+regenerable exports, transient queues/status and separate log-retention coverage
+are documented in production-host-persistence.md. Application/workflow logs
+persist locally; continuous archival of Docker diagnostic streams is separate.
+Full restic recovery suite BLOCKED by missing maintenance image; installed
+write/read/restart/restore acceptance NOT RUN. No production paths/data changed.
+See PRODUCTION_HOST_PERSISTENCE_VERIFICATION.json. Prior blockers OPEN; launch false.
+
+INSTRUCTION 136 — INSTALLED WAN/LAN AND EVERY-DEVICE ACCEPTANCE NOT RUN
+Actual all-device WAN-off/LAN-on acceptance remains separate from historical
+offline-documents/network-recovery modules and host dispatch fixtures. Requires
+nonempty complete roster, real local workflow/physical-print results and each
+manager-requested backup completed by the installed worker before WAN returns.
+Current stack/TLS/worker/roster prerequisites incomplete. No network change.
+See production-wan-disconnected-acceptance.txt and PRODUCTION_WAN_VERIFICATION.json.
+No extra synthetic test module substitutes for this gate; launch false.
+
+INSTRUCTION 135 — EXACT NGINX RUNTIME REGRESSION REGISTERED; FINDINGS OPEN
+2026-10-08 | Additional mandatory production-nginx regression uses local pinned
+Nginx plus a test-only pinned Python upstream, never a production service.
+19 runtime cases: 15 PASS / 4 FAIL; 9 result guards PASS. Standard Forwarded
+anti-spoof fails at all three locations (C135-R01 / historical C46-R01). Two
+TTF MIME observations require policy/browser review (C135-R02); browser failure
+not proven. Runtime test currently correctly exits nonzero. Genuine current
+canonical app/web, PDF/stream/session and installed LAN qualification still
+required through existing modules. See production-nginx-verification.txt.
+ATTEMPT1 invalid; no production config/runtime changed; launch false.
+
+INSTRUCTION 134 — PRIVATE-SERVICE SOURCE CHECKS PASS; CLIENT/ROUTER INCOMPLETE
+2026-10-08 | 30 isolation source/tool checks PASS; normal-client checker extended
+with 18 strict HTTPS private-route denials. Production/restore/maintenance
+network boundaries preserved; maintenance References preview corrected only.
+Docker engine now available but no containers installed/running; no live isolation
+proof. Global IPv6 present. Router requires login; owner confirms administration
+unavailable. Forwarding/UPnP/DMZ/WAN/IPv6 ingress and external tests UNKNOWN/NOT RUN.
+No router/firewall/runtime/data change. See production-network-isolation-
+verification.txt and PRODUCTION_ISOLATION_VERIFICATION.json. Earlier blockers
+OPEN; launch false.
+
+INSTRUCTION 140 — POSTGRESQL DURABILITY PRESERVED; LIVE CHECKS PENDING
+2026-10-08 | Existing fsync=on, synchronous_commit=on and full_page_writes=on
+retained without changing production Compose. Mandatory production-topology
+checks now reject missing/off/duplicate durability settings and unsafe command
+substitutions: 29 checks PASS. Bounded source review found no lowering override.
+No production DB, expected volume or installation marker exists here; effective
+server/application-session settings and replacement continuity NOT RUN.
+See production-postgres-durability-verification.txt and
+PRODUCTION_POSTGRES_DURABILITY_VERIFICATION.json. No runtime/storage changes.
+Earlier blockers OPEN; launch false.
+
+INSTRUCTION 133 — HTTPS LAN FIREWALL TOOLING QUALIFIED; LIVE VERIFICATION PENDING
+2026-10-08 | 28 policy checks PASS. Rule scoped to selected physical Wi-Fi,
+Private profile, local 192.168.1.3 TCP 443 and remote 192.168.1.0/24, with
+broad existing application/Docker allow review and effective-rule readback.
+Current host remains Public; session not elevated; ActiveStore rule inventory
+access denied. No firewall/profile/router/runtime changes, no HTTPS listener.
+192.168.1.3 supplied as workstation is the production host; checker refuses
+host-only execution. Actual separate workstation/browser and outside-scope
+checks NOT RUN. See production-firewall-verification.txt and
+PRODUCTION_FIREWALL_PREFLIGHT.json. Earlier blockers OPEN; launch false.
+
+INSTRUCTION 132 — EXPIRY/RENEWAL TOOLING QUALIFIED; INSTALLED CLIENTS INCOMPLETE
+2026-10-08 | 18 lifecycle checks and 6 strict TLS handshakes PASS. Host status
+MISSING; actual production CA/server issuance and Windows/Android/browser
+renewal acceptance remain pending 129–131. Protected originals preserved;
+fixture keys removed. Expiry visibility is an operator command/snapshot, not
+an installed alert job. Guarded public-only export and Windows/Android
+instructions prepared in project-root production-ca-client. LAN-wide client
+scope confirmed by owner. See certificate-renewal-rollover.txt and
+CERTIFICATE_LIFECYCLE_VERIFICATION.json. Prior blockers OPEN; launch false.
+
+INSTRUCTION 139 — INSTALLATION IDENTITY GUARDS REGISTERED
+2026-10-08 | installation-identity is registered as a mandatory module.
+47 real-helper/mock-Docker cases PASS. Installed cold reader, first install,
+restart/replacement, update activation and recovery acceptance NOT RUN.
+Required PostgreSQL/maintenance images absent; recovery-manifest suite BLOCKED.
+See production-installation-identity.txt and PRODUCTION_INSTALLATION_IDENTITY.json.
+Earlier blockers OPEN; launch false.
+
+INSTRUCTION 138 — FIRST-INSTALL VOLUME GUARDS REGISTERED
+2026-10-08 | production-volume-guards is mandatory; registry now has 113
+modules. 33 mocked-Docker/temporary-file checks PASS, including the real
+normal-start volume block. Source/topology verification is separate from
+installed first-install/start/replacement acceptance (NOT RUN).
+See production-first-install-volume-guards.txt and
+PRODUCTION_FIRST_INSTALL_VOLUME_GUARDS.json. Earlier blockers OPEN; launch false.
+
+INSTRUCTION 113 — PRODUCTION TOPOLOGY CONFIGURATION VERIFIED
+2026-10-08 | PASS 17 checks, including native Compose config and 12 negative
+topology cases. Private PostgreSQL, backend, HTTPS proxy, one-shot initializer
+and separate offline maintenance retained. No runtime/deployment change.
+112 mandatory modules include production-topology. See production-topology-
+verification.txt and PRODUCTION_TOPOLOGY_VERIFICATION.json. Installed/offline
+runtime and full actual-release gate NOT RUN. Prior blockers OPEN; launch false.
+
+INSTRUCTION112 — ASSET/RELEASE AND LOGOUT REVIEW WITH OPEN FINDINGS
+2026-10-07 |11 executed scenarios,16 screenshots,48 evidence guards,
+111 mandatory modules. Review execution is separate from product acceptance.
+Shell/entry cutover blank page, incompatible-detail crash, missing/obscured
+upgrade guidance and failed-logout private UI retention remain OPEN. Synthetic inert
+hash change is not a distinct production release; actual release pair/staff
+acceptance NOT RUN. Arabic operator instructions are a draft, not an app fix.
+No executable candidate changes; see asset-release-review.txt and
+ASSET_RELEASE_VERIFICATION.json. Full backend/actual branch gate NOT RUN;
+launch false. Earlier entries below are historical.
+
+INSTRUCTION111 — ARABIC/RTL REVIEW WITH OPEN FINDINGS
+2026-10-07 |8 full review groups plus3-case configured-control supplement,
+474 screenshots;39 evidence guards;110 mandatory modules.
+Contrast/focus/native-language/date/copy findings remain OPEN. Actual staff
+screens/browser languages and complete9-case default suite NOT RUN/PENDING.
+Native-zoom factors/DOM checks executed; clipped PNGs do not prove visual acceptance.
+No application or dependency change; exact110 candidate reused. See
+arabic-ui-review.txt and ARABIC_ACCESSIBILITY_VERIFICATION.json. Review execution
+is separate from acceptance. Interrupted test-only TLS cleanup remains blocked
+by automatic approval review. Earlier entries below are historical.
+Full backend/actual-release gate/installed acceptance NOT RUN; launch false.
+
+INSTRUCTION110 — NETWORK RECOVERY AND STALE DRAFT SAFETY
+2026-10-07 | PASS12 scoped browser/API cases,25 focused and79 default frontend
+tests, type checking/build/two bundle checks,35 evidence guards;109 modules.
+Corrected C53-R01 stale order overwrite, C110-T01 stale task overwrite and
+C110-E01 committed-edit503 uncertainty in two frontend files. Fresh candidate
+rebuilt; no offline mutation queue. See network-recovery-verification.txt and
+NETWORK_RECOVERY_VERIFICATION.json. Earlier entries below remain historical.
+Full backend/actual-release gate/installed physical LAN NOT RUN; launch false.
+
+INSTRUCTION109 — AUDIO ACTIVATION AND VISIBLE FALLBACK
+2026-10-07 | PASS8 native-media/browser/API cases,17 frontend focused cases
+Local ten-second assets, explicit activation, tab-only choices, task alerts,
+silent reconnect/repeated events and visible workflows without sound qualified.
+No application/asset change; reused exact108 rebuilt candidate.108 mandatory
+modules registered. See audio-notifications-verification.txt and
+AUDIO_NOTIFICATIONS_VERIFICATION.json. Earlier entries below are historical.
+Physical speakers/installed LAN/full release gate NOT RUN; launch false.
+
+INSTRUCTION108 — EVENT AUTHORIZATION AND PRIVATE SESSION CLEANUP
+2026-10-07 | PASS10 proxy/browser scenarios,17 frontend focused cases,6 backend units
+SSE expiry, role/grant removal, logout, account switch and private cache cleanup
+qualified. Background heartbeat/identity/tracking/fallback traffic does not renew
+human idle. C108-E01 reconnect identity and C108-E02 late gap cursor corrected.
+107 mandatory modules registered. See event-authorization-verification.txt and
+EVENT_AUTHORIZATION_VERIFICATION.json. Earlier entries below are historical.
+Full backend/actual-release gate, installed multi-PC acceptance and elapsed-hour
+waits NOT RUN. Other blockers OPEN; approvals pending; launch false.
+
+INSTRUCTION107 — SSE TRANSPORT AND SCHEDULER ISOLATION
+2026-10-07 | PASS10 browser/API cases,18 policy/sound cases,1 Spring regression
+Normal delivery, actual heartbeat/unbuffered90second lifetime, read timeout,
+reconnect, replay, deduplication, retention gaps and fallback polling qualified.
+C107-S01 cold-render scheduler starvation corrected with a dedicated bounded
+SSE lane; no new event type or installment event.106 mandatory modules registered.
+See sse-transport-verification.txt and SSE_TRANSPORT_VERIFICATION.json.
+Earlier entries below are historical. Full release gate/installed multi-PC LAN
+acceptance NOT RUN. Other blockers OPEN; approvals pending; launch false.
+
+INSTRUCTION106 — EVENT REFRESH AND SAFE PAYMENT RECONCILIATION
+2026-10-07 | PASS8new/15cashier-retry/4freshness cases |105mandatory modules
+C60-R01 corrected and retested for version refresh, reconnect, PAID state and SPA
+remount; original key/body retained, current balances refetched. Existing chooser
+invalidation corrected. Every-installment durable event is optional item204 in
+KBsection26. Fresh79-unit build/typecheck/bundle PASS; KB/hash guard preserved.
+See event-sessions-verification.txt and EVENT_SESSIONS_VERIFICATION.json.
+Earlier entries below are historical. Other blockers OPEN; installed LAN/full
+release gate NOT RUN; reporting sign-off PENDING; production untouched; launch false.
+
+INSTRUCTION 105 — VERIFIED CURRENT PAYMENT FRESHNESS
+2026-10-07 | PASS4/4 exact-candidate API/browser/SSE cases |104 mandatory modules
+Non-final payments return updated balances to their initiator, emit no event,
+and reach remote foreground tracking through its15-second poll, even with SSE
+healthy. Measured poll intervals:15778ms/15049ms. Final payment emits
+one ORDER_PAID; same-key replay duplicates neither payment nor event. No new
+two-second installment requirement or application change. See
+payment-freshness-verification.txt and PAYMENT_FRESHNESS_PROXY.json.
+Installed LAN/full release gate NOT RUN; prior blockers OPEN; named reporting
+approval PENDING; production unchanged; launch false.
+
+INSTRUCTION 104 — DOCUMENTED REPORTING INTERPRETATIONS
+2026-10-07 | Technical source reconciliation complete; named business approval PENDING
+Current formulas and examples are in reporting-operational-interpretations.txt.
+Reports/dashboard are MANAGEMENT SUMMARIES, not a full ledger or statutory return.
+Approval register binds revision1 to its SHA-256. Formula changes need separate
+scope. No application change, finding waiver or new mandatory test module.
+103 mandatory modules remain; C98-D01/C100-R01/C102-Q01/C103-B01/C103-L02 and
+earlier blockers OPEN. Full gate/installed acceptance NOT RUN; launch false.
+
+INSTRUCTION 103 — ARABIC PDF AND IMPLEMENTED EXPORT INSPECTION
+2026-10-07 | PARTIAL PASS; C103-B01 and C103-L02 OPEN |103 mandatory modules
+22 API cases PASS;22 PDFs/97 pages rendered;2001 multipart rows present exactly
+once.16 report tables/57 rows/203 numeric cells match saved data. Formula-like
+customer input stays literal. Supported exports:PDF and ZIP(PDF+JSON manifest);
+spreadsheet text escaping NOT APPLICABLE. UUID bidi annotations and an internal
+signedGross subtotal label fail the enabled PDF regression. Composite native
+exit1 is retained. Prior blockers OPEN; production unchanged; launch false.
+Physical printing, installed acceptance and full release-ref gate NOT RUN.
+See report-output-verification.txt and REPORT_OUTPUT_VERIFICATION.json.
+
+INSTRUCTION 102 â€” EXPORT SNAPSHOTS AND JOB LIFECYCLE
+2026-10-07 | PARTIAL PASS; C102-Q01 OPEN | 102 mandatory gate modules
+HTTPS/API/browser:24PASS/1FAIL; PostgreSQL/backend:9PASS/1FAIL, no skips/errors.
+Both enabled failures reproduce empty exports bypassing the512MiB queued-byte
+limit. Nonempty exports reject the same boundary. Native Node and Maven exits1
+are retained as failures. No waiver, inverted assertion or application change.
+Snapshots, full-result pagination, real PDF/ZIP, requester ownership, current
+download grants, browser retry/abort, process crash, native timeout, claim fencing,
+bounded retry and expiry pass in the stated isolated scope. Prior blockers OPEN.
+Full release-ref gate and installed acceptance NOT RUN; launch NOT APPROVED.
+See report-export-verification.txt and REPORT_EXPORT_VERIFICATION.json.
+
+INSTRUCTION 101 — EXPLICIT REPORT DELEGATION AND DASHBOARD CACHE REVALIDATION
+2026-10-07 | scoped PASS | 101 mandatory gate modules
+26 exact-candidate HTTPS/API/browser cases PASS, including eight new delegation
+and cache regressions; 36 custom-role grant/scope combinations, 288 report reads
+and 36 export admission checks. Thirty-five release evidence guards PASS.
+Report read/export grants are independent of manager membership and dashboard
+own/all scope. Saved six choices, revoked sessions, current grants, query caches
+and late responses are checked. C98-D01 and C100-R01 remain OPEN; this does not
+qualify their pending-metric/issue-cohort behavior. Full release-ref gate and
+installed acceptance NOT RUN; production unchanged; launch NOT APPROVED.
+See report-delegation-verification.txt and REPORT_DELEGATION_VERIFICATION.json.
+
+INSTRUCTION 97 — GOLDEN REPORTS AND DASHBOARD
+100 mandatory modules including report-dashboard; 35 evidence guards PASS.
+18 exact-candidate API cases and 29 targeted PostgreSQL backend tests PASS.
+Eight report families, all 15 dashboard metrics and six-choice preferences verified
+against installment/refund/historical/retired/deleted-task golden data. Delegated
+report scope remains separate from dashboard own/all grants. KB pending metric
+description corrected; checksum guard preserved and tested. See report-dashboard-
+verification.txt and REPORT_DASHBOARD_VERIFICATION.json for source/evidence limits.
+Complete release-ref gate and installed acceptance NOT RUN. Instruction96 business
+policy approval PENDING; previous blockers OPEN; production unchanged, launch false.
+
+INSTRUCTION 96 — COMPLAINT OPERATIONS AND LOG PRIVACY
+99 mandatory modules including complaint-log-privacy; 35 evidence guards PASS.
+C96-L01 raw proxy query/path leak reproduced; repaired and verified in fresh
+candidate embedded config (four HTTPS probes). Two safe logger tests PASS.
+Clean working-tree build and fresh candidate app/web images PASS.
+Business approval of visibility, retention, communication and escalation PENDING.
+See complaint-operations-policy.txt and complaint-operations-approval-register.json.
+Staff delivery/receipt, escalation rehearsal, production application and full
+release-ref gate NOT RUN. Prior blockers including C95-R01 remain OPEN; launch false.
+
+INSTRUCTION 95 - COMPLAINT STATES AND NEW-MACHINE-STYLE DATA RECOVERY
+Mandatory gate: 98 modules including complaint-state-recovery.
+12 complaint DATA cases and 35 evidence guards PASS; ordinary restore runtime
+NOT QUALIFIED: C95-R01 archive owner/reader permissions. Owning UID0 reads the
+dump for this isolated data test only; SQL role remains rowad_migrator.
+8 complaints: 3 pending, 2 accepted, 3 rejected; 4 anonymous, 6 with attachments.
+48 source/restored detail views, 36 original-hash downloads, 36 denial checks.
+Exact decision replies/actors/timestamps and complaint/file rows survive recovery.
+Source DB/app stopped and source blobs unavailable; fresh DB volume/network/app
+and restored config/TLS/files used. Actual inventory/business/count verifiers pass.
+See docs/complaint-state-recovery-verification.txt for synthetic bundle fixture
+and physical-host limits. Earlier blockers OPEN; full actual release gate and
+installed/physical replacement host NOT RUN. No application change. Launch false.
+
+INSTRUCTION 94 - COMPLAINT ATTACHMENT AUTHORIZATION
+Mandatory gate: 97 modules including complaint-file-access.
+16 API/PostgreSQL cases, 44 exact-original complaint downloads, 220 denied reads,
+17 positive task download/thumbnail controls and 35 evidence guards PASS.
+Current authenticated creator OR protected manager plus complaints.read may read.
+Submission/decisions, disable/reactivate, role/grant removal/restoration and stale
+sessions tested. Task grants/routes cannot expose complaint-only attachments.
+No application/schema change. Both protected managers remain usable.
+See docs/complaint-file-access-verification.txt. C84-D01 and C44 remain OPEN;
+earlier blockers remain OPEN; actual release-ref full gate/installed host NOT RUN.
+Launch false.
+
+INSTRUCTION 93 - COMPLAINT DECISIONS AND V46 UPGRADE
+Mandatory gate: 96 modules including complaint-decisions.
+14 API/PostgreSQL cases, five direct successful decisions, three lock-backed
+races, 42 negative decision checks and 35 evidence guards PASS.
+Only protected SYSTEM_MANAGER plus complaints.read may decide. One matching-
+version transition from PENDING records reply/actor/time/version atomically.
+Ordinary role labels and grant-only roles cannot authorize the action.
+Actual Flyway V44/V45/V46 upgrade preserves rows; invalid legacy NULL reply
+blocks V46 transactionally, and known synthetic correction permits retry.
+API checks ran on upgraded rows. No application/migration change.
+See docs/complaint-decisions-verification.txt. Earlier blockers remain OPEN;
+actual release-ref full gate/installed-host acceptance NOT RUN. Launch false.
+
+INSTRUCTION 92 - ACTUAL COMPLAINT ANONYMITY BOUNDARY
+Mandatory gate: 95 modules including complaint-anonymity.
+12 runtime cases, 52 DTO checks, 12 authorized original-file downloads,
+16 negative read boundaries, five browser scenarios and 35 evidence guards PASS.
+Anonymous creatorName is NULL in manager DTOs/views; submitted_by stays stored.
+Names supplied in title/body/filenames and original PNG Author metadata remain
+visible to authorized readers. The existing Arabic warning is verified.
+This is account display-name suppression, not anonymity from host/database
+administrators, file/text redaction, or a generic audit-page privacy boundary.
+No application/schema change; source matches instruction90 candidate bytes.
+See docs/complaint-anonymity-verification.txt. Earlier blockers/C89-U01 OPEN;
+installed host/operator training/actual release-ref full gate NOT RUN. Launch false.
+
+INSTRUCTION 91 - COMPLAINT OWNERSHIP FILTERS AND MANAGER REVIEW
+Mandatory gate: 94 modules including complaint-access.
+14 runtime cases, 119 independent list/count checks, 45 negative read
+boundaries, four browser identities and 35 evidence guards PASS.
+Manager review defaults PENDING/20; creator mine defaults ALL states/20 and
+remains own-only. All supported review filters and Riyadh dates verified.
+Two protected managers with complaints.read review across creators; either
+missing membership or missing explicit grant denies review. Multiple permitted.
+Direct detail/file IDs and copied URLs enforce ownership/current authorization.
+No application/schema change; instruction90 candidate bytes reused and verified.
+See docs/complaint-access-verification.txt. Earlier blockers/C89-U01 OPEN;
+installed host/actual release-ref full gate NOT RUN. Launch false.
+
+INSTRUCTION 90 - COMPLAINT RETRY UX AND DECISION VERIFICATION
+Mandatory gate: 93 modules including complaint-retry.
+12 retry runtime cases, 15 prior-intake regression cases, 75 frontend unit
+tests, typecheck/build/bundle and 35 evidence guards PASS on fresh candidate.
+Raw complaint create is NOT idempotent. The browser now persistently blocks an
+uncertain attempt across reload/tabs; review a matching own received complaint
+and explicitly confirm receipt without another POST. No blind retry or expiry.
+Decisions preserve one terminal version/actor/reply under replay and a real
+two-manager database race; lost replies reload current state without replay.
+Three frontend executable paths changed; backend/schema/KB/dependencies unchanged.
+See docs/complaint-retry-verification.txt and COMPLAINT_RETRY_BASELINE_CHANGE.json.
+Prior instruction-89 1074 sealed entries remain unchanged. C89-U01 and earlier
+blockers OPEN. Installed host, actual release-ref full gate, fresh full backend
+suite and complete updated security scan NOT RUN. Launch false.
+
+INSTRUCTION 89 - AUTHENTICATED COMPLAINT SUBMISSION
+Mandatory executable gate: 92 modules including complaint-submission.
+15 runtime cases and 35 evidence guards PASS; native Main exit 0.
+All ten categories and file counts 0 through 10, source field/UTF-16 limits,
+optional UI anonymity, 49 configured formats, distinct UUIDs, Arabic errors,
+ownership/consumption and actual Arabic browser behavior qualified in isolation.
+40 complaints / 111 durable complaint references reconciled with
+independent database rows and original SHA-256 inputs. No order/payment/task
+fixtures or application change. No complaint-specific DESIGN file requirement.
+Wire requests require explicit anonymous boolean and uploadIds:[] for zero files.
+Separate C89-U01 visual observation OPEN: the list containing maximum-length
+unbroken titles visibly overflows in the retained 1280-wide browser fixture;
+computed-layout diagnosis and installed-host layout qualification remain NOT RUN.
+See docs/complaint-submission-verification.txt. Prior instruction-88 889 sealed
+entries remain unchanged, including its failed local malware posture.
+Earlier blockers OPEN; installed-host and full actual-release-ref gate NOT RUN;
+launch false. Initial native failed harness evidence retained as HISTORICAL.
+
+INSTRUCTION 88 - LOCAL FILE HOST CONTROLS
+Mandatory executable gate: 91 modules including storage-malware-controls.
+55 original reserve/host-reader checks, 12 policy cases, 2 host-writer guards and
+35 evidence guards PASS. Evidence validation PASS; qualification NOT QUALIFIED.
+Main native exit 1; effective Defender cloud/sample preflight native exit 2.
+C88-M01 OPEN/BLOCKING (cloud policy); C88-M02 OPEN/BLOCKING/NOT RUN (offline
+detection and referenced-original preservation across antivirus remediation).
+Disk/alert/quarantine/local-only operating proposal defined, not installed.
+See docs/file-host-controls.txt and docs/storage-malware-controls-verification.txt.
+All 555 executable inputs and eight existing containers unchanged; prior
+instruction-87 3,848 sealed entries rehashed unchanged. No customer files scanned
+or cloud-submitted; no settings changed. Earlier blockers OPEN, launch false.
+Installed-host acceptance and full actual-release-ref gate remain NOT RUN.
+
+INSTRUCTION 87 DURABLE STORAGE AND CURRENT DOWNLOAD AUTHORIZATION
+Mandatory executable gate: 90 modules including file-storage-download.
+10 PASS / 0 FAIL; Main native exit 0; evidence and 35 guards PASS.
+Host bind storage, safe headers/filenames/types, traversal, current grants and
+container recreation verified with unchanged original application inputs.
+See docs/file-storage-download-verification.txt. Earlier blockers OPEN;
+full release-ref and installed checks NOT RUN. Launch NOT APPROVED.
+Older entries remain historical.
+
+INSTRUCTION 86 REFERENCE-PRESERVING CLEANUP AND FILESYSTEM RETRIES
+Mandatory executable gate: 89 modules including file-cleanup-references.
+7 PASS / 0 FAIL; native Main exit 0; evidence and 35 guards PASS.
+Both task/complaint references preserved through expiry and task deletion;
+native final/staging filesystem failures deferred and recovered safely.
+See docs/file-cleanup-references-verification.txt. Original app/live data unchanged.
+Earlier blockers OPEN; full release-ref and installed checks NOT RUN.
+Launch NOT APPROVED. Older entries historical.
+
+INSTRUCTION 85 UPLOAD/ATTACHMENT SIGKILL CRASH BOUNDARIES
+Mandatory executable gate: 88 modules including upload-crash.
+14 PASS / 1 FAIL; overall NOT QUALIFIED.
+Twelve original-executable process kills; database/filesystem recovery and
+authorized original hashes checked. Abandoned multipart content:
+3 files / 20000366 bytes.
+See docs/upload-crash-verification.txt. Evidence validation and 35 guards PASS;
+original app/live data unchanged. Earlier blockers OPEN; full release-ref and
+installed checks NOT RUN. Launch NOT APPROVED. Older entries historical.
+
+INSTRUCTION 84 UPLOAD OWNERSHIP, EXPIRY AND ONE-TIME BINDING
+Mandatory executable gate: 87 modules including upload-lifecycle.
+14 PASS / 1 FAIL; Main native exit 1; evidence validation and 35 guards PASS.
+C84-D01: runtime SQL accepts a consumed complaint file as a task file as well.
+API ownership, ordinary no-grant complaint uploads, precise expiry, concurrent
+binding and durable cleanup passed. Overall NOT QUALIFIED; original app unchanged.
+See docs/upload-lifecycle-verification.txt. Earlier blockers remain OPEN; actual
+release-ref/installed checks NOT RUN; launch NOT APPROVED. Older entries historical.
+
+INSTRUCTION 83 PROTECTED DISK STREAMING AND BOUNDED UPLOAD MEMORY
+Mandatory executable gate: 86 modules including upload-streaming and upload-format-memory.
+Overall NOT QUALIFIED: 13 PASS / two FAIL. Core Main exit 0; Formats exit 1;
+35 evidence guards PASS. C83-M01: large ZIP/XML metadata requires input-size
+dependent live memory; original 512 MiB production-heap OOM is not demonstrated.
+Slow/simultaneous disk uploads, PDF 16 MiB probe and task/complaint size/hash
+consumption/protected storage checks PASS.
+See docs/upload-streaming-verification.txt for measurements and limits.
+No application/live change. C83-M01 and earlier blockers including C82-S01 remain OPEN;
+actual release-ref/installed checks NOT RUN; launch NOT APPROVED. Older entries
+are historical.
+
+INSTRUCTION 82 UPLOAD INTEGRITY, NAMES AND SIGNATURE VERIFICATION
+Mandatory executable gate: 84 modules including upload-safety.
+11 PASS / 1 FAIL; Main native exit 1. Evidence validation and 35 guards PASS.
+C82-S01: two missing Mach-O signature denials accepted through opaque .ai upload.
+Overall NOT QUALIFIED. Boundary, truncation, cancellation and name checks tested;
+native/header-only format-validation limits documented. No application/live change.
+See docs/upload-safety-verification.txt. Earlier blockers remain OPEN; actual
+release-ref/installed checks NOT RUN; launch NOT APPROVED. Older entries historical.
+
+INSTRUCTION 81 CURRENT FILE POLICY QUALIFICATION
+Mandatory executable gate: 83 modules including file-policy.
+Qualification PASS: 10 PASS / 0 FAIL; Main native exit 0; 35 guard checks PASS.
+Exact 20,000,000-byte file / 21,000,000-byte request boundaries; task 1-10 with
+task-wide DESIGN; complaint 0-10; two real active upload streams and interruption.
+See docs/file-policy-verification.txt. Application and production unchanged.
+Prior blockers and actual release-ref/installed NOT RUN checks remain OPEN.
+Launch NOT APPROVED. Older checkpoints below are historical.
+
+INSTRUCTION 80 TECHNICIAN VIEWS, NOTIFICATIONS AND WORKSHOP ACCEPTANCE
+Mandatory executable gate: 82 modules including technician-workshop.
+Automated: 11 PASS / 1 FAIL; Main native exit 1.
+C45-R01 content boundary freshly reproduced; literal confidentiality NOT MET.
+Actual technicians/physical jobs/wording acceptance NOT RUN; overall NOT QUALIFIED.
+See docs/technician-workshop-verification.txt and technician-workshop-acceptance.txt.
+Operator sound guide corrected to current ten-second, explicitly activated behavior.
+Application/production unchanged. Prior blockers and actual release-ref/installed
+NOT RUN checks remain. Launch NOT APPROVED. Older checkpoints below are historical.
+
+INSTRUCTION 79 CURRENT TASK EDIT/CLAIM RACE QUALIFICATION
+Mandatory executable gate: 81 modules including task-edit-claim-races.
+Qualification PASS: 9 PASS / 0 FAIL; Main native exit 0.
+Evidence integrity PASS; six actual database-lock schedules, upload consumption,
+authorized byte/hash downloads and rejected-edit snapshots checked.
+See docs/task-edit-claim-races-verification.txt. Application/production unchanged.
+C76-D01, C44 and earlier blockers remain OPEN. Actual release-ref/installed checks
+NOT RUN; launch NOT APPROVED. Older checkpoints below are historical evidence.
+
+INSTRUCTION 78 CURRENT TASK COMMAND/IDENTITY RACE QUALIFICATION
+Mandatory executable gate: 80 modules including task-command-races.
+Qualification PASS: 13 PASS / 0 FAIL; Main native exit 0.
+Evidence integrity PASS. Findings: none.
+See docs/task-command-races-verification.txt. Application/production unchanged.
+Prior blockers and actual release-ref/installed NOT RUN checks remain.
+Launch NOT APPROVED. Older checkpoints below are historical evidence.
+
+INSTRUCTION 77 CURRENT TASK LIFECYCLE QUALIFICATION
+Mandatory executable gate: 79 modules including task-lifecycle.
+PASS 14/14 scoped cases; Main native exit 0.
+Claim races, claimant-only closure, valid failure reasons and timestamps verified.
+See docs/task-lifecycle-verification.txt. Application/production unchanged.
+Prior blockers including C76-I01/C76-D01 remain OPEN. Actual release-ref full
+gate/installed acceptance NOT RUN; launch NOT APPROVED.
+Older checkpoints below are historical evidence.
+
+INSTRUCTION 76 CURRENT TASK DEADLINE/RESOURCE QUALIFICATION
+Mandatory executable gate: 78 modules including task-resources.
+Qualification FAIL: 18 PASS / 2 FAIL; native exit 1.
+Evidence integrity PASS. Findings: C76-I01, C76-D01.
+See docs/task-resources-verification.txt. Application/production unchanged.
+Prior blockers and actual release-ref/installed NOT RUN checks remain.
+Launch NOT APPROVED. Older checkpoints below are historical evidence.
+
+INSTRUCTION 75 CURRENT PERMANENT TASK LINE TOMBSTONE EVIDENCE
+Mandatory executable gate: 77 modules including task-tombstone.
+10 PASS / 0 FAIL; native exit 0; evidence integrity PASS.
+Deletion does not make consumed order lines reusable. No hidden retry/reuse route.
+See docs/task-tombstone-verification.txt. Application/production unchanged.
+Previous launch blockers remain. Full release-ref gate and installed acceptance NOT RUN.
+Launch NOT APPROVED. Older checkpoints below are historical evidence.
+
+INSTRUCTION 74 CURRENT TASK LINE CONCURRENCY EVIDENCE
+Mandatory executable gate: 76 modules including task-line-concurrency.
+11 PASS / 0 FAIL; native exit 0; evidence integrity PASS.
+See docs/task-line-concurrency-verification.txt. Application/production unchanged.
+Previous launch blockers remain. Full release-ref gate and installed acceptance NOT RUN.
+Launch NOT APPROVED. Older checkpoints below are historical evidence.
+
+INSTRUCTION 73 CURRENT PUBLIC TASK ADMISSION EVIDENCE
+Mandatory executable gate: 75 modules including task-order-admission.
+16 PASS / 0 FAIL; native exit 0; evidence integrity PASS.
+See docs/task-order-admission-verification.txt. Application/production unchanged.
+Previous launch blockers remain. Full release-ref gate and installed acceptance NOT RUN.
+Launch NOT APPROVED. Older checkpoints below are historical evidence.
+
+INSTRUCTION 72 CURRENT DOCUMENT AUTHORIZATION EVIDENCE
+Mandatory executable gate: 74 modules including document-access.
+15 PASS / 0 FAIL; module native exit 0.
+384 direct document/file/report checks; evidence integrity PASS.
+See docs/document-access-verification.txt. Application/production unchanged.
+Previous attachment, Arabic search, renderer and other launch blockers remain.
+Actual release-ref complete gate and installed acceptance NOT RUN.
+Launch NOT APPROVED. Older checkpoints below are historical evidence.
+
+INSTRUCTION 71 CURRENT RENDERER RESILIENCE EVIDENCE
+Mandatory executable gate: 73 modules including renderer-resilience.
+11 PASS / 2 FAIL; module native exit 1.
+OPEN: C71-R02, C71-R03. Blocked-input cancellation and abandoned
+queued shutdown future require remediation; crash stress: PASS.
+Concurrency, timeout, ordinary cancellation, disk recovery, Arabic failure
+status and retry/document-identity tests passed. Evidence integrity PASS.
+See docs/renderer-resilience-verification.txt. Application/production unchanged.
+Actual release-ref complete gate and installed acceptance NOT RUN.
+Prior launch blockers remain open. Launch NOT APPROVED.
+Older instruction checkpoints below are historical evidence.
+
+INSTRUCTION 70 CURRENT WAN-DISABLED DOCUMENT EVIDENCE
+Current mandatory executable gate: 72 modules, including offline-documents.
+11 PASS / 0 FAIL; five network-none renders, 13 early hostile-input rejections,
+two browser resource-containment probes, missing-JAR/browser failure controls.
+Bundled fonts, Java, renderer JAR and 410 browser/driver files verified;
+private request canary: one positive control and zero document/upload fetches.
+See docs/offline-document-verification.txt. Application/production unchanged.
+C69-R01 and physical printing remain OPEN/NOT RUN; actual full release-ref gate
+and installed acceptance NOT RUN. Launch NOT APPROVED.
+Older instruction checkpoints below are historical evidence.
+
+INSTRUCTION 69 CURRENT DOCUMENT LAYOUT EVIDENCE
+Current mandatory executable gate: 71 modules, including document-layout.
+7 API cases and 310 PDF structure/Unicode checks PASS; 28 rendered pages reviewed.
+Native logical Arabic PDF search: 22 FAIL / 23 PASS; C69-R01 OPEN, module exit 1.
+Physical printed samples and intended production-viewer Find NOT RUN. Epson
+queues currently default Letter while documents are A4; intended settings PENDING.
+See docs/document-layout-verification.txt. Instruction 69 is incomplete; launch
+NOT APPROVED. Company/artwork approvals and prior blockers remain OPEN.
+Older instruction checkpoints below are historical evidence.
+
+INSTRUCTION 68 CURRENT DOCUMENT EVIDENCE
+Current mandatory executable gate: 70 modules, including document-views.
+12 PASS / 0 FAIL: preserve archived snapshot/HTML/PDF originals and hashes;
+separately verify current-status copies and retained receipt-v2/v3 rerendering.
+Derived downloads have their own hashes and are not universally identical bytes.
+See docs/document-views-verification.txt. Physical printing/full release-ref
+gate/installed acceptance NOT RUN; prior blockers OPEN; launch NOT APPROVED.
+
+INSTRUCTION 67 CURRENT MODULE REGISTRATION
+Current mandatory executable gate: 69 modules, including document-actions.
+15 PASS / 0 FAIL: quotation without issuance/permanent locks; distinct legacy
+issue/render/retry; payment receipts; read-only downloads and real UI reprints.
+35 evidence guards PASS; application/KB/migrations/production unchanged.
+See docs/document-actions-verification.txt. Instruction-66 company/artwork
+approval and compatible production logo remain PENDING. Actual release-ref full
+gate/installed acceptance/physical printing NOT RUN. Prior blockers OPEN;
+launch NOT APPROVED.
+
+INSTRUCTION 65 CURRENT MODULE REGISTRATION
+Current mandatory executable gate: 68 modules, including print-selection.
+14 PASS / 0 FAIL: quotation, installment receipt and full-order tax-preview
+selection in actual detail/list browser controls, distinct legacy issuance and
+immutable historical documents. 35 evidence guards PASS; application unchanged.
+See docs/print-selection-verification.txt. Actual release-ref full gate/installed
+acceptance NOT RUN. Prior blocking findings remain OPEN; launch false.
+
+INSTRUCTION 64 CURRENT MODULE REGISTRATION
+Current executable mandatory gate: 67 modules. Added financial-action-boundaries:
+16 PASS / 0 FAIL, current financial authorization/stale-state/manual-review rules,
+isolated business database recovery, safe keyed replays and read-only printing.
+35 evidence guards PASS. Application/KB/migrations unchanged. Actual release-ref
+full gate and installed acceptance NOT RUN; prior blocking findings remain OPEN.
+See docs/financial-action-boundaries-verification.txt and sealed evidence.
+
+Instruction 63 (2026-10-06): financial-reconciliation is mandatory in the
+current 66-module gate. Scoped qualification PASS: 19 PASS /
+0 FAIL across 19 real API/PostgreSQL/Chromium cases, using one
+ledger: 10 orders, 16 payments/receipts, two full refunds, three legacy invoices.
+Gross order value 1,146.54; historical collections 647.56; refund outflow 345.00;
+current paid 302.56; remaining 498.98. Creator versus cashier/refund actor and
+transaction timestamps verified separately. Six financial report families,
+collection cards, all ten detail histories and protected receipt downloads
+reconcile. 1301 independent report value checks; no new finding.
+35 evidence guards/parsing PASS. See financial-reconciliation-verification.txt.
+App/KB/migrations/production unchanged; earlier blockers including C60-R01 OPEN.
+Staff training and full release-ref/CI/offline/83 installed checks NOT RUN;
+launch NOT APPROVED.
+
+Instruction 61 (2026-10-06): full-refunds is mandatory in the current
+65-module gate. Scoped qualification PASS: 18 PASS / 0 FAIL across 18
+API/PostgreSQL cases. Two protected managers plus explicit refunds.confirm,
+complete installment aggregates and separate latest-payment linkage verified.
+No new finding.
+23 orders, 37 retained payments/receipts, 12 unique refunds;
+122 states, 32 aggregate/link checks, 176 normalized-key hashes,
+5 immutable READY documents. Expected invalid SQL native exits retained.
+35 evidence guards/parsing PASS. See full-refunds-verification.txt.
+Application/KB/migrations/production unchanged. Prior blockers/approvals unchanged;
+actual release-ref/CI/offline/83 installed checks NOT RUN; launch NOT APPROVED.
+
+Instruction 60 (2026-10-06): cashier-retries is mandatory in the current
+64-module gate. Scoped qualification FAIL: 13 PASS / 2 FAIL, two distinct
+pure cashiers, real API/PG concurrency and seven real Chromium payment scenarios.
+C60-R01 OPEN/BLOCKING: Order detail payment component version key remount discards unresolved CommandIntent after network reconnect; same amount is accepted under a new key, recording a second payment and receipt.
+14 orders/19 complete payment/receipt/job/result units; 62 state checks;
+67 independent ledger comparisons. Same-key API replay/conflict and passing UI
+reconciliation cases retained. 35 evidence guards/parsing PASS. No application,
+KB/migration or production changes. See cashier-retries-verification.txt.
+Prior blockers/approvals unchanged; actual release-ref/CI/offline/83 installed
+checks NOT RUN; launch NOT APPROVED.
+
+Instruction 59 (2026-10-06): payment-atomicity is mandatory in the current
+63-module gate. Scoped qualification PASS: 16 real HTTPS/PostgreSQL cases, 19
+fully paid orders and 53 complete payment/receipt/job/idempotency units. Seven
+rollback boundaries, two runtime-backend terminations, four actual SIGKILLs,
+lost responses and three observed concurrent database-backed races passed.
+124 saved-state checks; 212 independent ledger comparisons and
+212 normalized request-hash checks. One receipt per payment; multiple
+payments per order retained. 35 guards/parsing PASS; application/KB/migrations
+and production unchanged. See payment-atomicity-verification.txt. Prior blockers
+and approvals unchanged; full release-ref/CI/offline/83 installed checks NOT RUN.
+No launch approval.
+
+Instruction 58 (2026-10-06): cent-allocation is mandatory in the current
+62-module gate. Scoped qualification PASS: 13 HTTPS/PostgreSQL cases, 11 fully
+paid orders and 53 independently verified unique payment/receipt allocations.
+75 saved-state checks and 264 ledger/receipt comparisons cover tiny amounts,
+half-cent boundaries, the last balancing payment, line-vs-header rounding,
+zero stored VAT, irregular installments and a large supported order. Every final
+net/VAT/gross aggregate equals the fixed order exactly. 35 guards and parsing PASS.
+No application/KB/migration changes; production untouched. See
+cent-allocation-verification.txt. Prior blockers/approvals unchanged; full actual
+release-ref/CI/offline and 83 installed checks NOT RUN; no launch approval.
+
+Instruction 57 (2026-10-06): payment-commands is mandatory in the current
+61-module gate. Scoped qualification PASS: 14/14 real HTTPS/PostgreSQL
+cases passed; 0 failed. 299 requests, 112 saved-state checks,
+78 independent Decimal allocation comparisons. Full/remaining payments,
+installments, cent rounding, four-state balances, receipts, refunds and keyed replay
+are covered. All amount rejection checks passed.
+35 release-evidence guards and parsing PASS; complete actual release-ref/CI/offline/
+83 installed checks NOT RUN. Prior findings/approvals unchanged; production untouched.
+See payment-commands-verification.txt. No launch approval.
+
+Instruction 56 (2026-10-06): agency-jobs is mandatory in the current 60-module
+gate. Scoped qualification PASS: 10 API/PostgreSQL cases, eight representative jobs,
+17 independent Decimal comparisons; SAR 261.00 source fixture (discount 19.00),
+dimensions/priced options/manual overrides/discounts/buyer types/long Arabic, actual
+PDFs, completed linked production job, 1+260 installments and reporting reconciled.
+All long-Arabic quotation pages visually reviewed. First harness mapping failure
+retained; current implementation unchanged. 35 evidence guards and PS parser PASS.
+See agency-jobs-verification.txt. Full actual release-ref/CI/offline/83 installed
+acceptance checks NOT RUN; prior findings/approvals remain OPEN/PENDING; no launch approval.
+
+Instruction 55 (2026-10-06): locked-price-review is mandatory in the current
+59-module gate. Scoped qualification PASS: 22 regressions, 18 HTTPS/PostgreSQL API
+cases, zero failures/errors/skips; 138 recorded business requests. Configured and
+legacy manual flags, ACCEPT/INVESTIGATE reasons, separate review revisions, retained
+history, six locked states and four no-approval-prerequisite cases passed. Two valid
+managers contend under observed PostgreSQL row locks: one decision/event succeeds.
+12 API and 12 SQL commercial mutation attempts remain denied after review decisions.
+First STORAGE_RESERVE fixture failure retained; final fresh fixture-only budgets
+are explicit. 35 evidence guards and PS parser PASS; application/KB/migrations unchanged.
+See locked-price-review-verification.txt. Instruction 22 browser/recovery evidence
+remains historical; instruction 55 browser/proxy/restore is NOT RUN. Earlier OPEN
+findings and production approvals remain pending. Complete actual release-ref/CI,
+offline freeze and installed acceptance NOT RUN; production untouched; no launch approval.
+
+Instruction 54 (2026-10-06): commercial-snapshots is mandatory in the current
+58-module gate. Scoped qualification PASS (12 PASS / 0 FAIL).
+Actual saved order/buyer/document/PDF/task/payment snapshots verified against
+later catalog/company/logo changes, refund and application restart. Historical
+quotations and current-payment overlays treated according to implementation.
+35 evidence guards and PS parser PASS. See commercial-snapshots-verification.txt.
+C53-R01 and all prior blockers OPEN; production approvals PENDING.
+Actual clean release-ref/hosted CI/installed acceptance NOT RUN. Launch NOT APPROVED.
+
+Instruction 53 (2026-10-06), historical: order-conflicts was mandatory in the
+instruction 53 57-module gate. Qualification FAIL (11 PASS / 1 FAIL). Stale-version API guards,
+database-proven overlapping edits/payments/task links and explicit Arabic
+conflict/reload PASS. C53-R01 OPEN/BLOCKING: normal live revalidation promotes
+an old local draft to a new server version, allowing silent overwrite. No
+production fix applied. PS parsing and 35 evidence guards PASS. See
+order-conflicts-verification.txt. Prior blockers OPEN; commercial/operating
+approval PENDING. Full release-ref/hosted CI/installed acceptance NOT RUN;
+launch NOT APPROVED.
+
+Instruction 52 (2026-10-06), historical: order-customer-scope was mandatory in the
+instruction 52 56-module gate. Qualification FAIL (13 PASS / 1 FAIL).
+Required customer create/update fields, mobile normalization, COMPANY/CUSTOMER,
+historical nullable reads, role scopes, filters/pages/detail and eligible deletion
+are tested through candidate APIs. Independent Decimal accounting and 35
+evidence guard cases PASS. See order-customer-scope-verification.txt.
+C52-R01 OPEN/BLOCKING: invalid customer scalar input accepted; fix NOT APPLIED.
+C50-R01/C51-R01/C51-R02 and earlier findings remain OPEN; commercial approval
+PENDING. Full release-ref/hosted CI/installed acceptance NOT RUN; launch NOT APPROVED.
+
+Instruction 51 (2026-10-06), historical: configured-inputs was mandatory in the
+instruction 51 55-module gate. Configured qualification FAIL (9 PASS / 3 FAIL).
+Real API cases cover integer counts, centimetre formulas, quantity equality,
+option ownership/exclusivity/calculation order, AA37 multipliers and cross-command
+persistence. Separate Decimal oracle and 35 evidence guards PASS. See
+configured-inputs-verification.txt. C51-R01 OPEN/BLOCKING; production fix NOT APPLIED.
+C51-R02 OPEN/BLOCKING: null-line preview returns 500; create/update return 422.
+C50-R01 and earlier findings remain OPEN. Commercial approval PENDING;
+full release-ref/hosted CI/installed acceptance NOT RUN; launch NOT APPROVED.
+
+Instruction 50 (2026-10-06), historical: pricing-paths was mandatory in the
+instruction 50 54-module gate. Pricing qualification FAIL (7 PASS / 2 FAIL).
+Both legacy and configured calculators are tested through the production API,
+including max(line,general) once, manual-line general discount, preview/create/
+update persistence, input whitelist and distinct cent allocation. See
+pricing-paths-verification.txt. C50-R01 is OPEN/BLOCKING; no production fix applied.
+Commercial approval PENDING; full release-ref/hosted CI/installed acceptance
+NOT RUN; launch NOT APPROVED. KB/build guard and source migrations unchanged.
+
+Instruction 49 (2026-10-06), historical: catalog-commercial-config was mandatory
+in the instruction 49 53-module gate. Seven scoped real PostgreSQL/API cases PASS. The full
+fresh seed inventory is reconciled with an actual read-only DEVELOPMENT export;
+the development database has V47/V48 outside frozen V1-V46. Commercial/source/
+target approval PENDING; production configuration and installed acceptance NOT
+RUN. Existing blockers remain OPEN; launch NOT APPROVED. See
+catalog-commercial-verification.txt and catalog-commercial-approval.md.
+
+Instruction 48 (2026-10-06), historical: security-boundaries was mandatory in the
+instruction 48 52-module gate. Its ten real API/browser/archive and eight protected-path/ACL
+cases PASS, covering bounded injection, strict controls, literal script rendering,
+raw traversal, parent/own-record authorization, denied bulk-shaped changes,
+secret-canary exclusion, nested bundles and encrypted isolated byte recovery.
+Backup dumps contain account hashes and sessions and require protected handling.
+The 1,138 earlier secret patterns and 1,308 advisory records remain BLOCKING;
+C46-R01 and other earlier findings remain OPEN. Installed ACL/credential review,
+full release-ref gate, hosted CI and installed acceptance NOT RUN; launch NOT
+APPROVED. See security-boundaries-verification.txt. No production implementation,
+KB/build hash guard or migration changed.
+
+Instruction 47 (2026-10-05), historical: maintenance-boundary was mandatory in
+the instruction 47 51-module gate. Its latest 11 real HTTP/container cases and 50 Windows host
+contract cases PASS: maintenance stays proxy-blocked, requires both loopback
+addresses and a separate sufficiently long key, and the command handoff remains
+finite BACKUP/RESTORE_VERIFY. Runtime and rendered Compose mount checks show
+no Docker socket in app/web. Dispatch and operator-helper host boundaries use
+inert substitutes; installed operations and production ACL/credentials NOT RUN.
+See maintenance-boundary-verification.txt. C46-R01 and all earlier blockers
+remain OPEN; complete release-ref/hosted CI/installed LAN NOT RUN; launch NOT
+APPROVED. Production implementation, KB/build guard and migrations unchanged.
+
+Instruction 46 (2026-10-05): trusted-proxy was mandatory in the instruction 46
+50-module gate. Its isolated unchanged production Nginx/app verification FAILS:
+8 PASS / 5 FAIL. C46-R01 is OPEN/BLOCKING: standard Forwarded spoofs persisted
+login-throttle IP hashes and bypasses the independent IP limit, including with
+an explicit Nginx peer allowlist. Username throttling and local maintenance
+boundaries pass. This is not a generic API audit qualification. Native exit 1,
+failed evidence and earlier blockers remain; see trusted-proxy-verification.txt.
+Production source/KB/build guard/migrations are unchanged. Complete release-ref,
+hosted CI and installed LAN checks NOT RUN; launch NOT APPROVED.
+
+Instruction 32 â€” complete tests on the actual release ref
+Status: CONFIGURED LOCALLY; release ref UNASSIGNED; hosted execution NOT RUN.
+Production launch remains NOT APPROVED.
+
+Instruction 45 (2026-10-05): technician-confidentiality is mandatory in the
+instruction 45 49-module gate. The latest 26 actual HTTPS/native PostgreSQL cases pass
+for system-financial masking, files, task search, errors, dashboard scope, SSE
+replay/live hints and separately delegated ALL report read/export. The absolute
+no-commercial-amounts condition is NOT MET for uploader-controlled task text
+and files: C45-R01 remains OPEN/BLOCKING. Do not infer content redaction or an
+own-order restriction from a report grant. See technician-confidentiality-
+verification.txt. Complete release-ref and installed acceptance remain NOT RUN;
+C44-R01 and all earlier launch blockers remain OPEN.
+
+Instruction 44 (2026-10-05): stale-session-authorization is mandatory in the
+instruction 44 48-module gate. Require fresh native PostgreSQL / actual HTTPS cases
+for permission removal, disablement, reset and role changes; existing document,
+task/complaint file, report and export-artifact reauthorization; all nine exact
+keyed replays against current grants; own/all scope changes and usable-manager
+continuity while permitting two managers. Synthetic PDF caches isolate access
+checks only. Sequential passing continuity does not resolve the historical
+F03 concurrency failures. See stale-session-authorization-verification.txt.
+Complaint-stream failure C44-R01 remains OPEN/BLOCKING despite the passing
+latest authorization run. Installed LAN, actual release-ref gate and launch
+remain NOT RUN/NOT APPROVED.
+
+Instruction 43 (2026-10-05): isolated production proxy security scope PASS.
+Eleven executable tests, including actual browser CORS/return paths and CSRF
+mutations, are mandatory as proxy-security in the instruction 43 47-module gate.
+See proxy-security-verification.txt for exact matching images/configuration,
+expiry-status precedence, the non-browser Origin boundary and anonymous-cookie
+characterization. Installed LAN/TLS acceptance and full release remain NOT RUN;
+earlier OPEN blockers remain unchanged.
+
+Instruction 42 adds credential-session-lifecycle as a mandatory step (46 modules).
+Require native bootstrap plus actual HTTPS/JDBC tests for temporary expiry,
+forced and ordinary changes, reset/one-use concurrency, username/IP throttles,
+logout/cookies/CSRF, human/absolute/repository expiry and account/role revocation.
+Remove the exact local bootstrap handoff after the confirmed manager change.
+Installed production cleanup remains NOT RUN pending approved provisioning.
+See credential-session-lifecycle-verification.txt; complete gate NOT RUN.
+
+Instruction 41 adds permission-matrix as a mandatory step (45 modules).
+It requires the explicit 24-principal executable HTTPS matrix on fresh native
+PostgreSQL: own/all scopes, binary downloads, creator/assignee restrictions,
+protected membership, multiple managers, custom and combined roles, inactive
+accounts, separately delegated report read/export, requester scope, revocation
+and CSRF. Synthetic cache fixtures do not qualify renderer/fiscal behavior.
+See permission-matrix-verification.txt. Complete release execution NOT RUN.
+
+Instruction 40 adds production-scale-integrity as a mandatory step (44 modules).
+The agreed synthetic one-year baseline is 100,000 orders and 50,000 tasks. Actual
+PostgreSQL must validate Riyadh/UTC event boundaries, exact financial decimals,
+all foreign keys and deletion/history guards with live constraints enabled.
+Capture valid index inventories and bound EXPLAIN ANALYZE BUFFERS source plans,
+including screen totals/pages/task joins. Positive selective and zero-match
+filters must both be represented. A measured local run does not qualify actual
+host latency or concurrent load; future justified indexes require forward
+Flyway migrations. See production-scale-integrity-verification.txt.
+
+Instruction 39 adds number-allocation-recovery as a mandatory step (43 modules).
+It verifies all four independent current business namespaces, real concurrent
+HTTPS creation and runtime allocation, specific duplicate-number constraint
+denials, rollback gaps and exhaustion without wrapping. Native backup/fresh
+restore must preserve historical identifiers and allocated sequence high-water
+marks; restored concurrent allocation and committed business continuation must
+remain unique above synthetic recovery reservations. Legitimate gaps are not
+duplicates. See number-allocation-recovery-verification.txt for executed scope
+and limitations; installed host recovery remains separately qualified.
+
+Instruction 38 adds commercial-locks as a mandatory step. It exercises actual
+authenticated HTTPS controllers and runtime-role SQL on owned PostgreSQL for
+legacy issuance, one-cent/multiple/full installments, refunds, retained task
+claim tombstones and review-history deletion. Separate review decisions must
+preserve commercial fields; combined review/header/line edits must fail. Native
+transactions also test edits after a recorded installment but before the pending
+status transitions. A reconciled malicious commit fails qualification. See
+commercial-locks-verification.txt for executed results and scope.
+
+Instruction 37 adds production-startup-policy as a mandatory step. It starts
+the real prod profile on isolated native PostgreSQL, checks effective Flyway
+and Hibernate validate settings and disabled SQL/session initialization, keeps
+legitimate migration reference seeds, rejects mapped-schema incompatibility,
+and compares all rows/sequences/schema across repeated startup. No production
+users or development business records are created. Missing JDBC session tables
+must not be recreated; their readiness observation remains separate from the
+initialization-policy result. See production-startup-policy-verification.txt.
+
+Instruction 36 adds database-role-separation as a mandatory step. Native tests
+preserve the existing postgres administrator, rowad_migrator, rowad_runtime and
+rowad_backup policy; deny runtime schema/role/trigger/history bypasses; dump
+through backup and restore through the limited migration login; compare all
+table/sequence data and schema grants/enforcement after restore. Existing
+financial constraint tests run through runtime as well. See
+database-role-separation-verification.txt for executed results and limits.
+
+Instruction 35 adds migration-startup-resilience as a mandatory step. It uses
+owned native PostgreSQL databases and separate application JVMs to interrupt
+real migration SQL/connections/processes, verify transactional rollback and
+retry, refuse incompatible startup, and require HTTP readiness to stay false
+while the business schema/database is unusable even when TCP is reachable.
+Failures remain blocking. See migration-startup-resilience-verification.txt
+for executed results; source declarations and mock tests are not qualification.
+
+Instruction 34 adds database-upgrade-copies as a mandatory qualification step.
+It uses PostgreSQL 17.11 pg_dump/pg_restore to create fresh, data-bearing copies
+of every uploaded Flyway prefix V1-V46, then upgrades only each copy to V46.
+The source databases must remain unchanged. Historical paid/manual/dimensioned
+orders, one-payment and installment finance, independent and linked tasks,
+claim tombstones, review history and complaint-only files are included where
+the historical schema supports them. No triggers are bypassed. A failed copy
+blocks qualification; an empty-installation success cannot substitute for it.
+See database-upgrade-copies-verification.txt for executed results and limits.
+Real deployment-copy upgrades and production cutover retain their own NOT RUN
+status. Existing applied migration files must retain their original checksums.
+
+The workflow applies to every pushed branch and tag, every pull request target,
+and workflow_dispatch. It no longer limits execution to dev. The stable check
+name is "Required release test gate". For pushed refs it requires source checks,
+Windows guards, the hosted PostgreSQL/frontend/browser suite and the complete
+prepared-runner qualification. Failed, cancelled, timed-out or skipped required
+jobs cannot satisfy it. PR checks are preliminary: a PR merge ref cannot qualify
+the final release branch/tag. Fetch the complete history and check out the actual
+event ref. Cancelling a run does not establish successful qualification.
+
+GitHub branch rules/rulesets must require that stable check on the selected
+release branch and restrict updates to release tags. These remote settings have
+NOT been changed here. No release ref, commit, tag, runner registration or launch
+approval has been invented. The complete job uses labels self-hosted, Windows,
+X64, rowad-release and never executes fork PR code. Provision a dedicated,
+disposable trusted build runner; the production Windows operator host is not an
+appropriate substitute. Runner availability and a hosted successful execution
+are NOT VERIFIED by the local configuration tests.
+
+Prepared runner prerequisites, inherited from the executable test harnesses:
+- Windows x64, PowerShell 7; tested locally with 7.6.5. No execution-policy change.
+- C:\RowadBuildTools\temurin-21.0.12.1\jdk-21.0.12.1+1
+- C:\RowadBuildTools\node-v24.19.0\node-v24.19.0-win-x64 (npm 11.17.0)
+- C:\RowadBuildTools\postgresql-17.11\pgsql\bin (native tools, no live service)
+- C:\RowadBuildCache\packages\maven-repository and npm-cache, verified closure.
+- Uploaded Maven wrapper distribution 3.9.16; a wrapper home seeded as in the
+  fresh-build driver. Do not substitute a system Maven or omit uploaded files.
+- docs/dependency-inputs.json points to a verified local input vault, including
+  all 3,852 acquired inputs and offline Windows browser assets. If relocating,
+  review the catalog path, revalidate every byte/hash and qualify the new host.
+- Existing harness Chromium at C:\RowadBuildCache\packages\playwright-browsers-1.63.0\chromium-1243\chrome-win64\chrome.exe;
+  Microsoft Edge at C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe.
+  Browser PE versions/executable hashes and fixture traces are archived.
+- Docker Linux amd64 engine and the pinned PostgreSQL image. Existing recovery
+  fixtures also require their tested local maintenance tag rowad/maintenance:18-07-local,
+  Windows restic 0.19.1 and the verified restic/browser fixture dependencies.
+  Record tool/image identity; missing dependencies fail rather than skip.
+- Only marked C:\RowadBuildCache\disposable fixture roots and loopback test
+  ports. Existing marker, path, database-owner and physical-server checks remain.
+- Browser specs with explicit UI/shape/web/restore origins or restore-config
+  inputs need their isolated fixture runners. Never point them at production.
+  The JUnit coverage gate rejects their skips; an ordinary zero-exit Playwright
+  invocation with disabled fixture tests is insufficient. Those fixture setups
+  and complete release execution remain NOT RUN in this configuration change.
+
+Run from the selected clean release branch/tag, after deliberately committing
+the complete uploaded working tree plus reviewed baseline changes. HEAD alone
+does not stand in for the uploaded working tree. The uploaded archive identity
+remains cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43,
+embedded HEAD f766f2a707ce336fdc6f4cc8cf7593511aab155a. The runner inventories
+the committed files on disk, archives their hashes, and checks source/ref
+identity and clean status before and after execution. It does not reset source.
+
+Exact command template (supply an existing full ref and fresh evidence path):
+pwsh -NoProfile -NonInteractive -File deployment/scripts/Invoke-CompleteReleaseTests.ps1 -ReleaseRef <refs/heads/... or refs/tags/...> -OutputDirectory <fresh-evidence-directory>
+This branch CI record has no candidate image assignment and is source-test
+evidence only. It cannot authorize a final package without candidate binding.
+
+The complete runner executes source inventory/parser/current matrix checks,
+fresh wrapper/npm-ci/unit/typecheck/build/bundle qualification, all browser
+specs against disposable PostgreSQL, every discovered backend JUnit class,
+eight guarded administrative/provenance/complaint-recovery suites, all 21
+Windows release/recovery guard suites, fresh CI PostgreSQL provisioning tests
+and the release evidence validator. Instruction 33 adds the mandatory
+fresh-migration-chain driver: an empty, newly initialized native PostgreSQL
+17.11 database, the complete V1-V46 chain, Flyway/Hibernate validation, current
+seed and grant checks, function/index/constraint/trigger inventory and existing
+database-backed constraint/feature regression tests. Its commands, native exits,
+source/migration hashes, catalog inventory and JUnit reports are archived with
+the gate. Run it separately with:
+pwsh -NoProfile -NonInteractive -File tests/release/fresh-migration-chain.Tests.ps1 -ResultPath <fresh-result.json>
+This local migration qualification does not substitute for the complete gate
+on the selected release branch/tag. The final coverage reader reconciles
+skipped baseline cases with actual supplemental executions, rejects missing
+backend classes, uncovered browser/backend cases and any failed case. Baseline
+conditional skips alone cannot prove full execution. Two valid managers remain
+permitted; there is no hypothetical API-audit or exactly-one-manager maximum.
+
+Final packaging command template:
+pwsh -NoProfile -File deployment/scripts/package-release.ps1 -Mode Final -ReleaseId <approved-id> -ReleaseRef <actual-full-ref>
+All existing offline-input/asset/clean-source/build guards remain. After the
+four exact app/web/db/maintenance images are built and exported, the packager
+runs the complete gate against that candidate. No image rebuild follows tests.
+Nonzero exits or interruptions leave a failed/unsealed staging directory;
+they never move it into a final package. Do not approve or distribute failed
+staging output. Correct the failure, then use a fresh release ID/run.
+
+The final release contains evidence/complete-test-gate/qualification.json,
+source-inputs.json, exact top-level command argument arrays/working directories,
+start/end times and native exit codes, environment versions, CI run metadata,
+four image IDs/pinned references/export hashes, child execution records, full
+logs, JUnit reports, browser failure artifacts and the coverage reconciliation.
+Child fresh-build/backend records retain their exact nested commands. Original
+absolute fixture references remain historical metadata; raw files are copied
+under relative raw/ paths with independent hashes. Dependency caches, database
+directories, private keys and fixture password files are not copied as evidence.
+The qualification manifest hashes every archived file; the outer release
+manifest hashes the qualification and all files again. Packaging VerifyOnly
+and Invoke-ReleaseGateAudit both reject absent, stale or tampered qualification
+and source/ref/KB/image mismatches. Manifest version 2 is retained; the mandatory
+testGate extension is schema 1. Historical final-format manifests without this
+qualification now fail final verification. Development bundles remain unapproved.
+
+GitHub uploads full evidence even on failure, named by commit/run/attempt, with
+90-day retention. Download and retain the complete evidence with the release;
+GitHub retention alone is not a permanent archive. The final offline bundle
+itself includes the evidence and frozen image exports. A GitHub green status or
+old summary.txt cannot substitute for local sealed release evidence.
+
+Local configuration verification is separate from actual release execution.
+Existing six F03 manager-usability failures, security blocking dispositions,
+asset rights, operating-owner names, approved production identities and all 83
+installed acceptance rows retain their prior OPEN/PENDING/NOT RUN state.
+Instruction 31 scans are historical for their exact inputs. The changed gate
+scripts/documents must be included in the next source/secret scan and final
+candidate security seal; their historical security record is not relabelled.
+
+Qualification also records the actual PostgreSQL/maintenance fixture image IDs separately from candidate image exports, plus exact environment-probe commands and exits. Historical maintenance fixture tags are not relabelled as final release images. The prepared runner must serialize qualification jobs using the existing guarded loopback ports.
+
+INSTRUCTION 171 — BROWSER CONDITIONAL REVIEW; RESTORE SCENARIO STILL REQUIRED
+2026-10-08 | 50 files, 69 declared cases, 59 skip sites; no focused tests or
+collection errors. Main captured fresh-build lane: 63 PASS/1 FAIL/0 SKIP.
+Corrected operations freshness/queue/action-state fixtures PASS; report test now
+reconciles every page with forced pagination. Owned real backend restart PASS.
+Built Nginx image PASS. Captured production Compose db/app/web recreated with
+same labeled disposable volume and exact saved IDs: both cases PASS, including
+20,000,000-byte upload, limit+1 rejection, task completion and local PDF.
+Invoice-before-payment chronology and per-order-line attachment fixture corrected.
+Final distinct-case reconciliation: 68 PASS, 1 BLOCKED_NOT_RUN, zero accepted skips.
+Guarded restore runner exits 1 at absent installed identity; no approved snapshot,
+verified-restore or drill config. Missing restore prerequisites are not waived.
+Production status/runs/pending153/destination unchanged. Owned resources cleaned.
+Runner now requires nonempty JUnit with no failures/skips; focused .only forbidden.
+Seven gate controls PASS; actual exit-zero skipped invocation correctly rejected.
+Concurrent backend/deployment source changes mean passes apply to captured inputs;
+all required lanes must qualify the final sealed release. Failed attempts retained.
+See browser-conditional-verification-171.txt and BROWSER_CONDITIONAL_171_VERIFICATION.json.
+Instruction incomplete; full browser acceptance NOT APPROVED; launch remains false.
+INSTRUCTION 169 — FRESH EXECUTION; COMPLETE QUALIFICATION OPEN / NOT QUALIFIED
+2026-10-08 | Isolated 1,510-file working-tree snapshot, manifest
+69ab406dd41ba42e836ce4e8a8fb43c39ce907cbc864949683b2de8e98a8b2d5.
+Fresh backend baseline: 618 tests, 484 PASS, 5 FAIL, 2 initial harness errors,
+127 SKIPPED. Corrected fault-fixture rerun: 2 PASS; original errors retained.
+Fresh frontend: 84 unit tests, typecheck/build and 2 bundle checks PASS.
+Main browser: 64 PASS, 1 FAIL, 4 SKIPPED. Separate current native, backup,
+restore, maintenance, security and release-script attempts are fully recorded.
+All 47 migrations applied in disposable DBs; Git/image-bound qualification
+still blocked. Proxy contract failed four checks; component passes do not
+waive these failures, skips, stale fixtures or absent release prerequisites.
+Official gate refused dirty checkout. Pinned offline input catalog is missing;
+matching fresh candidate images unavailable. No historical passes/bundles reused.
+Frozen inputs unchanged; concurrent live source changes remain UNQUALIFIED.
+Installed Rowad stayed stopped; owned test processes ended and temporary helper
+alias removed. Full runtime acceptance INCOMPLETE; launch FALSE. See
+complete-test-verification-169.txt/.json and the hashed external evidence archive.
+
+
+INSTRUCTION 170 — REVISED KB ACCEPTANCE EXECUTED; FULL ACCEPTANCE OPEN
+2026-10-08 | All 68 AT and 15 NFR exact KB outcomes mapped to existing assets,
+current attempts and explicit gaps. Obsolete maximum-one-manager, generic
+API-audit and browser live-replacement requirements removed from mandatory scope.
+Fresh 1,527-file snapshot: 7b49ac24faa647d57a447942b1310c0c3c63ee09f76c327d4a7a4e87c6980098.
+Backend baseline: 627 tests, 492 PASS, 5 FAIL, 2 initial fixture errors,
+128 SKIPPED. Corrected renderer fault rerun: 2 PASS; errors remain recorded.
+Frontend: 84 unit and 2 bundle checks PASS, plus fresh typecheck/build.
+Main browser: 65 PASS, 0 FAIL, 4 SKIPPED; two production-shape cases separately
+PASS in fresh actual-production Compose. Original skips remain in raw evidence.
+Required customers, configured pricing, installments, linked tasks, complaints,
+reviews, commercial locks and current recovery regressions were exercised.
+Fresh financial restore 53 cases and business-state restore 65 cases PASS;
+business-provenance authenticated source/restored phases and recovery checks PASS.
+Complaint-only and empty restore scripts stop at stale migration-46 guards;
+current code has 47. Image-bound complaint suites lack reviewed current release
+records. Host-persistence validator rejects the access-gate mount present in
+current Compose; proxy font MIME contract has one review finding. No waivers.
+All installed-release rows remain NOT RUN; only mapped scoped/component evidence
+is recorded. Reboot, WAN-off, printer and unagreed host workload gates remain open.
+Frozen code unchanged; only captured bytes qualify scoped results. No historical
+passes/generated bundles reused. Owned test runtimes and temporary helper alias
+removed; installed Rowad stayed stopped. Full qualification/launch FALSE.
+See acceptance-verification-170.txt/.json for all 83 dispositions, commands,
+raw case histories, failures, source hashes and external evidence seal.
+
+
+INSTRUCTION 172 — DISPOSABLE CONCURRENCY / FAULT MATRIX EXECUTED; OPEN
+2026-10-08 | Fresh 1,529-input source snapshot manifest
+1aab709494c07f1487527b8ddada69559fde3b219d9f9a4f5f2ae55fb2d082a6.
+Thirteen recorded scenarios: 11 scoped passing, two failing groups.
+Latest states for 152 distinct backend cases: 148 PASS, 3 FAIL, 1 ERROR,
+0 SKIPPED. Fresh browser cases: 10 PASS, 0 FAIL, 0 SKIPPED.
+Double payment/refund/claim, role races, interrupted renderer/upload/migration,
+actual restic kill, actual pg_restore COPY termination, lost payment response,
+offline/reconnect, 15-second SSE fallback and missing fixture storage exercised.
+Readiness returns healthy for three unusable-schema/grant cases. One stale-session
+role-change download truncates with logged ConcurrentModificationException.
+Initial renderer PID-marker race retained; corrected external atomic-readiness
+fixture passes cancellation. Other setup/order/parameter attempts remain recorded.
+Current native guard/preflight/recovery checks run separately; full installed
+backup/restore activation, physical disk loss/power failure and broader approved
+production-image fault qualification are not inferred from these scoped passes.
+Frozen source unchanged. No historical passes/generated bundles imported.
+This focused run does not waive unresolved 169/170 acceptance failures.
+Owned runtimes cleaned; installed Rowad stayed stopped. Full acceptance/launch
+remain FALSE. See concurrency-fault-verification-172.txt/.json and
+ tests/concurrency-fault-matrix-172.json for procedures, commands and evidence.
+
+INSTRUCTION 173 — APPROVED DEPLOYMENT / PHYSICAL ACCEPTANCE BLOCKED, NOT RUN
+2026-10-08 | Fresh read-only probes and actual production configuration guard.
+All seven requested acceptance scenarios remain BLOCKED_NOT_RUN; zero executed
+or passed. Installed C:\RowadApp, installation/release identity, production TLS,
+backup-run configuration and approved repository are absent. Docker is reachable;
+no containers, rowad_pgdata, TCP 443 listener or Rowad scheduled tasks are present.
+The actual configuration guard refuses the missing protected installation file.
+Two L8050 queues are redirected through RDP; no physical printer output verified.
+Approved deployment location/release identification has been requested from owner.
+WAN-off with live LAN, multi-PC trusted HTTPS, physical printing, container
+recreation, real Windows reboot, unattended backup and new-volume production
+snapshot restore cannot be qualified without the actual deployment and inputs.
+Current before/after container/volume/task inventories and measured source files
+are unchanged. Rowad stayed stopped; no network/reboot/printing/scheduler/storage
+activation was performed. No prior scoped test result is a current physical pass.
+Existing 169/170/172 failures remain open; production acceptance/launch FALSE.
+See docs/deployment-acceptance-173.txt/.json for fresh evidence and per-test
+prerequisites, required observations and continuation procedures.
+
+INSTRUCTION 174 — RESTORED-COPY RELEASE UPGRADE / ROLLBACK BLOCKED
+2026-10-08 | Seven fresh synthetic-bundle preflight safety checks PASS. Actual
+update.ps1 Apply exits nonzero with ROWAD_UPDATE_BLOCKED; actual PreflightOnly
+refuses absent protected update-run.json. These are safety/helper checks only.
+Zero end-to-end upgrade scenarios executed or passed. No selected restored
+source/snapshot, distinct approved current/candidate bundle pair, installed
+identity or upgrade/backup configuration exists locally. Owner inputs requested.
+Current source explicitly states application activation/rollback is not
+implemented or proven. A guarded missing-volume disaster-recovery path exists;
+it is not a supported surviving-volume application rollback. No image downgrade
+against migrated schema or unsupported cutover was attempted.
+Schema compatibility, stale browser tabs, original data/file persistence, new
+coherent backup and exact pre-upgrade snapshot DR remain NOT RUN. Supported
+application rollback remains UNSUPPORTED_CURRENT_IMPLEMENTATION_NOT_RUN.
+Measured source, container/volume inventories and protected status unchanged.
+Rowad stayed stopped; no migration, image switch, backup, restore or rollback.
+Initial external empty-log harness error was corrected and retained separately;
+no old test/result/bundle counted as current qualification. Prior blockers OPEN.
+Full acceptance/launch FALSE. See docs/upgrade-verification-174.txt/.json for
+native commands/exits, exact source hashes, safety scope and execution requirements.
+
+
+INSTRUCTION 175 — EVIDENCE ARCHIVED; BYTE INTEGRITY ONLY
+2026-10-08 | Exact source/upload identities, image IDs/available digests, versions,
+commands/exits, failures/errors/skips, scoped reconciliation figures, hashes,
+timings and exact pending approval registers archived. 12,825 ZIP members checked
+independently; 169/170/172 sealed raw evidence hashes match, zero integrity gaps.
+Original upload/September material and all previous reviews remain explicitly
+historical/source-bound. Separate run totals/targeted retries are not combined.
+Current editable source captured before this documentation; not approved release.
+173 physical acceptance and 174 release upgrade/rollback remain unexecuted.
+No runtime test or live permission granted by documentation/archive hash checks.
+Missing approvals remain pending; qualification/launch FALSE. Rowad stayed stopped.
+See docs/evidence-archive-175.txt/.json and the immutable ZIP/receipt/verification.
+
+
+INSTRUCTION 176 — STOP LAUNCH; MANDATORY GATES NOT CLOSED
+2026-10-08 | Actual release audit BLOCKED, native exit 1: all 83 acceptance rows
+lack final-candidate-bound PASS; exact final manifest and explicit approval absent.
+0/10 mandatory gates and 0/83 installed criteria closed; 129 registry modules
+have no complete approved final-candidate run. Nine unresolved source-bound
+170/172 failing/error cases retained: five financial/report assertions, three
+false-ready assertions and one stale-session truncated-download error.
+Installed recovery/persistence/backup, physical host/LAN/printer and actual
+upgrade/rollback acceptance remain NOT RUN. No failed critical scope deferred
+to post-launch work. Supporting gate regression also fails its first synthetic
+fixture: checker correctly rejects missing archived Arabic/RTL proof. No PASS
+claimed; original failure and external diagnostic retained, source unchanged.
+Changed older 169 inputs withdraw affected historical proof from current closure.
+170/172 executable inputs unchanged; only gate docs differ. All observed changes
+have affected-gate requalification/review mappings; gates already open stay open.
+Explicit launch approval NOT GRANTED; no signature/timestamp fabricated or
+premature approval request. Existing scope exclusions/owner decisions preserved.
+STOP_LAUNCH / live business use NOT APPROVED. Rowad stayed stopped. See
+docs/mandatory-gate-verification-176.txt/.json, docs/launch-decision-176.json and
+tests/mandatory-gate-ledger-176.json for full evidence, approvals and reopen rules.
+
+
+INSTRUCTION 178 — DATA CLASSIFICATION INCOMPLETE; FRESH INSTALLATION BLOCKED
+2026-10-08 | Protected pending/no-wipe classification configured; actual canonical
+first-install guard refuses pending review. Scoped inventory: 41 empty Docker
+volumes, 15 provenance-verified test clusters, 550 unknown protected database/archive
+candidates and two preserved reference workbooks. Directory names never classify
+disposable data; no genuine-business absence claim or wipe/install approval.
+Fresh separate install requires complete review and matching storage identity;
+genuine/unproven Rowad data requires separately validated migration/recovery.
+20 classification, 33 volume-guard, 48 release-evidence checks and setup preflight
+passed only their scoped fixture/refusal tests. No full candidate PASS claimed.
+Mandatory registry now 130 modules. Changed installer/registry/test inputs reopen
+G01/G02/G04/G06/G07/G08/G09; all ten gates remain open. Prior critical blockers and
+STOP_LAUNCH retained. Current ledger: tests/mandatory-gate-ledger-178.json; decision:
+docs/launch-decision-178.json. Details: docs/data-classification-178.txt/.json.
+
+
+INSTRUCTION 179 — REPEATABLE SETUP REVIEW; ACTUAL BUSINESS IMPORT BLOCKED
+2026-10-08 | Protected business-setup-plan-179 draft and read-only planner/procedure
+configured. All 58 workbook codes map to seed UUIDs; seven price/name/unit/option
+differences require owner decisions. Fresh V1-V47 validated, repeat applied zero;
+synthetic company/price edits survived and different-UUID duplicate code refused.
+25 planner / 12 reconciliation / 48 evidence guards PASS only scoped tests.
+Actual current company/roster/catalog exports, real-job examples and owner review
+unavailable. No business import, seed recreation or opening/history balance import.
+131 mandatory modules; affected G01/G02/G04/G06/G07/G08/G09/G10 require requalification.
+0/10 gates closed; previous critical blockers and STOP_LAUNCH retained. Current:
+docs/business-setup-procedure-179.txt, business-setup-verification-179.txt/.json,
+docs/launch-decision-179.json and tests/mandatory-gate-ledger-179.json.
+
+
+INSTRUCTION 185 — PROTECTED RELEASE ROOT PREPARED; FREEZE/COPY BLOCKED
+2026-10-08 | Owner confirms no approved candidate yet. C:\RowadApp\releases
+created empty with Neo/SYSTEM/Administrators protected ACLs. No previous release
+existed here; no rollback bundle claimed. Protected preparation plan keeps
+candidate/manifest/approval/destination null and verified/frozen/copied false.
+Procedural cutover admission CLOSED; no live cutover dates/approval or new runtime
+interlock installed. Friday Windows maintenance window is not cutover approval.
+Independent Python byte/state checks: 16 PASS, preparation integrity only.
+Original upload, root KB, evidence-175 ZIP, rehearsal-180 source, recovery directory,
+production status/runs and pending153/destination preserved by before/after hashes.
+Native release audit exit 1/BLOCKED: no exact candidate manifest or current criteria.
+No bundle transfer, image load, service start, installation or live-data mutation.
+Future copy must use a new protected destination, independently approved manifest
+hash and full source/destination artifact verification; never overwrite prior
+release/recovery materials. Any change reopens qualification/approval. Current
+update Apply activation/rollback refusal remains; no promotion of synthetic data.
+0/10 gates closed; STOP_LAUNCH retained. See docs/release-freeze-185.txt/.json,
+docs/launch-decision-185.json and RELEASE_FREEZE_185_* records. Instruction incomplete.
+
+Instruction 186 — PARTIAL HOST PROVISIONING (2026-10-08)
+Owner confirmed reserved 192.168.1.3 and no WAN/UPnP exposure; router not inspected
+by agent. Current physical Wi-Fi /24 is Public; local Docker desktop-linux named
+pipe resolves linux/x86_64, Engine 29.8.2. C: free 820.64 GiB; unchanged 245 GiB
+guard passes. Twenty directory ACLs verified, three missing protected directories
+created; existing credential metadata unchanged. Approved issuer/validator/exporter
+issued production TLS and public-only exports. Neo CurrentUser trust/actual OS
+chain verified; no served HTTPS/client acceptance or independent recovery copy.
+Firewall ValidateOnly refused non-admin context; rules query Access denied.
+Protected elevated helper prepared, not applied. Setup/backup drafts reconciled,
+not activated: no approved release/hash; requested email rejected by installed
+bootstrap regex; display name missing; data classification pending. Repository
+initialization requires running installation. 23 scoped host checks PASS only.
+0/10 release gates closed, STOP_LAUNCH remains. See host-provisioning-186.txt/.json,
+launch-decision-186.json and HOST_PROVISIONING_186_* records. Instruction incomplete.
+
+Instruction 187 — PREFLIGHT FAILED / REQUIRED INPUTS OPEN (2026-10-08)
+Ran unchanged setup.ps1 -ConfigPath <protected pending draft> -PreflightOnly;
+native exit 1, Missing setup config field: bundlePath, protected FAILED record.
+Owner chose System Administrator display name; new pending draft preserves the
+original and exact requested account. Rerun again exit 1 on missing bundlePath.
+Neither config nor workspace execution is an approved candidate-bound preflight.
+No approved bundle/hash, setup email-validator mismatch, Public LAN/elevation and
+pending data classification remain. Subsequent native checks were not reached.
+Current separate capacity/TLS/Docker/Compose observations do not make native
+preflight pass. No guard/source/config approval relaxation or disposable flags;
+no installation, Docker inventory change or business-data mutation. No old
+diagnostics pruned in either observed attempt. Both protected failure runs retained.
+0/10 release gates closed; STOP_LAUNCH remains. See setup-preflight-187.txt/.json,
+launch-decision-187.json and SETUP_PREFLIGHT_187_* records. Instruction incomplete.
+
+Instruction 188 — FRESH INSTALL NOT VERIFIED / SETUP APPLY NOT RUN (2026-10-08)
+Conditional fresh-install instruction cannot activate a blank system: approved
+bundle/hash/config absent; native preflight FAILED; classification pending.
+Called unchanged approved Assert-RowadFirstInstallStorage read-only: refused
+ROWAD_DATA_CLASSIFICATION before storage enumeration. No setup apply or volume
+creator invoked. Latest Docker Linux engine API unavailable; storage/container
+identities/counts UNVERIFIED, not empty/absent or unchanged by inference. Context
+remains local desktop-linux; no engine start/restart or mutation. Current LAN
+192.168.1.3/24 interface 17 Public; historical index must not be reused. Protected
+inputs/status/source hashes/ACLs unchanged; no roles/schema/bootstrap/installation
+created, no secret/data mutation or disposable bypass. Existing sources require
+preserved provenance review and separately verified upgrade/recovery when needed.
+0/10 release gates closed, STOP_LAUNCH retained. See fresh-install-admission-188.txt/
+.json, launch-decision-188.json and FRESH_INSTALL_188_* records. Instruction blocked.
+
+Instruction 189 — POST-INSTALL CONFIGURATION BLOCKED (2026-10-08)
+No installed release/manager/live DB verified; engine unavailable, setup FAILED.
+Exact bootstrap/handoff files absent, not read/deleted and not credential-change
+proof. No passwords collected/rotated or bootstrap rerun. Company/staff/catalog
+draft and approvals empty/pending; no writes/imports. Final live permissions NOT
+RUN; fixture/source matrix is not installed evidence. Source operations policy
+is protected-manager plus operations.read, not independently the sole owner-named
+backup/restore account. Multiple managers remain allowed; safeguard protections
+must remain. Live synthetic-account/test-transaction absence UNVERIFIED (null
+counts, no target query); no cleanup/reseed/history edits. Protected inputs/source
+hashes preserved. 0/10 release gates closed; STOP_LAUNCH. See post-install-
+configuration-189.txt/.json, launch-decision-189.json and POST_INSTALL_189_* records.
+
+Instruction 190 — DIRECT SHORTCUT CREATION BLOCKED (2026-10-08)
+No installed release, installation marker or canonical protected setup.json.
+Older workspace production shortcut preserved outside Desktop/Startup, exact bytes
+and metadata retained; underlying wrappers/unrelated links unchanged. Guarded
+Neo PowerShell7 direct-shortcut provisioning helper prepared at C:\RowadHostSetup-190;
+actual -Apply refused missing installation without creating links. Successful
+installed shortcut publication and live startup NOT RUN. No dev launcher, bypass,
+autologon, engine start, setup or live dataset changes. Startup means Neo sign-in;
+Docker must already be ready or operator must retry via Desktop. See production-
+shortcuts-190.txt/.json and PRODUCTION_SHORTCUTS_190_* records. STOP_LAUNCH,
+0/10 release gates closed; latest decision docs/launch-decision-190.json.
+
+Instruction 191 — INITIAL COMPLETE BACKUP BLOCKED (2026-10-08)
+No installed release/canonical backup-run.json/repository, unavailable engine,
+zero actual ROWAD scheduled tasks. SnapshotOnce NOT RUN, full snapshot ID null.
+Credential files protected/openable; authentication unverified and local restic
+recovery record absent. Actual host HTTPS ConnectionRefused; Neo on-disk public
+TLS chain valid, machine CA absent; second LAN/offline/boot/session acceptance
+NOT RUN. No extra copy approved/configured; owner same-PC boundary retained.
+No synthetic live transactions. Empty/sparse source uses SNAPSHOT_RECOVERY;
+representative release qualification remains separate. Monthly source task passes
+backup-run.json to a drill requiring restore-drill.json: reconcile in reviewed
+candidate, never bypass installation/qualification guards. Native backup status,
+secret metadata/ACL and protected inputs unchanged. See initial-complete-backup-
+191.txt/.json and INITIAL_BACKUP_191_* records. Latest launch-decision-191.json:
+STOP_LAUNCH; no mandatory gate closed and no backup/restore/task/live-data writes.
+
+Instruction 192 — STAFF OPENING AND HUMAN SIGN-OFF BLOCKED (2026-10-08)
+0/10 mandatory gates closed; exact candidate/install/initial backup/schedule absent.
+No approver signatures received or invented; unsigned blocked approval draft and
+first-real-event reconciliation/manual heightened-monitoring plan prepared only.
+Designated single recovery account remains systemadmin@rowad.com; human custodian,
+contact and availability acknowledgement pending. No second account imposed.
+Access-gate directory empty is not open/closed service proof; no gate/firewall/
+account/container change. No real orders/installments/tasks observed, no fake
+transactions or DB writes, no recurring monitor activated or continuous watching
+claimed. Staff access NOT OPENED. Preserve later real work on any recovery decision;
+do not silently roll back to a pre-opening backup. See live-opening-192.txt/.json
+and release-approval-pending-192.json. Latest launch-decision-192.json STOP_LAUNCH.

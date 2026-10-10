@@ -1,3 +1,12 @@
+CURRENT HOST RECONCILIATION - 2026-10-08, INSTRUCTION 126
+The 2026-09-23 host readings and pending 4GB/2-CPU/1GB proposal below are
+historical. Current measured 16 GiB host uses a provisional 5GB/4-CPU/2GB
+allocation in Neo's validation profile; permanent RowadHost qualification is
+pending. See wsl-resource-allocation-126.txt for effective readback, disk
+headroom and remaining blockers. Use the current allocation for prerequisite
+step 2, and repeat the B-E workload matrix before approving capacity. The
+historical small-percentage objective below is not a performance guarantee.
+
 ROWAD 18.04 RESOURCE STARTING BUDGET AND HOST TEST PLAN
 ==================================================
 Prepared: 2026-09-23. Authority: KB §18.2, NFR12 and AT49.

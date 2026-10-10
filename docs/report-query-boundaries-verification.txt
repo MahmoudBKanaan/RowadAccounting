@@ -1,0 +1,126 @@
+INSTRUCTIONS 99–100 — REPORT JOIN, FILTER, PAGE AND EXPORT QUALIFICATION
+2026-10-07 | 99 scoped PASS | 100 PARTIAL PASS / OPEN C100-R01
+
+Executed result
+22 targeted backend tests on a fresh marked PostgreSQL17.11 cluster:19PASS,
+3FAIL, zero errors/skips, Maven native exit1. Fourteen existing ReportQueriesIT
+regressions PASS; five of eight new ReportJoinFilterTests methods PASS. Three
+methods retain enabled failing assertions for one implementation defect C100-R01.
+The evidence runner's native0 means exact evidence closure, not passing acceptance.
+Existing full-backend-suite Surefire discovery includes the new Tests class and
+FinancialDateSemanticsTests; failures have not been disabled, waived or inverted.
+The actual complete backend/release-ref gate was NOT RUN. Launch NOT APPROVED.
+
+Instruction99: joins and full-result totals — scoped PASS
+Six initial orders/grossSAR1150,10 lines,8 payments/receipts andone full refund.
+One fully-paid order has3 installments,2 order lines claimed by2 distinct tasks,
+and3 attachments per linked task. A partial order has3 lines including a repeated
+item and2 installments. A refunded order has2 installments and its designated
+payment link is validated by normal financial constraints. Four base tasks have
+all4 states,8 attachments and6 overlapping option memberships. Historical fixture
+file/snapshot metadata is synthetic; no upload/download/PDF qualification is claimed.
+The child-link/attachment/option fan-out is added after taking financial totals;
+all six financial families retain identical totals and match independent plan money.
+Total originalgross1150; historicalcollections690; refundoutflow230;
+currentlypaid460; pendingbalance460. Whole-order item filtering uses existential
+membership and counts each order once; product reporting counts matching saved
+lines, including repeated item lines, without multiplying them by payments/tasks.
+Task counts remain distinct despite links, attachments and overlapping options.
+
+76 page checks cover all8 families/all14 allowed family/date-basis pairs. Each
+size1 page and the empty page after the end retains complete filtered grand totals.
+Concatenated page rows exactly match the full result in the fixed server order,
+including tied timestamps/names and deterministic ID tie breakers. Largest tested
+offset99999999900 uses page999999999,size100; rows empty, counts/totals unchanged.
+A separate101-order date cohort returns100+1 rows,101 unique IDs, full gross11615
+on both pages. Its export snapshot has101 rows/two parts; no missing/duplicate IDs.
+Pagination's golden oracle uses a bounded issue cohort so the separate unbounded
+issue defect does not prevent qualifying join/cardinality/page behavior.
+
+Instruction100: finite filter/sort contract — all combinations executed
+The test derives the set of filter names/date bases from the actual ReportRegistry.
+It enumerates every presence/absence subset and every allowed enum choice, with
+one representative valid identifier/text value per non-enum field. Counts:
+order-register480; current-financial-position4; payment-refund-activity12;
+sales-by-employee40; products-services80; internal-vat2; task-overview480;
+technician-activity12. Total1110 reads, each with size1, independently checked against
+declared order/event/task plans and integer-cent calculations. This is exhaustive
+over that finite grammar, not every possible string, UUID, date or numeric value.
+Representative nonmatching IDs/text and edge values are tested separately.
+
+Reports expose fixed ordering; there is no supported caller-controlled sort variant.
+All8 families reject sort/orderBy/direction/sortBy and SQL-like field names.292
+validation checks include cross-family unsupported fields, malformed and shortened
+UUIDs, uppercase canonical UUID normalization, nonexistent valid IDs, blank/201-char/
+NUL values, unknown enum values, negative/overflow/SQL-like pages, sizes0/101,
+malformed/reversed dates and duplicate query parameters. Quoted SQL-like customer
+search strings are bound literals; percent/underscore/exclamation searches match
+those literal fixture characters rather than widening the query. The order table
+remains intact. Pagination accepts at most9-digit nonnegative page and size1..100.
+
+140 date/basis checks cover no bounds, from-only, to-only, inclusive same-day,
+empty preceding/following days and all14 bases. Real SQL edge rows/events/tasks
+occur at2026-10-09T20:59:59.999999Z,21:00:00Z and2026-10-10T21:00:00Z.
+They qualify creation, issue, payment/refund-event and task creation/start/finish
+cohorts separately. RiyadhOct10 maps to[Oct9T21:00Z,Oct10T21:00Z); immediately
+preceding microsecond is excluded and the next-midnight row belongs toOct11.
+Three extra paid orders/receipts and3 completed tasks are introduced only after
+the base matrix/page checks. FinancialDateSemanticsTests separately qualifies
+refund day and monthly final-payment semantics; instruction98's pending failure
+C98-D01 remains OPEN.
+
+Exports and bounded admission
+All1110 finite filter combinations also execute actual ReportExportService requests,
+with same-key replay. Every stored manifest, total, row count and ordered snapshot
+row matches the corresponding full query result. This mechanical correspondence
+also preserves the26 wrong issue-cohort results: those exports remain acceptance
+failures, not false positives. Additional98 checks cover each of14 family/basis
+pairs with nonempty/empty snapshots and reject pagination, arbitrary sorting,
+non-string filters and malformed/unsupported identifiers. Actual endpoint is
+POST /api/v1/report-jobs; the harness invokes its service bean, not a new endpoint.
+Fixture-only terminal job transitions release queue slots between matrix requests;
+datasets stay available for verification. This does not qualify successful PDF
+rendering, cancellation or job completion, which have separate modules.
+32 active leased fixture jobs cause REPORT_EXPORT_QUEUE_FULL before another job/
+snapshot can be allocated. Every query uses the fixed registry grammar and bound
+values. Source limits additionally retain100000 export rows,128MiB per dataset,
+512MiB queued data and bounded part/manifest bytes. Those byte/100000-row saturation
+limits were inspected but were NOT stress-executed here; the101-row split and32-job
+boundary were executed. Do not describe this small fixture as a production-scale
+performance qualification; the100000-order/50000-task planning baseline remains
+the separate instruction40 evidence.
+
+C100-R01 — OPEN: unbounded issue-date product cohort includes unissued orders
+GET /api/v1/reports/products-services?dateBasis=issue, with neither from nor to,
+returns basegross1150 instead of issued-only575. With a real date bound, the
+comparison on i.issued_at excludesNULL and returns the issued cohort correctly.
+ReportQueryRepository.products chooses i.issued_at for period comparisons but
+omits an explicit i.id/issued_at IS NOT NULL predicate when bounds are absent.
+The employee-sales and task-event queries already exclude missing required events
+even for unbounded periods.26 of40 product issue-basis filter combinations expose
+the defect; the other product combinations and other families match the oracle.
+There is one additional no-bounds date-matrix mismatch and26 exported mismatches.
+Three JUnit methods fail for that single defect; Maven correctly exits1.
+This is a cohort-selection error, not one-to-many multiplication or page-only totals.
+No behavior was changed during these VERIFY instructions. A deliberate correction
+must exclude unissued orders for issue basis, preserve creation-basis behavior and
+repeat these golden/read/export regressions. Do not redefine expected totals to
+include orders that have no issuance event or label the current result as PASS.
+
+Source, isolation and evidence
+All507 pre-existing backend source/resource files match instruction97's fresh
+working-tree build. The new98 and99–100 classes are the only backend source additions.
+All556 executable production inputs still match that reviewed build. KB and its
+preserved hash guard are unchanged. No application/schema/dependency/image change
+or production build/deployment is claimed. No existing container or live database
+was contacted by this runner. The dedicated marked loopbackPG cluster was stopped.
+Both attempts and their exact Maven argv/native exits/raw logs/JUnit/coverage/source
+inventories remain recorded; the initial run stopped individual assertions early,
+then the final harness collected every matrix failure without suppressing JUnitFAIL.
+Initial21 tests:18PASS/3FAIL; final22:19PASS/3FAIL. The final source compiles all310
+main and126 test Java files using the wrapper/offline repository; only the stated
+classes execute. This is backend integration, not new browser/proxy qualification.
+The previous98 seal is preserved. Only the current release-gate working document
+is intentionally updated; its exact98 before-copy is included in this seal.
+Earlier security/recovery/business-approval findings remain OPEN. Full release-ref
+gate, installed acceptance, complete suite and launch approval remainNOT RUN/false.

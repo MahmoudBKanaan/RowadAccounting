@@ -1,0 +1,68 @@
+Task-file retention: owner requirement dated 10 October 2026
+
+Production release source: production-work/rowad. This change does not activate
+or approve the uninstalled production system or supersede STOP_LAUNCH.
+
+Policy
+Task attachment bytes have a fixed lifetime of 25 elapsed days (600 hours),
+starting at the original staged upload timestamp. Finalization, attachment,
+task edits, downloads, claims, completion and failure never renew the lifetime.
+Downloads and thumbnails reject expired files immediately using the database
+clock. Detail responses retain the attachment history and expose expiresAt and
+expired; the Arabic UI removes download/preview controls for expired files.
+Draft edits require replacement of an expired attachment.
+
+Deletion
+The production profile and Compose configure a 10-second initial scan and a
+60-second fixed delay. A dedicated scheduler keeps cleanup independent of PDF
+and report jobs. Each scan queues/processes bounded batches of 128 using the
+existing durable UUID cleanup jobs. Normal deletion occurs on the next scan;
+backlogs, maintenance or filesystem failures can delay physical deletion.
+Failed deletions remain queued, retry after a minute, and never mark bytes as
+purged before deletion succeeds. Restarting resumes the durable work.
+Started and terminal task rows and their attachment metadata remain unchanged.
+
+Scope
+Abandoned, unattached uploads retain their existing 24-hour staging deadline.
+Complaint-only attachments and financial document PDFs are outside this policy.
+If a task blob also has a complaint reference, the task's access still expires
+but the complaint's evidence bytes are retained. Normal application binding
+consumes each upload once; the shared-reference guard also protects historical
+or maintenance-created data. Backup snapshot retention remains unchanged.
+
+Schema and recovery
+V48 is a forward-only migration; previously applied migrations are untouched.
+Existing task attachments receive a lifetime from their recorded upload time
+where a temporary-upload row still exists, otherwise the original finalized
+metadata creation time is the earliest available timestamp. Unknown older
+staging timestamps are not invented. New uploads persist the actual staged
+timestamp even after their temporary record is removed.
+DB guards prevent lifetime extension and rebinding expired/purged files.
+Successful byte deletion commits purged_at; metadata remains for task integrity.
+Backup enumeration and independent restore verification exclude purged bytes
+while retaining the history in the database dump. The original expiry survives
+restores: an older recovery point does not grant a fresh 25-day lifetime.
+Recovery SQL also supports pre-V48 snapshots through nullable JSON field access.
+
+Qualification records
+Final focused qualification PASS: 55 backend regressions (8 new lifetime cases),
+85 frontend tests and TypeScript checking, 19 production-shaped container checks,
+10 migration-contract checks, 4 archive restores/28 scope checks, 48 release
+evidence checks and 29 production-topology checks. The actual prod-profile
+scheduler deleted the expired blob without any manual cleanup invocation;
+authenticated TLS downloads, tombstones and restored file hashes were verified.
+Final summary: production-records/TASK_FILE_RETENTION_FINAL_20261010.json.
+production-records/TASK_FILE_RETENTION_20261010.json records fresh native
+PostgreSQL tests, the populated V47-to-V48 upgrade and production source hashes.
+production-records/TASK_FILE_RETENTION_PRODUCTION_20261010.json records the
+current JAR running with prod profile, TLS, nonroot/read-only container settings,
+actual scheduled deletion and pg_dump/pg_restore against isolated fixture data.
+Failed fixture attempts remain in their original marked directories.
+The release evidence catalog requires the task-file-retention test module;
+focused qualification does not close unrelated release gates.
+
+Activation
+Deploy the newly built and fully qualified approved release with V48 and the
+updated production Compose configuration. Confirm migration health, the cleanup
+scheduler and durable retry state on the installed host. Do not label this
+policy live from source changes, fixture runs or historical candidate images.

@@ -1,11 +1,48 @@
+. (Join-Path $PSScriptRoot 'Recovery-FileInventory.ps1')
 # Dot-source after common.ps1. Restore every snapshot byte into an isolated host
 # directory and compare the recovery manifest before publishing a new winner.
+function Assert-RowadSnapshotArchiveIntegrity {
+    param([Parameter(Mandatory)] [object] $Manifest,
+          [Parameter(Mandatory)] [scriptblock] $ResolveFile)
+    $g = [string]$Manifest.generationId
+    if ($Manifest.schemaVersion -ne 2 -or $g -notmatch '^dump-[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}$' -or
+        $Manifest.restoreTransientMetadata.script -ne 'restore-transient-metadata.sql') {
+        throw 'Restored archive integrity metadata is invalid.'
+    }
+    foreach ($pair in @(@("/staging/$g.dump",$Manifest.database.dumpSha256),
+            @("/staging/$g.list",$Manifest.database.listSha256),
+            @("/staging/$g.metadata",$Manifest.database.metadataSha256),
+            @("/staging/$g.recovery.json",$Manifest.database.dumpStageRecordSha256),
+            @("/staging/$g/file-references.jsonl",$Manifest.finalizedFiles.indexSha256),
+            @("/staging/$g/restore-transient-metadata.sql",$Manifest.restoreTransientMetadata.sha256))) {
+        $file = & $ResolveFile $pair[0]
+        if ($pair[1] -notmatch '^[a-f0-9]{64}$' -or
+            (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pair[1]) {
+            throw 'Restored database archive or recovery metadata failed its SHA-256 check.'
+        }
+    }
+    $dump = & $ResolveFile "/staging/$g.dump"
+    if ((Get-Item -LiteralPath $dump).Length -ne [long]$Manifest.database.dumpBytes) {
+        throw 'Restored database archive length differs from its manifest.'
+    }
+    $header = [byte[]]::new(5)
+    $stream = [IO.File]::OpenRead($dump)
+    try {
+        if ($stream.Read($header, 0, 5) -ne 5 -or [Text.Encoding]::ASCII.GetString($header) -ne 'PGDMP') {
+            throw 'Restored database archive has no PostgreSQL custom-format header.'
+        }
+    } finally { $stream.Dispose() }
+    return $dump
+}
+
 function Test-RowadIsolatedDatabaseArchive {
     param(
         [Parameter(Mandatory)] [string] $Dump,
         [Parameter(Mandatory)] [string] $ImageReference,
         [Parameter(Mandatory)] [string] $RunId,
-        [Parameter(Mandatory)] [string] $ExpectedFacts
+        [Parameter(Mandatory)] [string] $ExpectedFacts,
+        [Parameter(Mandatory)] [object] $Manifest,
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Records
     )
     if ($ImageReference -notmatch '^postgres@sha256:[a-f0-9]{64}$' -or
         $RunId -notmatch '^[a-z0-9-]{8,100}$' -or
@@ -16,6 +53,7 @@ function Test-RowadIsolatedDatabaseArchive {
     $healthId = $null
     try {
         $started = @(& docker run -d --rm --pull never --network none `
+            --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 `
             --memory 768m --pids-limit 128 --security-opt no-new-privileges `
             --name $healthName --label "rowad.backup.health=$RunId" `
             --env POSTGRES_HOST_AUTH_METHOD=trust `
@@ -27,7 +65,9 @@ function Test-RowadIsolatedDatabaseArchive {
         $healthId = [string]$started[0]
         $deadline = [DateTimeOffset]::UtcNow.AddMinutes(2)
         do {
-            & docker exec -u postgres $healthId pg_isready -U postgres -d postgres *> $null
+            # The official image starts a temporary server during initdb. Wait
+            # until PID 1 is the final postgres process before accepting readiness.
+            & docker exec -u postgres $healthId sh -c 'test "$(cat /proc/1/comm)" = postgres && pg_isready -U postgres -d postgres' *> $null
             if ($LASTEXITCODE -eq 0) { break }
             Start-Sleep -Seconds 2
         } while ([DateTimeOffset]::UtcNow -lt $deadline)
@@ -38,7 +78,7 @@ function Test-RowadIsolatedDatabaseArchive {
         & docker exec -u postgres $healthId createdb -U postgres rowad_verify | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'Could not create isolated restore database.' }
         & docker exec -u postgres $healthId pg_restore --single-transaction --exit-on-error `
-            --no-owner --no-acl -U postgres -d rowad_verify /restore.dump | Out-Null
+            --no-owner -U postgres -d rowad_verify /restore.dump | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'Database archive could not be restored in isolation.' }
         $sql = "SELECT (SELECT version FROM flyway_schema_history WHERE success=true " +
             "ORDER BY installed_rank DESC LIMIT 1)||'|'||(SELECT count(*) FROM company_settings)" +
@@ -48,6 +88,12 @@ function Test-RowadIsolatedDatabaseArchive {
         if ($LASTEXITCODE -ne 0 -or $facts -ne $ExpectedFacts) {
             throw 'Isolated restored database schema or core counts differ from the recovery manifest.'
         }
+        $query = { param($sql)
+            $output = & docker exec -u postgres $healthId psql -X -A -t -v ON_ERROR_STOP=1 -d rowad_verify -c $sql | Out-String
+            if ($LASTEXITCODE -ne 0) { throw 'Independent restored file query failed.' }
+            return $output.Trim()
+        }
+        [void](Assert-RowadRestoredFileReferences -Query $query -Manifest $Manifest -Records $Records)
     } finally {
         # The generated name is unique; inspect by name even if docker run returned an
         # unexpected response after creating the container.
@@ -119,11 +165,12 @@ function Invoke-RowadSnapshotHealth {
             return (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
         }
         $manifestPath = RestoredFile "/staging/$Generation/recovery-manifest.json"
-        $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json -AsHashtable
-        if ($manifest.schemaVersion -ne 1 -or $manifest.generationId -ne $Generation -or
+        $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json -AsHashtable -DateKind String
+        if ($manifest.schemaVersion -ne 2 -or $manifest.generationId -ne $Generation -or
             $manifest.database.dumpSha256 -notmatch '^[a-f0-9]{64}$') {
             throw 'Restored recovery manifest does not match the candidate generation.'
         }
+        $inventory = Assert-RowadRecoveryFileInventory -Manifest $manifest -ResolveFile { param($p) RestoredFile $p }
         $included = @([IO.File]::ReadAllLines((RestoredFile "/staging/$Generation/include-files.txt"),
             [Text.Encoding]::UTF8) | Where-Object { $_ -ne '' })
         $unique = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -136,7 +183,7 @@ function Invoke-RowadSnapshotHealth {
             -RepositoryPath $RepositoryPath -SnapshotId $SnapshotId)
         if ($LASTEXITCODE -ne 0) { throw 'Restored snapshot file listing failed.' }
         foreach ($line in $listing) {
-            $entry = $line | ConvertFrom-Json -AsHashtable
+            $entry = $line | ConvertFrom-Json -AsHashtable -DateKind String
             if ($entry.struct_type -eq 'snapshot') { continue }
             if ($entry.struct_type -ne 'node' -or $entry.type -notin @('file','dir')) {
                 throw 'Snapshot contains an unsupported recovery object.'
@@ -153,27 +200,10 @@ function Invoke-RowadSnapshotHealth {
                 throw 'Snapshot listing omitted a restored recovery file.'
             }
         }
-        $dump = RestoredFile "/staging/$Generation.dump"
-        if (-not $unique.Contains("/staging/$Generation.dump") -or
-            (Get-Item -LiteralPath $dump).Length -ne [long]$manifest.database.dumpBytes -or
-            (Sha $dump) -ne $manifest.database.dumpSha256 -or
-            (Sha (RestoredFile "/staging/$Generation.list")) -ne $manifest.database.listSha256 -or
-            (Sha (RestoredFile "/staging/$Generation.metadata")) -ne $manifest.database.metadataSha256 -or
-            (Sha (RestoredFile "/staging/$Generation/file-references.jsonl")) -ne
-                $manifest.finalizedFiles.indexSha256) {
-            throw 'Restored database archive or index failed its SHA-256 check.'
-        }
-        $header = [byte[]]::new(5)
-        $stream = [IO.File]::OpenRead($dump)
-        try {
-            if ($stream.Read($header, 0, 5) -ne 5 -or
-                [Text.Encoding]::ASCII.GetString($header) -ne 'PGDMP') {
-                throw 'Restored database archive has no PostgreSQL custom-format header.'
-            }
-        } finally { $stream.Dispose() }
+        $dump = Assert-RowadSnapshotArchiveIntegrity -Manifest $manifest -ResolveFile { param($p) RestoredFile $p }
         $count = 0
         foreach ($line in [IO.File]::ReadLines((RestoredFile "/staging/$Generation/file-references.jsonl"))) {
-            $reference = $line | ConvertFrom-Json -AsHashtable
+            $reference = $line | ConvertFrom-Json -AsHashtable -DateKind String
             if ($reference.storageKey -notmatch '^[a-f0-9-]{36}$' -or
                 $reference.sha256 -notmatch '^[a-f0-9]{64}$') {
                 throw 'Restored referenced file index is invalid.'
@@ -203,12 +233,15 @@ function Invoke-RowadSnapshotHealth {
         }
         Test-RowadIsolatedDatabaseArchive -Dump $dump `
             -ImageReference $databaseImage[0].pinnedReference -RunId $Run.RunId `
-            -ExpectedFacts "$($manifest.database.migrationVersion)|$($manifest.database.companySettingsCount)|$($manifest.database.invoiceCount)|$($manifest.database.receiptCount)"
+            -ExpectedFacts "$($manifest.database.migrationVersion)|$($manifest.database.companySettingsCount)|$($manifest.database.invoiceCount)|$($manifest.database.receiptCount)" `
+            -Manifest $manifest -Records $inventory.Records
         Write-RowadAtomicJson -Path (Join-Path $Run.RunDirectory 'snapshot-health.json') -Value @{
-            schemaVersion = 1; state = 'VERIFIED'; snapshotId = $SnapshotId
+            schemaVersion = 2; state = 'VERIFIED'; recoveryManifestVersion = 2; snapshotId = $SnapshotId
             generationId = $Generation; sourceCutoffUtc = $manifest.sourceCutoffUtc
             checkedFileCount = $unique.Count; referencedFileCount = $count
-            verification = 'RESTIC_CHECK_FULL_RESTORE_HASHES_AND_DB_HEALTH'
+            referenceTypes = $manifest.finalizedFiles.referenceTypes; referenceCounts = $manifest.finalizedFiles.referenceCounts
+            archiveMetadataVerified = $true
+            verification = 'RESTIC_CHECK_FULL_RESTORE_HASHES_AND_INDEPENDENT_DB_FILE_IDENTITIES'
             verifiedAtUtc = [DateTimeOffset]::UtcNow.ToString('o')
             isolatedCopyRetained = [bool]$KeepRestored
         }

@@ -1,0 +1,129 @@
+INSTRUCTION 103 — ARABIC PDF AND IMPLEMENTED EXPORT VERIFICATION
+2026-10-07 | PARTIAL PASS; C103-B01 and C103-L02 OPEN
+
+Implemented formats and scope
+Controller/template/frontend inspection and MIME negotiation confirm generated
+business exports are application/pdf or application/zip containing PDF parts
+and manifest.json. Quotations, legacy invoices, installment receipts and final
+full-order tax-preview downloads are PDF. No CSV/XLS/XLSX export is implemented.
+The source format search has zero spreadsheet/CSV writer or download matches.
+Accept:text/csv and the XLSX MIME type still return an actual application/pdf.
+The ZIP JSON manifest is metadata; API JSON data responses, raw uploaded customer
+files and host backups are separate operations. Spreadsheet formula escaping is
+NOT APPLICABLE, not an unexecuted spreadsheet safety claim.
+
+Executed candidate and API tests
+The new mandatory report-output module uses the reviewed uploaded working-tree
+candidate, real PostgreSQL17.11, all46 migrations, production Nginx configuration,
+TLS and real bundled Chromium rendering.22 API cases PASS, no skips/failures:
+18 retained golden-ledger prerequisites and four export/output cases. All eight
+report families export through their actual API, with immutable saved rows and
+totals compared to report reads. Test records include unpaid, partial, paid,
+refunded, tiny installments, historical issuance, retired references and task
+states. Actual report header, column and configured summary values are checked
+in extracted PDF text; table coordinates independently verify all16 direct
+report exports have57 complete numbered rows and203 correct numeric cells.
+Numeric row tuples are compared as multisets because SQL JSON aggregation order
+is not guaranteed. Amount association with columns is checked; no rounding or
+absolute-value tolerance is introduced. Grouped reports and transaction sums
+retain their existing scope; prior report/dashboard findings remain OPEN.
+
+Multipart completeness and manifest
+2001 synthetic orders, each net100.00/VAT15.00/gross115.00, produce a real ZIP
+with manifest.json and two PDF parts:2000 rows across75 pages, then1 row on one
+page. The manifest has continuous row ranges, exact entry set, complete=true,
+SHA-256 for both original PDF parts, and full net200100.00/VAT30015.00/gross
+230115.00 totals. All2001 unique ROW103 markers occur exactly once across the
+PDF text; every expected order number is present. Original downloads are never
+rewritten. Part totals are230000.00 and115.00. This fixture does not replace or
+claim execution of the100000-order/50000-task one-year planning workload.
+
+Formula-like and script-like customer input
+Eight actual API orders contain =1+1, +SUM(1,1), -1+2, @SUM(1,1), a HYPERLINK
+expression using formula.invalid, a leading-tab formula, literal script markup,
+and a long Arabic name. Normalized saved customer names match the submitted
+text after the implemented trim; the phone normalizes to0512345678. Individual
+PDF report downloads retain unique F103A–F103H markers and formula components.
+The first customer's quotation,15.00 installment receipt and final-payment
+tax preview are also downloaded; a historical invoice supplies the fourth
+document template. The quotation/full preview show115.00/net100.00/VAT15.00,
+the installment receipt shows15.00 collected and100.00 remaining, and the legacy
+invoice shows57.50/net50.00/VAT7.50. Quotation generation does not change finance
+counts. Active PDF JavaScript/launch/submit/import/embedded-file actions are
+absent, and customer formula.invalid is not a clickable URI action. Script
+input appears as escaped literal text. No spreadsheet engine or cell evaluation
+is claimed or required. Mixed RTL/LTR expressions display according to bidi text
+layout; stored strings are not evaluated as formulas.
+
+Visual and structural PDF inspection
+Poppler26.07.0 renders every one of97 pages from22 actual PDF files. PyPDF6.10.0
+and pdfplumber0.11.9 check titles, labels, business numbers, numeric values, page
+text, glyph page bounds and active actions. All automated base PDF checks PASS.
+Arabic presentation characters are normalized with Unicode NFKC for searching;
+mirrored parentheses are ignored only in label comparisons. Numeric and formula
+comparisons retain their actual characters. All97 pages were reviewed in nine
+contact sheets. All21 direct-PDF pages plus bulk pages1/38/75 and the complete
+second part were inspected as full1600px renders:25 full-page inspections.
+Arabic is joined, table headers repeat, row text stays inside pages, long Arabic
+customer text wraps and business numbers/phones/totals remain legible. The
+report template is A3 landscape, while transaction documents use their own A4
+layouts. Contact review establishes page continuity; it is not a claim that
+every small glyph on all75 bulk pages was read visually at full resolution.
+Fixture company data and blue logo are explicitly synthetic, not approved
+production branding. Agent visual review is recorded separately from pending
+business/operator and physical-printer acceptance. Installed-host PDF viewer
+search and actual printed samples remain NOT RUN.
+
+Enabled findings: qualification fails until resolved
+C103-B01: digit-leading UUID annotations split their initial digits from the
+rest of the UUID around the Arabic identifier label. Example expected:
+5a3972c1-05c0-4041-8d37-0212bd810baa. Extracted/displayed content separates5 from
+a3972c1-05c0-4041-8d37-0212bd810baa with the Arabic label between them. The first
+column's small annotation is escaped without LTR bidi isolation in
+ReportPdfWriter. Seven direct report PDFs reproduce missing contiguous UUIDs;
+bulk pages also show the presentation issue. All numbered business identifiers
+and row amounts remain correct. The enabled cell regression requires every
+exported annotation UUID to remain contiguous in original order.
+C103-L02: payment/refund part-total page2 exposes the internal key signedGross
+beside the correct302.56 subtotal. Additive totals ask label() for signedGross,
+which is absent from the configured gross column labels and falls back to the
+key. The enabled regression rejects this raw internal label in the output.
+No application behavior/template/migration is changed in this VERIFY step.
+Cell checks and the combined qualification both retain native exit1; API22PASS
+and base PDF checks PASS must not be submitted as complete report-output PASS.
+
+Reproduction and mandatory gate contract
+From the repository, run on the supported controlled Windows environment:
+pwsh -NoProfile -File tests/release/report-output.Tests.ps1 -ResultPath <api.json>
+python tests/release/report-output-pdf.py <api.fixtureRoot>
+python tests/release/report-output-cells.py <api.fixtureRoot>
+Then inspect all contact sheets and representative/full direct pages, record
+visual-review.json with exact image hashes and findings, and run:
+python tests/release/report-output-qualification.py <api.fixtureRoot>
+The final collector requires all four evidence stages and validates original
+download/render hashes. report-output is the103rd required gate module. Its
+release step must represent the combined qualification, not API evidence alone.
+Current collector result is FAIL/PARTIAL_PASS_OPEN_PDF_FINDINGS, exit1. Missing
+visual/PDF/cell records fail rather than silently passing. Exact executed source
+copies, commands, native exits, JUnit, SQL datasets, HTTP observations, image
+digests, tools, original downloads, rendered pages and review records are sealed.
+The first PDF QA attempt is preserved as historical fixture failure: exact
+title comparison did not account for mirrored RTL parentheses. The comparison
+was corrected only for labels; original PDFs and numeric checks were unchanged.
+An exploratory first cell result is retained separately from the final copied
+cell-test execution.35 evidence guards and PowerShell7.6.5/Node24.19 parsing pass.
+
+Identity, recovery and release limits
+All556 executable inputs still match instruction97's reviewed working-tree
+build. Archive SHA-256:cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43.
+Embedded Git HEAD:f766f2a707ce336fdc6f4cc8cf7593511aab155a. Uploaded changes are
+included; no HEAD-only rebuild. KB SHA-256 remains0991d8e756b9e2e2adf1e131a965078bc84edd26466d7ff0fe699b474d2e9431;
+the build guard is preserved. No production data/users/credentials changed.
+Owned containers/networks/volumes and synthetic secret/TLS files are removed;
+all eight pre-existing Docker containers are unchanged. Prior102seal's1317
+entries are verified, using exact before-copies for the three updated release
+files. C102-Q01, C98-D01, C100-R01 and all earlier unclosed findings remain OPEN.
+Complete backend suite, actual release-ref gate, installed acceptance and
+physical printing remain NOT RUN. Release branch/tag unassigned; launch NOT
+APPROVED. External official accounting/invoicing remains required; the tax
+preview is not a cleared or reported fiscal document.

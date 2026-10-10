@@ -1,5 +1,10 @@
 # Offline release bundle
 
+This bundle's scope is local authenticated LAN orders, payment status,
+production tasks and reporting. Keep official accounting/invoicing in the
+external approved system. The tax-invoice-style preview is internal; it is not
+evidence of fiscal clearance or reporting. See `../docs/release-boundary.txt`.
+
 Build on the connected Windows build machine, then transfer the verified release
 locally. Production startup must not install packages, pull images, fetch fonts
 or depend on online certificate issuance.
@@ -20,9 +25,12 @@ rejects missing backup/restore inputs and approved assets. The verified
 `7fb3d17f63ff926623b367a25f61c44e1b28b87e6b795471d35cfed9e525359a`.
 It supersedes `validated-1`: the revised image archives retain their importable
 tags and pinned OCI index digests.
-`restore.ps1`, the operator recovery guide, completed production backup script
-and approved notification sounds still block a final installable release. Section
-19.02's `setup.ps1` accepts only a complete final-format bundle and a protected
+Production backup/recovery scripts, guides and local sound assets now exist.
+Their existence is not final qualification. Correct F01 complaint-file coverage
+and F02 installment/refund restore validation, then verify the actual bundle,
+assets and host. The KB checksum guard is retained,
+refreshed to the final adopted KB and tested; see `../docs/kb-baseline-review.txt`.
+`setup.ps1` accepts only a complete final-format bundle and a protected
 local config based on `deployment/templates/setup.config.example.json`.
 
 An image archive does not contain the database volume, uploads or the backup

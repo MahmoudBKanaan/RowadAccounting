@@ -1,0 +1,155 @@
+INSTRUCTION 192 — SIGN-OFF AND STAFF OPENING BLOCKED; INITIAL-LIVE PLAN READY
+2026-10-08 | This is a preparation record, not a signed release authorization.
+
+Actual admission
+The latest decision remains STOP_LAUNCH. All 10 mandatory gates in the retained
+gate ledger are open. No approved manifest, installed release, canonical setup,
+verified initial complete backup or real backup schedule exists. Docker's Linux
+engine remains unavailable. There is no verified installed service to open.
+No signature was supplied or entered for an approver; no message was sent to
+anyone. Staff access, business supervision and heightened monitoring did not start.
+
+The protected access-gate directory is empty and access.closed is absent. Absence
+is not proof of an open/closed live service or permission to launch. No gate file,
+firewall, account or container was changed. Actual first-order/payment/task counts
+remain null: no database was queried and no real or fake transaction was created.
+
+Human accountability and signing
+The designated single backup/recovery account remains systemadmin@rowad.com;
+Windows hosting sign-in remains Neo. The account's assigned responsibility is
+not evidence of provisioning, authentication, a person's availability or sign-off.
+The same authorized person may hold the owner/configuration/recovery authorities;
+no second recovery account or mandatory witness is introduced. The human custodian
+and local contact method are still missing and have been requested. Codex cannot
+sign for the owner, assert staff acknowledgements or invent approver names.
+
+Unsigned preparation files:
+  docs/release-approval-pending-192.json
+  C:\RowadData\config\live-opening-192\8791f1d609e94394a45b0c356c4ba1b2\release-approval.pending.json
+State: DRAFT_BLOCKED_DO_NOT_SIGN_AS_READY. All signature/approval/candidate fields
+are pending or null. This file is not installed configuration or an access token.
+
+After candidate qualification, prepare the final reviewable release packet with:
+- Exact release/bundle/independently approved manifest hash and installed match,
+  image/schema/configuration identity and complete candidate-bound gate evidence.
+- Approved company/catalog/staff/roles, changed manager credential/handoff cleanup,
+  real LAN/HTTPS/private-port/offline/startup checks, remaining accepted limitations.
+- Verified full initial snapshot ID/generation/cutoff, usable protected recovery
+  credentials, actual schedule evidence and tested recovery/rollback decisions.
+- Named human authorities, designated administrator contact and explicit initial-
+  period availability acknowledgement. The local-only backup boundary remains as
+  accepted in item 151; no extra destination is silently made mandatory.
+The actual authorized human signs or records an explicit attributable local
+approval against that exact packet and candidate hash, with decision and UTC time.
+Preserve the signed artifact and its SHA-256 separately from the candidate.
+Record separate staff-opening authorization/time. Do not mark a checklist item,
+typed account name or assistant-generated signature as human approval. Do not
+ask approvers to waive critical failed tests or sign this blocked draft as ready.
+Changes to the bound release/evidence invalidate admission until reviewed again.
+
+Controlled staff opening (NOT RUN)
+Recheck release identity, readiness, backup/recovery, protected permissions and
+available decision-maker immediately before opening. The operator uses the exact
+approved installed normal start.ps1 and protected configuration, with recorded
+operator/time and actual LAN observation. Verify the applicable access-control
+procedure first; never improvise opening by deleting access.closed, clearing a
+restore marker, bypassing startup validation or using development Compose.
+An existing recovery closure requires its separate verified recovery acceptance;
+item 192 does not authorize an unverified recovery override. If any prerequisite
+is unknown, admission remains closed and staff must not begin entry.
+
+Supervise real work and reconcile immediately (NOT RUN)
+Use genuine approved employees and actual customer work. The operator observes;
+the real authorized staff actor performs each action. Do not enter test customers,
+fake money, artificial tasks or a refund just to fill an acceptance checklist.
+Record only necessary identifiers/amounts/times in protected host records, never
+passwords, session tokens, customer details or design content in project evidence.
+
+For each of the first real orders, record the order UUID, issued number, actor,
+version, approved catalog/company/configuration evidence and saved monetary
+snapshot. Check actual lines, quantities, dimensions, prices, discounts and VAT
+against the genuine agreed order using exact currency precision. Verify the
+saved total/quotation view and permitted staff visibility. Numbers must be unique
+and reconciled to issued records; legitimate sequence gaps are not a reason to
+reset numbering or change immutable history.
+
+For every first real installment, confirm externally received funds with the
+cashier before the app records them. Record payment UUID, amount, receipt UUID/
+number, prior/new balance, actual time and order version. Require a positive
+amount no larger than the prior remaining balance, one receipt per committed
+payment, exact accumulated payment total and remaining balance against the saved
+order total. Expect PARTIALLY_PAID until genuinely paid in full, then PAID. Do not
+record an installment the customer has not actually paid. Verify the actual
+receipt/PDF and report semantics; an order total is not period cash collected.
+On timeout/uncertain commit, stop repeat clicks and check the committed state
+and supported idempotent retry behavior; never issue a fresh payment command
+blindly. Record actual refunds only if they naturally occur, using the supported
+full-refund rules; do not create one as a probe.
+
+For each first real task, reconcile task UUID/number to the actual eligible saved
+lines of its order, the authorized creator, paid/partially-paid admission, delivery
+time and real design attachments. Verify line claims are not duplicated and files
+are available to permitted staff. Record actual technician claim/state transitions
+as work occurs; do not claim or complete a task merely for a demonstration. Check
+the linked order/payment view and attachment references immediately after saving.
+
+Each reconciliation entry needs event type/time, real actor, record UUID/number,
+source/version, expected and observed amounts/balances or task links, outcome,
+reviewer and protected evidence path/hash. Empty event/reconciliation arrays in
+the draft mean NOT OBSERVED, not successful zero-record reconciliation. An absent
+natural first installment/task stays pending until it actually occurs. Review
+the first-day aggregate orders, payments, receipts and current outstanding view
+without confusing current state with historical gross totals or period cash.
+
+Heightened monitoring and available decision-maker (PLAN ONLY)
+Proposed operating cadence: before opening and after every first real event,
+every 15 minutes during day 1, hourly on operating days 2–3, and at each shift
+close. The human owner acknowledges the start/end, observer and reachable local
+contact before the live period begins. This is a proposed manual cadence, not an
+enabled scheduled task, automation or claim that Codex is watching continuously.
+No recurring monitor was started while installation/admission remain blocked.
+
+Observe DB availability, completed migrations/business readiness and web health
+separately; container running state alone is insufficient. Track failed/stuck
+PDF/report jobs, protected backup status and verified cutoff age, actual task
+results, disk reserves/capacity, TLS status, authentication failures and relevant
+permission/file errors. Use existing policy thresholds and distinguish missing/
+stale measurements from healthy zero counts. Daily backups do not mean every new
+order is already recoverable; show the latest verified cutoff and exposure.
+
+Use the protected operations view only when the genuine authorized session works.
+When the app is down, use the protected host status/run/incident records from
+items 166/168, Task Scheduler history/result and controlled service logs. Record
+timestamp, exact release/run/snapshot identifiers, observed failure and contact
+attempt. Do not expose diagnostics/DB/maintenance ports or put secret-bearing
+logs into a staff folder. Availability of a web dashboard alone is not monitoring.
+
+Stop conditions and recovery decision
+On unexplained totals, duplicate identifiers/payments/line claims, unauthorized
+visibility, missing referenced files, ambiguous writes, failed readiness or loss
+of recoverability, pause new staff entries, use the verified access/write-closure
+procedure and preserve current data and protected evidence. Contact the human
+custodian of systemadmin@rowad.com through the acknowledged local method.
+Do not reset Docker, delete volumes, rerun bootstrap or erase business history.
+
+The responsible administrator records investigation, continued closure/reopening
+and any recovery decision separately. An initial pre-opening snapshot may omit
+all subsequent real work; never restore it silently to fix a first-day error.
+Require explicit exact snapshot/cutoff/destination and data-loss acknowledgement,
+preserved current DB/files, verified isolated candidate and the qualified host
+cutover/rollback procedure in item 160. Browser Restore remains isolated verification.
+On uncertainty remain closed and preserve the latest real transactions. If the
+decision-maker is unreachable, stop intake and escalate rather than restore.
+
+End of initial live period
+Only the actual authorized human can accept the reconciled real-event evidence,
+monitoring log, resolved incidents and current verified backup, then record the
+handoff to ordinary operations. Do not mark this complete in advance or generate
+synthetic work to fill a missing business event.
+
+Evidence:
+  production-records/LIVE_OPENING_192_VERIFICATION.json
+  production-records/LIVE_OPENING_192_HASHES.json
+  production-records/LIVE_OPENING_192_INDEPENDENT_CHECK.json
+  docs/live-opening-192.json
+Latest decision: docs/launch-decision-192.json — STOP_LAUNCH; item 192 incomplete.

@@ -23,7 +23,7 @@ public record OrderPreviewRequest(
         @NotNull(message = "نسبة الخصم مطلوبة.") @AllowedDiscount Integer discountPercent,
         @NotEmpty(message = "أضف بنداً واحداً على الأقل.")
         @Size(max = 100, message = "لا يمكن إضافة أكثر من مئة بند.")
-        List<@Valid Item> items) {
+        List<@NotNull(message = "بند الطلب غير صالح.") @Valid Item> items) {
     public record Item(
             @NotNull(message = "اختر منتجاً أو خدمة.") UUID catalogItemId,
             @Min(value = 0, message = "نسخة المنتج أو الخدمة غير صالحة.") Long catalogVersion,

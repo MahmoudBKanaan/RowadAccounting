@@ -1,0 +1,82 @@
+RETENTION DEFAULTS AND LAST-GOOD PROTECTION — INSTRUCTION 150
+===========================================================
+2026-10-08 | Existing defaults preserved; operator confirmation requested.
+
+POLICY
+------
+Production maintenance tooling uses --keep-daily 14 --keep-weekly 8
+--keep-monthly 12 --keep-last 2, filtered by rowad-production, with grouping
+disabled so changing generation tags/paths do not create independent histories.
+Daily/weekly/monthly buckets overlap; this is not a promise of 34 distinct
+points or snapshots on days the machine was off. The two latest available
+production snapshots remain protected in addition to calendar selections.
+With only one initial point available, it is preserved; a second is not invented.
+Unrelated-tag snapshots are excluded from forget. Prune removes unreferenced
+repository data and preserves data referenced by retained snapshots.
+
+The operator was asked to confirm 14 daily / 8 weekly / 12 monthly and minimum
+latest 2. Confirmation state is recorded in RETENTION_150_VERIFICATION.json;
+do not interpret unchanged source defaults or passing tests as an operator reply.
+
+EXECUTION AND FAILURE GUARDS
+----------------------------
+scheduled-backup.ps1 now invokes retention only after its SnapshotOnce child
+succeeds AND the published status has a different, verified snapshot ID from
+before that cycle. A covered daily point skips both snapshot and retention.
+Zero child exit without new verified publication fails and never calls retention.
+This supersedes instruction 149's retention-only covered-cycle behavior. The
+host command worker already calls retention only after checked SnapshotOnce.
+Weekly retention.ps1 -CheckOnly still performs repository checking only.
+
+retention.ps1 retains approved installed identity/image, protected credential,
+canonical local repository/config and exclusive maintenance-mutex guards.
+Retention-Safety.ps1 implements the checked cycle under that mutex:
+  1. Require published SUCCEEDED / SNAPSHOT_SANITY_CHECKED / exact snapshot ID.
+  2. Skip an already successfully retained ID without destructive operations.
+  3. Require that published ID be the latest production snapshot. A newer
+     unverified candidate or failed/running backup prevents retention.
+  4. Capture the latest two available IDs; run repository check and preview.
+     Require complete, duplicate-free inventory coverage in keep/remove and
+     both protected IDs in keep, neither in remove. Refuse unsafe previews.
+  5. Apply the unchanged policy; list and verify both protected IDs before prune.
+  6. Prune; repository check; list and verify both IDs again.
+  7. Publish retention-snapshot.json only after every operation succeeds,
+     including all counts, keepLast=2 and the protected snapshot identities.
+
+Tool nonzero exits throw; earlier failure stops later destructive steps.
+Failures keep backup success separate from retention status. No backup-status
+reset, recovery-file deletion, repository reinitialization or snapshot-ID
+fallback is introduced. A failure after successful forget can already have
+expired older eligible points; there is no transactional rollback promise.
+The protected latest recovery set remains referenced. Do not delete locks or
+run raw forget/prune to force a failed cycle through. Review protected run
+status and repository health before retrying after a verified new point.
+
+VERIFICATION AND LIMITS
+-----------------------
+retention-safety.Tests.ps1 exercises failure adapters for failed/unqualified
+backups, already-retained/stale IDs, unsafe/incomplete preview, check/preview/
+apply/prune/post-check failures, second-point loss and the initial single point.
+It also creates a protected encrypted disposable repository with historical
+snapshot timestamps spanning daily, weekly and monthly buckets. The actual
+unchanged maintenance shell entrypoint runs offline on cached test tools.
+Dry-run JSON reasons must select exactly 14 daily, 8 weekly and 12 monthly
+buckets in that fixture. Real forget followed by injected prune failure must
+preserve both latest snapshots and readable original file bytes; a retry runs
+real prune/check, rechecks both files and keeps an unrelated-tag snapshot.
+The prune failure is injected; it is not a power-loss or disk-corruption test.
+Snapshot timestamps are fixture metadata; the host clock is unchanged.
+These are synthetic recovery bytes, not a full production database/file restore.
+
+backup-schedule.Tests.ps1 now includes refusal of zero-exit/no-new-publication
+and no retention on a covered daily point. Mandatory release modules include
+retention-policy and retention-safety. Source hashes and current test counts
+are recorded in production-records/RETENTION_150_VERIFICATION.json.
+
+Production remains uninstalled/uninitialized: no approved installed release,
+live backup-run.json, initialized repository/path approval or new verified
+production point. No production retention or prune was run. The guarded actual
+production invocation and its checked refusal are recorded separately. After
+installation and a real verified new recovery point, qualify the installed
+scheduled/manual paths and inspect actual protected IDs, retention status and
+readable recovery bytes. Instruction 150 is not production activation evidence.

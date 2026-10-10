@@ -1,0 +1,113 @@
+INSTRUCTION 101 — REPORT GRANTS, DASHBOARD SCOPE AND CURRENT BROWSER ACCESS
+2026-10-07 | scoped PASS
+
+Executed scope
+The new report-delegation release module runs 26 real HTTPS/API/browser cases:
+18 retained golden-ledger prerequisites and eight new instruction101 cases.
+All pass with native Node/PowerShell exit0; no skipped cases. PostgreSQL17.11
+is real, isolated, uses normal fsync and applies all46 migrations. The production
+profile starts without development users; two synthetic protected managers are
+bootstrapped in the disposable DB. Additional users, custom roles, combinations
+and ordinary grant changes use the actual protected administration endpoints,
+temporary-password change flow and current If-Match versions. This adds tests
+and release documentation, with no application, schema, dependency or KB change.
+
+Independent grants and scopes
+The API matrix exhausts reports.read yes/no x reports.export yes/no x order
+dashboard scope NONE/OWN/ALL x task dashboard scope NONE/OWN/ALL:36 combinations.
+Every actor is a non-manager custom-role user. All eight report families are
+read for each actor:288 allowed/denied checks. Allowed reports match the same
+global filtered manager result even where the actor has no dashboard grants
+or only own dashboard scope. These comparisons qualify authorization scope,
+not the correctness of the already-open C100-R01 issue-cohort calculation.
+Each combination also submits a keyed export:36 explicit allow/deny checks.
+Read-only cannot export; export-only can export without reports.read or manager
+membership. Export-only API access does not promise a read-authorized report UI.
+
+The dashboard returns exactly7 order metrics and/or8 task metrics according to
+current own/all grants, with6 distinct authorized choices or none when no metric
+is available. Custom own-only users with no records return zero; all scopes
+return10 orders/8 tasks. Existing employee role combined with a delegated report
+role is tested through real user-role and role-grant edits: reports expose all10
+orders while its own dashboard retains5 orders/4 tasks. Removing report grants
+does not remove its independent own dashboard access. Removing all-order grant
+returns its order dashboard to own scope. These edits invalidate old sessions.
+
+Protected membership is not a substitute for explicit report grants. The two
+valid protected managers retain15 dashboard metrics after reports.read/export
+are removed from their protected role; all16 family reads and both exports are
+denied. The original grants are then restored and both managers reauthenticate.
+No maximum-one-manager constraint or new application role is introduced.
+
+Exports and current authorization
+An export-only non-manager creates an actual READY PDF, downloads it, verifies
+the PDF signature and records its bytes/SHA-256. All8 families accept its export
+commands. Manager and another export-capable requester receive404 for its job
+status/download; a read-only user receives403. Removing its export grant through
+the role API makes the old session401, then current authenticated status, download
+and same-key command replay403. After legitimate grant restoration and login,
+the same key returns the original job identity and download succeeds. No new
+job is created by replay. Success responses for reports/dashboard/job download
+are checked for Cache-Control:no-store. Previously downloaded copies cannot be
+retroactively erased; the boundary is current server authorization and active UI.
+
+Six saved choices and stale versions
+Six commercial choices are saved with the actual preference API, then all-order
+access is removed. The response filters those saved keys and fills six authorized
+task choices without mutating preference version on read. Submitting removed
+commercial keys fails422. A legitimate task save increments its separate version;
+old-version saves fail409. With all dashboard grants removed, metrics/choices are
+empty and a crafted six-key save fails422. Restored grants expose the saved valid
+task choice set again. Saved preferences never grant access to a metric.
+
+Real browser state and delayed responses
+Bundled checksum-verified Chromium runs the freshly reviewed frontend behind the
+reviewed production Nginx TLS configuration. Client-side navigation primes report
+and dashboard query caches in one live browser session. Real administration grant
+removal causes401 on auth revalidation; the browser returns to login and removes
+old choices/report content. Reauthentication exposes only8 task choices and six
+selected authorized choices; direct report API requests and page access are denied.
+A separate defensive test deliberately removes grants in the isolated DB without
+incrementing auth_version, to exercise the same-identity effective-access-signature
+branch: auth/me returns200 with changed grants, rendered report data disappears,
+and current task-only dashboard choices are returned through client-side navigation
+without reloading the application or discarding its cache as a test shortcut.
+This labelled fixture SQL
+is not a substitute for, or description of, normal administration behavior.
+Another real dashboard response is captured while its sender still has15 metrics,
+then held until effective grants change and auth/me revalidates. Releasing that
+old response cannot restore commercial dashboard labels; the current dashboard
+retains only authorized task metrics. Screenshots and response facts are archived.
+Manual review of the denied report page and task-only account choices agrees with
+the automated assertions; empty password fields and no old commercial content.
+These checks qualify removal after current-access revalidation, not instantaneous
+retroactive deletion from disconnected browsers or previously saved downloads.
+
+Identity, inputs and evidence limits
+All556 executable source inputs match instruction97's reviewed working-tree
+build and candidate images; all candidate container executable/bundle bytes and
+proxy configuration are rechecked. Uploaded ZIP and embedded Git identity are
+recorded without replacing uploaded edits with HEAD. The final KB hash/guard are
+unchanged. No rebuilt application image is claimed for these test-only changes.
+Node24.19.0/npm11.17.0/Chromium1243 come from the verified dependency inventory;
+browser packages are freshly installed with lockfile npm ci offline. Own-scope
+grants are orders.read.own and tasks.read.own. Exact
+commands, versions, native exits, source hashes, JUnit, HTTP facts and screenshots
+are retained. The first attempt's22PASS/4FAIL evidence remains historical: the
+test fixture used two nonexistent own-scope permission keys, correctly rejected
+by administration, and consequently lacked the export fixture. Those test keys
+were corrected and the same-session cache assertion strengthened before the
+fresh final rerun; no application defect or behavior change was inferred from
+that fixture failure. Both run roots and exact source snapshots are preserved.
+All labelled owned resources are removed, synthetic credential/TLS
+files removed, and minimal pre-existing Docker state is unchanged. No live DB
+or existing container is mutated. Installed production-proxy acceptance NOT RUN.
+
+The new mandatory module is registered alongside the historical modules.
+Thirty-five evidence-validator cases and current PowerShell/Node parsing pass.
+This is a scoped101 qualification, not execution of the complete101-module gate
+or the complete backend suite. Actual release branch/tag remains unassigned and
+full release-ref gate/installed acceptance NOT RUN. C98-D01 pending-only acceptance
+and C100-R01 unbounded issue-product cohort remain OPEN, as do earlier security,
+recovery and business-approval blockers. Launch NOT APPROVED. External official
+accounting/invoicing remains required within the existing release boundary.

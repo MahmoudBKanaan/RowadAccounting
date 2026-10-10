@@ -1,0 +1,140 @@
+INSTRUCTION 191 — INITIAL COMPLETE BACKUP AND INSTALLED ACCEPTANCE BLOCKED
+2026-10-08 | Actual hosting identity: DESKTOP-SLO5H96\Neo
+
+Current result
+No installed release, installation marker, canonical setup.json, config\release
+or backup-run.json exists. C:\RowadApp\releases remains empty. Native setup's last
+run remains FAILED; no approved candidate has been supplied. The protected
+host-provisioning-186\backup-run.pending.json has releaseBundlePath:null. Docker
+desktop-linux still points to the expected local Linux named pipe, but that
+engine is unavailable. No alternative developer database/cache was substituted.
+
+The canonical repository C:\Users\Neo\Desktop\نسخ_رواد_الاحتياطية and approved
+backup-repository-path.txt are absent. No SnapshotOnce command was invoked:
+there is no installed entry point or verified source database to capture. No
+repository was initialized and no snapshot ID, generation, cutoff or recovery
+time is claimed. The historical FAILED backup-last-run.json is retained unchanged;
+this assessment did not overwrite it with a simulated backup result. A source
+workspace script or restic listing would not establish a complete backup.
+
+Protected recovery credential checks
+The existing backup DB password, restic repository password, app.env, PostgreSQL
+admin password, CA PFX, TLS private key and local CA-password recovery file have
+ACLs limited to Neo, SYSTEM and Administrators and are nonempty/openable by Neo.
+Only file metadata/ACLs and opening/closing handles were checked. Secret bytes
+were not read, printed, hashed, copied or changed. Usability/authentication,
+database login, repository unlock and private-key/password correspondence remain
+UNVERIFIED. C:\RowadRecovery\restic-recovery-secret.txt is absent; the guarded
+repository initialization/recovery-copy flow has not completed. The CA-password
+file alone is not a restic recovery credential.
+
+The owner's item 151 local-only decision remains in force. No separately approved
+extra-copy destination is configured; extra-copy verification is NOT APPLICABLE
+under that decision. No copy was exported and no new external-media requirement
+was imposed. Same-PC storage still provides no demonstrated whole-PC/disk-loss
+recovery. The independent environment/media acceptance in item 157 remains open.
+
+Actual scheduler checks
+Windows Get-ScheduledTask succeeded. Zero tasks were found under \Rowad\ or
+with ROWAD in their name. Task Scheduler is Running/Automatic; Windows timezone
+is Arab Standard Time. No real daily backup task exists to inspect or execute.
+No task, Windows password, elevated principal or auto-logon was configured.
+
+The source registrar defines daily 03:00 Riyadh plus Neo-logon catch-up, interactive
+Neo/Limited principal, overlap suppression and bounded retries. These are source
+settings, not evidence of a registered or successful unattended production task.
+Its guarded task bundle currently requires REPRESENTATIVE restore qualification.
+Do not invent that record, treat snapshot-only qualification as equivalent, or
+seed production transactions to get past it. Candidate qualification must be
+done separately with independently owned disposable data where required.
+
+Additional concrete source defect observed: Register-BackupSchedule.ps1 passes
+the backup config to every task, including scheduled-restore-drill.ps1. That
+wrapper forwards it to restore-drill.ps1, which requires the exact protected
+C:\RowadData\config\restore-drill.json. This routing must be reconciled and
+qualified in the reviewed candidate before accepting the actual task bundle.
+No installed script, guardrail or scheduler definition was patched locally.
+
+LAN, HTTPS, offline and startup observations
+Actual LAN IPv4: 192.168.1.3/24, Wi-Fi interface 17, Public network category.
+The virtual Default Switch also has 192.168.16.1/20; it is not the LAN endpoint.
+There were no listeners on inspected ports 443, 5432, 8080 or 9090. This absence
+while the application is unavailable does not prove installed port privacy.
+Host-local GET https://192.168.1.3/healthz, five-second timeout, no proxy and normal
+certificate validation: ConnectionRefused, no HTTP status. No certificate bypass.
+No second LAN-PC browser/authorization/port-isolation test was possible.
+
+The public on-disk server certificate includes IP SAN 192.168.1.3, expires
+2027-11-09T19:55:18Z, and builds a valid Windows server-auth chain for Neo.
+The matching CA is in Neo CurrentUser Root; it is absent from LocalMachine Root.
+This proves local file/user trust only; no served certificate or client trust
+was verified. The elevated item 186 network/firewall/machine-trust completion
+still has no observed successful application; current profile remains Public.
+
+No installed offline PDF generation, cold boot, sign-in, lock, logoff or power
+recovery test ran. The item 190 direct Desktop and Startup links remain absent.
+Docker was not started; Windows was not rebooted, logged off or disconnected.
+No host WAN setting was changed. Historical isolated offline tests do not count
+as installed-release acceptance. Startup requires Neo sign-in and a ready engine;
+the shortcut does not create a boot service or guarantee logoff availability.
+
+Required complete-backup sequence once prerequisites exist
+1. Resolve installation/approved candidate/configuration and real engine identity
+   through items 185–188; preserve unknown historical data. Use only the approved
+   installed bundle. Reconcile source scheduling defects in that candidate, test
+   them and freeze/approve the resulting bundle before installation.
+2. Reconcile protected backup-run.json to the exact installed release, expected
+   Neo identity and approved local repository. Use the approved guarded repository
+   initialization flow with backup-repository.config.json only after installation
+   admission. It creates/verifies the protected recovery record; do not hand-edit
+   fake repository/path/qualification markers or generate replacement credentials
+   to make an old encrypted repository appear usable. Preserve current secrets.
+3. Invoke installed inventory/deployment/scripts/backup.ps1 with exactly:
+     -ConfigPath 'C:\RowadData\config\backup-run.json' -SnapshotOnce
+   No -DumpOnly, disposable switches, developer launcher or guard bypass. Require
+   successful full pipeline and protected run records. Record the full 64-hex
+   snapshot ID, generation, cutoff, exact approved release/manifest/schema/image
+   identity and repository. A zero exit or dump header by itself is insufficient.
+4. Verify one complete encrypted generation contains the full database archive,
+   bound recovery manifests/configuration/credentials, all typed task/complaint
+   references and referenced finalized blobs, and retained archived document
+   originals. Require isolated restore, exact hashes/counts/identity/invariants
+   and sequence reconciliation, not just restic snapshots/listing or pg_restore.
+   The SnapshotOnce implementation includes isolated snapshot-health checks;
+   inspect the actual recorded result and publication after lease release.
+5. For further exact-snapshot application restore checks, follow items 153–160:
+   explicitly identify/confirm source snapshot and new protected destination,
+   never overwrite live data. Choose qualificationScope SNAPSHOT_RECOVERY for an
+   actual empty/sparse snapshot. Reconcile real nonnegative counts and all present
+   hashes and references. Missing business samples are honest NOT_APPLICABLE;
+   never create users/orders/payments/tasks merely to satisfy a sample gate.
+   Keep before/after business fingerprints unchanged. REPRESENTATIVE release
+   tests are a separate isolated scope and do not license writes into live data.
+6. Verify real LAN clients trust the served HTTPS identity and can perform approved
+   read/login actions, while direct DB/backend/maintenance ports stay private.
+   Exercise offline UI/PDF behavior without synthetic transactions. If no existing
+   printable record is available, record the installed business-case limitation
+   and use separately approved isolated rendering qualification; do not claim a
+   production PDF pass. Do not disable host networking needed for this session.
+7. After guarded task-registration admission, validate then register the corrected
+   installed Register-BackupSchedule.ps1 with canonical backup-run.json. Inspect
+   the actual exported actions, exact installed paths/config per operation,
+   principal, triggers, enabled state and settings. Run the genuine task and
+   reconcile LastRunTime/LastTaskResult to protected cycle/run logs and a complete
+   current snapshot/cutoff. Inspect scheduled-backup-last-run.json and catch-up
+   behavior; exit 0 alone can mean no new snapshot. Complete the real item 128
+   session/boot/recovery observations and document operator login/Docker steps.
+   Do not promise execution while the interactive Neo token is absent.
+8. Verify an extra copy only if its destination/workflow is separately approved
+   and configured. Current local-only acceptance does not claim an extra copy.
+
+Evidence and decision
+Protected record:
+  C:\RowadData\config\initial-backup-191\46d8485cd840450b98a4fe5dce8632b2\verification.json
+Project records:
+  production-records/INITIAL_BACKUP_191_VERIFICATION.json
+  production-records/INITIAL_BACKUP_191_HASHES.json
+  production-records/INITIAL_BACKUP_191_INDEPENDENT_CHECK.json
+  docs/initial-complete-backup-191.json
+Latest decision: docs/launch-decision-191.json, STOP_LAUNCH. Item 191 incomplete.
+No snapshot/restore/task creation, live dataset writes or fake transactions.

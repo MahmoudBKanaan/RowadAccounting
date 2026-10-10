@@ -1,13 +1,14 @@
 Initial manager bootstrap (instruction 05.01)
 ============================================
 
-Status: development implementation only. HTTP login and forced password change
-now pass disposable local HTTPS tests, but the production host, protected
-secrets directory, staff identity and operator approval remain to be supplied.
-Do not run this on the only live installation.
+Status: current one-time setup implementation; isolated bootstrap initializer,
+HTTP login/forced change and administrator-loss checks passed under instruction 18.
+Production installation, approved staff/manager identity, protected secret delivery
+and responsible operator remain pending. Production provisioning is NOT RUN.
 
-The application never creates a manager during normal startup. After Flyway
-version 14 is applied, an operator on the local host may explicitly run:
+The application never creates a manager during normal startup. On a verified
+genuinely new installation with the complete current migration chain applied
+(V1–V46 in this baseline), the approved operator may explicitly run:
 
   java -jar rowad-backend.jar bootstrap-manager --username=<approved-name> --display-name=<Arabic-name> --credential-file=<absolute-local-secret-file>
 
@@ -15,7 +16,8 @@ The command requires ROWAD_DB_URL, ROWAD_DB_RUNTIME_USER,
 ROWAD_DB_RUNTIME_PASSWORD and ROWAD_SECRETS_DIR in the protected local process
 environment. The credential file must be an ordinary UTF-8 file inside the
 resolved ROWAD_SECRETS_DIR, not a symlink or OneDrive path. It must contain a
-unique 12-128 character temporary password, optionally ending in one newline.
+unique 8-128 code-point temporary password with lowercase, uppercase and digit,
+optionally ending in one newline. This is the current PasswordService policy.
 The host operator must restrict the directory/file ACL to the hosting account
 and necessary administrators and securely deliver the temporary password to
 the named manager before invoking the command. Never put a password on the
@@ -31,4 +33,30 @@ remove that exact file manually; the bootstrap has already been consumed.
 
 The HTTP login/forced-change route is now in AuthController, subject to CSRF,
 session expiry and a required re-login after changing a password. Business
-routes remain closed until their later instruction checks are complete.
+routes are implemented. Their source presence is separate from production
+release acceptance; this bootstrap guide does not approve real financial use.
+
+Instruction 18 approved production-user configuration — 2026-10-05 local:
+Production provisioning NOT RUN: approved roster/role assignments, identified
+production HTTPS destination/installed release and responsible manager/operator
+remain pending. Blank docs/production-user-approval-register.json contains no
+accounts/passwords; no development identities or credentials are promoted.
+One real HTTPS/PostgreSQL current-flow regression with five scenario checks PASS:
+random isolated users/roles, first use, recovery through a second usable manager,
+last-active/self-reset safeguards, and denied access/repeated bootstrap after last
+administrator access loss. Safe denial is not a qualified host recovery path.
+F03 remains OPEN; no application/migration/manager-count policy change was made.
+See docs/production-user-provisioning-review.txt. All 83 candidate rows stay
+NOT RUN; production untouched and launch NOT APPROVED.
+
+Instruction 42 operator handoff cleanup — current source / production NOT RUN:
+Setup also creates <installed-host-root>\secrets\manager-initial.txt. After the
+approved bootstrap manager completes the first password change and re-login
+shows mustChangePassword=false for that manager, the approved host operator
+removes that exact protected handoff file with Remove-Item -LiteralPath. Verify
+its absence and retain unrelated protected files. Do not copy its contents into
+evidence. The command input is already consumed at bootstrap commit; if native
+input removal failed, follow the existing exact-file manual cleanup above.
+The application does not automatically delete this Windows handoff copy.
+Actual installed production cleanup is NOT RUN pending approved provisioning.
+See credential-session-lifecycle-verification.txt for isolated executable proof.

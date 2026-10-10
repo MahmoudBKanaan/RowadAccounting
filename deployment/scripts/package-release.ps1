@@ -6,10 +6,12 @@ param(
     [string] $Mode = 'Development',
     [switch] $UseExistingBuild,
     [switch] $VerifyOnly,
-    [string] $BundlePath
+    [string] $BundlePath,
+    [string] $ReleaseRef
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'Release-TestEvidence.ps1')
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $releaseRoot = Join-Path $repo 'release'
 $buildOut = Join-Path $releaseRoot 'out'
@@ -107,6 +109,14 @@ function Assert-Manifest([string] $path) {
     if ($manifest.status -eq 'FINAL_PENDING_APPROVAL' -and @($manifest.missingFinal).Count -ne 0) {
         throw 'Final manifest still has missing requirements.'
     }
+    if ($manifest.status -eq 'FINAL_PENDING_APPROVAL') {
+        if ($manifest.testGate.schemaVersion -ne 1 -or $manifest.testGate.path -ne 'evidence/complete-test-gate/qualification.json' -or
+            -not $seen.Contains($manifest.testGate.path) -or
+            (Get-Hash (Join-Path $path $manifest.testGate.path)) -ne $manifest.testGate.sha256) {
+            throw 'Final package lacks its sealed complete test gate.'
+        }
+        $null = Assert-CompleteReleaseTestEvidence (Join-Path $path 'evidence/complete-test-gate') $manifest
+    }
     return $manifest
 }
 function Copy-InventoryFile([string] $relative, [string] $stage) {
@@ -174,6 +184,23 @@ if ($VerifyOnly) {
     exit 0
 }
 if ($BundlePath) { throw 'BundlePath is only valid with VerifyOnly.' }
+if ($Mode -eq 'Final') {
+    # Validate connected acquisition evidence before any build/output mutation.
+    # Supplied asset rights and required application qualification stay explicit.
+    & (Join-Path $PSScriptRoot 'Assert-OfflineDependencyInputs.ps1') -RequireFreezeEligible
+    $dependencyCatalog = Get-Content -LiteralPath (Join-Path $repo 'docs/dependency-inputs.json') -Raw | ConvertFrom-Json -AsHashtable
+    $dependencyRoot = [string]$dependencyCatalog.inputRoot
+    $mavenCache = Join-Path $dependencyRoot 'licensed-maven-repository'
+    $npmCache = Join-Path $dependencyRoot 'vendor-seeded-npm-cache'
+    if ($ReleaseRef -notmatch '^refs/(heads|tags)/[^\s]+$') { throw 'Final packaging requires the actual fully qualified release branch or tag.' }
+    $releaseCommit = (& git -C $repo rev-parse ($ReleaseRef + '^{commit}') | Out-String).Trim()
+    Assert-Exit 'resolve actual release ref'
+    $headCommit = (& git -C $repo rev-parse HEAD | Out-String).Trim()
+    Assert-Exit 'resolve checked-out release commit'
+    $dirtySource = @(& git -C $repo status --porcelain)
+    Assert-Exit 'inspect release working tree'
+    if ($releaseCommit -ne $headCommit -or $dirtySource.Count) { throw 'Final package requires the clean exact release ref, including committed uploaded changes.' }
+}
 
 $target = Join-Path $releaseRoot $ReleaseId
 $stage = Join-Path $releaseRoot ('.package-staging-' + $ReleaseId + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -220,6 +247,18 @@ $required = @(
     'deployment/templates/production.env.example',
     'deployment/templates/setup.config.example.json',
     'deployment/templates/backup-repository.config.example.json',
+    'deployment/templates/backup-run.config.example.json',
+    'deployment/scripts/Resolve-ProductionBackupPath.ps1',
+    'deployment/scripts/Backup-SchedulePolicy.ps1',
+    'deployment/scripts/Retention-Safety.ps1',
+    'docs/production-backup-path-reconciliation.txt',
+    'docs/production-backup-repository-146.txt',
+    'docs/production-coherent-snapshot-147.txt',
+    'docs/production-snapshot-execution-148.txt',
+    'docs/production-backup-schedule-149.txt',
+    'docs/production-retention-150.txt',
+    'docs/same-pc-backup-boundary-151.txt',
+    'docs/backup-data-loss-alerts-152.txt',
     'deployment/templates/update-run.example.json',
     'deployment/templates/upload-policy.example.properties',
     'deployment/templates/approved-logos.example.txt',
@@ -231,6 +270,9 @@ $required = @(
     'deployment/scripts/Backup-LeaseSafety.ps1',
     'deployment/scripts/Build-RecoveryManifest.ps1',
     'deployment/scripts/Restore-Stage.ps1',
+    'deployment/scripts/Recovery-Failure.ps1',
+    'deployment/scripts/Review-RecoveryInterruption.ps1',
+    'deployment/scripts/Restore-RuntimeStage.ps1',
     'deployment/scripts/Restore-Host.ps1',
     'deployment/scripts/Restore-NumberSequences.ps1',
     'deployment/scripts/restore-drill.ps1',
@@ -238,10 +280,10 @@ $required = @(
     'tests/e2e/restore-drill.spec.ts',
     'tests/e2e/package.json',
     'tests/e2e/package-lock.json',
-    'tests/evidence/restore-drill/seed-disposable-accounts.sql',
-    'tests/evidence/restore-drill/verified-restore.example.json',
-    'tests/evidence/restore-drill/restore-drill.config.example.json',
-    'tests/evidence/restore-drill/README.md',
+    'tests/fixtures/restore-drill/seed-disposable-accounts.sql',
+    'deployment/templates/verified-restore.empty.example.json',
+    'deployment/templates/restore-drill.representative.example.json',
+    'deployment/templates/restore-drill.snapshot-recovery.example.json',
     'deployment/scripts/restore-transient-metadata.sql',
     'deployment/scripts/Update-Preflight.ps1',
     'deployment/scripts/update.ps1',
@@ -251,13 +293,33 @@ $required = @(
     'deployment/scripts/scheduled-restore-drill.ps1',
     'deployment/scripts/Register-BackupSchedule.ps1',
     'deployment/scripts/Measure-BackupDisk.ps1',
+    'deployment/scripts/Measure-CertificateStatus.ps1',
     'deployment/scripts/Backup-SnapshotHealth.ps1',
+    'deployment/scripts/Recovery-FileInventory.ps1',
+    'deployment/scripts/Restore-BusinessState.ps1',
+    'deployment/scripts/Restore-DrillScope.ps1',
+    'deployment/templates/restore-drill.snapshot-recovery.example.json',
+    'deployment/templates/restore-drill.representative.example.json',
+    'deployment/templates/verified-restore.empty.example.json',
     'deployment/scripts/Verify-BackupSnapshot.ps1',
     'deployment/scripts/Process-BackupCommand.ps1',
     'deployment/scripts/Backup-CommandContract.ps1',
     'deployment/scripts/common.ps1',
     'deployment/scripts/New-ProductionTls.ps1',
+    'deployment/scripts/Manage-ProductionTls.ps1',
+    'deployment/scripts/Export-OperatingPcCertificate.ps1',
+    'docs/certificate-renewal-rollover.txt',
+    'docs/certificate-renewal-rollover-ar.txt',
+    'docs/client-ca-windows-android.txt',
     'deployment/scripts/Set-ProductionFirewall.ps1',
+    'deployment/scripts/Production-FirewallPolicy.ps1',
+    'deployment/scripts/Test-ProductionLanClient.ps1',
+    'deployment/scripts/Production-NetworkPolicy.ps1',
+    'docs/production-firewall-verification.txt',
+      'docs/production-network-isolation-verification.txt',
+      'docs/production-nginx-verification.txt',
+      'docs/production-wan-disconnected-acceptance.txt',
+      'docs/production-wan-client-checklist.csv',
     'deployment/scripts/Invoke-MaintenanceTool.ps1',
     'deployment/scripts/Invoke-LocalMaintenanceControl.ps1',
     'docs/KNOWLEDGE_BASE.md', 'docs/network-plan.txt',
@@ -265,8 +327,11 @@ $required = @(
     'docs/update-ar.txt',
     'docs/backup-repository-ar.txt',
     'docs/recovery-ar.txt',
+    'docs/operator-recovery-runbook-160.txt', 'docs/operator-recovery-parameters-160.json',
     'docs/operator-ownership.txt',
     'docs/operator-operations-status.md', 'docs/release-gate.txt',
+    'docs/host-incident-visibility-168.txt',
+    'docs/browser-conditional-verification-171.txt',
     'docs/openapi.yaml', 'docs/setup-inputs.txt',
     'docs/evidence/18.08-production-shape-verification.txt',
     'docs/evidence/19.02-setup-verification.txt',
@@ -285,6 +350,12 @@ $sounds = @(Get-ChildItem -LiteralPath (Join-Path $repo 'frontend/public/assets/
 $requiredSoundNames = @('task-new.wav', 'task-completed.wav', 'task-failed.wav')
 if ($Mode -eq 'Final') {
     $required += $finalFiles
+    $required += @('deployment/scripts/Assert-OfflineDependencyInputs.ps1',
+        'docs/dependency-inputs.json','docs/connected-inputs-review.txt',
+        'deployment/scripts/Release-TestEvidence.ps1','deployment/scripts/Invoke-CompleteReleaseTests.ps1',
+        'deployment/scripts/Measure-CompleteTestCoverage.ps1',
+        'deployment/scripts/Invoke-CiPostgresQualification.ps1',
+        'deployment/scripts/Invoke-ReleaseSourceChecks.ps1','docs/complete-release-test-gate.txt')
     $required += @($sounds | ForEach-Object { Get-Relative $repo $_.FullName })
 }
 $missingFinal = [Collections.Generic.List[string]]::new()
@@ -295,8 +366,16 @@ foreach ($relative in @('deployment/scripts/start.ps1','deployment/scripts/resto
     }
 }
 $backupPath = Join-Path $repo 'deployment/scripts/backup.ps1'
-if (-not (Test-Path -LiteralPath $backupPath -PathType Leaf) -or
-    (Get-Content -LiteralPath $backupPath -Raw) -match 'Production backup is not enabled') {
+$backupImplemented = $false
+if (Test-Path -LiteralPath $backupPath -PathType Leaf) {
+    $backupTokens = $null; $backupErrors = $null
+    $backupAst = [Management.Automation.Language.Parser]::ParseFile($backupPath, [ref]$backupTokens, [ref]$backupErrors)
+    $backupImplemented = $backupErrors.Count -eq 0 -and
+        @($backupAst.ParamBlock.Parameters | Where-Object { $_.Name.VariablePath.UserPath -ceq 'SnapshotOnce' }).Count -eq 1 -and
+        $null -ne $backupAst.Find({param($n) $n -is [Management.Automation.Language.CommandAst] -and $n.GetCommandName() -ceq 'Invoke-RowadSnapshotHealth'}, $true) -and
+        $null -ne $backupAst.Find({param($n) $n -is [Management.Automation.Language.CommandAst] -and $n.GetCommandName() -ceq 'Write-RowadBackupSuccess'}, $true)
+}
+if (-not $backupImplemented) {
     $missingFinal.Add('deployment/scripts/backup.ps1 (production implementation)')
 }
 foreach ($soundName in $requiredSoundNames) {
@@ -330,7 +409,8 @@ if ($migrations.Count -lt 1 -or
 }
 Assert-File (Join-Path $repo 'backend/src/main/java/com/rowad/documents/InvoiceTemplateV2.java')
 Assert-File (Join-Path $repo 'backend/src/main/java/com/rowad/documents/ReceiptTemplateV2.java')
-foreach ($path in @($jdkRoot,$nodeRoot,$mavenCache,$npmCache)) { Assert-Directory $path }
+$handoverRoots = if ($Mode -eq 'Final') { @($mavenCache,$npmCache) } else { @($jdkRoot,$nodeRoot,$mavenCache,$npmCache) }
+foreach ($path in $handoverRoots) { Assert-Directory $path }
 
 New-Item -ItemType Directory -Path $stage | Out-Null
 Set-Content -LiteralPath (Join-Path $stage '.rowad-generated') -NoNewline -Value $marker
@@ -339,6 +419,7 @@ foreach ($directory in @('runtime','inventory','images','handover')) {
 }
 Get-ChildItem -LiteralPath $buildOut -Force | Copy-Item -Destination (Join-Path $stage 'runtime') -Recurse -Force
 $offlineNode = Join-Path $nodeRoot 'node-v24.19.0-win-x64\node.exe'
+if ($Mode -eq 'Final') { $offlineNode = Join-Path $dependencyRoot 'runtime-windows/node.exe' }
 Assert-File $offlineNode
 Copy-Item -LiteralPath $offlineNode -Destination `
     (Join-Path $stage 'runtime\maintenance\node.exe')
@@ -365,7 +446,11 @@ $sourceEntries = @(
     'frontend/src','frontend/public','frontend/package.json','frontend/package-lock.json',
     'frontend/vite.config.ts','frontend/tsconfig.json',
     'tests/e2e/playwright.config.mjs','tests/e2e/package.json','tests/e2e/package-lock.json',
-    'tests/e2e/fixtures','tests/release','docs/toolchain-lock.txt','docs/KNOWLEDGE_BASE.md'
+    'tests/e2e/fixtures','tests/release','docs/toolchain-lock.txt','docs/KNOWLEDGE_BASE.md',
+    '.github/workflows/ci.yml','deployment/build-toolchain.json',
+    'deployment/scripts/Release-TestEvidence.ps1','deployment/scripts/Invoke-CompleteReleaseTests.ps1',
+    'deployment/scripts/Invoke-ReleaseSourceChecks.ps1','deployment/scripts/Measure-CompleteTestCoverage.ps1',
+    'deployment/scripts/Invoke-CiPostgresQualification.ps1','docs/complete-release-test-gate.txt'
 )
 $sourceEntries += @(Get-ChildItem -LiteralPath (Join-Path $repo 'tests/e2e') -File |
     Where-Object Name -match '\.spec\.(mjs|ts)$' |
@@ -386,11 +471,23 @@ if ($Mode -eq 'Final' -and $buildManifest.source.workingTreeClean -ne $true) {
 & git -C $repo bundle create (Join-Path $stage 'handover/source-commit.bundle') HEAD
 Assert-Exit 'preserve source commit locally'
 Assert-File (Join-Path $stage 'handover/source-commit.bundle')
-Invoke-TarZip (Join-Path $stage 'handover/windows-compiler-tools.zip') 'C:\RowadBuildTools' @(
-    'temurin-21.0.12.1','node-v24.19.0'
-)
-Invoke-TarZip (Join-Path $stage 'handover/offline-maven-cache.zip') 'C:\RowadBuildCache\packages' @('maven-repository')
-Invoke-TarZip (Join-Path $stage 'handover/offline-npm-cache.zip') 'C:\RowadBuildCache\packages' @('npm-cache/_cacache')
+if ($Mode -eq 'Final') {
+    Invoke-TarZip (Join-Path $stage 'handover/windows-compiler-tools.zip') $dependencyRoot @('tool-archives')
+} else {
+    Invoke-TarZip (Join-Path $stage 'handover/windows-compiler-tools.zip') 'C:\RowadBuildTools' @(
+        'temurin-21.0.12.1','node-v24.19.0'
+    )
+}
+Invoke-TarZip (Join-Path $stage 'handover/offline-maven-cache.zip') (Split-Path $mavenCache -Parent) @((Split-Path $mavenCache -Leaf))
+Invoke-TarZip (Join-Path $stage 'handover/offline-npm-cache.zip') (Split-Path $npmCache -Parent) @((Split-Path $npmCache -Leaf) + '/_cacache')
+if ($Mode -eq 'Final') {
+    # Catalog-selected archives, notices, corresponding source and vendor evidence.
+    # Do not import raw acquisition quarantine or unrelated build-host files.
+    $dependencyList = Join-Path $stage 'handover/dependency-inputs.list'
+    [IO.File]::WriteAllLines($dependencyList, [string[]]@($dependencyCatalog.files | ForEach-Object { [string]$_.relative }), [Text.UTF8Encoding]::new($false))
+    & tar.exe -a -c -f (Join-Path $stage 'handover/verified-dependency-inputs.zip') -C $dependencyRoot -T $dependencyList
+    Assert-Exit 'archive verified dependency inputs and license evidence'
+}
 
 $appTag = "rowad/app:$ReleaseId"
 $webTag = "rowad/web:$ReleaseId"
@@ -408,6 +505,21 @@ $images = @(
     Get-ImageRecord $maintenanceTag 'maintenance' $stage
 )
 
+$testGate = $null
+if ($Mode -eq 'Final') {
+    $buildManifest.source.releaseRef = $ReleaseRef
+    $candidateInput = Join-Path $stage 'candidate-tests-input.json'
+    @{ source = $buildManifest.source; images = $images } | ConvertTo-Json -Depth 12 |
+        Set-Content -LiteralPath $candidateInput -Encoding utf8
+    # Run on the exact clean source, after exports exist. No image rebuild follows
+    # qualification. A nonzero or interrupted run never creates a final package.
+    & (Join-Path $PSHOME 'pwsh.exe') -NoProfile -NonInteractive -File (Join-Path $PSScriptRoot 'Invoke-CompleteReleaseTests.ps1') `
+        -ReleaseRef $ReleaseRef -OutputDirectory (Join-Path $stage 'evidence/complete-test-gate') -CandidateManifestPath $candidateInput
+    Assert-Exit 'complete release branch/tag test gate'
+    $testGatePath = Join-Path $stage 'evidence/complete-test-gate/qualification.json'
+    $testGate = @{ schemaVersion = 1; path = 'evidence/complete-test-gate/qualification.json'; sha256 = Get-Hash $testGatePath }
+}
+
 $artifactFiles = @(Get-ChildItem -LiteralPath $stage -File -Recurse | Sort-Object FullName)
 $artifacts = @($artifactFiles | ForEach-Object {
     [ordered]@{ path = Get-Relative $stage $_.FullName; bytes = $_.Length; sha256 = Get-Hash $_.FullName }
@@ -421,6 +533,8 @@ $inventory = @($required | ForEach-Object { 'inventory/' + $_ }) + @(
     'images/app.tar','images/web.tar','images/db.tar','images/maintenance.tar'
 )
 $inventory += @($migrations | ForEach-Object { 'inventory/' + (Get-Relative $repo $_.FullName) })
+if ($Mode -eq 'Final') { $inventory += @('handover/verified-dependency-inputs.zip','handover/dependency-inputs.list',
+    'candidate-tests-input.json','evidence/complete-test-gate/qualification.json') }
 $manifest = [ordered]@{
     manifestVersion = 2
     releaseId = $ReleaseId
@@ -428,6 +542,7 @@ $manifest = [ordered]@{
     targetPlatform = 'linux/amd64'
     createdAtUtc = [DateTimeOffset]::UtcNow.ToString('o')
     source = $buildManifest.source
+    testGate = $testGate
     operatorHandover = [ordered]@{
         installGuide = 'inventory/docs/install-ar.txt'
         startupGuide = 'inventory/docs/startup-ar.txt'

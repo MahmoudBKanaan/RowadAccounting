@@ -77,6 +77,8 @@ public class ReportQueryRepository {
                 + "sum(l.gross_after_discount) AS gross_amount "
                 + "FROM order_line l JOIN sales_order o ON o.id=l.order_id "
                 + "LEFT JOIN invoice i ON i.id=o.invoice_id WHERE TRUE ");
+        if (period.basis() == ReportPeriodResolver.DateBasis.ISSUE)
+            sql.append("AND i.issued_at IS NOT NULL ");
         period(sql, period, dateColumn);
         optional(sql, p, itemId, "item", "l.catalog_item_id");
         optional(sql, p, categoryId, "category", "l.category_id");

@@ -13,6 +13,9 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.io.OutputStream;
+import java.io.FilterInputStream;
+import org.springframework.core.io.AbstractResource;
+import org.springframework.core.io.Resource;
 import java.util.Set;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -165,6 +168,52 @@ public final class FileStore {
             throw BusinessRuleException.unavailable("UPLOAD_STORAGE_UNAVAILABLE",
                     "تعذر قراءة الملف المحفوظ. حاول مرة أخرى.");
         }
+    }
+
+    /** MVC writes Resources on the request thread, avoiding concurrent JDBC session saves. */
+    public Resource downloadResource(Blob blob) {
+        return new AbstractResource() {
+            @Override public String getDescription() { return "Verified attachment"; }
+            @Override public long contentLength() { return blob.byteSize(); }
+            @Override public InputStream getInputStream() throws IOException {
+                Path path = finalPath(blob.storageKey());
+                if (!Files.isDirectory(path.getParent(), NO_LINKS)
+                        || Files.isSymbolicLink(path.getParent())
+                        || !Files.isRegularFile(path, NO_LINKS)) throw changed();
+                MessageDigest digest;
+                try { digest = MessageDigest.getInstance("SHA-256"); }
+                catch (NoSuchAlgorithmException ex) { throw new IllegalStateException(ex); }
+                InputStream source = Files.newInputStream(path, StandardOpenOption.READ, NO_LINKS);
+                return new FilterInputStream(source) {
+                    private long received;
+                    private boolean verified;
+                    private void account(int count) throws IOException {
+                        if (count < 0) {
+                            if (!verified) {
+                                verified = true;
+                                if (received != blob.byteSize() || !HexFormat.of()
+                                        .formatHex(digest.digest()).equals(blob.sha256()))
+                                    throw new IOException("Attachment integrity check failed");
+                            }
+                        } else if ((received += count) > blob.byteSize()) {
+                            throw new IOException("Attachment size changed");
+                        }
+                    }
+                    @Override public int read() throws IOException {
+                        int value = in.read();
+                        if (value >= 0) digest.update((byte) value);
+                        account(value < 0 ? -1 : 1);
+                        return value;
+                    }
+                    @Override public int read(byte[] buffer, int offset, int length) throws IOException {
+                        int count = in.read(buffer, offset, length);
+                        if (count > 0) digest.update(buffer, offset, count);
+                        account(count);
+                        return count;
+                    }
+                };
+            }
+        };
     }
 
     /** Streams a verified immutable blob; no storage key or user filename becomes a web path. */

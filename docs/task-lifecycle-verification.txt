@@ -1,0 +1,65 @@
+INSTRUCTION 77 - TASK LIFECYCLE CLAIMANT AND TIMESTAMP QUALIFICATION
+=================================================================
+PASS 14/14 scoped cases. Main native exit 0.
+Fixture: C:\RowadBuildCache\disposable\task-lifecycle\03d437f7509b41c3a4f0453ee442cddb
+Original reviewed app/web release images and production Nginx with fresh,
+isolated PostgreSQL 17.11; complete V1-V46 chain. All 555 production source
+inputs match the dirty working-tree candidate. No application, migration,
+KB, production configuration or live data changed.
+
+Eight tasks are created through the public linked-task API on a genuinely
+paid creator-owned order, using finalized DESIGN files. Initial rows are
+CREATED, version 0, without assignee/start/end/reason. Creation, start and
+end times are compared with PostgreSQL timestamptz rows and API responses.
+CREATED cannot close. Three independent two-technician API claim races
+produce one 200 and one TASK_ALREADY_STARTED 409, one permanent assignee,
+one start timestamp, version 1 and one TASK_STARTED event per task.
+Losing technicians, creator and protected manager cannot close another
+technician's task. The successful claiming technician completes or fails;
+end >= start >= creation, terminal updated_at = ended_at, version 2, start
+unchanged and one terminal event. Creator, saved content, file/line links,
+claims and commercial values are preserved. Events retain owner and revision;
+assignee/outcome provenance is verified in task rows and command responses.
+These business records are not a generic record of every API attempt.
+
+Failure requires meaningful text of 1-2000 codepoints after stripping edge
+whitespace. Missing, null, blank, punctuation-only, oversized, control/bidi
+and malformed reason bodies are rejected without business/command changes.
+Arabic trimmed reasons and the exact 2000-character boundary are retained.
+This is the existing validated reason contract; there is no separate manager
+approval workflow. Database reasons enforce nonblank text; the stronger
+meaningful/control/bidi rule is enforced by the API, not claimed as SQL policy.
+
+Repeated original start/completion keys return original results with no extra
+events/timestamps/version changes. New-key terminal commands fail. Competing
+complete/fail commands from separate HTTPS sessions of the claimant yield one
+200 and one 409; one terminal outcome/event commits. Runtime PostgreSQL rejects
+skipped/reversed states, missing execution timestamps, reassignment, rewritten
+start, end-before-start, terminal edits/deletion, backward version/metadata,
+missing/blank failure reasons and a reason on COMPLETED. Native expected exit
+3 with SQLSTATE 23514 is retained as a successful negative test, not exit 0.
+Shared runtime SQL identity is a service principal, not a human technician;
+assignee authorization is demonstrated through authenticated APIs.
+
+A separate labelled synthetic row receives a future start through runtime SQL.
+No host/database clock is changed. Both closure APIs return 503
+TASK_CLOCK_BACKWARDS and preserve state. This intentionally incomplete fixture
+is identified separately from genuine successful API claim events.
+
+29 rejected-command before/after snapshots match;
+18 actual runtime SQL sessions, 17 expected negative exits.
+Financial order/payment/refund/document ledger hashes remain equal throughout
+execution tests. Six enabled lifecycle/link/file guards checked. Windows
+PowerShell parsing, Node syntax, locked offline dependencies and original
+executable image hashes checked. This module uses APIs, not browser UI.
+35 release evidence guards PASS; mandatory complete gate is 79 modules.
+All 784 instruction-76 sealed entries rehashed unchanged.
+First historical run: 13 PASS / 1 FAIL, native exit 1. The final recorder
+assertion wrongly expected one TASK_CREATED event. Executable source sends
+two distinct recipient scopes (OWNER and TECHNICIAN ROLE); only that test
+assertion was corrected. Original source, raw outputs and native exit are
+retained. A fresh full fourteen-case rerun qualifies; the first run does not.
+Owned resources/private credential and TLS files removed. Eight pre-existing
+containers unchanged. Earlier findings including C76-I01/C76-D01 remain OPEN.
+Actual release-ref full gate and installed production acceptance NOT RUN.
+External official accounting/invoicing retained; launch NOT APPROVED.

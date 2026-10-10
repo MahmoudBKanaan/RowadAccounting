@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+import org.springframework.core.io.Resource;
 
 @RestController
 @RequestMapping("/api/v1/complaints")
@@ -87,7 +87,7 @@ public class ComplaintController {
     }
 
     @GetMapping("/{id}/files/{fileId}")
-    public ResponseEntity<StreamingResponseBody> download(@PathVariable UUID id,
+    public ResponseEntity<Resource> download(@PathVariable UUID id,
             @PathVariable UUID fileId) {
         FileStore.Blob blob = complaints.download(id, fileId);
         files.verifyFinal(blob);
@@ -99,6 +99,6 @@ public class ComplaintController {
                 .header("X-Content-Type-Options", "nosniff")
                 .header("Cross-Origin-Resource-Policy", "same-origin")
                 .header("Referrer-Policy", "no-referrer")
-                .body(output -> files.copyFinal(blob, output));
+                .body(files.downloadResource(blob));
     }
 }

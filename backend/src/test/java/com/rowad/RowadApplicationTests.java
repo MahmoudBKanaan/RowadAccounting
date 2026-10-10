@@ -39,7 +39,7 @@ class RowadApplicationTests {
     @Test
     void databaseMigrationAndLimitedRuntimeRoleAreReady() {
         assertNotNull(flyway.info().current());
-        assertEquals("21", flyway.info().current().getVersion().getVersion());
+        assertEquals("47", flyway.info().current().getVersion().getVersion());
         assertTrue(flyway.validateWithResult().validationSuccessful);
         assertEquals(Status.UP, migrationHealth.health().getStatus());
         assertEquals("rowad_runtime", jdbc.queryForObject("SELECT current_user", String.class));

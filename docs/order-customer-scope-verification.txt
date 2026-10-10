@@ -1,0 +1,1130 @@
+Instruction 52 customer/buyer and order-scope qualification - 2026-10-06 Asia/Riyadh
+
+Qualification FAIL: 13 PASS / 1 FAIL across fourteen cases.
+Evidence integrity and cleanup PASS; launch NOT APPROVED.
+Installed acceptance, complete actual release-ref gate and hosted CI NOT RUN.
+Existing C50-R01, C51-R01, C51-R02 and earlier findings remain OPEN.
+Commercial/source/target approval PENDING. No production users provisioned.
+
+Executed 1290 recorded HTTPS requests through unchanged production Nginx
+and reviewed candidate images. Fresh PostgreSQL 17.11 applied V1-V46. All 555
+production executable inputs match the working-tree build. Main code, applied
+migrations, KB and build hash guard remain unchanged. Two synthetic catalog
+items, 16 synthetic accounts and all transactions are isolated qualification
+fixtures. Three usable protected managers are allowed; no maximum-one rule.
+
+Canonical cases:
+  [PASS] fresh full production schema and explicit synthetic role fixtures preserve three usable managers
+  [FAIL] create and update require customer name and mobile including unicode and size boundaries
+  [PASS] Arabic Persian and mixed mobile digits normalize consistently on create update SQL search and exact filters
+  [PASS] explicit CUSTOMER clears company fields while absent billing type preserves legacy buyer metadata
+  [PASS] COMPANY VAT inferred identifier and all supported alternate identifiers capture structured buyer data
+  [PASS] COMPANY missing or invalid buyer identity address numbers country and bounds reject on create and update
+  [PASS] historical nullable customer and incomplete legacy company records remain readable without relaxing write rules
+  [PASS] role matrix qualifies create list filter detail and own-only update/delete hints through direct APIs
+  [PASS] lists apply phone creator item status issue date and literal search filters within current read scope
+  [PASS] pagination defaults maxima empty pages supported sort orders and tie breakers remain stable for each readable role
+  [PASS] malformed duplicate unsafe unsupported oversized filters reject without widening data access
+  [PASS] each creator role may delete its eligible draft while read-only and foreign-owner roles cannot
+  [PASS] payment invoice refund permanent task claim and price review history make drafts ineligible for deletion
+  [PASS] backend totals are authoritative and anonymous inactive or ungranted clients cannot read or mutate orders
+
+Required input probes: 30 variants, each create and update.
+Names and mobiles must be supplied, nonblank, correctly typed, and within
+bounds. Names support Unicode and trim surrounding whitespace; limit 200
+code points. Mobile is exactly ten digits beginning 05. Arabic-Indic and
+Persian digits, including mixed digit scripts, normalize to ASCII consistently
+in create, update, SQL persistence, exact phone filters and search. Spaces,
+international prefixes, wrong lengths, full-width digits and letters reject.
+
+CUSTOMER explicitly clears company identifiers/address fields. Null/absent
+billingType defaults to CUSTOMER and preserves trimmed legacy VAT/address
+only; this compatibility path is documented rather than retrofitted into a
+new mandatory company-validation rule. Names/mobiles remain mandatory.
+
+COMPANY requires the legal buyer name/mobile plus a structured Saudi address.
+VAT requires 15 ASCII digits beginning and ending 3. A supplied VAT with no
+id type infers VAT. Alternate identifiers: TIN, CRN, MOM, MLS, 700, SAG, NAT,
+GCC, IQA, PAS, OTH; their identifier is 1..30 English letters/digits. VAT and
+alternate ID clear one another. Street/building/district/city/postal are
+required; building is four ASCII digits, postal five. Country defaults SA
+and other values reject. Trimming and composite buyerAddress are checked.
+Arabic mobile normalization does not imply normalization of VAT/address
+digits. No official fiscal document clearance/reporting claim is made.
+
+Invalid company probes: 50 variants, each create and update.
+Rejected requests preserve order/line/payment/document/number-sequence state.
+Historical nullable customer fields and incomplete legacy company fields remain
+readable through list/detail. Writes still require current mandatory fields;
+a valid update repairs the synthetic historical record. No real customer data
+was read or rewritten to create those fixtures.
+
+Role matrix: 15 active principals; inactive and anonymous tested separately.
+Employee/designer is the implemented EMPLOYEE role, with own-order scope.
+Cashier reads all but updates/deletes only owned eligible orders. Protected
+managers read all; pure manager membership grants no order create/edit/delete.
+A manager with EMPLOYEE has own mutations. Custom own/all/read-only/report/no-
+grant roles, technician with and without explicit read-all, and combined
+employee/cashier roles are checked directly through APIs. Report grants alone
+do not grant order API access. Three managers coexist. This is an executable
+scope test, not navigation-visibility evidence.
+
+Historical ownership without mutation grants is produced by actual API create
+under a temporary EMPLOYEE assignment in the disposable database, then removal
+of that assignment and session refresh. It does not bypass identity/history
+triggers or claim production users were provisioned through an administration
+workflow. Read-only owners and foreign owners cannot edit/delete. Hints and
+command enforcement are separately checked.
+
+Order filters: creator, item, phone, status, issue state, literal wildcard/
+number search and UTC created ranges. From inclusive, to exclusive. Filters
+do not widen own scope. Pagination is zero-based, default size 25, max 100,
+and out-of-range pages are empty while preserving the scoped total. Supported
+sorts createdAt/number/status in either direction retain the id tie breaker.
+Page boundaries have no duplicates. Unknown/duplicate/unsafe/malformed filters
+and unsupported sorts reject. GETs have current authorization and no-store.
+
+Pagination principals: 12; invalid-filter probes: 230.
+Eligible deletion principals: 8; locked states: 6.
+Each create-enabled role deletes its own eligible unpaid/unissued/unclaimed/
+unreviewed draft. Foreign/read-only owners reject. Version is required and
+stale/invalid versions reject. Deleted lines disappear and the historical order
+number is never recycled. Partial payment, paid/refunded state, legacy invoice
+issuance, permanent task-line tombstone and price-review history block deletion.
+The tombstone fixture is seeded directly into the isolated schema; it does not
+claim execution of a new task/file workflow in instruction 52. Financial and
+invoice/review locks are produced through actual APIs.
+
+Backend totals: client order/line totals, financial state, creator and number
+fields reject. Preview/create/persisted detail and eligible updates preserve
+server-calculated values. Independent Decimal verification checked
+102 detail/preview responses, including sum of line amounts and
+net/VAT extraction. Hand-calculated configured 115.00 gross at general 10%
+gives discount 11.50, net 90.00, VAT 13.50, gross 103.50; general 5% gives
+net 95.00, VAT 14.25, gross 109.25. No client-supplied total is authoritative.
+
+Inactive login is rejected; inactive/anonymous list, detail and mutations
+are denied. Synthetic credential/TLS files and all owned containers/networks/
+database volume were removed. Existing eight containers remained unchanged.
+The mandatory gate is now 56 modules. Its 35 evidence validator guards PASS;
+this is not execution of the complete actual release-ref gate.
+
+Fixture: C:\RowadBuildCache\disposable\order-customer-scope\0abfa375c7444e109300fa1ceeb919d2
+Result: C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\ORDER_CUSTOMER_SCOPE.json
+Independent check: C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\ORDER_CUSTOMER_SCOPE_VERIFICATION.json
+
+Unresolved qualification failures:
+[
+  {
+    "name": "create and update require customer name and mobile including unicode and size boundaries",
+    "facts": {
+      "probes": [
+        {
+          "label": "customerName undefined",
+          "request": {
+            "customerPhone": "0512345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "customerName null",
+          "request": {
+            "customerName": null,
+            "customerPhone": "0512345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "customerName \"\"",
+          "request": {
+            "customerName": "",
+            "customerPhone": "0512345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "customerName \" \"",
+          "request": {
+            "customerName": " ",
+            "customerPhone": "0512345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "customerName \"\\t\\n\"",
+          "request": {
+            "customerName": "\t\n",
+            "customerPhone": "0512345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "customerName 123",
+          "request": {
+            "customerName": 123,
+            "customerPhone": "0512345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 201,
+          "updateStatus": 200,
+          "persistedCreate": {
+            "id": "cf63874c-1c0e-4ced-83d2-a91ef09c2757",
+            "customerName": "123",
+            "customerPhone": "0512345678"
+          },
+          "sqlCreate": {
+            "customer_name": "123",
+            "customer_phone": "0512345678"
+          },
+          "persistedUpdate": {
+            "id": "baacd259-3bca-4354-b7c0-c43170945461",
+            "customerName": "123",
+            "customerPhone": "0512345678"
+          },
+          "sqlUpdate": {
+            "customer_name": "123",
+            "customer_phone": "0512345678"
+          }
+        },
+        {
+          "label": "customerName true",
+          "request": {
+            "customerName": true,
+            "customerPhone": "0512345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 201,
+          "updateStatus": 200,
+          "persistedCreate": {
+            "id": "13129817-d603-4c48-98ac-b2faa135b739",
+            "customerName": "true",
+            "customerPhone": "0512345678"
+          },
+          "sqlCreate": {
+            "customer_name": "true",
+            "customer_phone": "0512345678"
+          },
+          "persistedUpdate": {
+            "id": "baacd259-3bca-4354-b7c0-c43170945461",
+            "customerName": "true",
+            "customerPhone": "0512345678"
+          },
+          "sqlUpdate": {
+            "customer_name": "true",
+            "customer_phone": "0512345678"
+          }
+        },
+        {
+          "label": "customerName {}",
+          "request": {
+            "customerName": {},
+            "customerPhone": "0512345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 400,
+          "createCode": "MALFORMED_REQUEST",
+          "updateStatus": 400,
+          "updateCode": "MALFORMED_REQUEST"
+        },
+        {
+          "label": "customerName []",
+          "request": {
+            "customerName": [],
+            "customerPhone": "0512345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 400,
+          "createCode": "MALFORMED_REQUEST",
+          "updateStatus": 400,
+          "updateCode": "MALFORMED_REQUEST"
+        },
+        {
+          "label": "customerPhone undefined",
+          "request": {
+            "customerName": "Customer Q52",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "customerPhone null",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": null,
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "customerPhone \"\"",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": "",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "customerPhone \" \"",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": " ",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "customerPhone \"\\t\\n\"",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": "\t\n",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "customerPhone 123",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": 123,
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "customerPhone true",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": true,
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "customerPhone {}",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": {},
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 400,
+          "createCode": "MALFORMED_REQUEST",
+          "updateStatus": 400,
+          "updateCode": "MALFORMED_REQUEST"
+        },
+        {
+          "label": "customerPhone []",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": [],
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 400,
+          "createCode": "MALFORMED_REQUEST",
+          "updateStatus": 400,
+          "updateCode": "MALFORMED_REQUEST"
+        },
+        {
+          "label": "oversized name",
+          "request": {
+            "customerName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "customerPhone": "0512345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "oversized name",
+          "request": {
+            "customerName": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+            "customerPhone": "0512345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "invalid phone 0612345678",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": "0612345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "invalid phone 051234567",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": "051234567",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "invalid phone 05123456789",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": "05123456789",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "invalid phone +966512345678",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": "+966512345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "invalid phone 966512345678",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": "966512345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "invalid phone  0512345678",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": " 0512345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "invalid phone 0512345678 ",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": "0512345678 ",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "invalid phone \uff10\uff15\uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": "\uff10\uff15\uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "invalid phone 05A2345678",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": "05A2345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        },
+        {
+          "label": "invalid phone 05 1234567",
+          "request": {
+            "customerName": "Customer Q52",
+            "customerPhone": "05 1234567",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 422,
+          "createCode": "INVALID_FIELDS",
+          "updateStatus": 422,
+          "updateCode": "INVALID_FIELDS"
+        }
+      ],
+      "invalidAcceptances": [
+        {
+          "label": "customerName 123",
+          "request": {
+            "customerName": 123,
+            "customerPhone": "0512345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 201,
+          "updateStatus": 200,
+          "persistedCreate": {
+            "id": "cf63874c-1c0e-4ced-83d2-a91ef09c2757",
+            "customerName": "123",
+            "customerPhone": "0512345678"
+          },
+          "sqlCreate": {
+            "customer_name": "123",
+            "customer_phone": "0512345678"
+          },
+          "persistedUpdate": {
+            "id": "baacd259-3bca-4354-b7c0-c43170945461",
+            "customerName": "123",
+            "customerPhone": "0512345678"
+          },
+          "sqlUpdate": {
+            "customer_name": "123",
+            "customer_phone": "0512345678"
+          }
+        },
+        {
+          "label": "customerName true",
+          "request": {
+            "customerName": true,
+            "customerPhone": "0512345678",
+            "billingType": "CUSTOMER",
+            "pricingMode": "CATALOG",
+            "discountPercent": 0,
+            "items": [
+              {
+                "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+                "catalogVersion": 0,
+                "quantity": "1.000",
+                "configuration": {
+                  "itemCount": 1,
+                  "selectedOptionIds": [],
+                  "discountPercent": 0
+                }
+              }
+            ]
+          },
+          "createStatus": 201,
+          "updateStatus": 200,
+          "persistedCreate": {
+            "id": "13129817-d603-4c48-98ac-b2faa135b739",
+            "customerName": "true",
+            "customerPhone": "0512345678"
+          },
+          "sqlCreate": {
+            "customer_name": "true",
+            "customer_phone": "0512345678"
+          },
+          "persistedUpdate": {
+            "id": "baacd259-3bca-4354-b7c0-c43170945461",
+            "customerName": "true",
+            "customerPhone": "0512345678"
+          },
+          "sqlUpdate": {
+            "customer_name": "true",
+            "customer_phone": "0512345678"
+          }
+        }
+      ],
+      "invalidRequestsDidNotMutateBusinessState": false,
+      "nameLimitCodePoints": 200,
+      "invalidRequestsDoNotMutateOrdersOrSequence": false
+    }
+  }
+]
+
+C52-R01 OPEN / BLOCKING: invalid customer scalar types are accepted.
+[
+  {
+    "label": "customerName 123",
+    "request": {
+      "customerName": 123,
+      "customerPhone": "0512345678",
+      "billingType": "CUSTOMER",
+      "pricingMode": "CATALOG",
+      "discountPercent": 0,
+      "items": [
+        {
+          "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+          "catalogVersion": 0,
+          "quantity": "1.000",
+          "configuration": {
+            "itemCount": 1,
+            "selectedOptionIds": [],
+            "discountPercent": 0
+          }
+        }
+      ]
+    },
+    "createStatus": 201,
+    "updateStatus": 200,
+    "persistedCreate": {
+      "id": "cf63874c-1c0e-4ced-83d2-a91ef09c2757",
+      "customerName": "123",
+      "customerPhone": "0512345678"
+    },
+    "sqlCreate": {
+      "customer_name": "123",
+      "customer_phone": "0512345678"
+    },
+    "persistedUpdate": {
+      "id": "baacd259-3bca-4354-b7c0-c43170945461",
+      "customerName": "123",
+      "customerPhone": "0512345678"
+    },
+    "sqlUpdate": {
+      "customer_name": "123",
+      "customer_phone": "0512345678"
+    }
+  },
+  {
+    "label": "customerName true",
+    "request": {
+      "customerName": true,
+      "customerPhone": "0512345678",
+      "billingType": "CUSTOMER",
+      "pricingMode": "CATALOG",
+      "discountPercent": 0,
+      "items": [
+        {
+          "catalogItemId": "54887ed8-4713-4a87-8fa2-e52428cec14f",
+          "catalogVersion": 0,
+          "quantity": "1.000",
+          "configuration": {
+            "itemCount": 1,
+            "selectedOptionIds": [],
+            "discountPercent": 0
+          }
+        }
+      ]
+    },
+    "createStatus": 201,
+    "updateStatus": 200,
+    "persistedCreate": {
+      "id": "13129817-d603-4c48-98ac-b2faa135b739",
+      "customerName": "true",
+      "customerPhone": "0512345678"
+    },
+    "sqlCreate": {
+      "customer_name": "true",
+      "customer_phone": "0512345678"
+    },
+    "persistedUpdate": {
+      "id": "baacd259-3bca-4354-b7c0-c43170945461",
+      "customerName": "true",
+      "customerPhone": "0512345678"
+    },
+    "sqlUpdate": {
+      "customer_name": "true",
+      "customer_phone": "0512345678"
+    }
+  }
+]
+The raw supplied JSON types, returned normalized values and persisted SQL/API
+values are retained. The name/mobile required-field case remains FAIL even
+when individual missing/blank/bounds checks pass. Invalid accepted requests
+changed synthetic business records; they were not erased or relabelled PASS.
+Application source remains unchanged; no fix or disposition has been applied.
+
+The first failed qualification is retained in ORDER_CUSTOMER_SCOPE_ATTEMPT1.
+Its customer-input case stopped after numeric-name acceptance. The final
+harness collects every input variant and refreshes its own anchor after any
+unexpected accepted update, preserving those invalid records and their proof.
+
+The second failed run is retained in ORDER_CUSTOMER_SCOPE_ATTEMPT2. It
+contains a pooled TLS socket ECONNRESET after synchronous fixture work and
+does not prove the remaining matrix principals. The final harness uses fresh
+HTTPS connections per request with the same cookie/CSRF authentication. It
+also explicitly tests foreign mutation on the primary employee principal.
+The supplemental primary-employee Python script was prepared but NOT RUN;
+the final mandatory Node module performs those checks directly.

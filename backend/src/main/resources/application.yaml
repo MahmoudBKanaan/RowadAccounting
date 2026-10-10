@@ -1,4 +1,5 @@
 server:
+  forward-headers-strategy: none
   servlet:
     session:
       timeout: 60m

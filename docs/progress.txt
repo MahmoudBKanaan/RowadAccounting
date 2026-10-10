@@ -1,3 +1,10 @@
+HISTORICAL IMPLEMENTATION PROGRESS — original milestones follow
+Current rules: docs/KNOWLEDGE_BASE.md revision 2.1 and executable upload.
+Earlier optional inputs, discount choices, one-payment/independent-task
+rules, file limits and absent-route statements below describe their time.
+They neither override current behavior nor certify a new production release.
+Current acceptance is AT01–AT68/NFR01–NFR15, all UNRUN in this pass.
+
 ROWAD IMPLEMENTATION PROGRESS
 =============================
 
@@ -14,6 +21,197 @@ A file's existence is not test evidence. Each completed instruction records the 
 
 Instruction registry
 --------------------
+
+152 [x] Owner's 24-hour loss tolerance documented; source monitoring verified
+  2026-10-08: Owner selected up to 24 hours; retain daily 03:00 Riyadh snapshots.
+  Protected manager display adds verified cutoff/full snapshot ID, cutoff age,
+  sanitized failure cause/time and 22-hour warning/>24 breach/>26 escalation.
+  Existing free-capacity/full restore fields retained; overdue drill warning.
+  Unknown/legacy-only input cannot invent a verified point or exposure age.
+  23 backend, 9 actual API/browser/isolated-restore, 20 schedule-wrapper and
+  25 path checks PASS; frontend type/build, package and 209 script parses PASS.
+  See backup-data-loss-alerts-152.txt and BACKUP_WINDOW_152_* actual check records.
+  No production installation/schedule/RPO attainment claimed; prior gates OPEN.
+
+151 [x] Owner's same-PC backup failure boundary documented
+  2026-10-08: Owner's "keep them in this pc" decision and instruction 151
+  recorded as accepted whole-PC/C:-disk-loss exposure. A verified encrypted
+  separate physical/offline copy is recommended, conditional on approval.
+  No additional destination or export configured. Its absence is accepted
+  residual risk, not an unimplemented mandatory feature or independent blocker.
+  Current paths share C: / Disk 1; production repository remains absent.
+  See same-pc-backup-boundary-151.txt and SAME_PC_BOUNDARY_151_* evidence.
+  Existing local installation/verified-backup/recovery gates remain OPEN.
+
+150 [~] Existing retention defaults preserved; destructive boundaries hardened
+  2026-10-08: Operator asked to confirm 14 daily/8 weekly/12 monthly/latest 2.
+  Current confirmation and real encrypted fixture results recorded separately
+  in RETENTION_150_VERIFICATION.json. Scheduled retention requires a newly
+  published verified point; covered/failed backup cycles do not invoke it.
+  Complete preview and latest-two preservation checked before/after prune.
+  Production installation/repository/new point remain absent; no production
+  retention executed. See production-retention-150.txt; earlier gates OPEN.
+
+149 [!] Production scheduling refused; catch-up and failure reporting tested
+  2026-10-08: No production tasks registered; approved installed release/live
+  config/repository/full restore qualification absent. Neo timed Windows probe
+  PASS/exit 0 and removed. Eighteen isolated policy/child-wrapper checks PASS.
+  Latest 03:00 Riyadh due-point catch-up and durable pre-backup Docker failure
+  reporting implemented; existing Interactive/Limited principal retained.
+  Operational event log enable denied by Windows (exit 5). Actual production
+  unattended, Docker failure/retries, locked and post-reboot tests NOT RUN.
+  See production-backup-schedule-149.txt and BACKUP_SCHEDULE_149_* records.
+
+148 [!] Actual SnapshotOnce process refused; full-verification publication guarded
+  2026-10-08: Explicit SnapshotOnce child process returned checked exit 1 for
+  absent installed release/identity. No dump/snapshot or success-status change.
+  Added restored dump-stage/reset SQL hash checks and boolean verification proof
+  required before publication. Corruption, real encrypted restic/status and
+  isolated PostgreSQL archive regression evidence is scoped to disposable fixtures.
+  See production-snapshot-execution-148.txt and SNAPSHOT_EXECUTION_148_* records.
+  Production release/repository/live config pending; earlier blockers OPEN.
+
+147 [~] Coherent snapshot configuration prepared; production execution pending
+  2026-10-08: Verified current task/complaint coverage and one SnapshotOnce
+  DB/blob/protected-config path; added repository-initialization config staging
+  when present. Protected Neo capture plan prepared. Real PostgreSQL references
+  and encrypted restic/independent inventory fixtures PASS. Existing lease/drain
+  flow preserved; installed barrier runtime and full production capture NOT RUN.
+  Actual release, initialized repository and live run config remain pending.
+  See production-coherent-snapshot-147.txt and COHERENT_SNAPSHOT_147_* records.
+  Earlier production blockers OPEN; launch false.
+
+146 [!] Production repository initialization refused; local inputs protected
+  2026-10-08: Config for Neo, pinned restic and local recovery staging prepared.
+  Actual guarded initialization failed on absent installed identity before
+  creating repository, password recovery copy or approval. Disposable real
+  init/check, recovery-copy unlock, ACL and reinitialization refusal PASS.
+  User chose local recovery; instruction 151 records accepted whole-PC/disk-loss
+  exposure. An extra physical/offline destination is conditional on approval.
+  See production-backup-repository-146.txt and BACKUP_REPOSITORY_146_* records.
+  No production repository initialized; earlier blockers OPEN; launch false.
+
+145 [~] Backup path configuration reconciled for existing Windows account Neo
+  2026-10-08: Verified Neo's local Windows Desktop and aligned setup, repository
+  initialization, runtime, restore templates and scheduler to the exact path
+  C:\Users\Neo\Desktop\نسخ_رواد_الاحتياطية. Central guards reject another account,
+  wrong folder names and synchronized paths. Five protected drafts generated
+  at C:\RowadData\config\backup-path-plan-145. Actual repository initialization,
+  backup/restore and task registration remain pending installation prerequisites.
+  See production-backup-path-reconciliation.txt and BACKUP_PATH_145_VERIFICATION.json.
+  Earlier launch blockers remain OPEN; launch false.
+
+136 [!] WAN-disconnected all-workstation acceptance NOT RUN
+  2026-10-08: No production containers/443/TLS/installation identity or visible
+  installed host-worker task/status; finite device/role roster requested.
+  Procedure and blank per-device CSV prepared for trusted cold login, permitted
+  records, installments, task work, file hashes, real PDFs/physical print,
+  reports and host-completed BACKUP per device while IPv4/IPv6 WAN remains off
+  and LAN live. Historical container/browser-offline tests do not substitute.
+  No WAN/LAN change, production business mutation or actual backup requested.
+  Source/contract results and retained prerequisite failures recorded separately.
+  See production-wan-disconnected-acceptance.txt and PRODUCTION_WAN_* records.
+  AT42/NFR02 and instruction incomplete; launch false; earlier blockers OPEN.
+
+135 [!] Exact Nginx runtime checked; forwarded identity finding remains open
+  2026-10-08: Pinned Nginx 1.28.0 and unchanged production include executed in
+  an owned loopback fixture: 19 runtime cases, 15 PASS / 4 FAIL; 9 result guards
+  PASS. API routing, body limits, security headers, static bytes, synthetic PDF
+  preservation and separate SSE frames at 0/20/22 seconds observed. Standard
+  Forwarded spoof survives general/upload/SSE locations (C135-R01, same open
+  ingress defect as C46-R01). Two font MIME types require review (C135-R02),
+  with browser font failure unproven. Real application/renderer/browser/LAN and
+  current canonical release-build provenance remain NOT RUN/unverified.
+  Registered mandatory production-nginx negative regression. No production
+  configuration or data change; owned containers/network and synthetic keys
+  removed. ATTEMPT1 is invalid harness evidence, not a pass; corrected with
+  guarded evidence classification. See production-nginx-verification.txt and
+  PRODUCTION_NGINX_* records. Instruction incomplete; launch false.
+
+134 [!] Private-service source isolation verified; live clients/router pending
+  2026-10-08: 30 source/tool checks PASS; native production topology and restore
+  guard checks recorded separately. Database/backend remain unpublished;
+  diagnostics loopback-only; proxy denies maintenance/diagnostics; temporary
+  restore containers have network none or private DB-only start; local control
+  requires Docker exec, loopback and secret. Corrected References dry-run network
+  metadata only; actual maintenance invocation unchanged. Workstation checker now
+  requires 18 private/encoded routes to return 404 over validated HTTPS.
+  Docker engine available but container inventory empty; no deployed isolation
+  or normal-client result. Global IPv6 present; router login required and owner
+  confirms administration unavailable. Forwarding/UPnP/DMZ/WAN/IPv6 firewall and
+  external tests UNVERIFIED. No router/firewall/runtime/data changes.
+  See production-network-isolation-verification.txt and PRODUCTION_ISOLATION_*
+  evidence. Installed/client/temporary-service lifecycle acceptance NOT RUN;
+  instruction incomplete, earlier blockers OPEN; launch false.
+
+133 [!] HTTPS LAN firewall tooling scoped; elevated/live workstation checks pending
+  2026-10-08: rule plan binds TCP 443, 192.168.1.3, 192.168.1.0/24, selected
+  physical Wi-Fi MAC/interface and Private profile. Broad existing Docker/app
+  allows require review; effective rule readback checked; prior rules preserved.
+  28 isolated policy checks PASS. Separate-workstation checker refuses this host;
+  user-supplied 192.168.1.3 is this host and cannot count as a different PC.
+  Current interface Public; session not elevated; ActiveStore rule read denied;
+  no 443 listener or actual production CA. No firewall/profile/router/runtime
+  changes made. 129/130 prerequisites and different-workstation execution pending.
+  See production-firewall-verification.txt, PRODUCTION_FIREWALL_PREFLIGHT.json
+  and PRODUCTION_FIREWALL_TOOL_VERIFICATION.json. Actual ingress, browser/login,
+  outside-subnet/interface and reboot tests NOT RUN; launch false.
+
+132 [!] Expiry visibility and staged renewal/CA rollover configured; real clients pending
+  2026-10-08: Manage-ProductionTls reads actual public certificate dates/chain,
+  shows 30-day server/90-day CA warnings, and stages same-CA renewal without
+  activation or overwriting original recovery material. Public-only exporter
+  verifies the matching generation. 18 lifecycle checks and 6 strict real TLS
+  loopback client cases PASS; disposable private keys removed. Runbooks cover
+  protected recovery, maintenance activation, rollback and overlapping CA trust.
+  Current host status MISSING; 129/130 issuance prerequisite unresolved. Owner
+  authorizes any LAN PC/Android phone; project-root public client folder prepared.
+  Actual browser/client installation, production cutover/rollback and recovery
+  restoration NOT RUN. See certificate-renewal-rollover.txt,
+  CERTIFICATE_LIFECYCLE_VERIFICATION.json and CERTIFICATE_EXPIRY_STATUS.json.
+  Instruction incomplete; earlier blockers OPEN; launch false.
+
+131 [!] Client public-CA trust installation pending production issuance
+  2026-10-08: protected production CA/issuance metadata and HTTPS listener absent.
+  Existing public-only exporter rejects before copying. Bundled historical CA
+  inspected without installation; current host Rowad root trust is absent.
+  Owner now authorizes any LAN PC/Android phone; enrollment instructions prepared.
+  No certificate/private key distributed,
+  trust-store change, TLS-validation weakening or warning bypass. See
+  production-client-trust-verification.txt and PRODUCTION_CLIENT_TRUST_PREFLIGHT.json.
+  Real per-client/browser acceptance NOT RUN; instruction incomplete; launch false.
+
+130 [!] Protected TLS storage ready; production certificate issuance pending
+  2026-10-08: created six protected local host directories with inheritance
+  disabled and current-user/SYSTEM/Administrators-only ACLs. Existing issuer
+  passed 12 isolated cryptographic/guard/storage checks; fixture keys removed.
+  Production issuer requires verified exclusive 192.168.1.3 allocation, still
+  unresolved in 129. No real CA/server certificate, production password,
+  client trust change, export or deployment. Issuer source/guards unchanged.
+  See production-tls-verification.txt and PRODUCTION_TLS_PREPARATION.json.
+  Instruction incomplete; earlier blockers remain OPEN; launch NOT APPROVED.
+
+129 [!] Production LAN reservation incomplete — recorded address conflict
+  2026-10-08: owner selected current PC MAC 20-E1-5D-F7-3E-50 for the unchanged
+  192.168.1.3:443 endpoint. It already has a manual /24 address; Windows recorded
+  conflict event 4199 with previous host MAC 28-F0-76-1B-B0-08 on 7 October.
+  Router admin sign-in/allocation and previous-host conflict resolution pending.
+  No IP, router, DHCP, profile, firewall, certificate or production config change.
+  See production-lan-address-verification.txt and production-records/
+  PRODUCTION_LAN_ADDRESS_DIAGNOSTICS.json. No conflict-free reservation or
+  installed acceptance is claimed; launch NOT APPROVED.
+
+113 [x] Production Compose topology preserved and configuration verified
+  2026-10-08: native Docker Compose config plus 12 unsafe-model rejection
+  cases and proxy/maintenance/launcher/hash checks PASS (17 checks total).
+  Four production services, private PostgreSQL, HTTPS-only LAN publication,
+  one-shot initializer, persistent external volume and separate offline
+  maintenance tooling retained. No production/runtime configuration changed.
+  Added production-topology to the complete gate (112 mandatory modules).
+  See docs/production-topology-verification.txt and
+  production-records/PRODUCTION_TOPOLOGY_VERIFICATION.json.
+  Installed/offline runtime and full actual-release gate NOT RUN; previous
+  blockers remain OPEN; launch NOT APPROVED.
 
 00.01 [x] Create the project baseline and decisions file
   Changed files:

@@ -1,0 +1,101 @@
+INSTRUCTION 94 - COMPLAINT ATTACHMENT AUTHORIZATION
+==================================================
+PASS: 16 real API/PostgreSQL cases, 44 original complaint-file downloads, 220
+denied reads and 17 successful task download/thumbnail controls. All 35 release-
+evidence guards PASS. Mandatory gate: 97 modules including complaint-file-access.
+No application/schema/migration/KB change was needed.
+Fixture: C:\RowadBuildCache\disposable\complaint-file-access\b573f4643c8642fca151a2dc5f82bfa9
+
+Current authorization contract
+------------------------------
+GET /api/v1/complaints/{complaintId}/files/{fileId} resolves the currently active
+authenticated actor and the matching complaint_attachment parent. Its submitter
+may read their own attachment. Reading another submitter's attachment requires
+BOTH protected SYSTEM_MANAGER membership and complaints.read. Authenticated
+ownership remains valid after removal of task roles or task grants. Broad task
+grants do not grant foreign complaint access. Both valid managers were tested.
+
+Five distinct original PNG files were uploaded and consumed through the actual
+complaint API by two employees, two managers and a delegated task-all user.
+Original SHA-256, byte size and uploader/submitter/parent references were checked
+independently against durable storage. All five final files were downloaded again
+after the account and grant changes. The test preserves ACCEPTED, REJECTED and
+PENDING complaints. A decision leaves creator/authorized-manager access intact;
+it does not expand access to technicians, cashiers or delegated task readers.
+
+Inaccessible complaint attachments return Arabic HTTP 404
+COMPLAINT_FILE_NOT_FOUND. The foreign complaint detail route separately returns
+403 FORBIDDEN; this report does not claim those detail responses conceal existence.
+Unknown/mismatched complaint-file pairs, task-only IDs, upload IDs, storage keys,
+copied URLs, anonymous requests and conditional/Range requests cannot bypass the
+parent or current actor checks. Anonymous requests return 401.
+
+Account disablement and current permissions
+-----------------------------------------
+Disabling the creator or second manager invalidates their old sessions: file and
+detail requests return 401, including a previously authorized task download.
+The disabled creator cannot start a fresh login. Authorized remaining managers
+can still read the retained complaint file; disabling its owner does not delete
+the file or erase its provenance. Legitimate reactivation issues a temporary
+credential and requires a password change before fresh access resumes.
+
+Removing the creator's employee role invalidates their old session. After a new
+login with no grants, their own complaint file remains available and another
+creator's remains denied. Their formerly authorized task download returns 403.
+Removing the second manager's protected role invalidates old sessions. A fresh
+task-all role can read the positive task control and its own complaint, but cannot
+read another creator's complaint. Restoring the protected role invalidates the
+former session and restores authorized foreign reads. Two managers remain usable.
+
+Removing complaints.read from the protected manager role invalidates both old
+sessions. Fresh managers retain protected membership and their own complaint
+files, but foreign complaint attachments return 404. Their separate task access
+continues to work. Restoring the grant permits both managers again. Removing and
+restoring a delegated task-all grant independently proves complaint ownership
+does not depend on that grant and never expands to someone else's complaint.
+Seven account changes and four role-grant changes are recorded, without saved
+passwords or session cookies. The surviving manager remains usable throughout.
+
+Separate task-file authorization
+--------------------------------
+GET /api/v1/files/{id}/download and /thumbnail join task_attachment, not complaint
+attachments. Positive controls prove the same manager, employee-own, technician,
+cashier and delegated task-all clients can successfully download/thumbnail a
+separate task file. For every one of those clients, all five complaint-only files
+return 404 NOT_FOUND through both task routes. A foreign own-task scope returns
+404; an account without task grants receives 403. A protected manager cannot use
+the task route for a complaint-only file either.
+
+The separate task/file is an explicitly synthetic legacy unlinked task inserted
+with isolated SQL, solely to qualify positive task reads. It is not evidence of
+public task creation or an exception to required links for new public tasks.
+Final references are five complaint files, one separate task file, six files in
+total and five consumed complaint uploads; no file has both parent types.
+Commercial orders, payments, refunds, documents and their ledger remain empty.
+Successful complaint downloads also check safe UTF-8 disposition, octet-stream,
+no-store and nosniff headers and exact original bytes.
+
+Evidence, historical failure and limits
+--------------------------------------
+The initial run is preserved with native exit 1, 15 PASS and one FAIL. All 15
+authorization scenarios passed; the final aggregate asserted at least 40 good
+downloads but had scheduled 39. Five final authorized downloads were added and
+the complete fresh run passed. No executable implementation change was made.
+All raw results, source copies, command exits and historical evidence are sealed.
+
+The production inputs (556) match instruction90's freshly built candidate and
+images. The preceding 811 sealed instruction93 entries remain unchanged. Eight
+pre-existing containers were only inspected read-only and remain unchanged.
+Only labelled disposable containers/networks/volume were removed. Synthetic
+credential and TLS files were removed. Native commands and cleanup are checked.
+
+This qualifies direct APIs, fresh PostgreSQL and the production proxy, using small
+PNG originals. No browser UI or large/in-flight download cancellation claim is
+made. Revocation cannot retract bytes already downloaded. C44's prior large-file
+download truncation finding remains OPEN. C84-D01 (trusted runtime SQL can bind a
+file to both parent types) remains OPEN; disjoint ordinary API parent sets here do
+not close that database-level finding. These checks do not rerun recovery or the
+full backend suite/security scans. Installed-host acceptance, operator training,
+physical output and the complete gate on the actual release branch/tag are NOT
+RUN. Other earlier blockers remain OPEN. LaunchApproved=false.
+Official accounting/invoicing remains external.

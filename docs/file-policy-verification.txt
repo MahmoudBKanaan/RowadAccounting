@@ -1,0 +1,84 @@
+INSTRUCTION 81 - ONE CURRENT UPLOAD AND ATTACHMENT POLICY
+=======================================================
+Qualification PASS: 10 PASS / 0 FAIL. Main native exit 0.
+Fixture: C:\RowadBuildCache\disposable\file-policy\293b5eafcb164dd4bd6e793af36fd39f
+Original reviewed working-tree app/web images and production Nginx, isolated
+PostgreSQL 17.11, complete V1-V46 chain. WAN disabled. All 555 executable inputs
+unchanged. Two protected managers and disposable users through current admin
+flow; no production identities created. Eight pre-existing containers unchanged.
+
+Current policy verified across the generated UI, effective production Nginx,
+Spring multipart configuration and original executable UploadPolicy / validator:
+* Maximum individual file: 20,000,000 bytes (decimal, not 20 MiB).
+* Maximum multipart request: 21,000,000 bytes including multipart overhead.
+* Tasks: 1-10 files, at least one DESIGN across the whole task.
+* Complaints: 0-10 files; no DESIGN classification requirement.
+* Two global active upload streams through multipart parsing and handling.
+
+Original candidate classes and libraries were extracted byte-for-byte from the
+reviewed backend JAR. A standalone Java 21 probe exercised actual copyBounded,
+size/request checks, single-file contract, attachment capacity, semaphore leases,
+double-close safety, and FileValidationService. The exact-limit stream copied and
+validated successfully; the next byte failed and its partial file was deleted.
+No production classes were recompiled. The minimal inert PDF fixtures test upload
+policy and byte/hash preservation, not document layout or semantic PDF rendering.
+
+HTTPS requests through production Nginx accepted 19,999,999 and 20,000,000-byte
+files and rejected 20,000,001 with 413. Empty files, multiple files per request
+and extra form fields failed. Exact 21,000,000-byte requests succeeded with both
+known Content-Length and chunked transfer; 21,000,001-byte requests failed at
+Nginx without staging or business mutations. Actual recorded request sizes include
+the multipart delimiters/headers and inert epilogue padding.
+
+Task APIs rejected zero, eleven and ten all-MOCKUP selections before consuming
+uploads or changing business rows. Ten files on two saved order lines succeeded
+with exactly one DESIGN on only one line: the DESIGN requirement is task-wide.
+Complaint APIs accepted zero and ten, rejected eleven/duplicate uploads without
+consumption, and finalized an exact-limit attachment. Direct API tests bypass UI
+controls and confirm server-side enforcement.
+
+Two independently authenticated slow multipart bodies remained incomplete while
+the third upload received 429 UPLOAD_BUSY. Both then completed with 201, and a
+later upload succeeded. A separate interruption test cancelled one incomplete
+body; a new upload succeeded while the other body was still held, and that second
+body completed normally. An incomplete cancelled parser did not stage a file.
+The original Nginx upload location uses proxy_request_buffering off, and the
+UploadAdmissionFilter holds/relinquishes a lease around parsing plus handling.
+
+Pinned Chromium ran the freshly generated frontend through the same proxy.
+Task and complaint pickers rejected an empty and 20,000,001-byte file locally
+without an upload request, and accepted 20,000,000. All task pickers were disabled
+at ten attachments across two lines. Complaint picking rejected eleven before
+HTTP, staged ten (including an exact-limit file), disabled intake and submitted
+without a DESIGN field. A zero-file complaint also submitted through the browser.
+Task saving with all MOCKUP files failed locally before HTTP. Screenshots, Arabic
+page text and request facts retained.
+
+Final reconciliation: one task with ten attachments; four complaints containing
+zero, zero, ten and ten files; thirty durable file objects, including two exact-limit
+files. Every durable byte count and SHA-256 matched its stored blob; one consumed
+upload per durable reference. Empty-file failed staging left no partial blob.
+Owned containers/networks/volume and protected temporary secrets were removed.
+The earlier 862-file instruction-80 seal was independently rehashed unchanged.
+
+The initial run (6 PASS / 4 FAIL, native exit 1) is retained as historical evidence.
+Its empty-PDF and attachment-count response assertions were corrected to the
+existing content-validator/DTO guards, then the full module ran fresh. Downstream
+task/UI checks in that initial run could not qualify after the fixture rejection.
+No failed check or native exit was converted into success.
+The second run (8 PASS / 2 FAIL, native exit 1) is likewise retained: an overly
+strict delivery-hours label locator timed out before the browser complaint checks.
+The locator was corrected to the actual input, and qualification ran fresh again.
+The third run (8 PASS / 2 FAIL, native exit 1) retained a complaint-type exact-label
+locator failure. Complaint controls were changed to selectors from their actual
+markup and the full suite reran fresh. These failures are test-harness evidence.
+Historical timeout JUnit output contains invalid XML characters; it remains
+unchanged and unqualified, with canonical cases/native failures retained. The
+initial evidence-check failure is retained too. Final PASS JUnit parses strictly.
+
+Mandatory gate now has 83 modules, including file-policy; all 35 evidence-guard
+tests passed. The actual release-ref complete gate and installed production
+acceptance remain NOT RUN. C44 complaint-download transport, C45-R01 content
+boundary, instruction-80 human acceptance and all previous blockers remain OPEN.
+This upload-policy result does not qualify those separate requirements.
+Launch NOT APPROVED. Application, KB, migrations and live data unchanged.

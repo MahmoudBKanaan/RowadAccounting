@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { CommandIntent, type CommandState } from "../../shared/api/commands";
+import { type CommandIntent, type CommandState, preparePaymentCommand,
+  finishCommand, discardUnsubmittedCommand, unresolvedCommands } from "../../shared/api/commands";
 import { ConfirmationDialog } from "../../shared/forms/ConfirmationDialog";
 import { normalizeDecimalInput } from "../../shared/format/money";
 import { OrderNumber, SarAmount } from "../../shared/format/identifiers";
@@ -19,8 +20,10 @@ function toCents(value: string): bigint | null {
 export function PaymentActions({ order, writable, onRefresh }: {
   order: OrderDetail; writable: boolean; onRefresh: () => Promise<void>;
 }) {
-  const intent = useRef<CommandIntent<ConfirmedPayment> | null>(null);
-  const [state, setState] = useState<CommandState<ConfirmedPayment> | null>(null);
+  const intentId = `payment:${order.id}`;
+  const intent = useRef<CommandIntent<ConfirmedPayment> | null>(
+    unresolvedCommands<ConfirmedPayment>("payments.confirm").find(entry => entry.id === intentId)?.intent ?? null);
+  const [state, setState] = useState<CommandState<ConfirmedPayment> | null>(intent.current?.state ?? null);
   const [amount, setAmount] = useState(order.remainingBalance);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -29,20 +32,30 @@ export function PaymentActions({ order, writable, onRefresh }: {
   const valid = entered !== null && entered > 0n && remaining !== null && entered <= remaining;
   const canPay = order.status === "PENDING_PAYMENT" || order.status === "PARTIALLY_PAID";
 
+  function changeAmount(value: string) {
+    if (busy || intent.current?.state.kind === "sending" || intent.current?.state.kind === "uncertain") return;
+    if (intent.current) {
+      if (["ready", "unsubmitted"].includes(intent.current.state.kind)) discardUnsubmittedCommand(intentId);
+      else finishCommand(intentId);
+    }
+    intent.current = null; setAmount(value); setState(null);
+  }
+
   async function run(reconcile: boolean) {
-    if (busy || !writable || !valid || !canPay) return;
+    if (busy || !writable || (!reconcile && (!valid || !canPay))) return;
     setBusy(true);
     try {
       if (!intent.current) {
         const exact = `${entered! / 100n}.${String(entered! % 100n).padStart(2, "0")}`;
-        intent.current = new CommandIntent<ConfirmedPayment>({ operation: "payments.confirm",
-          path: `/api/v1/orders/${encodeURIComponent(order.id)}/payment`,
-          method: "POST", body: { amount: exact } });
+        intent.current = preparePaymentCommand<ConfirmedPayment>(order.id, { amount: exact });
       }
       const result = reconcile ? await intent.current.reconcile() : await intent.current.submit();
       setState(result);
       if (result.kind === "confirmed" || result.kind === "uncertain") setConfirming(false);
-      if (result.kind === "confirmed" || result.kind === "conflict") await onRefresh();
+      if (result.kind === "confirmed") {
+        finishCommand(intentId); intent.current = null;
+        await onRefresh(); setState(null); setAmount("");
+      } else if (result.kind === "conflict") await onRefresh();
     } finally { setBusy(false); }
   }
 
@@ -64,10 +77,10 @@ export function PaymentActions({ order, writable, onRefresh }: {
           <input id="order-payment-amount" type="text" inputMode="decimal" dir="ltr"
             aria-invalid={!valid} aria-describedby={!valid ? "order-payment-error" : undefined}
             value={amount} disabled={!writable || busy}
-            onChange={(event) => { setAmount(event.target.value); setState(null); intent.current = null; }} />
+            onChange={(event) => changeAmount(event.target.value)} />
           <button type="button" className="order-payment__full-balance"
             disabled={!writable || busy}
-            onClick={() => setAmount(order.remainingBalance)}>استخدام الرصيد الكامل</button>
+            onClick={() => changeAmount(order.remainingBalance)}>استخدام الرصيد الكامل</button>
         </div>
         {!valid && <p id="order-payment-error" role="alert">
           المبلغ يجب أن يكون أكبر من صفر ولا يتجاوز الرصيد المتبقي.</p>}

@@ -147,7 +147,9 @@ public class ScopedReadService {
                 + "FROM task_attachment a JOIN production_task t ON t.id = a.task_id "
                 + "JOIN file_object f ON f.id = a.file_id "
                 + "LEFT JOIN order_line l ON l.id = a.order_line_id "
-                + "WHERE f.id = :fileId" + (taskId == null ? "" : " AND t.id = :taskId")
+                + "WHERE f.id = :fileId AND f.purged_at IS NULL "
+                + "AND f.task_expires_at > clock_timestamp()"
+                + (taskId == null ? "" : " AND t.id = :taskId")
                 + predicate(scope, "t") + " ORDER BY t.id LIMIT 1",
                 actorParams(actor).addValue("taskId", taskId).addValue("fileId", fileId),
                 (row, index) -> new FileReference(row.getObject("id", UUID.class),

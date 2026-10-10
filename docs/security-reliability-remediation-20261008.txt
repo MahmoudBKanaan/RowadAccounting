@@ -1,0 +1,104 @@
+SECURITY AND RELIABILITY REMEDIATION — 2026-10-08
+
+Scope
+Production-preparation source: production-work/rowad. These repairs do not
+deploy a live system, alter historical evidence, approve launch, or replace the
+separate development checkout. The historical failures describe older source
+and images; the focused evidence below applies to this source revision.
+
+Root causes and repairs
+
+C46-R01 — proxy trust and login throttling
+Spring's automatic Forwarded handling rewrote the remote address before the
+application established proxy trust. Nginx overwrote X-Forwarded-* but preserved
+the standard Forwarded header, allowing attacker-controlled IP throttle keys.
+Automatic handling is disabled in production. TrustedProxyHeadersFilter first
+records the socket peer, resolves only explicitly configured trusted proxy
+names/addresses, discards unsupported forwarding headers, and then applies
+forwarding. LoginThrottle uses the verified client address. Maintenance control
+authenticates the original socket peer. Nginx strips Forwarded and prefix
+headers and overwrites client/host/scheme headers. The Compose web service is
+the explicit trusted proxy; untrusted direct connections retain their peer IP.
+
+C69-R01 — ordinary Arabic PDF search
+Chromium emitted per-glyph Arabic ActualText in physical drawing order. PDFium
+searched those replacements in reversed order despite correct visual glyphs.
+SearchablePdfText removes the redundant short Arabic glyph replacements while
+retaining font ToUnicode mappings, drawing operators, long semantic labels,
+non-Arabic replacements, fonts, page geometry and nested form content. It runs
+inside the same bounded PDF worker, before hashing/caching the final bytes.
+Real before/after Chromium fixtures reproduce the old search failure and
+verify ordinary logical Arabic searches and identical rendered pixels.
+
+C71-R02/R03 — renderer cancellation and shutdown
+Synchronous writes to child stdin happened before the native timeout, so a
+child that stopped reading could block cancellation and cleanup. HTML now
+enters the child through a private temporary file. Timeout/cancellation kills
+the child and descendants, waits for exit, closes handles, and removes scratch
+files with a bounded Windows handle-release retry. Shutdown cancels drained
+queued futures; interrupted callers remove their queued tasks. Native tests
+include a real JVM child that never reads its two-megabyte input.
+
+C95-R01 — restored archive reader permissions
+Restic can preserve root ownership and mode 0600 while pg_restore runs as UID
+999 or 10002. Binding the archive directly into that reader container failed.
+Both runtime staging and host restore now stream the protected host archive
+as binary stdin to pg_restore running as the container's unprivileged postgres
+account, using the intended rowad_migrator database role. No broad permission
+changes or root-run restore are needed. A native in-container timeout bounds
+the restore process independently of the Windows Docker client; the outer
+host timeout bounds transport failure. Tests reproduce the original 0600
+denial, restore a real PostgreSQL 17 archive through the new path, reject an
+invalid archive, and kill a non-reading injected restore worker on timeout.
+
+C158-R01/R02/R03/R04 — recovery failure handling
+Recovery runs now begin before confirmation/preflight checks. Protected owner,
+context and failure records retain a safe step, fixed failure classification,
+native exit code and retry guidance; raw exception/native output and secrets
+are not persisted. Confirmation refusal produces FAILED evidence. Explicit
+Review-RecoveryInterruption.ps1 checks PID plus process start time, refuses a
+live owner, and records an ended owner as interrupted. It does not remove
+leases, restart writers, declare workers finished, or unlock recovery.
+All snapshot content, release identity, hashes and isolated volume creation
+now precede the controlled live-writer stop. Invalid staged content therefore
+does not stop the live application or publish an active restore selection.
+
+C159-R02/R03 — activation containment and access
+Stopping the writer and restoring the SQL write barrier are independent
+attempts with separate protected outcomes, even if the stop fails. These
+attempts precede writing the activation-failure marker, so a record-write
+failure cannot skip containment. A read-only nginx access-gate mount denies
+business/API access throughout activation startup acceptance. Liveness stays
+available at /healthz. The gate survives web restart and remains closed on
+failure/interruption. Host activation removes it only after readiness and
+durable acceptance records. Ordinary startup refuses an unresolved gate.
+
+Verification and release limits
+Current results are recorded in production-records/SECURITY_RELIABILITY_*_20261008.json.
+26 backend tests PASS, zero failures/errors/skips, on a fresh marked PostgreSQL
+17.11 cluster and real HTTPS. 103 native PDF search/pixel checks PASS. A separate
+before/after repair of the original unmodified template fixtures also passed
+103 checks, including identical pixels on all 18 pages. Visual inspection of
+an invoice page confirmed joined Arabic, correct layout, totals and numbering.
+27 recovery fault/guard checks PASS; 13 real production-nginx checks PASS;
+48 release-evidence validator checks PASS; 29 production topology checks PASS.
+An earlier 25-test backend run passed but its overall qualification failed
+because another process changed package-release.ps1 during verification. A
+later complete 26-test run passed with production inputs unchanged during that
+run. Setup directory provisioning was then updated to include the access-gate
+mount; this final provisioning adjustment passed four package/provisioning contracts.
+All 12 touched PowerShell operator/test files parse without errors. Host
+preflight also records an invalid destination before path handling; the latest
+27-check recovery run verifies that change. Current backend production sources
+match the passing backend run. The final topology recheck passed all 29 cases.
+The regression modules security-reliability-backend, recovery-reliability and
+recovery-access-gate are mandatory release evidence. The backend module also
+runs native PDFium search and pixel checks. The offline inventory includes the
+new diagnostic and interruption-review scripts.
+
+Physical printer acceptance, intended browser PDF viewer Find, a complete
+candidate-image release gate, and an installed production recovery rehearsal
+remain separate acceptance work. The existing refusal to overwrite a
+surviving production database volume remains in force; this repair does not
+introduce a new surviving-volume cutover/rollback mode. No live deployment,
+automatic recovery unlock, production startup or launch approval was performed.

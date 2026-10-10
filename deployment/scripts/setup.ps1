@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'common.ps1')
-$script:rowadRun = Start-RowadScriptRun -Operation setup
+$script:rowadRun = $null
 
 function Assert-LocalPath([string] $path, [string] $label) {
     if (-not [IO.Path]::IsPathFullyQualified($path) -or $path -notmatch '^[A-Za-z]:\\' -or
@@ -15,6 +15,7 @@ function Assert-LocalPath([string] $path, [string] $label) {
         throw "$label must be an absolute, non-cloud Windows path."
     }
     $full = [IO.Path]::GetFullPath($path)
+    $null = Assert-RowadUnsyncedLocalPath -Path $full -Label $label
     $cursor = $full
     while ($cursor -and (Test-Path -LiteralPath $cursor)) {
         if ((Get-Item -LiteralPath $cursor -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
@@ -189,7 +190,10 @@ function New-ProtectedDirectory([string] $path) {
     Assert-ProtectedDirectory $path
 }
 
+$setupMutex = $null
 try {
+$setupMutex = Enter-RowadMaintenanceMutex
+$script:rowadRun = Start-RowadScriptRun -Operation setup
 if ($PSVersionTable.PSVersion.Major -lt 7 -or -not [Environment]::Is64BitOperatingSystem -or
     [Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne [Runtime.InteropServices.Architecture]::X64) {
     throw 'Windows x64 and PowerShell 7 are required.'
@@ -205,7 +209,7 @@ foreach ($key in $allowedKeys) { if (-not $config.ContainsKey($key) -or $null -e
 if ($config.reservedIp -ne '192.168.1.3' -or [int]$config.httpsPort -ne 443 -or
     $config.approvedManifestSha256 -notmatch '^[A-Fa-f0-9]{64}$' -or
     [double]$config.minimumFreeGiB -lt 245 -or [double]$config.minimumFreeGiB -gt 1000 -or
-    $config.managerUsername -notmatch '^[A-Za-z][A-Za-z0-9._-]{2,63}$' -or
+    -not (Test-RowadSetupUsername ([string]$config.managerUsername)) -or
     [string]$config.managerDisplayName -match 'REPLACE_WITH|[\r\n]' -or
     ([string]$config.managerDisplayName).Length -gt 200 -or
     [string]$config.managerUsername -match 'REPLACE_WITH') { throw 'Invalid or unapproved setup values.' }
@@ -213,14 +217,16 @@ $bundle = Assert-LocalPath ([string]$config.bundlePath) 'bundlePath'
 $hostRoot = Assert-LocalPath ([string]$config.hostDataRoot) 'hostDataRoot'
 $backupRoot = Assert-LocalPath ([string]$config.desktopBackupRoot) 'desktopBackupRoot'
 $caPath = Assert-LocalPath ([string]$config.caCertificatePath) 'caCertificatePath'
-if ($hostRoot -ne 'C:\RowadData' -or $backupRoot -notmatch '(?i)^[A-Z]:\\Users\\[^\\]+\\Desktop\\[^\\]+$' -or
+if ($hostRoot -ne 'C:\RowadData' -or
     $bundle.StartsWith($hostRoot + '\', [StringComparison]::OrdinalIgnoreCase) -or
     $backupRoot.StartsWith($hostRoot + '\', [StringComparison]::OrdinalIgnoreCase)) {
     throw 'Host data, bundle and separate local Desktop backup paths violate the approved layout.'
 }
-if ([IO.Path]::GetPathRoot($hostRoot) -ne [IO.Path]::GetPathRoot($backupRoot) -or
-    [IO.Path]::GetPathRoot($hostRoot) -ne [IO.Path]::GetPathRoot($bundle)) {
-    throw 'The approved seven-day storage budget assumes data, release and Desktop backups share one measured disk.'
+$dataStorage = Get-RowadPathStorage $hostRoot
+$backupStorage = Get-RowadPathStorage $backupRoot
+$bundleStorage = Get-RowadPathStorage $bundle
+if ($dataStorage.volumeId -ne $backupStorage.volumeId -or $dataStorage.volumeId -ne $bundleStorage.volumeId) {
+    throw 'The approved seven-day capacity budget requires one measured Windows volume; different letters do not establish independent physical disks.'
 }
 if (-not (Test-Path -LiteralPath $bundle -PathType Container)) { throw 'Offline bundle is missing.' }
 $manifest = Assert-Bundle $bundle
@@ -240,12 +246,7 @@ if ($expectedVersion -notmatch '^[0-9]+([._][0-9]+)*$' -or
     @($runtimeManifest.schema.migrations).Count -lt 1) {
     throw 'Release manifest has no reviewed migration/seed version.'
 }
-$desktop = [Environment]::GetFolderPath('DesktopDirectory')
-if ([string]::IsNullOrWhiteSpace($desktop) -or $desktop -match '(?i)(onedrive|dropbox|google drive|icloud)' -or
-    -not $backupRoot.StartsWith(([IO.Path]::GetFullPath($desktop).TrimEnd('\') + '\'),
-        [StringComparison]::OrdinalIgnoreCase)) {
-    throw 'The Windows Desktop is cloud-synced or the backup root is not on the actual local Desktop.'
-}
+$backupRoot = Assert-RowadDesktopBackupRoot -Path $backupRoot
 $appEnv = Join-Path $hostRoot 'secrets\app.env'
 $adminPasswordFile = Join-Path $hostRoot 'secrets\postgres-admin-password.txt'
 $backupDbPasswordFile = Join-Path $hostRoot 'secrets\backup-db-password.txt'
@@ -277,8 +278,8 @@ if ($address.Count -ne 1 -or $address[0].PrefixLength -ne 24 -or
 if ($backupRoot -match '(?i)onedrive' -or (Test-Path -LiteralPath $backupRoot -PathType Leaf)) {
     throw 'Desktop backup root is not a local directory.'
 }
-$hostDirectories = @('uploads','uploads\multipart-temp','reports-temp','config','secrets',
-    'secrets\tls-server','secrets\bootstrap','logs','status','runs','backup-staging',
+$hostDirectories = @('uploads','uploads\final','uploads\staging','uploads\multipart-temp','reports-temp','config','secrets',
+    'secrets\tls-server','secrets\bootstrap','logs','status','status\access-gate','runs','backup-staging',
     'backup-commands')
 foreach ($sub in $hostDirectories) {
     $path = Join-Path $hostRoot $sub
@@ -336,6 +337,7 @@ if (Test-Path -LiteralPath $markerPath) {
         'SELECT count(*) FROM flyway_schema_history WHERE success=false' | Out-String).Trim()
     Assert-Exit 'verify existing migration history'
     if ($failedMigrations -ne '0') { throw 'Existing database contains a failed migration; manual review required.' }
+    $null = Assert-RowadInstallationIdentity -Mode Running
     Write-Output 'Existing matching installation verified; no data, credentials or containers changed.'
     Write-RowadRunState -Run $script:rowadRun -State VERIFIED -Step existing-installation
     exit 0
@@ -343,17 +345,7 @@ if (Test-Path -LiteralPath $markerPath) {
 if ($volumeExisting.Count -ne 0) {
     throw 'Production volume already exists without a matching installation record; inspect it manually. No data was changed.'
 }
-if ((Test-Path -LiteralPath $hostRoot) -and
-    @(Get-ChildItem -LiteralPath $hostRoot -Force -Recurse -File -ErrorAction Stop |
-        Where-Object { $_.FullName -match '(?i)\\(uploads|reports-temp|status)\\' -and
-            -not ($_.DirectoryName -eq (Join-Path $hostRoot 'status') -and
-                $_.Name -match '^(setup|start|backup|backup-repository-init|backup-barrier-probe)-last-run\.json$') }).Count -gt 0) {
-    throw 'Existing business/status files require explicit installation or upgrade review.'
-}
-if ((Test-Path -LiteralPath (Join-Path $hostRoot 'secrets\manager-initial.txt')) -or
-    (Test-Path -LiteralPath (Join-Path $hostRoot 'secrets\bootstrap\manager-bootstrap-credential.txt'))) {
-    throw 'Existing manager bootstrap material requires manual review.'
-}
+Assert-RowadFirstInstallStorage -HostRoot $hostRoot
 if ($PreflightOnly) {
     Write-RowadRunState -Run $script:rowadRun -State PREFLIGHT_SUCCEEDED -Step preflight
     Write-Output "PREFLIGHT PASS $($manifest.releaseId); no installation state changed."
@@ -364,9 +356,8 @@ foreach ($sub in $hostDirectories) {
     $path = Join-Path $hostRoot $sub
     if (-not (Test-Path -LiteralPath $path)) { New-ProtectedDirectory $path }
 }
-if (-not (Test-Path -LiteralPath $backupRoot)) {
-    New-ProtectedDirectory $backupRoot
-}
+# Initialize-BackupRepository.ps1 owns creation and ACLs of the repository.
+# Pre-creating an empty folder here would trigger its reinitialization refusal.
 $deployRoot = Join-Path $hostRoot 'config\release'
 if (Test-Path -LiteralPath $deployRoot) { throw 'Existing local deployment configuration requires manual review.' }
 New-ProtectedDirectory $deployRoot
@@ -391,8 +382,14 @@ $composeEnv = @(
 New-ProtectedText (Join-Path $deployRoot 'production.env') ($composeEnv + "`n")
 $compose = Join-Path $deployRoot 'compose.yaml'
 $composeEnvPath = Join-Path $deployRoot 'production.env'
-& docker compose --env-file $composeEnvPath -f $compose config --quiet
+Save-RowadSetupConfiguration -Configuration $config -Root $hostRoot
+$renderedText = (& docker compose -p rowad --env-file $composeEnvPath -f $compose config --no-env-resolution --format json | Out-String)
 Assert-Exit 'production Compose configuration'
+$renderedModel = $renderedText | ConvertFrom-Json -AsHashtable
+Assert-RowadPostgresVolumeModel -Model $renderedModel -VolumeName 'rowad_pgdata'
+Assert-RowadHostPersistenceModel -Model $renderedModel -Root $hostRoot
+Assert-RowadHostPersistenceFiles -Root $hostRoot
+$null = Assert-RowadDockerStorageOutsideSync
 foreach ($image in $manifest.images) {
     & docker image load --input (Join-Path $bundle ($image.archive.Replace('/', '\'))) | Out-Null
     Assert-Exit "import $($image.service) image"
@@ -403,11 +400,10 @@ foreach ($image in $manifest.images) {
         throw "Imported image does not match the manifest: $($image.service)"
     }
 }
-& docker volume create --name rowad_pgdata | Out-Null
-Assert-Exit 'create external production volume'
-& docker compose --env-file $composeEnvPath -f $compose up -d --wait db
+New-RowadFirstInstallPostgresVolume -HostRoot $hostRoot
+& docker compose -p rowad --env-file $composeEnvPath -f $compose up -d --wait db
 Assert-Exit 'start first-run PostgreSQL'
-$dbId = (& docker compose --env-file $composeEnvPath -f $compose ps -q db | Out-String).Trim()
+$dbId = (& docker compose -p rowad --env-file $composeEnvPath -f $compose ps -q db | Out-String).Trim()
 Assert-Exit 'find PostgreSQL container'
 if ($dbId -notmatch '^[a-f0-9]{12,64}$') { throw 'Could not identify the production DB container.' }
 $state = (& docker exec $dbId psql -X -U postgres -d postgres -Atqc "SELECT count(*) FROM pg_roles WHERE rolname IN ('rowad_migrator','rowad_runtime','rowad_backup')" | Out-String).Trim()
@@ -438,7 +434,7 @@ $migrationPassword = $null
 $runtimePassword = $null
 $backupPassword = $null
 $envText = $null
-& docker compose --env-file $composeEnvPath -f $compose up -d --wait app
+& docker compose -p rowad --env-file $composeEnvPath -f $compose up -d --wait app
 Assert-Exit 'apply migrations and start application'
 $migrationState = (& docker exec $dbId psql -X -U postgres -d rowad -Atqc `
     'SELECT version FROM flyway_schema_history WHERE success=true ORDER BY installed_rank DESC LIMIT 1' | Out-String).Trim()
@@ -457,14 +453,14 @@ New-ProtectedText $credential ($bootstrapPassword + "`n")
 New-ProtectedText $initial ("Manager username: $($config.managerUsername)`nTemporary password: $bootstrapPassword`nChange within 24 hours.`n")
 $bootstrapPassword = $null
 $bootstrapMount = "$($bootstrapRoot.Replace('\','/')):/run/rowad-bootstrap"
-& docker compose --env-file $composeEnvPath -f $compose run --rm --no-deps `
+& docker compose -p rowad --env-file $composeEnvPath -f $compose run --rm --no-deps `
     -e ROWAD_SECRETS_DIR=/run/rowad-bootstrap -e ROWAD_DB_URL=jdbc:postgresql://db:5432/rowad `
     -e ROWAD_DB_RUNTIME_USER=rowad_runtime -v $bootstrapMount app bootstrap-manager `
     "--username=$($config.managerUsername)" "--display-name=$($config.managerDisplayName)" `
     '--credential-file=/run/rowad-bootstrap/manager-bootstrap-credential.txt' | Out-Null
 Assert-Exit 'bootstrap first manager'
 if (Test-Path -LiteralPath $credential) { throw 'Bootstrap credential was not consumed; inspect the protected file.' }
-& docker compose --env-file $composeEnvPath -f $compose up -d --wait web
+& docker compose -p rowad --env-file $composeEnvPath -f $compose up -d --wait web
 Assert-Exit 'start HTTPS web service'
 $record = [ordered]@{
     releaseId = $manifest.releaseId
@@ -473,8 +469,9 @@ $record = [ordered]@{
     hostDataRoot = $hostRoot
     schemaVersion = $migrationState
     installedAtUtc = [DateTimeOffset]::UtcNow.ToString('o')
+    identity = New-RowadInstallationIdentity -Root $hostRoot -ExpectedSchemaVersion $migrationState
 }
-New-ProtectedText $markerPath (($record | ConvertTo-Json -Depth 4) + "`n")
+New-ProtectedText $markerPath (($record | ConvertTo-Json -Depth 12) + "`n")
 Write-RowadRunState -Run $script:rowadRun -State SUCCEEDED -Step installation-complete
 Write-Output "SETUP COMPLETE: https://$($config.reservedIp)/"
 Write-Output "Protected one-time manager output: $initial"
@@ -484,4 +481,6 @@ Write-Output "Protected one-time manager output: $initial"
         catch { Write-Warning 'Could not write protected setup failure status; inspect host permissions.' }
     }
     throw
+} finally {
+    Exit-RowadMaintenanceMutex $setupMutex
 }

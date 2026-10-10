@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [dev]
+    branches: ["**"]
+    tags: ["**"]
   pull_request:
-    branches: [dev]
   workflow_dispatch:
 
 permissions:
@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   source-checks:
@@ -27,25 +27,8 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $tracked = @(git ls-files)
-          if ($LASTEXITCODE -ne 0) { throw 'Cannot list committed files.' }
-          $forbidden = @($tracked | Where-Object {
-            $_ -match '^(output/|META-INF/|\.codex/|release/(dev-|\.package-staging-|out/))' -or
-            $_ -match '(?i)(^|/)(secrets|pgdata|node_modules|target|dist)/' -or
-            $_ -match '(?i)\.(p12|pfx|pem|key|dump|bak|sqlite3?)$'
-          })
-          if ($forbidden.Count) { throw "Runtime or secret files are committed: $($forbidden -join ', ')" }
-          $scripts = @(Get-ChildItem deployment/scripts,tests/release -Filter '*.ps1' -Recurse -File)
-          $scripts += Get-Item tests/validate-acceptance-matrix.ps1
-          $scripts += Get-Item Start-Rowad.ps1
-          foreach ($script in $scripts) {
-            $tokens = $null; $errors = $null
-            [System.Management.Automation.Language.Parser]::ParseFile(
-              $script.FullName, [ref]$tokens, [ref]$errors) | Out-Null
-            if ($errors.Count) { throw "PowerShell syntax failed: $($script.FullName): $($errors[0].Message)" }
-          }
-          & ./tests/validate-acceptance-matrix.ps1
-          if ($LASTEXITCODE -ne 0) { throw 'Acceptance matrix validation failed.' }
+          & pwsh -NoProfile -File ./deployment/scripts/Invoke-ReleaseSourceChecks.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Source gate failed.' }
 
   windows-release-guards:
     name: Windows recovery and release guards
@@ -63,11 +46,14 @@ jobs:
             'release-gate-audit.Tests.ps1',
             'package-release.Tests.ps1',
             'restore-runtime-guards.Tests.ps1',
-            'update-preflight.Tests.ps1'
+            'update-preflight.Tests.ps1',
+            'release-test-evidence.Tests.ps1'
           )) {
             & pwsh -NoProfile -File "tests/release/$test"
             if ($LASTEXITCODE -ne 0) { throw "$test failed." }
           }
+          & pwsh -NoProfile -NonInteractive -File tests/release/native-operation-guards.Tests.ps1 -ResultPath (Join-Path $env:RUNNER_TEMP 'native-operation-guards.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Native/binary/interruption guards failed.' }
 
   full-suite:
     name: PostgreSQL, backend, frontend and browser
@@ -80,19 +66,24 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '21.0.12.1'
           cache: maven
       - uses: actions/setup-node@v7
         with:
           node-version: '24.19.0'
           package-manager-cache: false
+      - name: Provision locked PostgreSQL 17.11 tools
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & ./deployment/scripts/Install-CiPostgres.ps1
       - name: Run the guarded local suite on a disposable PostgreSQL cluster
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           if (-not $env:PGBIN -or
               (& "$env:PGBIN\pg_config.exe" --version) -ne 'PostgreSQL 17.11') {
-            throw 'This runner must provide the locked PostgreSQL 17.11 binaries.'
+            throw 'Provisioned PostgreSQL 17.11 tools are missing or mismatched.'
           }
           New-Item -ItemType Directory -Force -Path 'C:\RowadBuildCache\disposable' | Out-Null
           $env:ROWAD_CI_PG_BIN = $env:PGBIN
@@ -103,11 +94,69 @@ jobs:
           $env:ROWAD_CI_NPM_CACHE = Join-Path $env:USERPROFILE '.npm'
           & ./deployment/scripts/test.ps1 -FreshDatabase -ConnectedDependencies
           if ($LASTEXITCODE -ne 0) { throw 'Guarded local CI suite failed.' }
-      - name: Upload test summary
+      - name: Upload full hosted test evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ci-summary
-          path: tests/evidence/*/summary.txt
+          name: hosted-tests-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            tests/evidence/**
+            backend/target/surefire-reports/**
+            tests/e2e/test-results/**
+            tests/e2e/playwright-report/**
+            ${{ runner.temp }}/rowad-postgres-*/postgres-install.json
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 90
+
+  complete-release-tests:
+    name: Complete release test qualification
+    # Dedicated, disposable Windows host; prerequisites are specified in
+    # docs/complete-release-test-gate.txt. Never run fork PR code on this host.
+    if: github.event_name != 'pull_request'
+    runs-on: [self-hosted, Windows, X64, rowad-release]
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run every mandatory gate on this exact pushed branch or tag
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & pwsh -NoProfile -NonInteractive -File ./deployment/scripts/Invoke-CompleteReleaseTests.ps1 -ReleaseRef $env:GITHUB_REF -OutputDirectory (Join-Path $env:RUNNER_TEMP 'rowad-complete-test-gate')
+          if ($LASTEXITCODE -ne 0) { throw 'Complete release test gate failed.' }
+      - name: Archive command, source, version and complete test evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: complete-test-gate-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rowad-complete-test-gate/**
+          if-no-files-found: error
+          retention-days: 90
+
+  release-test-gate:
+    name: Required release test gate
+    if: always()
+    needs: [source-checks, windows-release-guards, full-suite, complete-release-tests]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Reject failed, cancelled or skipped required jobs
+        shell: pwsh
+        env:
+          SOURCE_RESULT: ${{ needs.source-checks.result }}
+          GUARD_RESULT: ${{ needs.windows-release-guards.result }}
+          HOSTED_RESULT: ${{ needs.full-suite.result }}
+          COMPLETE_RESULT: ${{ needs.complete-release-tests.result }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($result in @($env:SOURCE_RESULT, $env:GUARD_RESULT, $env:HOSTED_RESULT)) {
+            if ($result -ne 'success') { throw 'A required source/Windows/hosted test job did not succeed.' }
+          }
+          if ($env:EVENT_NAME -ne 'pull_request' -and $env:COMPLETE_RESULT -ne 'success') {
+            throw 'This branch/tag has no successful complete release qualification.'
+          }
+          if ($env:EVENT_NAME -eq 'pull_request') {
+            Write-Output 'PR checks passed; release qualification requires the actual pushed branch or tag.'
+          }

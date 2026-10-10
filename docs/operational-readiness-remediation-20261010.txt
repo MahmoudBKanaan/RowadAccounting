@@ -1,0 +1,135 @@
+ROWAD OPERATIONAL READINESS REMEDIATION — 2026-10-10
+===================================================
+
+Decision: NOT PRODUCTION-LIVE READY. Required work remains incomplete.
+Fixes were applied to production-work\rowad. The separate development tree
+and historical launch decisions were preserved. No live business data, launch
+approval, production account or installed release was created.
+
+CONFIRMED ROOT CAUSES AND CHANGES
+--------------------------------
+R01: Readiness reported UP after live schema or permission damage.
+  Change: Runtime connection now resolves all business/session tables and critical columns without reading business rows.
+  Source: backend/src/main/java/com/rowad/operations/HealthService.java
+
+R02: Empty report exports bypassed dataset/queue quotas because validation was inside a row loop.
+  Change: Validate saved manifest and queue budgets before inserting the export job.
+  Source: backend/src/main/java/com/rowad/reporting/ReportExportService.java
+
+R03: Products/services reports on invoice-issue dates included unissued orders when dates were unbounded.
+  Change: Require an actual issued invoice for ISSUE-basis product/service rows.
+  Source: backend/src/main/java/com/rowad/reporting/ReportQueryRepository.java
+
+R04: Pending-order dashboard metric counted partially paid orders, conflicting with the designated root KB.
+  Change: Count only PENDING_PAYMENT; align production KB wording and its build integrity pin.
+  Source: backend/src/main/java/com/rowad/dashboard/DashboardService.java
+
+R05: Asynchronous file response commits raced JDBC session saving and truncated authorized downloads.
+  Change: Stream verified Resource bodies on the MVC request thread with bounded memory and size/hash checks.
+  Source: backend/src/main/java/com/rowad/tasks/files/FileStore.java
+
+R06: Monthly restore task was passed the daily backup configuration.
+  Change: Route it to protected restore-drill.json and test actual scheduled-action construction. This fixes routing; automatic preparation of a fresh restored target remains incomplete.
+  Source: deployment/scripts/Register-BackupSchedule.ps1
+
+R07: Host persistence validator rejected the production web access-gate mount.
+  Change: Validate the exact protected read-only gate bind as part of the required web persistence model.
+  Source: deployment/scripts/common.ps1
+
+R08: Nginx served bundled Arabic fonts with a generic MIME type.
+  Change: Declare TTF/WOFF/WOFF2 font MIME types under the font asset location.
+  Source: deployment/nginx/production.conf
+
+R09: Setup rejected assigned systemadmin@rowad.com although application username normalization permits it.
+  Change: Use a bounded setup username policy supporting the assigned email-shaped account; reject malformed/control/shell characters. No account was provisioned.
+  Source: deployment/scripts/setup.ps1
+
+R10: Restore operator/owner labels rejected the assigned recovery account in host scripts and application status parsing.
+  Change: Permit @ within existing bounded label allowlists; retain malformed/control-character rejection. These labels grant no permissions.
+  Source: backend/src/main/java/com/rowad/operations/BackupStatusManifest.java
+
+R11: Windows pg_ctl inherited captured pipes, so the test runner hung before Maven.
+  Change: Start the native PostgreSQL launcher hidden with separate output/error logs and check its exit status. Quote paths containing spaces.
+  Source: deployment/scripts/test.ps1
+
+R12: Recovery qualification moved shared Maven output while another backend runner used it.
+  Change: Serialize shared backend build use with the existing disposable-run mutex; fail early on missing fixture image.
+  Source: tests/release/complaint-only-recovery.Tests.ps1
+
+R13: Release runners and synthetic recovery bundle metadata assumed V46 although current production migrations end at V47.
+  Change: 59 image-runner pairs derive version from verified contiguous candidate migration inventory. Complaint recovery binds synthetic metadata to that version. Explicit historical V46 upgrade tests remain intact. These 59 image scenarios were not all executed.
+  Source: tests/release/Qualification-Migrations.ps1
+
+R14: PowerShell qualification collectors reused an optimized typed XML variable across scopes.
+  Change: Parse Java qualification properties inside a dedicated function, used by startup/role/production/upgrade collectors.
+  Source: tests/release/fresh-migration-chain.Tests.ps1
+
+R15: Native renderer timeout fixture published its readiness file before all bytes were written.
+  Change: Publish the readiness file using a same-directory atomic move.
+  Source: tests/release/ReportTimeoutFixture.java
+
+R16: Browser test selection containing pipes was interpreted as Windows shell commands.
+  Change: Invoke the locked Playwright Node entry point directly after offline package installation.
+  Source: deployment/scripts/test.ps1
+
+R17: 62 qualification scripts referenced a different Windows user Python path.
+  Change: Derive the bundled Python path from USERPROFILE.
+  Source: tests/release/complaint-state-recovery.Tests.ps1
+
+R18: Required verified vendor files were absent from their catalogued build-input location.
+  Change: Recovered 1,148 exact pinned Java/Maven/tool files from existing local caches. Whole historical catalog is still incomplete; no rights or freeze eligibility was fabricated.
+  Source: docs/dependency-inputs.json
+
+ACTUAL VERIFICATION AND LIMITS
+------------------------------
+Backend baseline: 498 executed PASS; 628 reported, 130 fixture-gated skips, zero failures/errors.
+Fresh startup/migration cases: 9 PASS. Real HTTPS stale-session cases: 17 PASS.
+Final backup status reader: 14 PASS; assigned email-shaped label preserved.
+Native Arabic invoice/receipt rendering and searchable text: 2 PASS.
+Frontend: 84 unit cases PASS, typecheck/build/bundle verification PASS.
+Browser: 64 PASS, 1 skipped, 0 failed. The guard correctly returned FAILED because the
+restored full business smoke workflow had no verified restored target/config.
+Three specialized browser files were also outside this selected invocation:
+production-shape, web-image and company-layout. This is not full release acceptance.
+The browser artifact predates the final isolated backup-label parser adjustment;
+that final adjustment is covered by the separate 14-case status-reader run.
+Nginx: 19 native TLS/header/proxy/font cases PASS. Host persistence: 63 checks PASS;
+one ACL fault was simulated because Windows denied the native privilege.
+Recovery: 4 new full archive restores + 28 scope checks PASS. Complaint-only
+encrypted snapshot restored into an independent empty DB; source DB stopped
+and original source file unavailable; owner/manager download hashes match.
+Recovery inventory checks: 10 PASS, including genuine encrypted restic round-trip.
+Backup schedule policy/wiring: 21 PASS; production tasks were not registered.
+Operational identity: 21 PASS. Migration inventory contract: 10 PASS; all 59
+modified JS runners pass syntax/binding checks, not full scenario execution.
+Release evidence validators: 48 PASS. PowerShell syntax: 227 files PASS.
+KB integrity guard: 3 PASS. Documentation matrix is not executed acceptance.
+Dependency catalog: 1148/3852 exact files present; 2704 missing; 0 mismatched.
+No software/asset approval or full qualification was fabricated.
+
+REMAINING MANDATORY BLOCKERS
+---------------------------
+OPEN-01: Production update activation/rollback is explicitly unimplemented and Apply remains blocked.
+  Required: Implement and prove quiesced consistent rollback capture, restore-to-new-volume guarded cutover, authentication/reads, and failure rollback with an approved current/candidate pair. Keep the guard until proven.
+
+OPEN-02: Monthly full application drill only checks an operator-prepared target matching the published snapshot. It does not automatically build a fresh restored target each month.
+  Required: Complete fresh-snapshot target preparation and full workflow qualification; prove actual task dispatch/retry/missed-run/locked/reboot behavior.
+
+OPEN-03: No complete frozen approved offline bundle or full candidate-bound release qualification exists; acquired dependency catalog remains incomplete and supplied asset redistribution rights remain unconfirmed.
+  Required: Recover/reacquire and verify the full dependency closure, resolve asset rights, qualify all mandatory scenarios on one clean immutable source/image/schema candidate, then package and obtain exact manifest approval.
+
+OPEN-04: Approved current company/tax configuration, catalogue/prices, actual staff roster/permissions and named business configuration/launch approver are absent from the approval registers.
+  Required: Provide or identify those approved inputs. Preserve Neo as the assigned Windows sign-in and systemadmin@rowad.com as the assigned recovery account; account assignment does not itself approve business configuration or launch.
+
+OPEN-05: No production release directory, installation/setup/backup/drill config, production container/volume, initial production snapshot or registered production task exists.
+  Required: Install the approved candidate with protected credentials/configuration, validate LAN HTTPS/offline startup and physical workstation/staff-device behavior, execute and independently restore the initial full backup, and qualify actual scheduled tasks.
+
+Neo and systemadmin@rowad.com are already assigned. Their assignment was
+preserved; unnamed business approvers and unapproved data were not invented.
+The owner previously accepted same-PC backup loss exposure; an extra physical
+device is optional, rather than a newly imposed launch prerequisite.
+
+Evidence paths, source SHA-256 values and detailed scoped results are in
+operational-readiness-remediation-20261010.json. Older failed attempts remain
+available with their original outcomes. This record does not close any live
+installation, physical-device, business-approval or update/rollback gate.

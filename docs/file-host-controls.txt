@@ -1,0 +1,178 @@
+INSTRUCTION 88 - LOCAL FILE CAPACITY, ALERTS AND MALWARE OPERATIONS
+================================================================
+Operating configuration proposal, not evidence of installed-host approval.
+The executable KB/application behavior remains authoritative. No application
+role, malware table, antivirus upload endpoint or cloud service is introduced.
+Use deployment/templates/file-host-controls.example.json as a non-secret
+operator worksheet. Host operator, backup owner and recovery decision-maker
+remain PENDING_NAME until named under instruction 2. These are operating duties.
+
+Disk admission: implemented behavior
+------------------------------------
+StorageCapacityService measures upload filesystem total/usable bytes and
+pg_database_size. It also consumes the protected Windows host-status manifest
+when configured; a configured missing, invalid or older-than-26-hour manifest
+blocks admission. An UNCONFIGURED manifest falls back to the upload filesystem;
+that fallback must not qualify Windows partition capacity through Docker/WSL.
+Production Compose does not itself set ROWAD_HOST_STATUS_MANIFEST. The proposed
+file-host-controls.app-env.example sets the existing application property to the
+already mounted read-only status path. Installed activation remains NOT RUN.
+
+The existing source defaults, also in runtime.env.example, are decimal 50 GB
+host reserve, 20 GiB backup forecast, 10 GiB database budget and 1 MiB database
+growth forecast. Two transient streams add 82,000,000 bytes: twice the sum of a
+21,000,000-byte multipart spool and a 20,000,000-byte staging copy. Required free
+space is 71,556,836,480 bytes. Uploads block when host OR upload usable bytes are
+LESS THAN OR EQUAL TO that amount; database size at/above budget, or remaining
+database headroom at/below its forecast, also blocks. Invalid measurements and
+arithmetic overflow fail closed. This is an admission check, not atomic disk
+reservation; ongoing uploads, PostgreSQL/WAL, rendering and backups can consume
+more space after a check. Do not present the fixed transient allowance as a
+complete concurrent-workload capacity plan.
+
+At 80% used the service emits WARNING; at 90% it emits CRITICAL, unless a reserve
+condition already requires BLOCKED. Warning/critical permit uploads while the
+reserves still hold. BLOCKED produces 503 STORAGE_RESERVE before creating a
+STAGING upload row. Existing upload-capacity UI shows the Arabic message; its
+failed capacity query also presents a blocked state. The protected operations
+page/API exposes both filesystem measurements and configured budgets, requiring
+SYSTEM_MANAGER membership plus operations.read. No new permission is needed.
+The service logs event=storage_level on level changes, and measurement failures
+as event=storage_measurement_failed; these are not a complete API audit history.
+
+Host configuration and measurement
+----------------------------------
+Review actual partitions containing Windows/Docker/WSL, durable uploads,
+PostgreSQL/WAL, report temp/PDF output, logs, incident copies, restic repository,
+backup staging and isolated recovery. Quarantine consumes disk too. Forecast
+based on 100,000 orders/50,000 tasks/one year, with measured file-size/format mix,
+both task/complaint references, document counts, retention, unique backup growth
+and simultaneous restore/render/backup scratch. The counts alone do not approve
+storage capacity. Update app budgets and protected backup-run budgets together;
+keep the existing independent backup preflight. Never lower reserves solely to
+make an exhausted host appear healthy.
+
+Measure-FileHostDisk.ps1 is a proposed host-only producer for the existing
+bounded manifest, accepting only protected C:\RowadData\uploads and status
+roots, the supplied approved Windows identity, and a ready fixed NTFS volume.
+It checks ancestors for reparse points, flushes a new temporary file and replaces
+only rowad-host-status.properties atomically. It records clockState=NOT_CHECKED;
+a disk measurement is not clock verification. It never scans/deletes business
+files or accepts commands from the browser. Its installed execution is NOT RUN.
+After operator approval, run it as the dedicated hosting identity at shift start
+and at most every 15 minutes during intake; retain command, exit, timestamp and
+status hash. Bind the existing status directory read-only to the application.
+Prove a failed/stale measurement blocks intake on the installed host. Do not
+write a fake healthy manifest. Keep clock qualification separate.
+
+Alerts and capacity incidents: proposed operator service levels
+--------------------------------------------------------------
+The host operator checks the operations page at shift start and every 15 minutes
+during intake. An authorized manager with operations.read may perform that check.
+WARNING: acknowledge within 15 minutes, verify host/upload/database/backup usage,
+record a growth forecast and capacity action before the next shift.
+CRITICAL: acknowledge within 5 minutes, notify the backup owner locally, defer
+optional bulk render/export/drills and prepare storage expansion. Review current
+jobs before stopping anything; never interrupt an active financial transaction
+or backup and then report it successful.
+BLOCKED or unavailable measurement: stop new uploads immediately, notify the
+host operator and backup owner by the approved local/telephone channel, record
+the incident and preserve existing data. Fix measurement/capacity, verify both
+filesystem reserves and DB headroom, and obtain operator sign-off before intake
+resumes. A second named operator covers absence; names/channel approvals are
+PENDING. Automatic remote notification is NOT IMPLEMENTED and is not claimed.
+
+Keep local incident records under a protected C:\RowadData\logs\file-incidents
+directory outside public web serving. Record time, level, measured bytes,
+configured reserve/forecast, command exits, acknowledgement, actor, action and
+resolution. Include storage UUID/hash/reference counts if investigating a file;
+exclude passwords, sessions, maintenance secrets and file contents. Use existing
+immutable backup manifests for inventory, and a fresh consistent reference
+inventory before any disposition. A stale snapshot alone cannot prove a live
+file unreferenced. Record BOTH task_attachment and complaint_attachment counts,
+deduplicating file IDs/storage keys. A missing or inconsistent inventory puts
+the file on HOLD. No generic API audit store is assumed.
+
+Rejected temporary files, quarantined copies and referenced originals
+--------------------------------------------------------------------
+Format/size/validation rejection is not malware quarantine. The current upload
+service sets FAILED and attempts removal of its own staging part; failures are
+handled by existing expiration/cleanup. Existing FileCleanupWorker checks BOTH
+business reference types before final deletion and retries filesystem failures.
+Use those existing paths for expired/unbound temporary files. No generic
+disk-pressure purge, extension-based delete or upload-root recursive wipe.
+Instruction 85 found untracked servlet spool bytes after crashes (C85-T01);
+keep that unresolved finding visible. Do not assume all spool waste is already
+reconciled, or write an unreviewed production sweeper as this configuration.
+
+On suspicion: hold intake, preserve original bytes and business metadata, record
+hash/size and typed references, and restrict access through approved existing
+account/host controls if needed. There is no per-file malware-hold API. A new
+unreferenced incident COPY may be stored under protected local
+C:\RowadData\file-quarantine, outside upload roots, app/web mounts and ordinary
+file downloads. Record the copy's hash and origin, never execute/preview it in a
+desktop application, and include that protected directory in the separate
+incident preservation plan. It is not automatically covered by a business-file
+backup manifest. Retention duration remains pending owner approval; no scheduled
+purge is enabled. Any manual purge requires a resolved incident, approved
+retention, fresh proof of zero references and an exact bounded path.
+
+Never delete/move/quarantine a REFERENCED original to free disk space. If Defender
+has already quarantined a referenced file, treat missing original as a business
+data incident: preserve its metadata, isolate affected host/access, retain the
+Defender record and backup, and let the named recovery decision-maker authorize
+the documented recovery. Do not blanket allow the detection or restore it into
+the live path merely to restore download availability. First verify an approved
+safe copy offline and recover consistently under the existing recovery runbook.
+No destructive recovery is automatically authorized by a low-disk alert.
+
+Local malware controls and qualification
+----------------------------------------
+Test-FileHostPolicy.ps1 reads the effective local Defender state and the signed
+installed MpCmdRun binary. It never reads/scans customer files, submits samples,
+changes settings, adds exclusions or remediates content. Native exit 2 means
+BLOCKED; 0 means READY FOR ISOLATED SCAN QUALIFICATION, not a malware-free host.
+Its proposed local-only profile requires primary active antivirus/real-time
+protection, effective MAPSReporting=0, SubmitSamplesConsent=2 (NeverSend), valid
+Microsoft scanner signature and definitions no older than 48 hours. The age
+limit is an operating proposal, not a vendor-certified protection guarantee.
+
+Review the deliberate privacy policy with the Windows security owner before
+applying it on a dedicated host. Never disable global antivirus, add blanket
+upload exclusions, or silently weaken protection on this development machine.
+Microsoft documents that NeverSend disables Block at First Sight; compensate
+with qualified offline detection, promptly validated signed definition updates,
+least privilege, no file execution and the current application validation.
+Acquire signed engine/definition updates on the controlled connected machine,
+record provenance/checksums and import approved updates locally. Do not upload
+customer files, including through manual sample submission/support bundles.
+
+For qualification on the isolated dedicated host: disable WAN through its
+network boundary, independently verify no cloud/sample submission, confirm
+effective policy, and use ONLY owned synthetic clean and official benign EICAR
+test inputs. Record engine/definitions, signed executable/hash, precise native
+arguments/exits/output, detections and original/copy SHA-256 before/after.
+Use an exact custom path with -Scan -ScanType 3 -DisableRemediation -File.
+Bound the subprocess duration externally; timeout/interruption/nonzero/error
+must remain unsuccessful. With remediation enabled, exit 0 can include a threat
+successfully remediated, so never use that as proof of clean preserved data.
+With DisableRemediation, detections are in command output rather than the
+ordinary UI/event log; preserve a protected local output record and alert the
+operator. Test both a clean input and a detected test input, plus scanner
+failure/stale definitions. No broad/full scan of customer directories here.
+
+IMPORTANT operational gap: -DisableRemediation governs that custom scan only.
+Independent real-time/scheduled/EDR remediation may still remove referenced
+originals. The app has no reference-aware antivirus remediation integration.
+Qualify an explicit reference-preserving storage/security arrangement on the
+isolated host before allowing customer intake; do not claim this preflight or
+the format validator supplies it. Detection, egress and preservation tests are
+NOT RUN on the installed host and remain launch blockers.
+
+Primary policy sources, checked 2026-10-06:
+https://learn.microsoft.com/en-us/defender-endpoint/command-line-arguments-microsoft-defender-antivirus
+https://learn.microsoft.com/en-us/defender-endpoint/cloud-protection-configure
+
+Execution evidence is in docs/storage-malware-controls-verification.txt.
+Earlier launch blockers remain open; installation and actual release-ref gate
+remain NOT RUN. No frozen KB/application/migration or live data changed.

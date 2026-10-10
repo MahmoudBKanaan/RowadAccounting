@@ -218,17 +218,21 @@ class PaymentRefundConcurrencyITTests {
         ResultPair outcomes = race(
                 () -> as(managerCashier, () -> invoices.issue(order, key())),
                 () -> as(cashier, () -> payments.confirm(order, key())));
-        if (outcomes.first() instanceof Throwable failure) fail("Invoice lost the race", failure);
+        if (outcomes.first() instanceof Throwable failure) {
+            assertInstanceOf(BusinessRuleException.class, failure);
+            assertEquals("INVOICE_ORDER_STATE", ((BusinessRuleException) failure).code());
+        }
         if (outcomes.second() instanceof Throwable failure) fail("Payment lost the race", failure);
-        assertInstanceOf(CommandResult.class, outcomes.first());
         assertInstanceOf(CommandResult.class, outcomes.second());
-        UUID invoiceId = jdbc.queryForObject("SELECT id FROM invoice WHERE order_id=?",
-                UUID.class, order);
+        UUID invoiceId = jdbc.query("SELECT id FROM invoice WHERE order_id=?",
+                (row, index) -> row.getObject(1, UUID.class), order).stream()
+                .findFirst().orElse(null);
+        assertEquals(invoiceId != null, outcomes.first() instanceof CommandResult);
         UUID receiptId = jdbc.queryForObject("SELECT id FROM receipt WHERE order_id=?",
                 UUID.class, order);
         assertEquals("PAID", status(order));
         assertFinancialCounts(order, 1, 1, 0, 1, 0);
-        assertEquals(1L, count("invoice", order));
+        assertEquals(invoiceId == null ? 0L : 1L, count("invoice", order));
         UUID reference = jdbc.queryForObject("SELECT invoice_id FROM receipt WHERE id=?",
                 UUID.class, receiptId);
         assertTrue(reference == null || reference.equals(invoiceId));
@@ -237,9 +241,9 @@ class PaymentRefundConcurrencyITTests {
         JsonNode referenceAtPayment = json.readTree(snapshot).get("invoiceIdAtPayment");
         assertEquals(reference == null ? null : reference.toString(),
                 referenceAtPayment.isNull() ? null : referenceAtPayment.asText());
-        assertEquals(2L, jdbc.queryForObject("SELECT version FROM sales_order WHERE id=?",
+        assertEquals(invoiceId == null ? 1L : 2L, jdbc.queryForObject("SELECT version FROM sales_order WHERE id=?",
                 Long.class, order));
-        UUID rewrittenReference = reference == null ? invoiceId : null;
+        UUID rewrittenReference = reference == null ? UUID.randomUUID() : null;
         assertThrows(DataAccessException.class, () -> jdbc.update(
                 "UPDATE receipt SET invoice_id=? WHERE id=?", rewrittenReference, receiptId));
         assertEquals(snapshot, jdbc.queryForObject(
@@ -304,8 +308,8 @@ class PaymentRefundConcurrencyITTests {
     @Test void protectedMembershipAndFrozenHistorySurviveRefund() {
         UUID order = newOrder();
         UUID otherOrder = newOrder();
-        as(cashier, () -> payments.confirm(order, key()));
         UUID invoiceId = as(managerCashier, () -> invoices.issue(order, key())).resourceId();
+        as(cashier, () -> payments.confirm(order, key()));
         UUID receiptId = jdbc.queryForObject("SELECT id FROM receipt WHERE order_id=?",
                 UUID.class, order);
         byte[] invoicePdf = "%PDF-1.4 frozen invoice".getBytes(StandardCharsets.US_ASCII);

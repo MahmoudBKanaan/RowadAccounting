@@ -1,0 +1,330 @@
+{
+  "instruction": 191,
+  "observedAtUtc": "2026-10-08T20:42:13.2104333+00:00",
+  "state": "BLOCKED_NO_VERIFIED_INSTALLATION_OR_REPOSITORY",
+  "evidenceRoot": "C:\\RowadData\\config\\initial-backup-191\\46d8485cd840450b98a4fe5dce8632b2",
+  "markers": [
+    {
+      "path": "C:\\RowadData\\config\\installation.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\setup.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\release",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\backup-run.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\backup-repository-path.txt",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\restore-drill.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\status\\restore-drill-qualified.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\status\\restore-snapshot-qualified.json",
+      "exists": false
+    }
+  ],
+  "releaseEntries": [],
+  "backupDraftPath": "C:\\RowadData\\config\\host-provisioning-186\\backup-run.pending.json",
+  "backupDraft": {
+    "expectedWindowsIdentity": "DESKTOP-SLO5H96\\Neo",
+    "repositoryPath": "C:\\Users\\Neo\\Desktop\\نسخ_رواد_الاحتياطية",
+    "backupStagingPath": "C:\\RowadData\\backup-staging",
+    "releaseBundlePath": null,
+    "backupDbPasswordFile": "C:\\RowadData\\secrets\\backup-db-password.txt",
+    "resticPasswordFile": "C:\\RowadData\\secrets\\backup-repository-password.txt",
+    "stagingRequiredBytes": 21474836480,
+    "repositoryRequiredBytes": 88811160064,
+    "untouchedReserveBytes": 50000000000
+  },
+  "canonicalBackupConfig": "C:\\RowadData\\config\\backup-run.json",
+  "repository": {
+    "recoveryRecordExists": false,
+    "path": "C:\\Users\\Neo\\Desktop\\نسخ_رواد_الاحتياطية",
+    "exists": false,
+    "recoveryRecordPath": "C:\\RowadRecovery\\restic-recovery-secret.txt",
+    "initialized": false,
+    "currentSnapshotsEnumerated": false
+  },
+  "snapshot": {
+    "command": "installed inventory/deployment/scripts/backup.ps1 -ConfigPath C:\\RowadData\\config\\backup-run.json -SnapshotOnce",
+    "priorStatusIsNewBackupProof": false,
+    "generation": null,
+    "completeAndVerified": false,
+    "id": null,
+    "cutoffUtc": null,
+    "created": false,
+    "priorNativeBackupStatus": {
+      "schemaVersion": 1,
+      "operation": "backup",
+      "runId": "f2b6b2fb86d6422193930f92602c6e07",
+      "state": "FAILED",
+      "step": "backup-exception",
+      "exitCode": 1,
+      "startedAtUtc": "2026-10-08T13:31:24.0782146+00:00",
+      "updatedAtUtc": "2026-10-08T13:31:24.1591950+00:00"
+    },
+    "invoked": false
+  },
+  "credentials": {
+    "offlineRecoveryUsabilityVerified": false,
+    "repositoryUnlockVerified": false,
+    "contentsRead": false,
+    "independentRecoveryMediaAvailable": false,
+    "metadata": [
+      {
+        "readableByNeo": true,
+        "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+        "bytes": 97,
+        "exists": true,
+        "path": "C:\\RowadData\\secrets\\backup-db-password.txt",
+        "contentsRead": false,
+        "protectedAclVerified": true,
+        "authenticationTested": false
+      },
+      {
+        "readableByNeo": true,
+        "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+        "bytes": 97,
+        "exists": true,
+        "path": "C:\\RowadData\\secrets\\backup-repository-password.txt",
+        "contentsRead": false,
+        "protectedAclVerified": true,
+        "authenticationTested": false
+      },
+      {
+        "readableByNeo": false,
+        "sddl": null,
+        "bytes": null,
+        "exists": false,
+        "path": "C:\\RowadRecovery\\restic-recovery-secret.txt",
+        "contentsRead": false,
+        "protectedAclVerified": false,
+        "authenticationTested": false
+      },
+      {
+        "readableByNeo": true,
+        "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+        "bytes": 65,
+        "exists": true,
+        "path": "C:\\RowadRecovery\\production-ca-password.txt",
+        "contentsRead": false,
+        "protectedAclVerified": true,
+        "authenticationTested": false
+      },
+      {
+        "readableByNeo": true,
+        "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+        "bytes": 4110,
+        "exists": true,
+        "path": "C:\\RowadData\\secrets\\pki-ca\\rowad-local-ca.pfx",
+        "contentsRead": false,
+        "protectedAclVerified": true,
+        "authenticationTested": false
+      },
+      {
+        "readableByNeo": true,
+        "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+        "bytes": 2483,
+        "exists": true,
+        "path": "C:\\RowadData\\secrets\\tls-server\\privkey.pem",
+        "contentsRead": false,
+        "protectedAclVerified": true,
+        "authenticationTested": false
+      },
+      {
+        "readableByNeo": true,
+        "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+        "bytes": 1419,
+        "exists": true,
+        "path": "C:\\RowadData\\secrets\\app.env",
+        "contentsRead": false,
+        "protectedAclVerified": true,
+        "authenticationTested": false
+      },
+      {
+        "readableByNeo": true,
+        "sddl": "O:S-1-5-21-2414911386-406608017-4276950127-1001G:S-1-5-21-2414911386-406608017-4276950127-513D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;;FA;;;S-1-5-21-2414911386-406608017-4276950127-1001)",
+        "bytes": 97,
+        "exists": true,
+        "path": "C:\\RowadData\\secrets\\postgres-admin-password.txt",
+        "contentsRead": false,
+        "protectedAclVerified": true,
+        "authenticationTested": false
+      }
+    ],
+    "passwordsPrintedOrHashed": false,
+    "databaseCredentialVerified": false
+  },
+  "schedule": {
+    "taskSchedulerStartType": "Automatic",
+    "unattendedBackupVerified": false,
+    "monthlySourceConfigMismatch": "Register-BackupSchedule passes backup-run.json to scheduled-restore-drill; restore-drill requires exact restore-drill.json. Reconcile and qualify in approved candidate; no tasks registered or local guard bypass.",
+    "querySucceeded": true,
+    "actualBackupTaskExecuted": false,
+    "timezone": "Arab Standard Time",
+    "taskSchedulerStatus": "Running",
+    "registeredByThisTask": false,
+    "actualRowadTaskCount": 0
+  },
+  "extraCopy": {
+    "destination": null,
+    "verified": null,
+    "newCopyRequirementImposed": false,
+    "state": "NOT_CONFIGURED_NOT_APPROVED_NOT_APPLICABLE",
+    "ownerAcceptedSamePcBoundary": true
+  },
+  "docker": {
+    "context": "desktop-linux",
+    "endpoint": "npipe:////./pipe/dockerDesktopLinuxEngine",
+    "engineAvailable": false,
+    "started": false,
+    "exitCode": 1,
+    "output": "/\r\nfailed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified."
+  },
+  "network": {
+    "secondLanClientAcceptance": "NOT_RUN_NO_APPLICATION",
+    "selectedPortListeners": [],
+    "privatePortExposureVerified": false,
+    "profiles": [
+      {
+        "InterfaceIndex": 17,
+        "NetworkCategory": 0
+      }
+    ],
+    "httpsHostProbe": {
+      "uri": "https://192.168.1.3/healthz",
+      "observer": "Same hosting PC; not a second LAN client",
+      "certificateValidationBypassed": false,
+      "attempted": true,
+      "httpStatus": null,
+      "reachable": false,
+      "exceptionType": "System.Management.Automation.MethodInvocationException",
+      "errorCode": "ConnectionRefused"
+    },
+    "addresses": [
+      {
+        "IPAddress": "192.168.16.1",
+        "PrefixLength": 20,
+        "InterfaceAlias": "vEthernet (Default Switch)",
+        "InterfaceIndex": 30
+      },
+      {
+        "IPAddress": "192.168.1.3",
+        "PrefixLength": 24,
+        "InterfaceAlias": "Wi-Fi",
+        "InterfaceIndex": 17
+      }
+    ]
+  },
+  "tlsFilesAndNeoTrust": {
+    "publicCaThumbprint": "CC0B9169D5A1635224BE467DBCFD882A13FCC6BF",
+    "localMachineCaPresent": false,
+    "subjectAlternativeName": "IP Address=192.168.1.3",
+    "leafThumbprint": "5718C056F7361CC064689BF3ED4B26B7BD5E7A4D",
+    "neoSystemChainForServerAuthValid": true,
+    "publicLeafPath": "C:\\RowadData\\secrets\\tls-server\\fullchain.pem",
+    "publicCaPath": "C:\\RowadData\\config\\pki-public\\rowad-local-ca.crt",
+    "leafNotAfterUtc": "2027-11-09T19:55:18.0000000Z",
+    "secondLanClientTrustVerified": false,
+    "currentUserCaPresent": true,
+    "servedIdentityVerified": false
+  },
+  "startup": {
+    "engineStarted": false,
+    "actualColdBootSignInLockLogoffPowerRecoveryAcceptance": "NOT_RUN",
+    "autoLogonEnabled": false,
+    "shortcuts": [
+      {
+        "path": "C:\\Users\\Neo\\Desktop\\ROWAD Production.lnk",
+        "exists": false
+      },
+      {
+        "path": "C:\\Users\\Neo\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\ROWAD Production.lnk",
+        "exists": false
+      }
+    ]
+  },
+  "offline": {
+    "installedPdfGeneration": "NOT_RUN_NO_INSTALLED_TARGET",
+    "liveBusinessRecordsCreated": false,
+    "historicalFixturePassIsInstalledAcceptance": false,
+    "hostWanDisabled": false
+  },
+  "restoreScope": {
+    "registrationSourceStillRequiresRepresentativeQualification": true,
+    "representativeQualificationIsSeparate": true,
+    "productionSeedingForbidden": true,
+    "actualRestoredValidation": "NOT_RUN_NO_SNAPSHOT",
+    "snapshotRecoverySupportsEmptySparseSource": true,
+    "actualBusinessCounts": null
+  },
+  "preservedInputHashes": [
+    {
+      "path": "C:\\RowadData\\config\\host-provisioning-186\\backup-run.pending.json",
+      "sha256": "fc15ff22bc31e5d4c87eb32d860a8c98e4454e533a76b9011d38c85b5db964c7"
+    },
+    {
+      "path": "C:\\RowadData\\config\\backup-repository.config.json",
+      "sha256": "2dffc41dfc706f7af7381ea1dcb50a7ddbc0d9d479a5fbfff1a5b706dc89799c"
+    },
+    {
+      "path": "C:\\RowadData\\config\\data-classification.json",
+      "sha256": "3d063d3368a50a03745c3b9ebed464dce178991d3f73ea7e8d885b18a6b5b12e"
+    },
+    {
+      "path": "C:\\RowadData\\status\\setup-last-run.json",
+      "sha256": "c6d6211462b88e80412505b6e180ab1c2635a798ef4c801a819809fcb08ed483"
+    },
+    {
+      "path": "C:\\RowadData\\status\\backup-last-run.json",
+      "sha256": "d6a4bce750cba7529f9c46128d75128b0efa9e5a6b2571aa342e96e2b223f732"
+    },
+    {
+      "path": "C:\\RowadData\\status\\backup-repository-init-last-run.json",
+      "sha256": "4b2293f88981c546ff2a30e5b0477fc25115bdc1e2b4ed54a06f523db81bbb6a"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\backup.ps1",
+      "sha256": "0e9d4c83c2e348441db2d37feb8fcbf76bbc2a342a6181825b495440cff47eb1"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\Register-BackupSchedule.ps1",
+      "sha256": "83472459ac23c39ca8f7f199020a82b5df1846dd0da554f2c713adcf6b592020"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\Restore-DrillScope.ps1",
+      "sha256": "3e76f541e8b1c4ea2abeaea7f1ff7f97e91f6da64ab180759ba2045d29fd05fa"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\scheduled-restore-drill.ps1",
+      "sha256": "340d8a0948b759e17aab52679ba2136622de9b850c23340a698f4df646cdd192"
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\Verify-BackupSnapshot.ps1",
+      "sha256": "0cb542b50d615e52048acd0767108c3d57d23215057a02e3855c1a01f05c3845"
+    }
+  ],
+  "protectedInputsSourceAndNativeBackupStatusUnchanged": true,
+  "secretMetadataAndAclsUnchanged": true,
+  "setupInvoked": false,
+  "backupInvoked": false,
+  "restoreInvoked": false,
+  "repositoryInitialized": false,
+  "syntheticAccountsOrTransactionsCreated": false,
+  "liveDatasetWrites": false,
+  "launchAllowed": false
+}

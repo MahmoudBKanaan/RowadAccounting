@@ -1,0 +1,100 @@
+{
+  "instruction": 190,
+  "observedAtUtc": "2026-10-08T20:38:20.1878060+00:00",
+  "state": "BLOCKED_NO_VERIFIED_INSTALLED_RELEASE",
+  "evidenceRoot": "C:\\RowadData\\config\\shortcuts-190\\d2cde72664004472bc4ca0835f76c7e5",
+  "hostingIdentity": "DESKTOP-SLO5H96\\Neo",
+  "desktop": "C:\\Users\\Neo\\Desktop",
+  "startup": "C:\\Users\\Neo\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup",
+  "markers": [
+    {
+      "exists": false,
+      "path": "C:\\RowadData\\config\\installation.json"
+    },
+    {
+      "exists": false,
+      "path": "C:\\RowadData\\config\\setup.json"
+    },
+    {
+      "exists": false,
+      "path": "C:\\RowadData\\config\\release"
+    }
+  ],
+  "releaseEntries": [],
+  "canonicalConfiguration": "C:\\RowadData\\config\\setup.json",
+  "bundlePath": null,
+  "approvedManifestSha256": null,
+  "installedStartPath": null,
+  "desktopShortcutCreated": false,
+  "startupShortcutCreated": false,
+  "futureShortcutPaths": [
+    "C:\\Users\\Neo\\Desktop\\ROWAD Production.lnk",
+    "C:\\Users\\Neo\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\ROWAD Production.lnk"
+  ],
+  "productionLauncher": "installed inventory/deployment/scripts/start.ps1",
+  "legacyShortcut": {
+    "reason": "Older workspace wrapper, not the requested installed direct start.ps1 with canonical protected setup.json. Wrapper itself is guarded production code, not assumed to be the development launcher.",
+    "oldPath": "C:\\Users\\Neo\\Desktop\\Start-Rowad-Production.lnk",
+    "state": "PRESERVED_OUTSIDE_DESKTOP_STARTUP",
+    "target": "C:\\Users\\Neo\\Desktop\\Accounting App\\rowad\\Start-Rowad-Production.cmd",
+    "archivePath": "C:\\RowadData\\config\\shortcuts-190\\d2cde72664004472bc4ca0835f76c7e5\\Start-Rowad-Production.lnk",
+    "sha256": "f7e554812810b41306d9aa3dbd1f17904b8c9592598ebfd3f7aff3e974b957d1"
+  },
+  "legacySourceHashes": [
+    {
+      "sha256": "9b218226daaa4f039ce346724a9d10f7a696ed01a74187a509dc4abab60937c4",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\rowad\\Start-Rowad-Production.cmd"
+    },
+    {
+      "sha256": "2337aabe49c8af2b08ce796cacf6334aa7062ec64279df68169a01443c1dc5c1",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\rowad\\Start-Rowad-Production.ps1"
+    }
+  ],
+  "helper": {
+    "state": "PREPARED_NOT_INSTALLED_SHORTCUTS",
+    "successfulInstalledPublicationTested": false,
+    "parseErrors": 0,
+    "source": "C:\\Users\\Neo\\Desktop\\Accounting App\\provenance\\Install-ProductionShortcuts-190.ps1",
+    "sha256": "64aadae90428671246c6866a5e1485d9d2b0ca09940b47c1a0bd9faa39de18e8",
+    "missingInstallationRefused": true,
+    "actualApplyRefusalExitCode": 1,
+    "installedPath": "C:\\RowadHostSetup-190\\Install-ProductionShortcuts.ps1"
+  },
+  "startupSemantics": "Neo sign-in only; Docker Desktop must already provide the Linux engine. No boot/logoff availability guarantee, autologon, engine autostart or retry wrapper.",
+  "applicationStarted": false,
+  "engineStarted": false,
+  "setupApplied": false,
+  "secretsRead": false,
+  "sourceDeploymentFilesChanged": false,
+  "unrelatedShortcutsPreserved": true,
+  "preservedInputHashes": [
+    {
+      "sha256": "9b9ae1c1bace7f366ead67467c0ddce49dc50be190a4ee537fb52a72e6e8357d",
+      "path": "C:\\RowadData\\config\\setup-preflight-187\\setup.pending.json"
+    },
+    {
+      "sha256": "3d063d3368a50a03745c3b9ebed464dce178991d3f73ea7e8d885b18a6b5b12e",
+      "path": "C:\\RowadData\\config\\data-classification.json"
+    },
+    {
+      "sha256": "c6d6211462b88e80412505b6e180ab1c2635a798ef4c801a819809fcb08ed483",
+      "path": "C:\\RowadData\\status\\setup-last-run.json"
+    },
+    {
+      "sha256": "897213a4ecd93be65680de89c2fe68bcb9be6b369422837e69c3cdb8dca9c35d",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\start.ps1"
+    },
+    {
+      "sha256": "7dececf7f15c4d9375cab41fe383df36d8a3731ac107d20d9ba9b63b6f76ec26",
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\common.ps1"
+    }
+  ],
+  "liveStartupAcceptance": "NOT_RUN_NO_INSTALLATION",
+  "launchAllowed": false,
+  "archivePreparation": {
+    "originalAclRecorded": true,
+    "archiveAclCorrected": true,
+    "initialAttemptStoppedOnRetainedDesktopAcl": true,
+    "resumedWithoutRepeatingMove": true
+  }
+}

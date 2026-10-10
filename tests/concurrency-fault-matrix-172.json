@@ -1,0 +1,203 @@
+{
+  "instruction": 172,
+  "sourceManifestSha256": "1aab709494c07f1487527b8ddada69559fde3b219d9f9a4f5f2ae55fb2d082a6",
+  "definitionAddedAfterSnapshot": true,
+  "scope": "Disposable current-source concurrency/fault matrix; no generic API audit, maximum-one manager or live replacement requirements",
+  "rows": [
+    {
+      "id": "C01",
+      "scenario": "Double payment",
+      "expectedProcedure": "Simultaneous transactions/sessions, different keys, same-key response-loss replay; verify one committed effect and receipt per valid payment.",
+      "scopeLimit": "No one-payment-per-order restriction is introduced; installments remain valid.",
+      "assets": [
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\payments\\PaymentRefundConcurrencyITTests.java",
+          "sha256": "e44ade2652563488e339471152eb9f67a18832d762c34ddda3a63d9d465eba44"
+        },
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\CommandTransactionIntegrationTests.java",
+          "sha256": "9922c9855b2c85a1f46c3b8d75cfa780fecfdf7b1cde8b88c2445d7033263541"
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "scenario": "Double refund",
+      "expectedProcedure": "Concurrent real-service refund commands and separate HTTPS manager sessions; serialize refund/payment/maintenance races.",
+      "scopeLimit": "Full-remaining refund semantics and permanent financial provenance retained.",
+      "assets": [
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\payments\\PaymentRefundConcurrencyITTests.java",
+          "sha256": "e44ade2652563488e339471152eb9f67a18832d762c34ddda3a63d9d465eba44"
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "scenario": "Double task claim",
+      "expectedProcedure": "Competing technicians, content/attachment edits versus claim, complete versus fail; verify one assignee and terminal result.",
+      "scopeLimit": "Only disposable linked-order/task fixtures used.",
+      "assets": [
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\tasks\\TaskClaimConcurrencyITTests.java",
+          "sha256": "f8ef9ea75e2cb2f008fa975d04b2c5fff8ac0128b52cf79609f2daeb4eaab379"
+        },
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\CommandTransactionIntegrationTests.java",
+          "sha256": "9922c9855b2c85a1f46c3b8d75cfa780fecfdf7b1cde8b88c2445d7033263541"
+        },
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\identity\\ManagerAndActiveTaskConcurrencyApiTests.java",
+          "sha256": "1f1a7112a9fe2a09c26954c94ec77bf9881c5d9792f3bf685dca090cfae34961"
+        }
+      ]
+    },
+    {
+      "id": "F01",
+      "scenario": "Interrupted rendering",
+      "expectedProcedure": "Real 90-second native timeout; interrupt waiting renderer caller and verify child termination; actual backend restart while export is claimed.",
+      "scopeLimit": "Initial readiness-file PID race preserved; corrected external fixture publishes the readiness marker atomically. Frozen product/test source unchanged.",
+      "assets": [
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\documents\\render\\LocalPdfRendererTest.java",
+          "sha256": "7c25dc23681d213104c843282b521d6bcf3e02201e9eb83058784780541ccb7c"
+        },
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\reporting\\ReportExportLifecycleIntegrationTests.java",
+          "sha256": "481229c5d79f77eb0914ac04d5d488b573f714a9ecd978e0dda20a2aa73447ce"
+        },
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\reporting\\ReportJobLifecycleTests.java",
+          "sha256": "4fb9ea4fa16e36d9a7538da6505427b76944fb6bedec51d1322b209b5ae54ecf"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "scenario": "Interrupted upload",
+      "expectedProcedure": "Actual I/O interruption, disk-full-style exception, failed reference commit/orphan recovery and actual client multipart abort followed by complete retry.",
+      "scopeLimit": "Client transport fault and service rollback tested; no shared-host power failure or physical disk fill.",
+      "assets": [
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\tasks\\files\\TemporaryUploadIntegrationTests.java",
+          "sha256": "98742926daa23f0da40343535ff6d408f8d4f64fc696ed93f7c3b68ef27f7a72"
+        },
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\tasks\\files\\FileFinalizationIntegrationTests.java",
+          "sha256": "49d31bc315a972412e58ddddf623fa5dcfb9f2f145d8df4a1364336b53723e32"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "scenario": "Interrupted migration",
+      "expectedProcedure": "Cancel migration SQL, terminate migration connection, and kill the migration app JVM; restart and verify rollback/history.",
+      "scopeLimit": "Only cases 1–3 qualify interruption; schema/readiness failures are recorded independently as R01.",
+      "assets": [
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\MigrationStartupResilienceTests.java",
+          "sha256": "29a0e10ed1c69dfdf5c71fc807addcb12fdc98ef893c675a77cd35b9ca819044"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "scenario": "Interrupted backup",
+      "expectedProcedure": "Kill real restic process while its repository lock is held; current native helper must publish FAILED, preserve prior snapshot and support exact last-good restore.",
+      "scopeLimit": "Actual restic/current helper plus durable lease/barrier tests; full installed backup scheduler/entrypoint not qualified.",
+      "assets": [
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\MaintenanceBarrierIntegrationTests.java",
+          "sha256": "548d308bc3a4d73a60681c174b5477975632922f58306b6ca00efc3b1e0e89ec"
+        },
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\operations\\BackupCommandServiceTests.java",
+          "sha256": "c7d25a12df325ea3d9f1d32346f9790cc5f3e5500a4c26b9fdaf015b5b81ca09"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "scenario": "Interrupted restore",
+      "expectedProcedure": "Terminate actual pg_restore database backend during active COPY through current archive-streaming helper; verify FAILED, no committed COPY rows, unchanged source/archive and fresh-target retry.",
+      "scopeLimit": "Actual streaming helper and recovery containment/timeouts; full installed Rowad activation/rollback/browser acceptance remains separate.",
+      "assets": []
+    },
+    {
+      "id": "S01",
+      "scenario": "Stale sessions",
+      "expectedProcedure": "Real HTTPS old-session downloads/replays after revocation; reset, logout, credential expiry, session changes and current grant checks.",
+      "scopeLimit": "One stale-download role-change scenario has a truncated HTTP response with logged ConcurrentModificationException; retain as unresolved current failure.",
+      "assets": [
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\identity\\StaleSessionAuthorizationApiTests.java",
+          "sha256": "0fe56d5c8f4f65ba632f2a5f5f80a0069fe40ea47450fce60d457b8c92fa3879"
+        },
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\identity\\CredentialSessionLifecycleApiTests.java",
+          "sha256": "3a48b508030c0045fbbb766ad65ae4acb53ef6f49568d74b7789dee516d60247"
+        },
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\identity\\SessionPolicyTests.java",
+          "sha256": "bd7232d4152c20855573fad512c10c9f5881480e07df5e9cb3965ac920268af7"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "scenario": "Role changes",
+      "expectedProcedure": "Concurrent protected-manager membership/permission updates versus active commands; browser role grant/removal and session revocation.",
+      "scopeLimit": "Passing authorization/race cases do not clear the failed stale-download scenario under S01.",
+      "assets": [
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\identity\\ManagerAndActiveTaskConcurrencyApiTests.java",
+          "sha256": "1f1a7112a9fe2a09c26954c94ec77bf9881c5d9792f3bf685dca090cfae34961"
+        },
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\identity\\CredentialSessionLifecycleApiTests.java",
+          "sha256": "3a48b508030c0045fbbb766ad65ae4acb53ef6f49568d74b7789dee516d60247"
+        }
+      ]
+    },
+    {
+      "id": "N01",
+      "scenario": "Network loss",
+      "expectedProcedure": "Actual browser offline read/reconnect, before-send and after-commit payment-response loss with same-key retry, failed SSE and retained 15-second polling, runtime database connection refusal.",
+      "scopeLimit": "Only own browser/loopback faults; shared host LAN/WAN and other software remain unchanged.",
+      "assets": [
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\MigrationStartupResilienceTests.java",
+          "sha256": "29a0e10ed1c69dfdf5c71fc807addcb12fdc98ef893c675a77cd35b9ca819044"
+        }
+      ]
+    },
+    {
+      "id": "D01",
+      "scenario": "Missing storage",
+      "expectedProcedure": "Actual current FileStore directory disappears; download/verification/finalization refuse without fabricating replacement data; restore directory and verify exact bytes. Missing volume and backup preflight refusal tests supplement.",
+      "scopeLimit": "Measured capacity cases use injected measurements; no physical production partition dismount or host disk fill.",
+      "assets": [
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\operations\\StorageCapacityServiceTests.java",
+          "sha256": "a111a374e204088fbd43da4a906792bea9d9c94645bc9b4bb9248d62575aa0f5"
+        },
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\operations\\StorageCapacityThresholdTests.java",
+          "sha256": "f3b371fe411361c8a33a0026e1a6f8d029d2b051477b10b92f99e1172cddfd8f"
+        }
+      ]
+    },
+    {
+      "id": "R01",
+      "scenario": "Unusable-schema readiness",
+      "expectedProcedure": "Remove required business table/grant and provide JDBC-only unusable schema; readiness must refuse health despite reachable TCP.",
+      "scopeLimit": "Current code returns HTTP 200 rather than failing readiness in cases 6, 7 and 9. Three application assertions fail.",
+      "assets": [
+        {
+          "path": "backend\\src\\test\\java\\com\\rowad\\MigrationStartupResilienceTests.java",
+          "sha256": "29a0e10ed1c69dfdf5c71fc807addcb12fdc98ef893c675a77cd35b9ca819044"
+        }
+      ]
+    }
+  ]
+}

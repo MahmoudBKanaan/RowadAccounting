@@ -3,7 +3,7 @@
   "info" : {
     "title" : "رواد — عقد واجهة البرمجة",
     "version" : "0.7.1",
-    "description" : "إدارة الكتالوج تتطلب صلاحية catalog.manage، وإعدادات الشركة ما زالت محجوبة."
+    "description" : "وصف المسارات والحقول المنفذة في نسخة العمل المرفوعة. الصلاحيات والحالات تتحقق على الخادم؛ إعدادات الشركة تتطلب settings.manage. المستندات داخلية ولا تستبدل نظام الفوترة الرسمي الخارجي."
   },
   "servers" : [ {
     "url" : "/"
@@ -903,7 +903,7 @@
     "/api/v1/catalog/items" : {
       "get" : {
         "operationId" : "get__catalog_items",
-        "x-rowad-authorization" : "active: orders.create or catalog.manage; inactive/all: catalog.manage",
+        "x-rowad-authorization" : "active: orders.create, catalog.manage or protected manager; inactive/all: catalog.manage",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "200" : {
@@ -1381,7 +1381,7 @@
       },
       "put" : {
         "operationId" : "put__orders_id_",
-        "x-rowad-authorization" : "creator and orders.update.own; pending, unissued, current version",
+        "x-rowad-authorization" : "creator and orders.update.own; pending, unissued, no permanent task-line claim, current version",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "200" : {
@@ -1459,7 +1459,7 @@
       },
       "delete" : {
         "operationId" : "delete__orders_id_",
-        "x-rowad-authorization" : "creator and orders.delete.own; pending, unissued, current version",
+        "x-rowad-authorization" : "creator and orders.delete.own; pending, unissued, no permanent task-line claim or review history, current version",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "204" : {
@@ -1581,7 +1581,7 @@
             "type" : "integer",
             "minimum" : 1,
             "maximum" : 100,
-            "default" : 25
+            "default" : 20
           }
         }, {
           "name" : "state",
@@ -1741,7 +1741,7 @@
     "/api/v1/orders/{id}/invoice" : {
       "post" : {
         "operationId" : "post__orders_id_invoice",
-        "x-rowad-authorization" : "invoices.issue.own or invoices.issue.all; CSRF and Idempotency-Key; one invoice per order",
+        "x-rowad-authorization" : "invoices.issue.all or invoices.issue.own with original order ownership; CSRF and Idempotency-Key; PENDING_PAYMENT only; one internal invoice per order",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "201" : {
@@ -1823,7 +1823,7 @@
     "/api/v1/orders/{id}/payment" : {
       "post" : {
         "operationId" : "post__orders_id_payment",
-        "x-rowad-authorization" : "payments.confirm; CSRF and Idempotency-Key; optional exact amount; omitted body pays remaining balance",
+        "x-rowad-authorization" : "payments.confirm; CSRF and Idempotency-Key; PENDING_PAYMENT or PARTIALLY_PAID; positive exact installment amount no greater than remaining balance; omitted body pays remaining balance",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "200" : {
@@ -1905,7 +1905,7 @@
     "/api/v1/orders/{id}/refund" : {
       "post" : {
         "operationId" : "post__orders_id_refund",
-        "x-rowad-authorization" : "protected SYSTEM_MANAGER membership and refunds.confirm; CSRF and Idempotency-Key; optional note only; full original payment",
+        "x-rowad-authorization" : "protected SYSTEM_MANAGER membership and refunds.confirm; CSRF and Idempotency-Key; optional note only; fully paid order; full aggregate of all installments; original payment records retained",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "200" : {
@@ -2141,7 +2141,7 @@
     "/api/v1/receipts/{id}/pdf" : {
       "get" : {
         "operationId" : "get__receipts_id_pdf",
-        "x-rowad-authorization" : "documents.print.own or .all; paid tax-invoice preview with current payment status; no payment mutation",
+        "x-rowad-authorization" : "documents.print.own or .all; original installment receipt or final full-order tax-invoice preview with current payment status; no payment mutation",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "200" : {
@@ -2209,7 +2209,7 @@
             "format" : "uuid"
           }
         } ],
-        "description" : "نسخة PDF لفاتورة ضريبية داخلية بعد تأكيد السداد، مع حالة السداد الحالية عند كل طباعة. لا يوجد ربط أو تخليص من منصة فاتورة.",
+        "description" : "سند قبض للدفعة الجزئية باسم R-########.pdf أو معاينة ضريبية داخلية للطلب كاملاً باسم TI-########.pdf عند الدفعة النهائية، مع حالة السداد الحالية عند كل طباعة. ليست مستنداً ضريبياً مخلصاً أو مبلغاً عنه؛ يبقى النظام الرسمي الخارجي مستخدماً. المورد المخفي أو المفقود 404؛ الملف قيد التجهيز 409 DOCUMENT_PDF_PENDING والفاشل 409 DOCUMENT_PDF_FAILED. لا يسجل سداداً جديداً.",
         "security" : [ {
           "sessionCookie" : [ ]
         } ]
@@ -2611,7 +2611,7 @@
       },
       "post" : {
         "operationId" : "post__tasks",
-        "x-rowad-authorization" : "tasks.create; one or more unclaimed saved lines from one own partially or fully paid order; CSRF and Idempotency-Key; STAGED uploads finalized atomically",
+        "x-rowad-authorization" : "tasks.create; one or more unclaimed saved lines from one own partially or fully paid order; CSRF and Idempotency-Key; deliveryHours required; task-wide DESIGN and line-bound attachments; permanent line claims; STAGED uploads finalized atomically",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "201" : {
@@ -2787,6 +2787,14 @@
             "$ref" : "#/components/responses/Error503"
           }
         },
+        "parameters" : [ {
+          "name" : "search",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100
+          }
+        } ],
         "security" : [ {
           "sessionCookie" : [ ]
         } ]
@@ -2842,6 +2850,15 @@
             "$ref" : "#/components/responses/Error503"
           }
         },
+        "parameters" : [ {
+          "name" : "orderId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
         "security" : [ {
           "sessionCookie" : [ ]
         } ]
@@ -2909,7 +2926,7 @@
       },
       "put" : {
         "operationId" : "put__tasks_id_",
-        "x-rowad-authorization" : "tasks.update.own; creator, Created and If-Match version; uploads finalized then task rechecked",
+        "x-rowad-authorization" : "tasks.update.own; creator, CREATED and If-Match version; saved order and ordered line links immutable; deliveryHours optional on update; uploads finalized then task rechecked",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "200" : {
@@ -2975,7 +2992,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/TaskCreateRequestDto"
+                "$ref" : "#/components/schemas/TaskUpdateRequest"
               }
             }
           }
@@ -3581,7 +3598,7 @@
     "/api/v1/events" : {
       "get" : {
         "operationId" : "get__events",
-        "x-rowad-authorization" : "authenticated session; current recipient membership and entity read scope checked for replay/live event; Last-Event-ID header or after query cursor; ready.highWater distinguishes replay from new sound-eligible events; replay-gap requires authorized refetch; seven-day retention",
+        "x-rowad-authorization" : "authenticated live session and any orders.read.own/all or tasks.read.own/all grant; current recipient membership and entity read scope checked for replay/live event; Last-Event-ID header takes precedence over after query cursor; ready.highWater distinguishes replay from new sound-eligible events; replay-gap requires authorized refetch; seven-day retention",
         "x-rowad-implementation" : "implemented",
         "responses" : {
           "200" : {
@@ -3625,6 +3642,23 @@
             "$ref" : "#/components/responses/Error503"
           }
         },
+        "parameters" : [ {
+          "name" : "Last-Event-ID",
+          "in" : "header",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[0-9]{1,19}$"
+          },
+          "description" : "المؤشر لا يتجاوز highWater؛ Last-Event-ID غير الفارغة تتقدم على after."
+        }, {
+          "name" : "after",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "pattern" : "^[0-9]{1,19}$"
+          },
+          "description" : "المؤشر لا يتجاوز highWater؛ Last-Event-ID غير الفارغة تتقدم على after."
+        } ],
         "security" : [ {
           "sessionCookie" : [ ]
         } ]
@@ -3633,8 +3667,8 @@
     "/api/v1/reports/{type}" : {
       "get" : {
         "operationId" : "get__reports_type_",
-        "x-rowad-authorization" : "reports.read delegated grant; fixed type/filter contract; available families return 200 and unimplemented families return 503",
-        "x-rowad-implementation" : "planned",
+        "x-rowad-authorization" : "reports.read delegated grant; eight implemented families; fixed type/filter contract; not restricted to manager membership or own-order visibility",
+        "x-rowad-implementation" : "implemented",
         "responses" : {
           "200" : {
             "description" : "الاستجابة الناجحة.",
@@ -3677,13 +3711,48 @@
             "$ref" : "#/components/responses/Error503"
           }
         },
-        "description" : "العائلات الثماني والحقول المسموحة ثابتة في ReportRegistry. يرفض النوع والحقل المجهولان؛ الوصول يتطلب reports.read. سجل الطلبات والمركز المالي الحالي وحركة السداد والاسترداد والمبيعات حسب الموظف ونظرة المهام ونشاط الفنيين تُرجع بيانات فعلية؛ العائلات غير المفعلة تُرجع 503 REPORT_READ_NOT_READY.",
+        "x-rowad-report-contracts" : {
+          "order-register" : {
+            "filters" : [ "creatorId", "customer", "customerPhone", "issueState", "itemId", "number", "status" ],
+            "dateBases" : [ "creation" ]
+          },
+          "current-financial-position" : {
+            "filters" : [ "creatorId", "itemId" ],
+            "dateBases" : [ "creation" ]
+          },
+          "payment-refund-activity" : {
+            "filters" : [ "actorId", "eventType", "orderId" ],
+            "dateBases" : [ "event" ]
+          },
+          "sales-by-employee" : {
+            "filters" : [ "creatorId", "itemId", "status" ],
+            "dateBases" : [ "creation", "issue" ]
+          },
+          "products-services" : {
+            "filters" : [ "categoryId", "creatorId", "itemId", "status" ],
+            "dateBases" : [ "creation", "issue" ]
+          },
+          "internal-vat" : {
+            "filters" : [ ],
+            "dateBases" : [ "event", "issue" ]
+          },
+          "task-overview" : {
+            "filters" : [ "creatorId", "option", "status", "technicianId" ],
+            "dateBases" : [ "creation", "finish", "start" ]
+          },
+          "technician-activity" : {
+            "filters" : [ "outcome", "technicianId" ],
+            "dateBases" : [ "finish", "start" ]
+          }
+        },
+        "description" : "العائلات الثماني والحقول المسموحة ثابتة في ReportRegistry. يرفض النوع والحقل المجهولان؛ الوصول يتطلب reports.read. سجل الطلبات والمركز المالي الحالي وحركة السداد والاسترداد والمبيعات حسب الموظف والمنتجات والخدمات والضريبة الداخلية ونظرة المهام ونشاط الفنيين تُرجع بيانات فعلية. البيانات المالية تشمل الدفعات دون مضاعفة المبالغ؛ التفويض بالصلاحية لا يتطلب عضوية المدير.",
         "parameters" : [ {
           "name" : "type",
           "in" : "path",
           "required" : true,
           "schema" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "current-financial-position", "internal-vat", "order-register", "payment-refund-activity", "products-services", "sales-by-employee", "task-overview", "technician-activity" ]
           }
         }, {
           "name" : "page",
@@ -3702,6 +3771,118 @@
             "maximum" : 100,
             "default" : 25
           }
+        }, {
+          "name" : "actorId",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200
+          },
+          "description" : "اختياري للتقارير التي تسمح به فقط؛ القيم تتحقق في ReportFilter."
+        }, {
+          "name" : "categoryId",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200
+          },
+          "description" : "اختياري للتقارير التي تسمح به فقط؛ القيم تتحقق في ReportFilter."
+        }, {
+          "name" : "creatorId",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200
+          },
+          "description" : "اختياري للتقارير التي تسمح به فقط؛ القيم تتحقق في ReportFilter."
+        }, {
+          "name" : "customer",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200
+          },
+          "description" : "اختياري للتقارير التي تسمح به فقط؛ القيم تتحقق في ReportFilter."
+        }, {
+          "name" : "customerPhone",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200
+          },
+          "description" : "اختياري للتقارير التي تسمح به فقط؛ القيم تتحقق في ReportFilter."
+        }, {
+          "name" : "eventType",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200
+          },
+          "description" : "اختياري للتقارير التي تسمح به فقط؛ القيم تتحقق في ReportFilter."
+        }, {
+          "name" : "issueState",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200
+          },
+          "description" : "اختياري للتقارير التي تسمح به فقط؛ القيم تتحقق في ReportFilter."
+        }, {
+          "name" : "itemId",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200
+          },
+          "description" : "اختياري للتقارير التي تسمح به فقط؛ القيم تتحقق في ReportFilter."
+        }, {
+          "name" : "number",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200
+          },
+          "description" : "اختياري للتقارير التي تسمح به فقط؛ القيم تتحقق في ReportFilter."
+        }, {
+          "name" : "option",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200
+          },
+          "description" : "اختياري للتقارير التي تسمح به فقط؛ القيم تتحقق في ReportFilter."
+        }, {
+          "name" : "orderId",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200
+          },
+          "description" : "اختياري للتقارير التي تسمح به فقط؛ القيم تتحقق في ReportFilter."
+        }, {
+          "name" : "outcome",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200
+          },
+          "description" : "اختياري للتقارير التي تسمح به فقط؛ القيم تتحقق في ReportFilter."
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200
+          },
+          "description" : "اختياري للتقارير التي تسمح به فقط؛ القيم تتحقق في ReportFilter."
+        }, {
+          "name" : "technicianId",
+          "in" : "query",
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200
+          },
+          "description" : "اختياري للتقارير التي تسمح به فقط؛ القيم تتحقق في ReportFilter."
         }, {
           "name" : "dateBasis",
           "in" : "query",
@@ -4599,7 +4780,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "type" : "object"
+                  "$ref" : "#/components/schemas/CatalogItem"
                 }
               }
             }
@@ -4662,7 +4843,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "type" : "object"
+                  "$ref" : "#/components/schemas/CatalogItem"
                 }
               }
             }
@@ -5637,7 +5818,7 @@
       },
       "BackupStatus" : {
         "type" : "object",
-        "required" : [ "backupState", "lastAttemptAtUtc", "lastSuccessfulAtUtc", "lastSuccessAgeSeconds", "overdue", "restoreTestState", "lastRestoreTestAtUtc", "lastRestoreTestDurationSeconds", "lastRestoreTestCutoffUtc", "lastRestoreTestOperator", "nextRestoreTestAtUtc", "nextRestoreTestOwner" ],
+        "required" : [ "backupState", "lastAttemptAtUtc", "lastSuccessfulAtUtc", "lastSuccessAgeSeconds", "overdue", "restoreTestState", "lastRestoreTestAtUtc", "lastRestoreTestDurationSeconds", "lastRestoreTestCutoffUtc", "lastRestoreTestOperator", "nextRestoreTestAtUtc", "nextRestoreTestOwner", "lastVerifiedCutoffUtc", "lastVerifiedSnapshotId", "backupAgeSeconds", "toleratedDataLossSeconds", "approachingTolerance", "toleranceExceeded", "failureReasonCode", "failureAtUtc", "restoreVerificationOverdue" ],
         "properties" : {
           "backupState" : {
             "type" : "string"
@@ -5676,6 +5857,35 @@
           },
           "nextRestoreTestOwner" : {
             "type" : "string"
+          },
+          "lastVerifiedCutoffUtc" : {
+            "$ref" : "#/components/schemas/UtcTimestamp"
+          },
+          "lastVerifiedSnapshotId" : {
+            "type" : "string"
+          },
+          "backupAgeSeconds" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "toleratedDataLossSeconds" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "approachingTolerance" : {
+            "type" : "boolean"
+          },
+          "toleranceExceeded" : {
+            "type" : "boolean"
+          },
+          "failureReasonCode" : {
+            "type" : "string"
+          },
+          "failureAtUtc" : {
+            "$ref" : "#/components/schemas/UtcTimestamp"
+          },
+          "restoreVerificationOverdue" : {
+            "type" : "boolean"
           }
         },
         "additionalProperties" : false
@@ -5732,7 +5942,7 @@
       },
       "OperationsStatus" : {
         "type" : "object",
-        "required" : [ "observedAtUtc", "appReadiness", "database", "migrations", "maintenancePhase", "maintenanceBlocked", "clock", "disk", "backup", "backupDisk", "command", "host" ],
+        "required" : [ "observedAtUtc", "appReadiness", "database", "migrations", "maintenancePhase", "maintenanceBlocked", "clock", "disk", "backup", "backupDisk", "command", "host", "work", "certificate", "maintenance" ],
         "properties" : {
           "observedAtUtc" : {
             "$ref" : "#/components/schemas/UtcTimestamp"
@@ -5769,6 +5979,433 @@
           },
           "host" : {
             "$ref" : "#/components/schemas/HostStatus"
+          },
+          "work" : {
+            "$ref" : "#/components/schemas/OperationalSignals"
+          },
+          "certificate" : {
+            "$ref" : "#/components/schemas/CertificateStatus"
+          },
+          "maintenance" : {
+            "$ref" : "#/components/schemas/MaintenanceSignals"
+          }
+        },
+        "additionalProperties" : false
+      },
+      "OperationalSignals" : {
+        "type" : "object",
+        "required" : [ "rendererConfiguration", "exportStorageConfiguration", "documents", "exports", "logins" ],
+        "properties" : {
+          "rendererConfiguration" : {
+            "type" : "string"
+          },
+          "exportStorageConfiguration" : {
+            "type" : "string"
+          },
+          "documents" : {
+            "$ref" : "#/components/schemas/OperationalJobs"
+          },
+          "exports" : {
+            "$ref" : "#/components/schemas/OperationalJobs"
+          },
+          "logins" : {
+            "$ref" : "#/components/schemas/OperationalLogins"
+          }
+        },
+        "additionalProperties" : false
+      },
+      "MaintenanceSignals" : {
+        "type" : "object",
+        "required" : [ "fileCleanup", "eventDelivery", "expiry", "database" ],
+        "properties" : {
+          "fileCleanup" : {
+            "$ref" : "#/components/schemas/MaintenanceQueue"
+          },
+          "eventDelivery" : {
+            "$ref" : "#/components/schemas/MaintenanceQueue"
+          },
+          "expiry" : {
+            "$ref" : "#/components/schemas/MaintenanceExpiry"
+          },
+          "database" : {
+            "$ref" : "#/components/schemas/DatabaseMaintenance"
+          }
+        },
+        "additionalProperties" : false
+      },
+      "MaintenanceQueue" : {
+        "type" : "object",
+        "required" : [ "availability", "measuredAtUtc", "pending", "retrying", "expiredLeases", "overdueDueWork", "oldestPendingAtUtc" ],
+        "properties" : {
+          "availability" : {
+            "type" : "string"
+          },
+          "measuredAtUtc" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/UtcTimestamp"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "pending" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "retrying" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "expiredLeases" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "overdueDueWork" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "oldestPendingAtUtc" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/UtcTimestamp"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "additionalProperties" : false
+      },
+      "MaintenanceExpiry" : {
+        "type" : "object",
+        "required" : [ "availability", "measuredAtUtc", "uploads", "reportDatasets", "reportArtifacts", "completedIdempotency", "expiredInProgressIdempotency", "deliveryEvents" ],
+        "properties" : {
+          "availability" : {
+            "type" : "string"
+          },
+          "measuredAtUtc" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/UtcTimestamp"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "uploads" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "reportDatasets" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "reportArtifacts" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "completedIdempotency" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "expiredInProgressIdempotency" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "deliveryEvents" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "additionalProperties" : false
+      },
+      "DatabaseMaintenance" : {
+        "type" : "object",
+        "required" : [ "availability", "measuredAtUtc", "autovacuumEnabled", "maximumTransactionAge", "freezeMaxAge", "estimatedDeadTuples", "tableCount", "tablesWithoutVacuumObservation", "lastVacuumAtUtc", "lastAnalyzeAtUtc", "statisticsResetAtUtc" ],
+        "properties" : {
+          "availability" : {
+            "type" : "string"
+          },
+          "measuredAtUtc" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/UtcTimestamp"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "autovacuumEnabled" : {
+            "anyOf" : [ {
+              "type" : "boolean"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "maximumTransactionAge" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "freezeMaxAge" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "estimatedDeadTuples" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "tableCount" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "tablesWithoutVacuumObservation" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "lastVacuumAtUtc" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/UtcTimestamp"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "lastAnalyzeAtUtc" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/UtcTimestamp"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "statisticsResetAtUtc" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/UtcTimestamp"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "additionalProperties" : false
+      },
+      "OperationalJobs" : {
+        "type" : "object",
+        "required" : [ "availability", "measuredAtUtc", "failed", "retrying", "queued", "running", "expiredLeases", "overdueDueWork", "oldestActiveAtUtc", "lastProblemUpdateAtUtc", "delayWarningSeconds" ],
+        "properties" : {
+          "availability" : {
+            "type" : "string"
+          },
+          "measuredAtUtc" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/UtcTimestamp"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "failed" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "retrying" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "queued" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "running" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "expiredLeases" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "overdueDueWork" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "oldestActiveAtUtc" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/UtcTimestamp"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "lastProblemUpdateAtUtc" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/UtcTimestamp"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "delayWarningSeconds" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "additionalProperties" : false
+      },
+      "OperationalLogins" : {
+        "type" : "object",
+        "required" : [ "availability", "measuredAtUtc", "failuresInActiveIpWindows", "blockedIpWindows", "blockedUsernameWindows", "windowSeconds" ],
+        "properties" : {
+          "availability" : {
+            "type" : "string"
+          },
+          "measuredAtUtc" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/UtcTimestamp"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "failuresInActiveIpWindows" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "blockedIpWindows" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "blockedUsernameWindows" : {
+            "anyOf" : [ {
+              "type" : "integer",
+              "format" : "int64"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "windowSeconds" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "additionalProperties" : false
+      },
+      "CertificateStatus" : {
+        "type" : "object",
+        "required" : [ "availability", "state", "measuredAtUtc", "serverNotAfterUtc", "caNotAfterUtc", "scope", "servedCertificateVerified", "clientTrustVerified" ],
+        "properties" : {
+          "availability" : {
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string"
+          },
+          "measuredAtUtc" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/UtcTimestamp"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "serverNotAfterUtc" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/UtcTimestamp"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "caNotAfterUtc" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/UtcTimestamp"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "scope" : {
+            "type" : "string"
+          },
+          "servedCertificateVerified" : {
+            "type" : "boolean"
+          },
+          "clientTrustVerified" : {
+            "type" : "boolean"
           }
         },
         "additionalProperties" : false
@@ -7099,36 +7736,53 @@
       },
       "OrderLineConfiguration" : {
         "type" : "object",
-        "required" : [ "itemCount", "lengthCm", "widthCm", "selectedOptionIds", "discountPercent", "manualUnitGross" ],
+        "required" : [ "itemCount" ],
         "properties" : {
           "itemCount" : {
             "type" : "integer",
-            "format" : "int32"
+            "minimum" : 1,
+            "maximum" : 100000
           },
           "lengthCm" : {
-            "$ref" : "#/components/schemas/QuantityAmount",
-            "description" : "أدخل الطول بالسنتيمتر (cm)؛ يحوّله الخادم إلى أمتار للتسعير."
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/QuantityAmount"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "بالسنتيمتر؛ الطولي يحتاج الطول فقط، والمربع يحتاج الطول والعرض، والعددي دون أبعاد."
           },
           "widthCm" : {
-            "$ref" : "#/components/schemas/QuantityAmount",
-            "description" : "أدخل العرض بالسنتيمتر (cm)؛ يُستخدم مع الطول لحساب المساحة بالمتر المربع."
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/QuantityAmount"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "بالسنتيمتر؛ الطولي يحتاج الطول فقط، والمربع يحتاج الطول والعرض، والعددي دون أبعاد."
           },
           "selectedOptionIds" : {
             "type" : "array",
+            "maxItems" : 3,
+            "uniqueItems" : true,
             "items" : {
               "type" : "string",
               "format" : "uuid"
             }
           },
           "discountPercent" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : [ "integer", "null" ],
+            "enum" : [ 0, 5, 10, null ],
+            "description" : "الافتراضي صفر؛ السعر اليدوي لا يجتمع مع خصم البند."
           },
           "manualUnitGross" : {
-            "$ref" : "#/components/schemas/MoneyAmount"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/MoneyAmount"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "additionalProperties" : false
+        "additionalProperties" : false,
+        "description" : "مطلوبة لكل بند في مسار التسعير المهيأ؛ الحقول والأبعاد بحسب وحدة الصنف. selectedOptionIds المحذوفة أو null تصبح قائمة فارغة. يتحقق الخادم من الكمية والأسعار والخيارات."
       },
       "OrderCreateRequestDto" : {
         "type" : "object",
@@ -7137,6 +7791,7 @@
           "customerName" : {
             "type" : "string",
             "minLength" : 1,
+            "maxLength" : 200,
             "description" : "مطلوب لجميع أنواع الفواتير؛ اسم الشركة القانوني عند اختيار COMPANY."
           },
           "customerPhone" : {
@@ -7167,9 +7822,9 @@
             }
           },
           "billingType" : {
-            "type" : "string",
-            "enum" : [ "CUSTOMER", "COMPANY" ],
-            "description" : "الشركة تتطلب تعريف المشتري وعنواناً سعودياً مفصلاً."
+            "type" : [ "string", "null" ],
+            "enum" : [ "CUSTOMER", "COMPANY", null ],
+            "description" : "الشركة تتطلب تعريف المشتري وعنواناً سعودياً مفصلاً. الحذف أو null يستخدم CUSTOMER للتوافق؛ بيانات العميل مطلوبة في الحالتين."
           },
           "buyerIdType" : {
             "anyOf" : [ {
@@ -7201,7 +7856,8 @@
             "type" : [ "string", "null" ]
           }
         },
-        "additionalProperties" : false
+        "additionalProperties" : false,
+        "description" : "لا يقبل هوية المنشئ أو الرقم أو الحالة أو الإجماليات من العميل. COMPANY يتطلب buyerStreet وbuyerBuildingNumber (4 أرقام) وbuyerDistrict وbuyerCity وbuyerPostalCode (5 أرقام). buyerCountryCode الافتراضي SA. VAT يتطلب buyerVatNumber من 15 رقماً يبدأ وينتهي بـ3؛ الأنواع الأخرى تتطلب buyerIdNumber. buyerAddress حقل توافق؛ عنوان الشركة مشتق من التفاصيل."
       },
       "OrderItemRequestDto" : {
         "type" : "object",
@@ -7219,16 +7875,26 @@
             "$ref" : "#/components/schemas/QuantityAmount"
           },
           "note" : {
-            "type" : "string"
+            "type" : [ "string", "null" ],
+            "maxLength" : 500
           },
           "unitPriceGross" : {
-            "$ref" : "#/components/schemas/MoneyAmount"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/MoneyAmount"
+            }, {
+              "type" : "null"
+            } ]
           },
           "configuration" : {
-            "$ref" : "#/components/schemas/OrderLineConfiguration"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/OrderLineConfiguration"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "additionalProperties" : false
+        "additionalProperties" : false,
+        "description" : "configuration اختيارية في DTO للتوافق، لكنها مطلوبة لكل بند عند استعمال التسعير المهيأ؛ لا تخلط البنود المهيأة وغير المهيأة. unitPriceGross لمسار MANUAL القديم؛ manualUnitGross داخل configuration للسعر اليدوي المهيأ."
       },
       "OrderUpdateRequest" : {
         "type" : "object",
@@ -7237,6 +7903,7 @@
           "customerName" : {
             "type" : "string",
             "minLength" : 1,
+            "maxLength" : 200,
             "description" : "مطلوب لجميع أنواع الفواتير؛ اسم الشركة القانوني عند اختيار COMPANY."
           },
           "customerPhone" : {
@@ -7267,9 +7934,9 @@
             }
           },
           "billingType" : {
-            "type" : "string",
-            "enum" : [ "CUSTOMER", "COMPANY" ],
-            "description" : "الشركة تتطلب تعريف المشتري وعنواناً سعودياً مفصلاً."
+            "type" : [ "string", "null" ],
+            "enum" : [ "CUSTOMER", "COMPANY", null ],
+            "description" : "الشركة تتطلب تعريف المشتري وعنواناً سعودياً مفصلاً. الحذف أو null يستخدم CUSTOMER للتوافق؛ بيانات العميل مطلوبة في الحالتين."
           },
           "buyerIdType" : {
             "anyOf" : [ {
@@ -7301,11 +7968,12 @@
             "type" : [ "string", "null" ]
           }
         },
-        "additionalProperties" : false
+        "additionalProperties" : false,
+        "description" : "لا يقبل هوية المنشئ أو الرقم أو الحالة أو الإجماليات من العميل. COMPANY يتطلب buyerStreet وbuyerBuildingNumber (4 أرقام) وbuyerDistrict وbuyerCity وbuyerPostalCode (5 أرقام). buyerCountryCode الافتراضي SA. VAT يتطلب buyerVatNumber من 15 رقماً يبدأ وينتهي بـ3؛ الأنواع الأخرى تتطلب buyerIdNumber. buyerAddress حقل توافق؛ عنوان الشركة مشتق من التفاصيل."
       },
       "OrderUpdateLine" : {
         "type" : "object",
-        "required" : [ "catalogItemId", "quantity", "refreshCatalog" ],
+        "required" : [ "catalogItemId", "quantity" ],
         "properties" : {
           "savedLineId" : {
             "type" : [ "string", "null" ],
@@ -7325,7 +7993,8 @@
             "$ref" : "#/components/schemas/QuantityAmount"
           },
           "note" : {
-            "type" : "string"
+            "type" : [ "string", "null" ],
+            "maxLength" : 500
           },
           "unitPriceGross" : {
             "anyOf" : [ {
@@ -7336,10 +8005,16 @@
             "description" : "سعر يدوي عند وضع MANUAL."
           },
           "refreshCatalog" : {
-            "type" : "boolean"
+            "type" : "boolean",
+            "default" : false,
+            "description" : "الحذف يستخدم false؛ true يحدث المرجع المحفوظ ويتطلب catalogVersion الحالية."
           },
           "configuration" : {
-            "$ref" : "#/components/schemas/OrderLineConfiguration"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/OrderLineConfiguration"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
         "additionalProperties" : false
@@ -7487,7 +8162,8 @@
             "format" : "int64"
           }
         },
-        "additionalProperties" : false
+        "additionalProperties" : false,
+        "description" : "JSON لهوية المستند الداخلي وحالة تجهيز PDF؛ ليست استجابة PDF أو اعتماداً ضريبياً. 201 عند الإنشاء و200 عند وجوده مسبقاً لطلب غير مسدد؛ PENDING لا تعني أن PDF جاهز."
       },
       "ConfirmedPayment" : {
         "type" : "object",
@@ -7541,7 +8217,8 @@
             "$ref" : "#/components/schemas/MoneyAmount"
           }
         },
-        "additionalProperties" : false
+        "additionalProperties" : false,
+        "description" : "netAmount وvatAmount وgrossAmount تخص الدفعة الجديدة فقط. totalPaid مجموع الدفعات بعد الأمر وremainingBalance رصيد الطلب المتبقي. receiptId وreceiptNumber لسند هذه الدفعة؛ الدفعة النهائية تختار معاينة داخلية للطلب كاملاً دون تغيير مبالغ الدفعة في JSON."
       },
       "PaymentRequest" : {
         "type" : "object",
@@ -7551,7 +8228,8 @@
             "$ref" : "#/components/schemas/MoneyAmount"
           }
         },
-        "additionalProperties" : false
+        "additionalProperties" : false,
+        "description" : "الجسم اختياري: عدم إرساله يسدد الرصيد المتبقي. عند إرساله يجب أن يحتوي amount كسلسلة بعشريتين مثل 57.50، أكبر من صفر وحتى الرصيد المتبقي. {} أو amount:null غير صالحين. الأمر يسجل مبلغاً مستلماً خارج التطبيق ولا ينقل المال."
       },
       "RefundRequest" : {
         "type" : "object",
@@ -7605,7 +8283,8 @@
             "format" : "int64"
           }
         },
-        "additionalProperties" : false
+        "additionalProperties" : false,
+        "description" : "المبالغ هي مجموع جميع دفعات الطلب المسترد بالكامل؛ paymentId مرجع آخر دفعة حسب paid_at ثم id وليس حد مبلغ الاسترداد. يحتفظ بالسداد الأصلي؛ لا نقل أموال ولا مستند ضريبي معتمد."
       },
       "DocumentRenderStatus" : {
         "type" : "object",
@@ -7824,7 +8503,11 @@
             "$ref" : "#/components/schemas/QuantityAmount"
           },
           "unitPriceGross" : {
-            "$ref" : "#/components/schemas/MoneyAmount"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/MoneyAmount"
+            }, {
+              "type" : "null"
+            } ]
           },
           "savedLineId" : {
             "type" : "string",
@@ -7836,10 +8519,15 @@
             "description" : "تحديث صريح لمرجع كتالوج بند محفوظ؛ الافتراضي false."
           },
           "configuration" : {
-            "$ref" : "#/components/schemas/OrderLineConfiguration"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/OrderLineConfiguration"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "additionalProperties" : false
+        "additionalProperties" : false,
+        "description" : "configuration اختيارية في DTO للتوافق، لكنها مطلوبة لكل بند عند استعمال التسعير المهيأ؛ لا تخلط البنود المهيأة وغير المهيأة. unitPriceGross لمسار MANUAL القديم؛ manualUnitGross داخل configuration للسعر اليدوي المهيأ."
       },
       "OrderPreviewResponse" : {
         "type" : "object",
@@ -7962,16 +8650,20 @@
         "required" : [ "title", "attachments", "orderId", "orderLineIds", "deliveryHours" ],
         "properties" : {
           "title" : {
-            "type" : "string"
+            "type" : "string",
+            "minLength" : 1,
+            "maxLength" : 200
           },
           "description" : {
-            "type" : "string"
+            "type" : [ "string", "null" ],
+            "maxLength" : 5000
           },
           "conditions" : {
-            "type" : "string"
+            "type" : [ "string", "null" ],
+            "maxLength" : 2000
           },
           "applicationOptions" : {
-            "type" : "array",
+            "type" : [ "array", "null" ],
             "items" : {
               "type" : "string"
             }
@@ -7979,6 +8671,7 @@
           "attachments" : {
             "type" : "array",
             "minItems" : 1,
+            "maxItems" : 10,
             "items" : {
               "$ref" : "#/components/schemas/TaskAttachmentRequestDto"
             }
@@ -7990,6 +8683,7 @@
           "orderLineIds" : {
             "type" : "array",
             "minItems" : 1,
+            "maxItems" : 100,
             "uniqueItems" : true,
             "items" : {
               "type" : "string",
@@ -8003,13 +8697,73 @@
             "description" : "عدد الساعات من وقت إنشاء المهمة حتى التسليم"
           },
           "lineOptions" : {
-            "type" : "array",
+            "type" : [ "array", "null" ],
             "items" : {
               "$ref" : "#/components/schemas/TaskLineOptionRequestDto"
             }
           }
         },
-        "additionalProperties" : false
+        "additionalProperties" : false,
+        "description" : "الإنشاء الحالي يتطلب orderId و1–100 orderLineIds محفوظة ومختلفة وdeliveryHours من 1 إلى 8760. الطلب من إنشاء المستخدم ومسدد جزئياً أو كلياً، وبنوده لم تستخدم سابقاً. applicationOptions محذوفة أو فارغة؛ الخيارات الحالية عبر lineOptions. لكل مرفق جديد orderLineId محدد، وDESIGN واحد على الأقل على مستوى المهمة كلها. حذف المهمة لا يحرر المطالبات الدائمة."
+      },
+      "TaskUpdateRequest" : {
+        "type" : "object",
+        "required" : [ "title", "attachments" ],
+        "properties" : {
+          "title" : {
+            "type" : "string",
+            "minLength" : 1,
+            "maxLength" : 200
+          },
+          "description" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 5000
+          },
+          "conditions" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 2000
+          },
+          "applicationOptions" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "attachments" : {
+            "type" : "array",
+            "minItems" : 1,
+            "maxItems" : 10,
+            "items" : {
+              "$ref" : "#/components/schemas/TaskAttachmentRequestDto"
+            }
+          },
+          "orderId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "orderLineIds" : {
+            "type" : [ "array", "null" ],
+            "maxItems" : 100,
+            "uniqueItems" : true,
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "deliveryHours" : {
+            "type" : [ "integer", "null" ],
+            "minimum" : 1,
+            "maximum" : 8760
+          },
+          "lineOptions" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/TaskLineOptionRequestDto"
+            }
+          }
+        },
+        "additionalProperties" : false,
+        "description" : "نفس حقول الإنشاء. أعد إرسال orderId وorderLineIds المحفوظة وبترتيبها للمهمة المرتبطة؛ الروابط لا تتغير. deliveryHours اختيارية/nullable وتحافظ على المهلة الحالية عند حذفها. المهلة من وقت إنشاء المهمة الأصلي. المهمة القديمة غير المرتبطة تبقى قابلة للتعديل دون إضافة روابط. الموارد العامة القديمة تحفظ فقط؛ الملفات والخيارات الجديدة ترتبط ببند."
       },
       "TaskAttachmentRequestDto" : {
         "type" : "object",
@@ -8039,7 +8793,7 @@
           }
         },
         "additionalProperties" : false,
-        "description" : "يجب تقديم uploadId أو retainedFileId فقط؛ المرجع المحفوظ مسموح في تعديل المهمة نفسها فقط."
+        "description" : "يجب تقديم uploadId أو retainedFileId فقط؛ المرجع المحفوظ مسموح في تعديل المهمة نفسها فقط. الإنشاء الحالي وكل ملف جديد لمهمة مرتبطة يتطلب orderLineId من البنود المحددة؛ المراجع القديمة العامة يمكن حفظها أثناء التعديل. position مميزة بين 1 و10، وتصميم واحد مطلوب عبر المهمة كلها."
       },
       "TaskLineOptionRequestDto" : {
         "type" : "object",
@@ -8616,6 +9370,7 @@
         "type" : "object",
         "required" : [ "type", "filters" ],
         "additionalProperties" : false,
+        "description" : "نوع من العائلات الثماني وفلاتر نصية بحسب ReportRegistry وReportFilter. page وsize محظورتان في التصدير؛ internal-vat يتطلب dateBasis صريحة.",
         "properties" : {
           "type" : {
             "type" : "string",

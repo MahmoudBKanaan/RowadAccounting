@@ -45,6 +45,7 @@ export function TaskEditor() {
       (order) => order.id === orderId) === true, retry: false,
     queryFn: ({ signal }) => getOrderItems(orderId!, signal) });
   const [loadedId, setLoadedId] = useState<string | null>(null);
+  const [loadedDetail, setLoadedDetail] = useState<EditDetail | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [conditions, setConditions] = useState("");
@@ -59,45 +60,51 @@ export function TaskEditor() {
   const [conflict, setConflict] = useState(false);
   const command = useRef<CommandIntent<SavedTask> | null>(null);
 
+  function loadSnapshot(value: EditDetail) {
+    // Fields, attachments and submission version advance only together.
+    setLoadedDetail(value);
+    setTitle(value.title); setDescription(value.description ?? "");
+    setConditions(value.conditions ?? "");
+    setDeliveryHours(value.deliveryHours?.toString() ?? "");
+    setOptions(value.applicationOptions.map((option) => option.code));
+    setOrderId(value.orderId);
+    setOrderLineIds(value.items.map((item) => item.orderLineId));
+    setFiles(retainedFiles(value.attachments.filter((file) => !file.orderLineId)));
+    setLineFiles(Object.fromEntries(value.items.map((item) => [item.orderLineId,
+      retainedFiles(value.attachments.filter((file) =>
+        file.orderLineId === item.orderLineId))])));
+    setLineOptions(Object.fromEntries(value.items.map((item) => [item.orderLineId,
+      (value.lineOptions ?? []).filter((option) =>
+        option.orderLineId === item.orderLineId).map((option) => option.code)])));
+  }
   useEffect(() => {
     if (!id || !saved.data || loadedId === id) return;
-    setTitle(saved.data.title); setDescription(saved.data.description ?? "");
-    setConditions(saved.data.conditions ?? "");
-    setDeliveryHours(saved.data.deliveryHours?.toString() ?? "");
-    setOptions(saved.data.applicationOptions.map((option) => option.code));
-    setOrderId(saved.data.orderId);
-    setOrderLineIds(saved.data.items.map((item) => item.orderLineId));
-    setFiles(retainedFiles(saved.data.attachments.filter((file) => !file.orderLineId)));
-    setLineFiles(Object.fromEntries(saved.data.items.map((item) => [item.orderLineId,
-      retainedFiles(saved.data!.attachments.filter((file) =>
-        file.orderLineId === item.orderLineId))])));
-    setLineOptions(Object.fromEntries(saved.data.items.map((item) => [item.orderLineId,
-      (saved.data!.lineOptions ?? []).filter((option) =>
-        option.orderLineId === item.orderLineId).map((option) => option.code)])));
-    setLoadedId(id);
+    loadSnapshot(saved.data); setLoadedId(id);
   }, [id, saved.data, loadedId]);
 
-  const detail = editing ? saved.data : undefined;
-  const eligible = !editing || Boolean(detail && detail.status === "CREATED"
-    && detail.createdBy === me?.id && me.permissions.includes("tasks.update.own"));
+  const detail = editing && loadedId === id ? loadedDetail ?? undefined : undefined;
+  const latest = editing ? saved.data : undefined;
+  const stale = Boolean(detail && latest && String(detail.version) !== String(latest.version));
+  const eligible = !editing || Boolean(latest && latest.status === "CREATED"
+    && latest.createdBy === me?.id && me.permissions.includes("tasks.update.own"));
   const uncertainCreate = command.current?.state.kind === "uncertain";
-  const locked = busy || !eligible || uncertainCreate || uncertainEdit || conflict;
-  const savedLabels = new Map(saved.data?.applicationOptions.map((item) =>
+  const locked = busy || !eligible || uncertainCreate || uncertainEdit || conflict || stale;
+  const savedLabels = new Map(detail?.applicationOptions.map((item) =>
     [item.code, item.label] as const) ?? []);
   const selectableOptions: TaskOption[] = (availableOptions.data ?? []).map((item) => ({
     code: item.code, label: savedLabels.get(item.code) ?? item.label,
   }));
-  for (const item of saved.data?.applicationOptions ?? []) {
+  for (const item of detail?.applicationOptions ?? []) {
     if (!selectableOptions.some((option) => option.code === item.code)) {
       selectableOptions.push(item);
     }
   }
-  for (const item of saved.data?.lineOptions ?? []) {
+  for (const item of detail?.lineOptions ?? []) {
     if (!selectableOptions.some((option) => option.code === item.code)) {
       selectableOptions.push({ code: item.code, label: item.label });
     }
   }
-  const orderItems = editing ? saved.data?.items ?? [] : availableItems.data ?? [];
+  const orderItems = editing ? detail?.items ?? [] : availableItems.data ?? [];
   const orderChoices: EligibleOrder[] = eligibleOrders.data ?? [];
   const unavailableOrder = !editing && Boolean(orderId) && eligibleOrders.isSuccess
     && !orderChoices.some((order) => order.id === orderId);
@@ -121,7 +128,7 @@ export function TaskEditor() {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (locked || connection !== "online") return;
+    if (locked || connection !== "online" || editing && saved.isError) return;
     setError("");
     if (unavailableOrder) {
       setError("الطلب غير متاح للمهمة. اختر طلباً مسدداً جزئياً أو بالكامل وله بنود متاحة.");
@@ -168,8 +175,8 @@ export function TaskEditor() {
     }
   }
 
-  if (editing && saved.isPending) return <p role="status">جارٍ تحميل المهمة…</p>;
-  if (editing && saved.isError) return <section role="alert">
+  if (editing && (saved.isPending || !detail && saved.data)) return <p role="status">جارٍ تحميل المهمة…</p>;
+  if (editing && saved.isError && !detail) return <section role="alert">
     <h1>تعذر فتح المهمة</h1><p>{taskError(saved.error)}</p>
     <Link to={`/tasks/${encodeURIComponent(id!)}`}>عودة إلى تفاصيل المهمة</Link>
   </section>;
@@ -189,6 +196,13 @@ export function TaskEditor() {
     </header>
     {!eligible && <p className="task-editor__notice" role="status">
       هذه المهمة مقفلة أو لا تملك حق تعديلها. المرفقات للقراءة فقط.</p>}
+    {editing && detail && saved.isError && <p className="task-editor__error" role="alert">
+      تعذر تحديث السجل. النص غير المحفوظ باقٍ؛ افحص الاتصال ثم أعد قراءة السجل قبل الحفظ.
+      <button type="button" onClick={() => { void saved.refetch(); }}>إعادة قراءة السجل (مع الاحتفاظ بالنص)</button>
+    </p>}
+    {stale && <p className="task-editor__error" role="alert">
+      تغيرت المهمة في جلسة أخرى. النص والملفات غير المحفوظة باقية؛ تحميل النسخة الأحدث سيستبدلها.
+    </p>}
     <form className="task-editor__form" onSubmit={(event) => { void save(event); }}>
       <fieldset className="task-editor__card task-editor__details" disabled={locked}
         aria-labelledby="task-editor-details-title">
@@ -369,10 +383,17 @@ export function TaskEditor() {
         {uncertainEdit && detail && <p role="status">
           نتيجة التعديل غير مؤكدة. افتح المهمة وتحقق من النسخة والمرفقات قبل إعادة الإرسال.
         </p>}
+        {editing && (stale || conflict) && !uncertainEdit && <button type="button"
+          disabled={busy || connection !== "online"}
+          onClick={() => { void saved.refetch().then((result) => {
+            if (result.isSuccess && result.data) {
+              loadSnapshot(result.data); setConflict(false); setError("");
+            }
+          }); }}>تحميل أحدث نسخة (سيُستبدل النص غير المحفوظ)</button>}
         {uncertainCreate && <button type="button" disabled={busy || connection !== "online"}
           onClick={() => { void submitCreate(true); }}>التحقق من نتيجة الحفظ بالمفتاح نفسه</button>}
         <button className="task-editor__submit" type="submit"
-          disabled={locked || connection !== "online"}>
+          disabled={locked || connection !== "online" || editing && saved.isError}>
           {busy ? "جارٍ الحفظ…" : editing ? "حفظ تعديل المهمة" : "حفظ المهمة وربط الملفات"}
         </button>
       </footer>

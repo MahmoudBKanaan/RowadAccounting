@@ -1,0 +1,139 @@
+INSTRUCTION 159 — CONTROLLED RECOVERY REHEARSAL; THREE SOURCE GAPS OPEN
+Observed 2026-10-08 under DESKTOP-SLO5H96\Neo.
+
+15 scoped checks: 12 PASS / 3 FAIL. Disposable preservation, closure,
+approval refusal, uncertainty rollback and candidate reopening were rehearsed.
+Actual production live recovery is NOT RUN. No approved production snapshot,
+installed final offline bundle, independently qualified recovery environment
+or real cutover approval exists. Owner's 153/157 replies remain authoritative.
+No production access rule, writer, volume, files or identity was changed.
+
+What was actually exercised
+--------------------------
+A new labeled PostgreSQL 17.11 container had no network or published ports.
+Two logical databases (prior159/candidate159) used one new disposable named
+volume. This does not qualify independent physical-volume cutover. The rich
+synthetic current-column archive from 156 supplied 3 orders, 3 payments,
+1 refund and 3 receipts, plus task/complaint/document relationships. Its
+relaxed schema is NOT a fully migrated V46 installation or a real snapshot.
+The exact current maintenance_state DDL/lease constraint was added before
+creating the candidate archive. Production history was never imported.
+
+A Python HTTP protocol surrogate bound only to 127.0.0.1 and an ephemeral
+port. It routes fixture reads/writes to the selected logical database.
+It is NOT ROWAD, nginx, TLS, an authenticated browser or a second LAN PC.
+Its write probe explicitly honors the real fixture maintenance row; this
+does not replace a test of ROWAD's ORM/authorization/write enforcement.
+Actual SQL business probes use the unmodified Restore-Host financial/task
+invariant function and Restore-BusinessState helper through a transport
+restricted to the two owned databases. Fixture file originals are synthetic.
+
+Successful manual fixture protocol
+----------------------------------
+1. Prior access returns HTTP 200. After the candidate cutoff archive, a newer
+   prior-only marker 2 is committed, alongside marker 1. The markers live
+   only in a fixture probe table and never modify financial history.
+2. Close the HTTP access gate (read/write return 503) and set RECOVERY with
+   writes blocked in both databases. A direct guarded SQL insert is refused.
+3. Preserve the CURRENT prior database in pre-cutover-preserved.dump after
+   closure, retain its database and volume, copy original files into a
+   protected preserved-files directory, and hash rows/files/archive. Thus
+   rollback keeps marker 2 rather than reverting to the older candidate.
+4. Verify the candidate's installment/refund/task invariants, independent
+   business/document/complaint relationships and exact original-file bytes.
+   Absent simulated approval refuses selection and access remains closed.
+5. Record a clearly labeled FIXTURE_APPROVAL_ONLY, select the candidate
+   while access stays closed, then deliberately corrupt its file copy.
+   Detect uncertainty; stay closed; select the preserved prior database.
+   Confirm retained rows/files/archive unchanged, release only its fixture
+   barrier, run business probes and reopen prior access. Marker 2 survives.
+6. Close again, repair only the disposable candidate file from the original,
+   verify it, record a second fixture-only approval, select it while closed,
+   release its fixture barrier, and rerun SQL/file probes while access is
+   still closed. Then reopen the gateway: readiness/read return 200 and a
+   disposable fixture write returns 201. The prior data/files remain intact.
+7. Close the gateway again before source-negative probes and cleanup.
+
+These approvals are simulated harness inputs. They are not a human approval
+record, production acceptance or permission to execute real Activate.
+Protocol events, native diagnostics, database archives, original copies and
+hashes remain under the protected unique fixture root referenced by the JSON.
+
+Actual source guard and failure-path observations
+------------------------------------------------
+The exact prepared-state/cutoff predicate accepts its complete synthetic
+identity then rejects a changed acknowledgment. The exact existing-volume
+guard refuses rowad_pgdata when a surviving copy exists. The test never
+passes beyond that refusal or calls a real production Docker command.
+
+C159-R01 OPEN — surviving-state cutover/rollback is unsupported by this helper.
+Restore-Host explicitly implements missing-volume recovery. Activate refuses
+a surviving rowad_pgdata, except a separately labeled unopened INCOMPLETE
+target under RetryIncompleteTarget. This refusal is a passing preservation
+guard. It must not be bypassed to replace a healthy surviving volume. There
+is no qualified host procedure here that preserves the actual prior DB/files,
+switches a surviving production installation, and switches back on uncertainty.
+The manual logical-database fixture does not add that product capability.
+
+C159-R02 OPEN — failure while stopping app/web skips restoration of the barrier.
+The exact opening/start/failure block executes real SQL against candidate159.
+Only bundle startup and production Docker stop are mocked. Injected startup
+failure plus successful mocked stop yields RECOVERY|true (PASS). Injected stop
+failure instead leaves IDLE|false (FAIL): stop and barrier SQL share the same
+try, so the thrown stop skips reblocking. The fixture HTTP access gate remains
+closed throughout, and candidate159 is explicitly reblocked afterward.
+On a real host, uncertainty must remain access-closed and both stop and
+barrier outcomes must be independently checked. A warning alone is not proof.
+
+C159-R03 OPEN — no independent access gate through final acceptance.
+Source ordering releases the DB barrier and removes restore-active before
+calling start.ps1. start.ps1 starts web, checks HTTPS root, then checks its
+final Summary. Its useful database/migration/business readiness checks do
+not constitute post-switch authenticated order/receipt/installment/task/
+complaint/report/offline-PDF acceptance. No separately held access gate in
+this path prevents clients reaching web during that final check interval.
+Keep externally controlled user access closed until final readiness and
+business probes pass, or use a qualified equivalent gate. Do not treat
+the loopback surrogate as evidence of real LAN closure or application health.
+
+Required concrete production checkpoints before any future switch
+-----------------------------------------------------------------
+Record the exact approved source snapshot/cutoff/release/image/schema/file
+identities, destination and prior installation identity. Resolve the open
+154/155/158 acceptance issues and qualify an actual complete candidate.
+Arrange an operator, observed client-access closure and real write-stop proof.
+Preserve the current DB/files/release/identity after closure, including any
+post-snapshot issued identifiers, and verify a compatible return path.
+Prepare a protected, reviewable cutover record identifying candidate/prior
+locations, probes and rollback. Obtain explicit approval for that exact
+switch; a typed ManagerName in a script is not evidence that approval occurred.
+Switch while access remains closed, verify all readiness layers and relevant
+authenticated business/document/file/number probes, then reopen and observe
+a LAN client. On uncertainty, stay closed; restore/select only the verified
+compatible preserved prior state under its controlled plan. Never attach an
+older app to an incompatible newer schema or improvise a live volume deletion.
+
+Protection, cleanup and retained attempts
+-----------------------------------------
+All fixture files are checked with the shared protected ACL assertion: only
+Neo, SYSTEM and Administrators are allowed. The actual shared run is marked
+FAILED/cutover-gaps-found because the product acceptance gaps remain open.
+Production status, runs and pending 153 source-selection hashes are unchanged.
+The owned gateway process is terminated by its exact PID; container and volume
+are removed only after their unique labels match. Archives/copies/evidence
+remain protected. Final container and fixture-volume inventories are empty.
+No actual production secret contents/Credentials.txt, firewall modification,
+image pull/cache removal, schema upgrade, identity refresh or cutover occurred.
+
+Two earlier attempts are preserved, not counted as passing final runs:
+- Attempt 1: rich archive lacked maintenance_state; added the exact current
+  migration DDL/lease shape before candidate archiving. Also silenced psql
+  command tags in the gateway so its inserted-ID probe parses actual rows.
+- Attempt 2: all eight manual protocol checks passed, then AST selection
+  chose an enclosing Prepare conditional. The final driver selects the exact
+  prepared-state guard. No enclosing source activation branch was executed.
+
+Records: production-records\CONTROLLED_RECOVERY_159_VERIFICATION.json and
+CONTROLLED_RECOVERY_159_TESTS.json. Drivers are in root provenance\:
+verify-controlled-recovery-159.ps1, recovery-gateway-159.py and recorder.
+159 remains incomplete for actual controlled production recovery; launch false.

@@ -1,0 +1,108 @@
+Instruction 50 pricing paths verification - 2026-10-06 Asia/Riyadh
+
+Pricing qualification FAIL: 7 PASS / 2 FAIL.
+Integrity and cleanup verification PASS. Launch NOT APPROVED.
+Installed acceptance, complete release-ref gate and hosted CI remain NOT RUN.
+Instruction 49 commercial/source/target approval remains PENDING; arithmetic
+fixtures here do not set or approve commercial selling prices.
+
+Executed 221 HTTPS requests against the reviewed production app/web
+images and unchanged production Nginx configuration. Fresh PostgreSQL 17.11
+applied the unchanged V1-V46 migrations. All 555 executable inputs still match
+the reviewed working-tree build. Five synthetic catalog items and two synthetic
+options were inserted only in the disposable qualification database.
+
+Coverage and canonical results:
+  [PASS] fresh real PostgreSQL candidate fixtures have no development data or production pricing edits
+  [PASS] legacy whole-order MANUAL accepts only zero general discount and requires manual unit values
+  [PASS] legacy unconfigured CATALOG accepts 0/5/10, uses catalog prices and preserves whole-order allocation
+  [FAIL] discount input whitelist rejects other values through both pricing paths and configured lines
+  [PASS] all nine configured line/general combinations use max once without adding or compounding
+  [PASS] configured CATALOG manual units receive general discounts but reject any nonzero line discount
+  [PASS] configured dimensions, add-ons, manual overrides and cent rounding retain their path-specific rules
+  [PASS] preview, create, database snapshots and eligible update preserve both paths and reject invalid changes
+  [FAIL] fractional discount values must fail preview, creation and eligible updates instead of being persisted as integers
+
+Legacy whole-order MANUAL: manual unit values are required and general discount
+must be zero. Preview/create reject 5/10. The 95.00 x 2 fixture has gross 190.00,
+net 165.22 and VAT 24.78. Legacy unconfigured CATALOG uses catalog units and
+whole-order discount allocation with largest remainder/line-position tie-break.
+Raw line unitPriceGross is not an unstructured CATALOG override.
+
+Configured lines: every line has configuration, overall mode is CATALOG, and
+manual overrides use configuration.manualUnitGross. All nine integer line/general
+0/5/10 combinations check max(line,general) once. For a 100.00 line:
+  line/general    0      5      10
+  0             100.00  95.00  90.00
+  5              95.00  95.00  90.00
+  10             90.00  90.00  90.00
+
+A configured manual 80.00 line at line discount zero accepts general 0/5/10
+and totals 80.00 / 76.00 / 72.00. A nonzero 5/10 line discount on that manual
+override is rejected, including with general discount. Mixed 100 at line 10,
+100 at line 0 and manual 80 at line 0 with general 5 produces 90+95+76=261.00
+and discount 19.00. General 10 makes that saved order total 252.00.
+Manual-use/review metadata is checked. Payment/task dispatch or approval
+prerequisites were not exercised in instruction 50; earlier evidence remains
+historical and no new approval prerequisite was introduced.
+
+Rounding is deliberately path-specific. Three 0.10 lines at general 5 produce
+legacy discount 0.02 / gross 0.28, and configured discount 0.03 / gross 0.27.
+Configured dimensions, UNIT_ADD, per-item ITEM_ADD and manual override zeroing
+of add-ons are checked before effective discount and line-level VAT extraction.
+A 406.15 manual configured pre-discount gross at general 10 discounts by 40.62
+and totals 365.53. Calculations are checked against integer-cent arithmetic,
+explicit hand-calculated examples and sum(net+VAT)=gross.
+
+Four valid orders test preview/create/persisted totals and line snapshots.
+Eligible update changes general discount and preserves correct saved values.
+Invalid ordinary updates reject with business data unchanged. Read-only preview
+and rejected requests preserve orders, lines, payments, invoices and number
+sequence state. Wire-type and fractional whitelist probes are recorded separately.
+A separate ninth case checks fractional rejection through preview/create/update;
+any accepted fractional value and persisted normalized totals are retained as
+failures, including zero-only MANUAL and configured-manual line-discount bypasses.
+Omitted/null configured line discount defaults to zero; general discount is required.
+
+C50-R01 OPEN / BLOCKING: values outside the discount whitelist were accepted.
+Canonical accepted probes (not waived or converted to PASS):
+[
+  {
+    "label": "CATALOG general 5.5",
+    "status": 200,
+    "normalizedGeneral": 5,
+    "normalizedLine": 0
+  },
+  {
+    "label": "CATALOG general 10.5",
+    "status": 200,
+    "normalizedGeneral": 10,
+    "normalizedLine": 0
+  },
+  {
+    "label": "configured line 5.5",
+    "status": 200,
+    "normalizedGeneral": 0,
+    "normalizedLine": 5
+  },
+  {
+    "label": "configured line 10.5",
+    "status": 200,
+    "normalizedGeneral": 0,
+    "normalizedLine": 10
+  }
+]
+The exact requests, statuses, normalized values and error payloads are retained
+in proxy-result.json. Production implementation is unchanged; this is a failing
+qualification result requiring a reviewed fix and retest.
+
+The mandatory gate now has 54 modules including pricing-paths. Its 35 evidence
+validator guards PASS; this is not execution of the complete actual release-ref gate.
+Existing security/schema/manager findings remain OPEN. KB, build hash guard,
+applied migrations and production main code were preserved. All owned Docker
+containers/networks/database volume and synthetic credential/TLS files were
+removed; the existing eight containers remained unchanged.
+
+Raw fixture: C:\RowadBuildCache\disposable\pricing-paths\b2ea155587784aa6ad339dd82811cdee
+Machine result: C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\PRICING_PATHS.json
+Independent check: C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\PRICING_PATHS_VERIFICATION.json

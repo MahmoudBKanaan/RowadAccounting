@@ -1,7 +1,8 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)] [string] $ConfigPath,
-    [switch] $DisposableShapeProbe
+    [switch] $DisposableShapeProbe,
+    [switch] $RecoveryAccessHeld
 )
 
 $ErrorActionPreference = 'Stop'
@@ -97,6 +98,14 @@ $restoreStartMutex = $null
 try {
     if (-not $DisposableShapeProbe) {
         $restoreStartMutex = Enter-RowadMaintenanceMutex
+        $accessDirectory = 'C:\RowadData\status\access-gate'
+        New-RowadProtectedDirectory $accessDirectory
+        $gate = Join-Path $accessDirectory 'access.closed'
+        if ($RecoveryAccessHeld) {
+            Assert-RowadProtectedFile $gate
+        } elseif (Test-Path -LiteralPath $gate) {
+            Stop-Ar 'Recovery access remains closed; complete the recorded recovery acceptance first.'
+        }
         if (Test-Path -LiteralPath 'C:\RowadData\status\restore-active.json' -PathType Leaf) {
             Stop-Ar 'تحضير استعادة نشط؛ لا تبدأ كاتب التطبيق حتى يراجع المشغل قرار الاستعادة أو الإلغاء المحمي.'
         }
@@ -164,6 +173,7 @@ try {
             Stop-Ar 'الحزمة ليست إصداراً نهائياً قابلاً للتثبيت.'
         }
         foreach ($relative in @('inventory/deployment/scripts/start.ps1',
+            'inventory/deployment/scripts/common.ps1',
             'inventory/deployment/scripts/Invoke-LocalMaintenanceControl.ps1',
             'inventory/deployment/compose.yaml')) {
             $artifact = @($manifest.artifacts | Where-Object { $_.path -eq $relative })
@@ -215,9 +225,16 @@ try {
     Assert-Certificate (Join-Path $certRoot 'fullchain.pem') (Join-Path $certRoot 'privkey.pem') `
         $caFile $ip (-not $DisposableShapeProbe)
 
-    $composeArgs = @('--env-file', $envFile, '-f', $compose)
-    $renderedText = (Invoke-Docker -arguments (@('compose') + $composeArgs + @('config','--format','json')) -message 'إعداد Compose غير صالح؛ افحص ملف production.env والملفات المركبة.' | Out-String)
+    $composeArgs = @('-p', $(if ($DisposableShapeProbe) { 'rowad-shape' } else { 'rowad' }), '--env-file', $envFile, '-f', $compose)
+    $renderedText = (Invoke-Docker -arguments (@('compose') + $composeArgs + @('config','--no-env-resolution','--format','json')) -message 'إعداد Compose غير صالح؛ افحص ملف production.env والملفات المركبة.' | Out-String)
     $rendered = $renderedText | ConvertFrom-Json -AsHashtable
+    if (-not $DisposableShapeProbe) {
+        try {
+            Assert-RowadHostPersistenceModel -Model $rendered
+            Assert-RowadHostPersistenceFiles
+            $null = Assert-RowadDockerStorageOutsideSync
+        } catch { Stop-Ar 'مسارات الملفات المحمية أو صلاحياتها لا تطابق التثبيت؛ أوقف البدء وراجع التخزين دون إنشاء بدائل فارغة.' }
+    }
     if ($rendered.name -ne $(if ($DisposableShapeProbe) { 'rowad-shape' } else { 'rowad' })) {
         Stop-Ar 'اسم مشروع Compose لا يطابق التثبيت المتوقع.'
     }
@@ -240,6 +257,8 @@ try {
         }
     }
     $volumeName = if ($DisposableShapeProbe) { 'rowad_shape_pgdata' } else { 'rowad_pgdata' }
+    try { Assert-RowadPostgresVolumeModel -Model $rendered -VolumeName $volumeName }
+    catch { Stop-Ar 'إعداد حجم قاعدة البيانات الخارجي غير معتمد؛ أوقف البدء ولا تنشئ قاعدة فارغة.' }
     $dbDataMount = @($rendered.services.db.volumes | Where-Object { $_.target -eq '/var/lib/postgresql/data' })
     if ($dbDataMount.Count -ne 1 -or $dbDataMount[0].type -ne 'volume' -or
         $dbDataMount[0].source -ne $volumeName) {
@@ -247,12 +266,20 @@ try {
     }
     $volume = (Invoke-Docker -arguments @('volume','inspect',$volumeName,'--format','{{.Name}}') -message 'حجم قاعدة البيانات غير موجود؛ لا تنشئ حجماً فارغاً بدلاً من بيانات العمل.' | Out-String).Trim()
     if ($volume -ne $volumeName) { Stop-Ar 'حجم قاعدة البيانات لا يطابق التثبيت المعتمد.' }
+    if (-not $DisposableShapeProbe) {
+        try { $null = Assert-RowadInstallationIdentity -Mode Storage }
+        catch { Stop-Ar 'هوية التثبيت أو الإصدار أو حجم PostgreSQL لا تطابق السجل المحمي؛ أوقف البدء وراجع الاستعادة دون إنشاء قاعدة فارغة.' }
+    }
 
     Write-Output 'بدء قاعدة البيانات من الصورة المحلية والتحقق من صحتها...'
     Invoke-Docker -arguments (@('compose') + $composeArgs + @('up','-d','--no-build','--pull','never',
         '--wait','--wait-timeout',[string]$waitSeconds,'db')) -message 'قاعدة البيانات لم تصبح جاهزة؛ افحص Docker والحجم وسجلات db، ولا تعلن نجاح البدء.' | Out-Null
     $dbId = Get-ServiceId 'db'
     Assert-Healthy $dbId 'قاعدة البيانات'
+    if (-not $DisposableShapeProbe) {
+        try { $null = Assert-RowadInstallationIdentity -Mode Running }
+        catch { Stop-Ar 'هوية قاعدة rowad أو مخططها لا تطابق التثبيت؛ يبقى التطبيق متوقفاً حتى مراجعة الاستعادة.' }
+    }
 
     Write-Output 'بدء التطبيق والتحقق من الترحيلات وحالة الأعمال...'
     Invoke-Docker -arguments (@('compose') + $composeArgs + @('up','-d','--no-build','--pull','never','app')) -message 'تعذّر بدء التطبيق من صورته المحلية؛ راجع سجلات app.' | Out-Null
@@ -304,8 +331,8 @@ try {
     Assert-Healthy $webId 'خدمة HTTPS'
     $url = if ($DisposableShapeProbe) { 'https://127.0.0.1:18443/' } else { "https://$ip/" }
     try {
-        $page = Invoke-WebRequest -Uri $url -NoProxy -SkipCertificateCheck -TimeoutSec 10
-        if ($page.StatusCode -ne 200) { Stop-Ar 'مدخل HTTPS المحلي لم يُرجع الصفحة بنجاح؛ افحص الربط والشهادة.' }
+        $page = Invoke-WebRequest -Uri $url -NoProxy -SkipCertificateCheck -SkipHttpErrorCheck -TimeoutSec 10
+        if ($page.StatusCode -ne $(if ($RecoveryAccessHeld) { 503 } else { 200 })) { Stop-Ar 'مدخل HTTPS المحلي لم يُرجع الصفحة بنجاح؛ افحص الربط والشهادة.' }
     } catch {
         if ($_.Exception.Message.StartsWith('ROWAD_START:')) { throw }
         Stop-Ar 'مدخل HTTPS المحلي غير متاح من المضيف؛ افحص الربط والشهادة وweb.'
@@ -315,6 +342,10 @@ try {
     if (-not $finalSummary -or $finalSummary.businessReadiness -ne 'UP' -or
         $finalSummary.maintenanceBlocked -eq $true -or $finalSummary.maintenancePhase -ne 'IDLE') {
         Stop-Ar 'تغيّرت جاهزية الأعمال أو بدأ حاجز صيانة أثناء البدء؛ لا تعلن النجاح.'
+    }
+    if ($RecoveryAccessHeld) {
+        Write-Output 'Recovery startup acceptance passed with HTTPS business access still closed.'
+        return
     }
     Write-Output "جاهز: $url — قاعدة البيانات والترحيلات والأعمال وHTTPS سليمة. لم يُغيّر حاجز الصيانة."
 } catch {

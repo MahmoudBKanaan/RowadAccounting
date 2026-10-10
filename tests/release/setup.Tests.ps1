@@ -77,11 +77,11 @@ $config = [ordered]@{
     bundlePath = $bundle
     approvedManifestSha256 = (Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash.ToLowerInvariant()
     hostDataRoot = 'C:\RowadData'
-    desktopBackupRoot = 'C:\Users\mbk73\Desktop\RowadBackups'
+    desktopBackupRoot = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'نسخ_رواد_الاحتياطية'
     reservedIp = '192.168.1.3'
     httpsPort = 443
     caCertificatePath = 'C:\RowadData\config\pki-public\rowad-local-ca.crt'
-    managerUsername = 'fixture.manager'
+    managerUsername = 'systemadmin@rowad.com'
     managerDisplayName = 'مدير تجريبي'
     minimumFreeGiB = 245
 }
@@ -136,6 +136,15 @@ if ($actualDesktop -match '(?i)onedrive') {
     }
 }
 $tampered = Join-Path $bundle 'images\app.tar'
+$badRepository = [ordered]@{}
+foreach ($key in $config.Keys) { $badRepository[$key] = $config[$key] }
+$badRepository.desktopBackupRoot = Join-Path $actualDesktop 'RowadBackups'
+[IO.File]::WriteAllText($configPath, ($badRepository | ConvertTo-Json -Depth 5))
+$output = & pwsh -NoProfile -File $setup -ConfigPath $configPath -PreflightOnly 2>&1 | Out-String
+if ($LASTEXITCODE -eq 0 -or $output -notmatch 'exact نسخ_رواد_الاحتياطية') {
+    throw 'Competing backup directory name passed setup preflight.'
+}
+[IO.File]::WriteAllText($configPath, ($config | ConvertTo-Json -Depth 5))
 [IO.File]::AppendAllText($tampered, 'tampered')
 $output = & pwsh -NoProfile -File $setup -ConfigPath $configPath -PreflightOnly 2>&1 | Out-String
 if ($LASTEXITCODE -eq 0 -or $output -notmatch 'checksum/size mismatch') {

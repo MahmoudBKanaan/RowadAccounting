@@ -7,10 +7,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.Locale;
-import java.util.Set;
-import java.util.Arrays;
-import java.util.stream.Collectors;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -24,17 +20,11 @@ public final class LoginThrottle {
     static final int IP_LIMIT = 30;
     private final JdbcTemplate jdbc;
     private final TransactionTemplate transactions;
-    private final Set<String> trustedProxies;
 
-    public LoginThrottle(JdbcTemplate jdbc, PlatformTransactionManager manager,
-            @Value("${rowad.security.trusted-proxy-addresses:}") String trustedProxyAddresses) {
+    public LoginThrottle(JdbcTemplate jdbc, PlatformTransactionManager manager) {
         this.jdbc = jdbc;
         this.transactions = new TransactionTemplate(manager);
         this.transactions.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-        this.trustedProxies = trustedProxyAddresses.isBlank() ? Set.of()
-                : Arrays.stream(trustedProxyAddresses.split(","))
-                        .map(String::strip).filter(value -> !value.isEmpty())
-                        .collect(Collectors.toUnmodifiableSet());
     }
 
     public void check(String username, HttpServletRequest request) {
@@ -86,12 +76,9 @@ public final class LoginThrottle {
     }
 
     private String clientIp(HttpServletRequest request) {
+        Object verified = request.getAttribute(TrustedProxyHeadersFilter.CLIENT_ADDRESS);
+        if (verified instanceof String address) return address.toLowerCase(Locale.ROOT);
         String peer = request.getRemoteAddr();
-        String forwarded = request.getHeader("X-Real-IP");
-        if (trustedProxies.contains(peer) && forwarded != null
-                && forwarded.length() <= 45 && forwarded.matches("[0-9a-fA-F:.]+")) {
-            return forwarded.toLowerCase(Locale.ROOT);
-        }
         return peer == null ? "unknown" : peer.toLowerCase(Locale.ROOT);
     }
 

@@ -1,0 +1,158 @@
+ROWAD HOST INCIDENT VISIBILITY — VERIFICATION 168 / 2026-10-08
+============================================================
+RESULT: INCOMPLETE. 18 scoped checks: 12 PASS, 6 FAIL, five open findings.
+The web application was unavailable throughout the exercise. No ROWAD server,
+database, Docker container or production writer was started/stopped by this test.
+No production secret was read. Source scripts were copied and hashed into an
+ACL-protected disposable tree; test results certify those saved copies.
+
+CURRENT PC OBSERVATIONS
+-----------------------
+C:\RowadApp, installation.json and backup-run.json are absent. Existing protected
+host last-run records for backup, backup-repository-init and setup report FAILED;
+these are earlier preparation records, not evidence of an installed service or
+production backup. No \Rowad\ scheduled tasks were found. Task Scheduler Operational
+history is DISABLED on this host; it cannot supply missing past diagnostic events.
+No tasks were registered and no event channel was enabled during verification.
+
+WHAT WORKS WITHOUT THE WEB UI
+----------------------------
+1. Full unmodified backup.ps1, guarded disposable preflight: missing configuration
+   produces protected FAILED/preflight-failed/nonzero exit in per-run and last-run
+   JSON. The backup properties mark the latest attempt FAILED while preserving
+   the earlier successful fixture snapshot/cutoff. That snapshot is synthetic.
+2. Exact scheduled-backup outer try/catch: with a fixture status-root redirection
+   and a throwing Docker-availability boundary, protected status records
+   failureCode=DOCKER_UNAVAILABLE. This did not run the 30-minute real retry loop
+   or the installed scheduled task. Other existing bounded codes are
+   STATUS_UNAVAILABLE, BACKUP_FAILED, NEW_POINT_NOT_VERIFIED and RETENTION_FAILED.
+3. Exact restore catch with the real shared logger records FAILED,
+   restore-stage-failed and exit 1. A separate real native process exiting 42
+   persists the specific step and native exit in the shared run record. No full
+   production restore was attempted. Detailed injected causes are fixture-only.
+4. A later last-run success leaves the prior failed per-run JSON intact. Local,
+   bounded PowerShell reads locate both failed backup and restore runs with no
+   app login, HTTP response, database or Docker dependency. ACL assertions pass
+   for Neo, SYSTEM and Administrators; an ordinary staff logon was not performed.
+5. A synthetic not-ready partition is rejected by the exact source guard. A
+   local timestamp comparison can flag an old disk sample as stale. Neither
+   exercise fills a disk, changes host capacity or proves a deployed host reader.
+
+OPEN FINDINGS (SIX FAILED CHECKS)
+--------------------------------
+C168-R01 — STARTUP FAILURE HAS NO DURABLE SCRIPT RECORD.
+  Full unmodified standard start.ps1 exits 1 for a missing protected config.
+  Its catch writes Console.Error only, with no run/status/transcript producer.
+  A test harness capture is not installed script persistence. Default redirected
+  child-console capture also lost Arabic characters in this fixture; UTF-8
+  capture must be qualified before claiming a readable saved startup cause.
+
+C168-R02 — DISK FAILURES ARE NOT PUBLISHED; TWO CHECKS FAIL.
+  Both full unmodified disk probes exit 1 on refused fixture config/identity.
+  They publish measurement files only on success and create no failure run.
+  A previous sample can remain unchanged; missing/stale is uncertainty, not a
+  healthy disk and not a diagnosis of why the probe failed. The exact scheduled
+  action builder has no console redirection/transcript. Task LastTaskResult may
+  show an exit, but does not preserve the missing cause or prove a current sample.
+
+C168-R03 — EARLY RESTORE REFUSALS PRECEDE RUN CREATION.
+  Full unmodified Restore-Stage rejects mismatched snapshot confirmation before
+  opening a run. No protected incident JSON is created. Live data is untouched;
+  only the test harness, not the production helper, saves this console failure.
+  Also relates to C158-R02. Do not manufacture a production run from fixture data.
+
+C168-R04 — INTERRUPTED RESTORE REMAINS RUNNING.
+  A real directly owned fixture child publishes RUNNING through the shared logger,
+  then is killed. Its protected record remains RUNNING/begin/exit 0 even though
+  the child is gone. The record has no owner PID/heartbeat/terminal interruption.
+  RUNNING is not evidence of a live worker or a success. Related to C158-R03.
+
+C168-R05 — GENERIC RESTORE RECORDS DO NOT IDENTIFY THE CAUSE.
+  Missing-blob and corrupt-archive throws through the exact restore catch yield
+  identical state/step/exit fields apart from identity/time. No failureCode or
+  bounded diagnostic cause distinguishes them. Invoke-RowadExternal discards
+  native stderr. Related to C158-R01. Fixture diagnostic files do not fix this.
+
+LOCAL OPERATOR PROCEDURE WHEN WEB IS BROKEN
+-----------------------------------------
+Use PowerShell 7 under the selected Windows hosting identity Neo. Application
+account systemadmin@rowad.com is the assigned recovery responsibility; an app
+login is not required to inspect authorized Windows host files. Preserve evidence
+locally and keep it private. Do not copy password/key/environment files into a
+ticket or publish a diagnostics port to LAN. Do not clear status or rerun a
+financial/restore command merely to make an error disappear.
+
+Read exact protected run paths, without starting the application:
+  $hostRoot = 'C:\RowadData'
+  Get-ChildItem -LiteralPath "$hostRoot\status" -File -Filter '*-last-run.json'
+  Get-ChildItem -LiteralPath "$hostRoot\runs" -File -Recurse -Filter status.json |
+    ForEach-Object {
+      if ($_.Length -gt 8192) { throw 'Oversized incident record; inspect privately.' }
+      $r = Get-Content -LiteralPath $_.FullName -Raw |
+        ConvertFrom-Json -AsHashtable -DateKind String
+      [pscustomobject]@{
+        Path=$_.FullName; Operation=$r['operation']; RunId=$r['runId']
+        State=$r['state']; Step=$r['step']; Exit=$r['exitCode']
+        FailureCode=$r['failureCode']; Started=$r['startedAtUtc']
+        Updated=$r['updatedAtUtc']
+      }
+    } | Sort-Object Updated -Descending | Format-Table -AutoSize -Wrap
+
+First inspect FAILED, then unexpected RUNNING, then missing/old producers. A newer
+success in last-run is not the complete incident history. Check the matching
+runs\<operation>-<runId>\status.json and events.jsonl (and events.1/2.jsonl where
+present). Check that runId/operation/times agree. JSON parsing failure, an unsafe
+ACL/link, oversized file or a missing record is uncertainty, never PASSED.
+Use the approved installed common.ps1 Assert-RowadProtectedFile/Directory before
+reading records after installation. Do not source an arbitrary workspace helper
+on a production host. The test's protected-file assertions were actually executed.
+
+Relevant existing records (they may be absent):
+  status\scheduled-backup-last-run.json, backup-last-run.json
+  status\restore-stage-last-run.json, restore-verify-last-run.json
+  status\restore-host-last-run.json, restore-drill-last-run.json
+  status\rowad-backup-status.properties: latest attempt AND previous verified cutoff
+  status\rowad-backup-command.properties: request/action/result, not a root cause
+  status\rowad-backup-worker.properties: checkedAtUtc, not command completion
+  backup-commands\request.processing: possible active/interrupted command; do not delete
+  status\rowad-backup-disk.properties: measuredAtUtc/free/availableForBackupBytes
+  status\rowad-host-status.properties: checkedAtUtc/diskUsableBytes, clockState separate
+  status\restore-active.json and host prepared/target/activation/qualification records
+    provide recovery context, not permission to clear barriers or replace live data.
+
+For disk files, compare the recorded observation time to current UTC; last-write
+time and file existence are insufficient. Samples over one hour old require
+review (the backup disk task's intended interval is 15 minutes). Future times,
+missing/invalid fields or negative capacity are invalid. Actual disk/reserve
+coverage gaps from 165 still apply. Do not infer that space is safe from an old
+large freeBytes value. Never fill the host disk to test this.
+
+Read-only Windows fallback, after confirming the task exists:
+  Get-ScheduledTask -TaskPath '\Rowad\' |
+    Select-Object TaskName,State
+  Get-ScheduledTask -TaskPath '\Rowad\' | Get-ScheduledTaskInfo |
+    Select-Object TaskName,LastRunTime,LastTaskResult,NextRunTime
+  Get-WinEvent -ListLog 'Microsoft-Windows-TaskScheduler/Operational' |
+    Select-Object LogName,IsEnabled,RecordCount
+No task/history is configured as a result of this guide. Disabled history cannot
+recover events retrospectively. Keep any locally observed console error in a
+protected, sanitized incident record while the native persistence gaps remain.
+
+If Docker is available, the approved startup guide's bounded Compose ps/logs and
+C:\RowadData\logs\app.log may help. Docker failure prevents container-log access;
+these are supplementary and cannot replace durable Windows run records. Do not
+restart Docker, stop the host, prune data or change maintenance barriers to inspect
+an incident. Remain closed on uncertain recovery/cutover state.
+
+ACCEPTANCE STILL REQUIRED
+-------------------------
+Qualify protected bounded UTF-8 startup and disk failure persistence, early-refusal
+records, explicit interrupted-run treatment and sanitized restore cause codes.
+Then repeat under the installed Neo identity with the real tasks and app unavailable,
+including Docker unavailable, log-directory unwritable and the intended disk fault
+in disposable storage. Preserve prior success and live state. No claim is made
+that those remediations, installed tasks or production outage tests are complete.
+
+Evidence: production-records/HOST_INCIDENT_VISIBILITY_168_TESTS.json and
+HOST_INCIDENT_VISIBILITY_168_VERIFICATION.json; first two harness attempts retained.
+No browser diagnostics route, runtime fix, account provisioning or launch approval.

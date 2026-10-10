@@ -1,0 +1,176 @@
+INSTRUCTION 60 — CASHIER CONCURRENCY, AMBIGUOUS OUTCOMES AND RECONNECT
+===================================================================
+Qualification: FAIL — 13 PASS / 2 FAIL across 15 actual HTTPS/
+PostgreSQL/Chromium cases. Evidence integrity independently PASS; a failing
+qualification is retained as FAIL with actual native exit 1 and failed JUnit.
+14 synthetic orders, 19 unique payments/receipts/jobs/completed
+results; 62 saved-state checks, 67 independent ledger/snapshot/job/
+result comparisons, 67 normalized request SHA-256 checks. Python
+Decimal reconstructs allocation and aggregate balances from saved decimal tokens.
+202 recorded API requests/transport outcomes plus real browser payment traces.
+Seven browser scenarios and their screenshots use the reviewed production bundle.
+
+C60-R01 OPEN/BLOCKING: Order detail payment component version key remount discards unresolved CommandIntent after network reconnect; same amount is accepted under a new key, recording a second payment and receipt.
+
+Observed detail-page duplicate intent
+-------------------------------------
+The real browser sends amount 5.00 with key d87a108e-72b0-4aae-9165-8960acd05a6e.
+The test forwards that request to the real production proxy/API, observes actual
+HTTP 200 and a committed payment/receipt, then aborts delivery to the page. No
+business response or financial record is mocked. The page initially correctly
+shows an uncertain outcome with an explicit same-key reconciliation button.
+After an actual browser offline/online cycle and an authorized fresh order read,
+the header version changes from 0 to 1. OrderDetailPage keys PaymentActions by
+order ID AND version, destroying the component's useRef-held CommandIntent.
+The uncertain warning/button disappears and a fresh collection form appears.
+Repeating the original 5.00 in this fresh form sends NEW key 07d9b517-b400-4575-8164-ad3e5efe4152.
+The server correctly treats that new key as a new genuine installment. It records
+a second payment and receipt; total collected changes 5.00 -> 10.00, version 1 -> 2.
+Original payment: 5986e967-c085-43ac-bce9-1368b0c4b602
+Extra payment: c6310f75-2f6b-41dd-9fd2-1c53ada46cfc
+Original receipt: 8eed460b-b777-432d-8c9c-b52085173ef6
+Extra receipt: 5c9ac32c-e1e4-4926-bafd-d38b56033f0d
+Both results/immutable snapshots/jobs/key records are consistent in PostgreSQL.
+This is UI loss of unresolved intent, not a duplicate same-key server execution.
+The release requirement remains unmet even though aggregate constraints hold.
+
+The full-payment variant also loses the original reconciliation control when
+the fresh read reports PAID: OrderDetailPage conditionally removes PaymentActions.
+There is still one committed payment/receipt and zero remaining balance, so no
+extra full payment occurs. The original ambiguous key is nevertheless discarded
+before explicit same-key reconciliation. These two cases share C60-R01; no fix
+was applied to the frozen implementation during this VERIFY instruction.
+
+Current implementation boundaries verified
+-----------------------------------------
+Two DISTINCT cashier identities are provisioned through the current protected
+administration flow. In the final run their temporary credentials stay private, each
+changes its password through the real authentication API, and each has CASHIER
+grants without protected-manager membership or user administration grants.
+Two protected manager fixtures remain usable; no maximum-one rule was introduced.
+All identities/settings/payments are synthetic; production users are untouched.
+
+Independent runtime PostgreSQL backend PIDs prove two real commands overlap and
+wait on the first transaction. Different cashiers' distinct-key installments
+serialize on the order lock; each has separate payment, receipt, job, cashier
+provenance and completed keyed result. Simultaneous same-actor/same-key requests
+wait on the unique idempotency claim and return identical results with one payment.
+Repeated real browser confirmation clicks share one in-flight command/key and
+produce one business operation, verified by network trace and committed records.
+
+A previously completed key cannot be reused by its actor with a changed amount,
+an omitted instead of explicit payload, or another target order: 409
+IDEMPOTENCY_KEY_REUSED, unchanged financial records. The key scope is actor +
+operation + key; identical strings submitted by two different cashiers represent
+two distinct commands. The tests demonstrate this explicitly rather than claiming
+global cross-cashier deduplication. Actor attribution and one receipt per payment
+are retained; multiple installments and receipts per order remain valid.
+
+A real client socket is discarded while its payment request is executing. After
+commit and a later installment by another cashier, a new TLS client/login retries
+the ORIGINAL actor/key/payload and receives the exact original cached result.
+Its historical totalPaid=5.00 is not relabelled as the current aggregate 20.00:
+a separate authorized order read exposes collected 20.00 / remaining 95.00.
+Replays reauthorize the current actor. A disabled cashier cannot obtain the cached
+payment/receipt result; legitimate admin reactivation resets the credential and
+requires its first password change. Completing that flow and fresh login permit the
+same original result without another payment. No permission bypass is introduced.
+
+Real browser reconciliation
+---------------------------
+Browser response-loss interception calls route.fetch against the real HTTPS
+production proxy and unchanged executable API, then aborts only delivery to the
+page after an actual committed response. The second submission forwards to the
+same API and delivers its original response. No response-body/result is fabricated.
+Browser traces retain only operation key, exact business payload, result and
+delivery status; they omit cookie, credential and CSRF values.
+
+The detail-page controlled stale-read case preserves the original key/payload,
+locks the amount input while uncertain and reconciles explicitly. The normal
+reconnect/refetch cases separately test intent survival when the real current
+order version or status becomes visible; their actual results are reported above.
+Both partial and final installment variants of CompletePaymentForm reconnect,
+retry the same key/payload and navigate to the existing order with authoritative
+balances. The list full-payment dialog retains its omitted-body key while its
+fresh read reports PAID and resolves the completed payment through same-key retry.
+No retry creates a replacement order number, receipt relationship or payment in
+these passing cases. Shared CommandIntent retains exact in-memory payload/key;
+submit does not silently replay a sending/uncertain/confirmed command. Explicit
+reconcile handles uncertain outcomes. This scoped qualification covers network
+reconnect within the current tab/session, not persistence across logout/reload.
+
+Historical failed harness runs
+------------------------------
+The first fresh run produced 8 PASS / 7 FAIL with actual native exit 1. Five
+reconnect checks incorrectly waited for all connection-banner CSS elements to
+disappear; SystemStatusBanner intentionally shares that class for an independent
+storage warning even while BackendConnectionStatus reports online. The list test
+targeted the search input before expanding collapsed filters. The revocation test
+incorrectly required a new protected CSRF read after disabling the account,
+although the correct behavior is 401. These assertions prevented qualification
+of the intended business outcomes; they are not reported as product failures.
+The harness now checks the actual online status, opens filters and reuses the
+pre-revocation token in the direct denied replay. Immediate browser traces also
+survive later assertion failures. Original source, failed JUnit, native exit and
+all raw fixture evidence remain unchanged. The complete corrected module runs
+against a different fresh destination; no failed attempt is relabelled as PASS.
+
+The second run produced 12 PASS / 3 FAIL with native exit 1. It reproduced both
+C60-R01 product failures. Its remaining harness failure used the old fixture
+password after account reactivation. UserAdminService intentionally resets that
+credential, forces a first password change and invalidates the old login. The
+final test follows that existing flow privately before fresh login and original
+key replay. Both earlier raw failed fixtures remain historical evidence; their
+recorded reactivation responses may contain a now-invalid synthetic reset
+credential. Those fixtures were destroyed. The final run adds the reset credential
+to private redaction and records no temporary credential response. No production
+credential or user is involved and no application behavior was changed.
+
+Final cases
+-----------
+PASS: fresh production image uses two pure cashier accounts provisioned through protected administration
+PASS: simultaneous different cashiers serialize valid installments and retain distinct cashier provenance
+PASS: simultaneous repeated same-key cashier submissions produce one payment and identical results
+PASS: same actor reused key rejects changed amount omitted payload and different target without another payment
+PASS: identical key on distinct cashier identities has explicit actor scope and records two genuine installments
+PASS: lost real HTTP response and reconnect replay original result despite a later cashier installment
+PASS: real detail repeated confirm clicks share one in-flight intent and one successful payment
+PASS: detail uncertain outcome retains original key and payload during explicit reconciliation
+FAIL: detail reconnect and fresh order version must preserve unresolved installment key instead of allowing duplicate collection
+FAIL: detail full-payment live refresh must retain same-key reconciliation for a lost response
+PASS: complete-payment form reconnect reconciles a lost partial installment with same original key
+PASS: complete-payment form reconnect reconciles a lost final installment with same original key
+PASS: list full-payment dialog reconciles same original omitted-body key after committed response loss
+PASS: completed payment replay reauthorizes a disabled cashier and resumes safely only after legitimate reactivation
+PASS: final cashier financial and immutable receipt job result relationships reconcile including observed UI outcomes
+
+Source, environment, isolation and release status
+------------------------------------------------
+Fresh destination: C:\RowadBuildCache\disposable\cashier-retries\a4b6a6b79e764dddae7f95a50e103cd4
+Node 24.19.0/npm 11.17.0 and Chromium 153.0.8010.12 use verified
+archives. Browser packages install through lockfile npm ci --offline --engine-strict.
+Actual Java/Nginx/PostgreSQL versions, image IDs, native commands and source hashes
+are retained. PostgreSQL 17.11 applies V1–V46 on a new unpublished database with
+separate migration/runtime roles. Exact running backend JAR/frontend/image context
+bytes match the reviewed uploaded working-tree build; all 555 executable inputs
+and added/omitted-file enumeration match. This is not a build from Git HEAD alone.
+Uploaded archive SHA-256 cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43;
+embedded HEAD f766f2a707ce336fdc6f4cc8cf7593511aab155a, uploaded changes preserved.
+Application source, KB/build SHA guard and original migrations remain unchanged.
+Private gate triggers affect only marked synthetic transactions and are removed;
+existing business/history/financial guards remain enabled. Mutable renderer/cache
+fields are excluded from immutable financial comparisons; PDF completion is not
+an added payment prerequisite. Internal previews are not cleared/reported fiscal
+documents; external official accounting/invoicing remains outside this release.
+
+All owned resources and protected temporary credential/TLS files are removed;
+8 existing containers unchanged. All 429 prior instruction-59 sealed
+inputs rehash unchanged. PowerShell parsing/Node syntax and 35 evidence guards PASS.
+cashier-retries is mandatory in the current 64-module gate. Raw requests, committed
+states, lock evidence, dropped/delivered response traces, screenshots, JUnit and
+actual native exits are archived and sealed with current source/report/gate bytes.
+Evidence integrity PASS does not convert a failing qualification into PASS.
+Full actual release-ref gate, hosted CI, offline freeze and 83 installed checks
+remain NOT RUN. Earlier blockers and pending users/owners/commercial/brand/security
+approvals remain OPEN/PENDING. Current new test/doc inputs need the next exact
+release scan. Production unchanged; no application fix; launch NOT APPROVED.

@@ -1,0 +1,79 @@
+INSTRUCTION 185 — RELEASE FREEZE PREPARATION; ACTUAL FREEZE/COPY BLOCKED
+2026-10-08 | Owner confirmation: "No approved candidate yet".
+
+Current state
+The latest pre-existing launch decision (180) remains STOP_LAUNCH, with zero of
+ten mandatory gates closed and no explicit candidate-bound launch approval.
+The project release folder has templates/readme files only; no actual manifest.json
+or verified final offline bundle was found there. A historical source ZIP,
+evidence archive, build-only package or synthetic rehearsal is not an approved
+release candidate. No release ID or manifest SHA-256 has been invented.
+
+Prepared on the hosting PC
+C:\RowadApp and C:\RowadApp\releases were absent and have now been created with
+protected ACLs for the selected Neo hosting identity, SYSTEM and Administrators.
+The release directory is empty. No prior installed release existed at that path;
+this does not establish a known-good rollback release. No installation marker,
+image load, service start or live data change was performed.
+
+Protected pending plan:
+C:\RowadData\config\production-preparation\release-freeze-185.pending.json
+The plan records candidate/source/destination/manifest/independent approval as
+null, verified/frozen/copied as false and cutover admission CLOSED pending an
+approved candidate. No start/end time is assigned. The approved Friday Windows
+maintenance window is not automatically an approved application cutover window.
+This is a preparation/procedural admission record, not a newly installed runtime
+or scheduler interlock. The editable developer workspace was not made read-only.
+
+Independent preparation receipt:
+production-records/RELEASE_FREEZE_185_PREPARATION_RECEIPT.json
+Its SHA-256 identifies the pending plan ONLY, not a release manifest. Python
+independently recalculated the plan/file hashes and checked sixteen byte/state
+conditions. The actual native release audit returned exit 1/BLOCKED: no candidate
+manifest and no RELEASE-UNASSIGNED criteria.tsv. No runtime qualification was run.
+
+Preservation
+Before/after fingerprints match for the original rowad.zip and root knowledge
+base, historical 175 evidence ZIP, 180 rehearsal source archive, existing
+C:\RowadRecovery contents, protected production status/runs, installation-marker
+absence, pending 153 selection and proposed restore-destination absence. The
+historical archives also match their existing independent receipts. They remain
+source-bound evidence, not approved release or production recovery material.
+Nothing was deleted, merged into a previous release, rebuilt or promoted.
+
+Exact completion boundary when an approved candidate exists
+1. Identify its complete final offline bundle, release ID, candidate approval
+   record and independently conveyed 64-character manifest SHA-256. Bind image,
+   schema, configuration and complete unchanged qualification to that identity.
+   Resolve the existing mandatory failures and approvals before admission.
+2. Use the actual bundle's canonical package-release.ps1 -VerifyOnly -BundlePath
+   parameter set and complete release evidence/audit checks. Compare manifest
+   hash with the independently approved value, not a hash supplied only by the
+   bundle itself. Required app/web/db/maintenance linux/amd64 archives, embedded
+   renderer/assets, source handover and every listed artifact must be verified.
+3. Copy to a fresh protected staging directory under C:\RowadApp\releases.
+   Refuse any existing destination and linked/unmanifested artifacts. Verify
+   every destination byte/hash and the manifest, then reread the source manifest
+   to detect a change during transfer. Publish under a new approved release ID
+   only after successful checks. Never overwrite or merge a prior release.
+4. Retain an independent transfer/freeze receipt outside the candidate directory,
+   including source/destination, exact manifest hash, file/image identities,
+   approval evidence and observation times. Preserve all earlier releases and
+   coherent recovery material. Image archives do not contain live mounted data.
+5. Record the approved cutover start/end and authorized configuration identity.
+   Admit only those exact bytes. No in-place editing, host rebuild or image pull
+   during cutover. Any mismatch/unapproved change stops admission, requires a new
+   candidate identity and affected requalification/reapproval. Do not freeze the
+   developer workspace as a substitute for an immutable approved release copy.
+
+Copying/freezing a bundle is separate from activation. Current update.ps1 Apply
+still deliberately refuses unimplemented/unproven activation and rollback; this
+instruction does not bypass it. Installation, actual cutover and recovery gates
+remain open. A directory ACL or pending-plan hash cannot grant business approval.
+
+Evidence
+production-records/RELEASE_FREEZE_185_VERIFICATION.json
+production-records/RELEASE_FREEZE_185_INDEPENDENT_CHECK.json
+provenance/prepare-release-freeze-185.ps1
+Protected raw audit/receipt/checks are linked from the verification JSON.
+Candidate freeze NOT DONE; approved offline bundle copy NOT DONE; launch false.

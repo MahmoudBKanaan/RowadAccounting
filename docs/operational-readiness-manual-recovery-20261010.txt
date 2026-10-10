@@ -1,0 +1,65 @@
+ROWAD — INITIAL OPERATION AND MANUAL RECOVERY CLARIFICATION
+2026-10-10
+
+This supplement distinguishes initial operation from future maintenance and
+supersedes the earlier blanket description of every strategy gate as an
+application runtime limitation. Historical test records remain unchanged.
+
+OWNER INPUTS AND SCOPE
+The owner identified Catalogue.xlsx and Roles_and_Permissions.xlsx in the
+project root as the source of catalogue and role configuration. The owner
+explicitly deferred staff account creation until later. An entire staff roster
+is therefore not a prerequisite for preparing the installation. The assigned
+initial recovery account remains systemadmin@rowad.com; this document does not
+provision it. The role workbook describes a development snapshot and needs
+reconciliation with production; the workbooks contain no actual staff roster.
+
+The owner asked whether tested manual recovery is sufficient without automatic
+monthly restoration. It is: periodic manual restore checks can satisfy recovery
+operations. Automatic target preparation is optional under this approach.
+Update/rollback automation concerns future upgrades; Apply remains safely
+blocked and no upgrade should bypass it. Neither missing automation alone proves
+that ordinary order/payment/task operations fail.
+
+CURRENT FIXES
+1. restore-drill.ps1 referenced an absent tests/evidence account seed. A guarded
+   tracked fixture now lives in tests/fixtures/restore-drill. It requires an
+   isolated project session guard, rejects account collisions, and preserves
+   retained users. The host still checks the actual isolated container labels
+   before calling it. The SQL guard alone is not a security boundary.
+2. package-release.ps1 referenced missing restore templates under evidence.
+   It now inventories the existing deployment templates and the tracked seed.
+3. Packaging searched for an unsupported-mode error phrase anywhere in backup
+   source, including inactive branches, and incorrectly rejected implemented
+   SnapshotOnce backup. It now checks parsed executable snapshot capabilities.
+   This structural check is not a substitute for actual release qualification.
+4. Register-BackupSchedule.ps1 accepts -ManualRestoreChecks. It skips the
+   automatic monthly task and does not require a monthly task configuration.
+   It still requires verified recovery evidence bound to the current installed
+   release, latest published snapshot and cutoff. Existing automatic mode stays
+   available; no Windows task was registered by this work.
+
+SCOPED VERIFICATION
+Seven manual restore asset checks passed using actual current V1-V47 migration
+SQL and fixture insertion in disposable PostgreSQL. This was not a Flyway
+startup proof or a complete installed production restore.
+Twenty-one schedule policy/wrapper checks passed, including manual task
+selection. Forty-eight release-evidence validator cases passed. Packaging
+development/final-gate/checksum/missing/sensitive-file checks passed.
+PowerShell source parsing and the documentation matrix passed; matrix validation
+is not executed business acceptance. Initial fixture harness failures were
+corrected before the passing run and do not count as acceptance passes.
+
+STILL REQUIRED BEFORE OPERATION
+An actual production installation with protected configuration, initial manager
+access, correct catalogue/roles/company settings, LAN HTTPS readiness, a fresh
+production backup and a demonstrated manual restore remains necessary. Current
+disposable recovery successes do not certify those absent host operations.
+Full release qualification and the frozen offline bundle remain incomplete;
+this supplement neither grants launch approval nor disables packaging checks.
+No business data, production accounts, containers or tasks were created.
+
+Evidence:
+C:\RowadBuildCache\readiness-manual-restore-assets-20261010.json
+C:\RowadBuildCache\readiness-backup-schedule-manual-mode-20261010.json
+C:\RowadBuildCache\readiness-release-evidence-manual-20261010.json

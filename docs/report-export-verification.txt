@@ -1,0 +1,135 @@
+INSTRUCTION 102 â€” EXPORT SNAPSHOT, JOB OWNERSHIP AND RECOVERY VERIFICATION
+2026-10-07 | PARTIAL PASS; C102-Q01 remains OPEN
+
+Executed results and release boundary
+The new mandatory report-export module executes25HTTPS/API/browser cases:
+18 retained golden-ledger prerequisites and7new lifecycle cases.24PASS/1FAIL.
+Ten focused backend tests on disposable PostgreSQL17.11 produce9PASS/1FAIL,
+zero errors/skips. Native Node1 and Maven1 are preserved. Thirty-five evidence
+guards and PowerShell7.6.5/Node24.19 parsing pass; registry has102modules.
+This is verification of the current working-tree executable implementation.
+No production application behavior, migrations, credentials or users changed.
+All46 current migrations apply to the fresh isolated databases. Full backend
+suite, complete release-ref gate and installed acceptance remain NOT RUN.
+
+Snapshot consistency and pagination
+An actual export is paused by a labelled test-only database trigger immediately
+before dataset insertion, after the first report page/totals have been read.
+A separate transaction changes the customer on a row outside that first100-row
+page and adds another order. Competing export admission returns429REPORT_EXPORT_BUSY.
+No uncommitted job is visible. After release, the saved dataset has101original
+unique rows in100+1chunks, original customer text and SAR11615.00 totals. The
+new row is absent. Current report reads independently show102rows/SAR11730.00.
+The original frozen snapshot renders through the real bundled Chromium/PDF path.
+A2001-row cohort is then read over21API pages and compared in order with all
+21saved dataset chunks and the same full-result SAR230115.00 totals. Actual
+downloaded ZIP contains manifest.json and two PDF parts with2000+1rows,
+continuous row ranges and verified SHA-256 values. Export page/size inputs are
+rejected422EXPORT_PAGE_NOT_ALLOWED. This is an order-register lifecycle fixture;
+instruction97's eight-family qualification and earlier open findings retain
+their original scope. The100000-order/50000-task planning baseline is not
+replaced by, or claimed executed in, this2001-row export test.
+
+Queue limits: enabled defect C102-Q01
+Thirty-two held active jobs are admitted; the33rd fails429REPORT_EXPORT_QUEUE_FULL
+without creating another job. Four unexpired datasets have synthetic byte_count
+accounting set to134217728 each, exactly536870912 total. A nonempty export
+correctly fails413REPORT_DATASET_TOO_LARGE and rolls back its job. An empty
+export wrongly succeeds202and creates another dataset/job. The same behavior
+is reproduced through the real service in PostgreSQL, producing one extra job.
+ReportExportService.materialize checks queuedBytes only inside its row loop;
+zero rows skip the check while manifest bytes are still stored. This is an
+OPEN release finding. Both assertions remain enabled and fail. The test-run
+collection script classifies the known native failure without treating it as
+acceptance success. A future fix must check manifest/empty-result admission
+before committing and rerun both regressions; no production fix is claimed here.
+The byte-boundary fixture tests metadata accounting, not physical512MiB disk
+saturation. Physical quota saturation and the100000-row export ceiling are
+NOT RUN by this scoped module.
+
+Ownership and current access at download
+A delegated reports.read/reports.export non-manager creates and downloads a
+READY multipart export. Anonymous requests are401; another export-capable user
+and a protected manager both receive404for another requester's status/download.
+Removing reports.export through the administration role API invalidates the old
+session401. Fresh read-only authentication is403for status, old download URL
+and same-key command replay. Restoring the legitimate grant and logging in
+allows the same original bytes/hash. Disabling the account and resetting its
+password each invalidate existing status/download access401. No job URL grants
+access independently of current authorization. Returned artifacts use no-store;
+already downloaded private copies cannot be retroactively erased.
+
+Retry, cancellation and process boundaries
+A real browser export POST commits but its response is deliberately lost.
+The Arabic check-request action reuses the original idempotency key, leaving
+one job and one reports.export command record. Aborting an in-flight browser
+download by client-side navigation leaves the durable job READY and download
+available to its currently authorized owner. Per-job server cancel, delete and
+manual retry routes are absent and denied by default(403FORBIDDEN), or
+404/405when a handler/method boundary applies; no new endpoints are invented.
+The implemented retry is automatic, with bounded five attempts and delays
+5/30/120/600seconds, followed by FAILED. Same-key replay retains the failed job;
+a new key creates another job. Eight simultaneous database workers produce
+one claim winner. Progress never decreases. Expired/old tokens cannot progress,
+complete or overwrite a reclaimed job; the new token completes legitimately.
+Expired datasets fail without rendering; a currently live lease delays dataset
+discard, and expired lease permits safe discard/failure.
+
+The actual native renderer is replaced only in a focused test by a controlled
+input-consuming Java child that sleeps. The unchanged production renderer
+supervisor times out after the actual90-second deadline, leaves no partial
+artifact and marks RETRY. The next attempt reuses the same saved dataset.
+Success in this fault test uses explicitly synthetic valid-PDF bytes; real
+Chromium rendering is separately exercised through HTTPS. Interrupting an
+actual caller after child readiness terminates that child and leaves RETRY,
+then a valid retry reaches READY. LocalWorkRegistry is empty after each test.
+A separate HTTPS case stops the real renderer process in the labelled app,
+kills only that disposable application container(exit137), restarts it and
+observes the durable RUNNING claim before lease expiry. Advancing only the test
+lease's deadline then permits attempt2to reach READY with unchanged dataset and
+chunks, plus a valid ZIP download. The expiry clock advance is fixture-only;
+no live clock or production metadata is changed. READY artifact expiry removes
+the download URL, makes old URL404REPORT_FILE_NOT_FOUND, preserves same-key
+job identity and allows a new-key snapshot. This expiry simulation explicitly
+advances all job timestamps by26hours in one isolated privileged fixture
+transaction, temporarily disabling only the request-immutability trigger and
+reenabling it before commit. Its enabled state is asserted. This is not a
+runtime privilege, application endpoint or claim that request edits are permitted.
+Earlier instruction71 findings
+about blocked stdin/shutdown queues remain OPEN and are not waived by these
+input-consumed interruption tests.
+
+Evidence, identity and limits
+All556 executable inputs match instruction97's reviewed uploaded working-tree
+build and candidate images. ZIP SHA-256 and embedded HEAD are recorded without
+building from HEAD and omitting uploaded changes. KB final SHA-256 and build
+guard are unchanged. Node24.19.0/npm11.17.0/Chromium1243 are verified inputs;
+browser dependencies are freshly installed by lockfile npm ci offline. Backend
+uses its Maven wrapper with the controlled offline repository and Java21.
+Commands, environment versions, native exits, source snapshots, JUnit, report
+archives, screenshots, process states and HTTP observations are archived.
+The first backend attempt is retained as historical fixture failure: invalid
+claimed_at timestamps and unreliable child identification were repaired in the
+tests before the final rerun. The first HTTPS attempt is also retained with
+21PASS/4FAIL: the queue defect reproduced, while three fixture errors were
+corrected to follow reactivation's fresh password, connection revalidation before
+retry, and the immutable-timestamp-aware expiry simulation described above.
+Historical Node JUnit from the first API attempt contains invalid XML from ANSI
+sequences in the Playwright timeout; raw output is retained and canonical cases
+and spec output retain its counts. Final JUnit is required to parse. The second
+API attempt produced23PASS/2FAIL: the queue defect plus an incorrect404/405-only
+assertion for absent routes. That assertion now also checks the actual default
+deny403FORBIDDEN and unchanged job state after each denied request.
+A disposable reactivation password originally captured in unsealed historical
+command samples was redacted, its original file hash recorded, and subsequent
+sample collection redacts temporary credentials. No production credentials were
+involved. No app behavior was inferred from the repaired fixture errors.
+All owned containers, networks and volumes are removed, synthetic credentials
+and TLS private files removed, and the eight pre-existing Docker containers are
+unchanged. Native backend cluster is stopped; no H2 substitution. Prior101seal
+is checked with exact before-copies for the three updated release files.
+The scoped result remains PARTIAL PASS because C102-Q01 is OPEN. C98-D01,
+C100-R01 and all earlier unclosed security, recovery and business-approval
+findings remain OPEN. Actual release branch/tag is unassigned, full release
+gate and installed acceptance NOT RUN; launch NOT APPROVED. External official
+accounting/invoicing remains required within the approved LAN release scope.

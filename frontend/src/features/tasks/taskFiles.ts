@@ -18,6 +18,7 @@ export type DraftFile = {
   orderLineId?: string;
   file?: File;
   error?: string;
+  expired?: boolean;
 };
 
 export type StagedUpload = {
@@ -75,7 +76,8 @@ export function retainedFiles(files: TaskAttachmentView[]): DraftFile[] {
   return files.map((file) => ({ localId: file.id, kind: file.kind,
     name: file.downloadName, byteSize: file.byteSize,
     mimeClassification: file.mimeClassification, state: "retained",
-    progress: 100, retainedFileId: file.id, orderLineId: file.orderLineId ?? undefined }));
+    progress: 100, retainedFileId: file.id, orderLineId: file.orderLineId ?? undefined,
+    expired: file.expired }));
 }
 
 export function taskDraft(title: string, description: string, conditions: string,
@@ -94,6 +96,9 @@ export function taskDraft(title: string, description: string, conditions: string
   }
   if (files.some((file) => file.state !== "staged" && file.state !== "retained")) {
     throw new Error("انتظر اكتمال الرفع المؤقت أو ألغِ الملف المتعثر قبل حفظ المهمة.");
+  }
+  if (files.some((file) => file.expired)) {
+    throw new Error("انتهت صلاحية مرفق بعد ٢٥ يوماً. أزل الملف وأرفق نسخة جديدة قبل حفظ المهمة.");
   }
   if (requireOrderItems && (!orderId || orderLineIds.length === 0)) {
     throw new Error("اختر طلباً وبنداً محفوظاً واحداً على الأقل للمهمة.");

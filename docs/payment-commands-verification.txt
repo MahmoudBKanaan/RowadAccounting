@@ -1,0 +1,112 @@
+INSTRUCTION 57 — PAYMENT COMMANDS
+=================================
+Qualification: PASS — 14/14 cases PASS,
+0 FAIL, zero JUnit errors/skips. 299 recorded real
+HTTPS requests through the production Nginx proxy. Evidence integrity PASS;
+112 state checks and 78 payment-allocation
+comparisons independently reconstructed with Python Decimal. All 35 release-
+evidence guard tests and Windows PowerShell parsing/Node syntax passed. The new
+payment-commands module is mandatory in the current 61-module gate. Actual complete
+release-ref/CI execution and all 83 installed acceptance checks remain NOT RUN.
+
+Executable behavior qualified
+-----------------------------
+Explicit {"amount":"115.00"} pays a new order in full. An omitted body pays
+the full amount on a fresh order or exactly 85.00 after a 30.00 installment.
+Explicit positive 0.01, 0.02, 0.97, 40.00 and 74.00 installments close 115.00,
+retaining one order ID and original eight-digit number after every command.
+A 0.04 order paid as four 0.01 installments allocates net 0.01/0.01/0.00/0.01
+and VAT 0.00/0.00/0.01/0.00. Integer arithmetic and independent Decimal agree
+with the saved aggregate: final net 0.03, VAT 0.01, collected 0.04, remaining 0.
+
+Empty {} and {"amount":null} return PAYMENT_AMOUNT_REQUIRED. Zero/negative
+zero and excessive amounts return PAYMENT_AMOUNT_EXCEEDS_BALANCE; a negative
+positive-magnitude amount returns INVALID_MONEY. Malformed strings, missing
+decimal places, over-precision, leading zeros, whitespace, signs, comma/exponent,
+NaN and Infinity are rejected. Boolean/object/array/syntax and unknown fields are
+exercised separately from the numeric JSON probes. Every rejection is followed
+by an authorized detail read and a database comparison of the commercial order,
+payment, immutable receipt snapshot, refund and ORDER_PAID event rows. Mutable
+renderer cache fields are excluded deliberately; business snapshots are included.
+
+Four-state balances
+-------------------
+PENDING_PAYMENT: collected 0, remaining full gross, no payments/receipts.
+PARTIALLY_PAID: collected strictly between 0 and gross, remaining gross-collected.
+PAID: collected full gross, remaining 0, net/VAT aggregates equal fixed order totals.
+REFUNDED: original historical collected amount remains full gross and remaining 0;
+the separate full refund equals the aggregate net/VAT/gross and its designated
+payment link refers to one existing installment. Three-installment refund passed.
+Payments in PAID or REFUNDED are rejected with PAYMENT_ORDER_STATE and preserve
+the ledger. One receipt per successful payment, unique receipt/payment IDs, one
+ORDER_PAID event per fully paid order and original order numbers are checked.
+Tax-invoice-style receipt previews are neither cleared nor reported fiscal documents.
+
+Keyed commands
+--------------
+A replay of the first 1.00 payment after a later 14.00 installment returns the
+immutable original command response (collected 1.00). A fresh authorized detail
+read correctly returns current collected 15.00. Neither replay nor conflicting
+reuse of that key creates a payment/receipt or changes the balance; conflicting
+amount reuse returns 409. The final omitted-body command collects 100.00.
+
+Current finding
+---------------
+No malformed input was accepted.
+All required input-rejection checks passed.
+
+Final case evidence
+-------------------
+PASS: fresh production PostgreSQL baseline permits two protected managers and real cashier API
+PASS: direct explicit full payment retains the original order number and full allocation
+PASS: omitted-body compatibility pays a fresh order in full
+PASS: omitted-body compatibility pays only the outstanding installment balance
+PASS: small initial and several positive installments preserve balances after every command
+PASS: cent rounding allocates cumulative net once and the last cent closes exact totals
+PASS: empty amount objects and null amount fields are rejected without recording payment
+PASS: zero negative and excessive canonical amounts cannot collect money
+PASS: malformed and over-precision money strings are rejected without rounding
+PASS: malformed JSON shapes syntax booleans and numeric money are rejected
+PASS: excessive and zero amounts are measured against the remaining partial balance
+PASS: paid and installment-refunded orders retain four-state balances and reject further payment
+PASS: keyed payment replay is immutable and conflicting amounts cannot duplicate receipts
+PASS: final payment receipt refund and order-number ledgers reconcile with source allocation
+
+Source and environment
+----------------------
+Uploaded working-tree archive SHA-256:
+cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43
+Embedded HEAD: f766f2a707ce336fdc6f4cc8cf7593511aab155a (dirty uploaded changes retained).
+All 555 executable inputs match the reviewed fresh working-tree build, including
+added/omitted-file enumeration. Running app JAR/frontend bytes and image context
+are checked against exact reviewed hashes; no build from HEAD substituted.
+App image sha256:3d18df1ab1be7502de4139a2a3a2121271b9a5fb6fefbdab290ff133f24c8c94
+PostgreSQL image sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652
+Actual production profile migrates the fresh PostgreSQL 17.11 database through
+V1–V46, with no preexisting development identities. Two protected manager fixtures
+are present; the payment actor additionally holds CASHIER. All users, passwords,
+company details, catalog additions, artwork and receipt transactions are synthetic.
+Fixture-only storage budgets are 1 GiB host reserve and 1 GiB backup forecast;
+production defaults and commercial values are unchanged. TLS is test-only loopback.
+Node 24.19.0/npm 11.17.0 come from the verified archive; actual Linux Java/Nginx/PG
+versions and native command exits are retained. Every failed test keeps native exit
+1; no guard or integrity PASS relabels a failed business qualification.
+
+Isolation and prior evidence
+----------------------------
+The first independent checker stopped with native exit 1 because its copied prior
+SHA-256 literal contained an extra 448. The historical seal matched both its proof
+and closed command record. The failed checker log/command and original checker
+source are retained; only that literal was corrected. The rerun validated every
+prior sealed input and all financial arithmetic. The 14-case API run was not rerun
+or relabelled to resolve this checker error.
+
+Fresh fixture: C:\RowadBuildCache\disposable\payment-commands\1498fb128a064a08a748629962db3bcb
+All and only owned containers, networks and database volume were removed. Private
+credential/certificate files were removed; 8 existing containers
+remain unchanged. All 655 instruction-56 sealed archive inputs rehash
+unchanged. Application source, KB hash guard, migrations and production remain
+unchanged. Current test/docs/gate edits require inclusion in the next exact release
+scan; earlier scans are historical for their inputs. Prior OPEN/PENDING findings,
+operating-owner names, approved production roster and commercial approval remain
+unresolved. No launch approval, complete release gate, offline freeze or cutover.

@@ -1,0 +1,98 @@
+PUBLIC CA INSTALLATION — WINDOWS PCs AND ANDROID PHONES ON THE LAN
+2026-10-08 | owner authorizes any LAN PC/Android phone; CA ISSUED IN ITEM 186
+
+Current status
+--------------
+The owner confirmed exclusive address allocation and no WAN exposure. Item 186
+issued and validated the current production CA/server generation. Neo's local
+CurrentUser trust passes; machine trust, firewall, served HTTPS and separate
+client/browser acceptance remain pending. See host-provisioning-186.txt.
+Do not install the historical operating-pc-certificate copy as this host's CA.
+The project-root production-ca-client folder now contains the verified PUBLIC
+rowad-local-ca.crt and export receipt, plus the installation instructions.
+The developer certificate elsewhere in this project is not the production CA.
+
+Preparing the public-only client folder AFTER real issuance
+----------------------------------------------------------
+From C:\Users\Neo\Desktop\Accounting App\production-work\rowad:
+  ./deployment/scripts/Export-OperatingPcCertificate.ps1 -OutputDirectory 'C:\Users\Neo\Desktop\Accounting App\production-ca-client'
+The exporter requires the protected public CA/issuance record and matching,
+currently usable server generation. It writes only rowad-local-ca.crt and
+public-ca-export.json; no PFX/private key/password is copied. Keep the README.
+The same public certificate works for the supported PC and Android trust stores;
+no device-specific private certificate is required for this browser application.
+Also refresh the canonical source copy with the exporter's default output if
+needed for packaging. During CA rollover, export the new generation with explicit
+-PublicDirectory and -ServerDirectory arguments into a separately named public
+folder; preserve the old public export until the rollback window is closed.
+
+Before installation, compare the certificate DER SHA-256 with caSha256 from the
+protected host issuance record over an independent trusted channel. The adjacent
+export receipt alone is not an independent channel. Verify CA=true, valid dates,
+and no private key. The host's actual HTTPS chain must use the matching CA.
+Transfer only the public .crt, its receipt and these instructions (for example
+using USB). Never transfer pki-ca, tls-server, .pfx, .pem keys or CA passwords.
+
+Windows
+-------
+1. Inspect the verified public .crt. PowerShell 7 can display DER SHA-256:
+     $clientCa = Get-PfxCertificate -FilePath '.\rowad-local-ca.crt'
+     [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($clientCa.RawData))
+     $clientCa.Dispose()
+2. On each intended PC, an administrator imports that verified certificate into
+   Trusted Root Certification Authorities. Elevated PowerShell example:
+     Import-Certificate -FilePath '.\rowad-local-ca.crt' -CertStoreLocation Cert:\LocalMachine\Root
+   Alternatively use the Windows certificate import UI and explicitly choose
+   the Trusted Root Certification Authorities store under the approved policy.
+3. Open a fresh browser connection to https://192.168.1.3/. Require no HTTPS
+   warning; inspect the new served leaf/CA, IP SAN and dates, then verify login.
+   Browsers with a separate root store need supported installation there too.
+
+Android
+-------
+1. Copy the verified PUBLIC rowad-local-ca.crt to the phone's local Downloads or
+   another accessible folder. Independently compare its CA fingerprint with the
+   host's trusted record before approving installation. Keep private keys off
+   the phone. A public CA certificate does not need the CA recovery password.
+2. In Settings, search for "Install a certificate" or "Encryption & credentials".
+   A typical path is Security & privacy > More security settings > Encryption &
+   credentials > Install a certificate > CA certificate. Names vary by maker and
+   Android version. Choose CA certificate, not a Wi-Fi or user/client-key import.
+   Use the supported device-owner/admin workflow if a managed device restricts it.
+3. Confirm the intentional installation of the fingerprint-verified local CA and
+   authenticate using the phone's screen lock if prompted. A system notice that
+   a user CA can monitor traffic describes the trust you are granting; it is
+   separate from an HTTPS warning and does not justify bypassing browser TLS.
+4. With the phone on this LAN, open https://192.168.1.3/ in the intended browser.
+   Require a fresh successful HTTPS connection without an interstitial, inspect
+   the served certificate where supported, and verify authorized application login.
+   Record phone model/Android/browser versions and the result. User-added CA trust
+   varies across apps/browsers: verify each intended browser; do not assume all
+   Android apps trust it or root the phone to force trust. If the browser does not
+   trust the installed CA, investigate its supported trust settings or leave that
+   client unqualified. Never disable validation or bypass a connection warning.
+
+Renewal/rollover
+---------------
+Same-CA server renewal normally retains the installed public CA. Still verify
+the renewed leaf fingerprint and a fresh no-warning browser connection on target
+PCs/phones. For CA rollover, install the new verified PUBLIC CA alongside the old,
+test the new served leaf, and retire old client trust only after the rollback
+window closes. Keep protected CA/server recovery keys on the host/offline recovery
+storage. See certificate-renewal-rollover.txt for the complete procedure.
+
+Acceptance record (one row per device/browser)
+----------------------------------------------
+Device | owner | OS/browser versions | UTC time | CA SHA-256 independently matched |
+served leaf SHA-256 matched | HTTPS without bypass | login | renewal/rollover result
+No actual PC or Android browser result is recorded yet. LAN authorization is
+confirmed; installed trust and item 131/132 acceptance remain incomplete.
+
+Primary platform guidance (settings differ by version)
+------------------------------------------------------
+Android credential settings:
+  https://support.google.com/pixelphone/answer/2844832?hl=en-GB
+CA-certificate option in Android settings:
+  https://learning.postman.com/docs/use/capturing-request-data/capturing-https-traffic
+Android application trust choices:
+  https://security.googleblog.com/2016/07/changes-to-trusted-certificate.html

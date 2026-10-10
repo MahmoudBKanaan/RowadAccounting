@@ -1,0 +1,54 @@
+INSTRUCTION 74 - CONCURRENT TASK LINE CLAIMS
+===========================================
+Qualification PASS: 11 PASS / 0 FAIL; module native exit 0.
+Evidence integrity PASS. 9 recorded race rounds, 26 runtime SQL sessions,
+11 expected native SQL rejections/cancellation with nonzero exits.
+Fixture: C:\RowadBuildCache\disposable\task-line-concurrency\3979d1a3f2ff46739794e4512411fafd
+Original reviewed app/web images, production Nginx, PostgreSQL 17.11 and genuine
+V1-V46 migrations. All 555 executable production inputs match the reviewed dirty
+working-tree build. Application, KB, migrations, production data/config unchanged.
+
+Two genuine frontend browser tabs prepare the same saved line and their own
+verified DESIGN uploads using the current TaskEditor. The original frontend
+generates different task intent keys. A test route barrier releases both real
+POSTs together; one succeeds (201), one returns the Arabic unavailable-line
+conflict (409). A screenshot records the losing tab. Three more concurrent API
+waves use separate HTTPS agents, independent keys and paid-order lines.
+
+Two pairs of direct runtime-role PostgreSQL transactions race INSERTs into
+task_order_line on paid and partially paid orders. The second transaction is
+observed waiting on the first using pg_stat_activity and pg_blocking_pids.
+After the first commits, the second exits 3 with SQLSTATE 23505. This exercises
+the actual permanent-claim primary key and live-link unique constraint; no
+application lock or in-memory duplicate set stands in for the database guard.
+
+Mixed database/API tests hold an uncommitted direct SQL claim while a genuine
+API request waits on the order lock. Commit makes the API return 409. Rollback
+allows the waiting API to create the sole task/link/claim. Cancellation targets
+only the private fixture's recorded PID and application_name; the cancelled
+SQL command exits 3/57014, its transaction rolls back, and the waiting API wins.
+These deliberately controlled interleavings demonstrate commit/rollback/cancel
+behavior. They are not an exhaustive proof of every possible scheduling order.
+
+Sequential duplicate insertion also fails 23505. Deleting a CREATED task in the
+runtime role removes its live links but keeps the permanent first-task tombstone;
+both concurrent direct SQL and API re-creation attempts fail. Runtime DELETE or
+UPDATE of the claim table is denied 42501. Unpaid, foreign-creator and mixed-order
+links fail 23514; an unknown line fails 23503. Failed statements roll back their
+provisional claims and leave recorded tasks, links, claims, attachments and task
+command results unchanged. All four original
+task-link/design triggers remain enabled and the actual indexes are recorded.
+Each race compares the order/payment/refund/document ledger before and after.
+
+The private SQL parent tasks use valid same-creator verified DESIGN references,
+current delivery fields and all current constraints. Direct SQL is confined to
+an isolated synthetic database; production users receive no database access.
+Fresh lockfile npm ci, exact pinned browser assets, Node syntax and supported
+Windows PowerShell parsing pass. Mandatory gate: 76 modules; 35 evidence guards
+PASS. 838 instruction-73 sealed entries rehashed unchanged.
+Owned containers/networks/volumes and private TLS/credential files are removed;
+the eight pre-existing containers and live data are unchanged.
+
+Full actual release-ref gate and installed production acceptance NOT RUN.
+Earlier launch/security/recovery/renderer/commercial/approval blockers remain
+unresolved. Official accounting/invoicing remain external. Launch NOT APPROVED.

@@ -1,0 +1,116 @@
+INSTRUCTION 157 — INDEPENDENT RECOVERY NOT RUN; TIME NOT MEASURED
+2026-10-08 | Current host DESKTOP-SLO5H96; operator Neo
+
+Owner reply:
+ "No separate recovery environment or recovery media yet"
+Status: INCOMPLETE_NO_INDEPENDENT_TARGET_OR_RECOVERY_INPUTS.
+Measured full recovery time: NOT MEASURED (null, not zero).
+Recovery start/ready timestamps: none. No independent recovery was attempted.
+No original-host outage, cache deletion, credential export or production change
+was performed. No whole-PC recovery capability or launch approval is claimed.
+
+Current evidence:
+ - No separate recovery PC/off-host VM or independently available media is
+   provided, confirmed by the owner. A VM on this original PC would not prove
+   recovery when this PC is lost/unavailable.
+ - C:\RowadApp and the canonical production backup repository are absent.
+ - The protected 153 plan still has no selected snapshot/cutoff/restore volume;
+   owner previously confirmed no snapshot yet.
+ - C:\RowadRecovery exists locally and is empty. It is not independent storage.
+ - No built final release bundle was found in the configured installed release
+   root or active source release output. That source release directory contains
+   README/example/template files, which are not an executable recovery bundle.
+ - Current Docker contexts address this PC's named pipes and its cached fixture
+   images remain available. They were not used as proof of cache independence.
+ - Earlier 154–156 rehearsals used this PC, its image/tool cache and source copies;
+   their success/durations do not satisfy instruction 157.
+No password, key, credential content or recovery secret was read or recorded.
+These observations concern the available local/declared locations; they are not
+a claim that every possible storage device or unrelated folder was searched.
+
+Manual dependencies to prepare and measure on an independent target:
+1 A separate physical PC or off-host VM, authorized operator and local admin
+  access, sufficient measured disk/RAM/CPU and compatible serviced Windows/
+  WSL/Linux-amd64 container runtime. Record the actual target and current vendor
+  support/licensing qualification. Do not infer compatibility from this host.
+2 Independently available, verified offline installers/runtime prerequisites:
+  PowerShell 7, the selected container runtime/WSL components, reboot/sign-in
+  steps and required local operator tools. Old installers alone are not support
+  evidence. No recovery-time package downloads or developer caches may be needed.
+3 Complete approved final-format release manifest and four hash-checked image
+  archives (app/web/db/maintenance), runtime/scripts, local renderer/browser/
+  fonts/assets and recovery/verification tools. Preserve the trusted manifest
+  SHA-256 independently. Source/compiler handover is separate from operational
+  recovery: the recovery must use bundled artifacts without rebuilding from
+  the original developer workspace, Maven/npm caches or registries.
+4 Independent coherent encrypted repository copy with its selected full snapshot
+  ID/cutoff, verified dump/reference/protected-configuration inventory and usable
+  repository password. The only unlock password cannot be inside the encrypted
+  repository it unlocks. Retain encrypted TLS/CA recovery material and its usable
+  password through the approved custodian. Local folders alone are not escrow.
+5 Controlled clean-host bootstrap of protected directories, new operator SID/
+  ACLs, approved paths, backup configuration, release approval/installation
+  identity and published snapshot records. Current restore entry points require
+  some of these before decrypting/restoring; prove that their independent inputs
+  and safe reconstruction are available. Do not bypass guards or assume the old
+  machine name/SID, Docker engine identity or workspace exists on the target.
+6 Exact source/destination confirmation and number decision using surviving
+  issued identifiers, including any manually reserved ceiling/rationale. Keep
+  business writes blocked, source copies preserved and all live paths untouched.
+7 Isolation/network/TLS setup, matching archive import and schema hydration,
+  references/hashes/originals/finance/number/transient checks, then actual login,
+  authorization, order/receipt/installment/task/complaint/report/offline-PDF
+  acceptance. Existing 154–156 defects/coverage gaps remain open.
+8 Operator sign-in/start tasks, target restart and recovery observation, client
+  trust/name or address decisions and any LAN/firewall changes needed for later
+  service. An isolated rehearsal does not authorize live cutover.
+
+Clean-machine rehearsal protocol (prepared, NOT EXECUTED):
+ - Start on the independent target with no ROWAD images/volumes/build caches or
+   original workspace mounted. Capture initial image/volume/context inventory
+   and physical/off-host target identity. Keep the original PC unavailable to
+   recovery operations; do not simulate this by deleting its only cached copy.
+ - Make only the approved independent release/media and custodian credentials
+   available. Prevent registry/package/WAN use and access to original host shares;
+   verify that boundary with controls. Preserve a record of every mounted input.
+ - Verify manifest/file hashes, import all four archives into the empty engine,
+   then verify actual image IDs/platforms. No pull/build or fallback to a developer
+   path. The source EnsureOfflineImages routine can skip loads when matching
+   images are already cached; that warm path is not clean-cache recovery proof.
+ - Restore the exact selected snapshot into fresh protected/labeled storage,
+   independently verify 153–156 requirements and run the application acceptance
+   from 155. Never drop/overwrite live data or edit financial history to pass.
+ - Record every manual step, wait, reboot, credential handoff, required tool,
+   unavailable input and intervention. Report failures with the last completed
+   stage; do not publish a successful RTO after only pg_restore/restic listing.
+ - Stop/dispose only owned rehearsal resources after preserving non-secret
+   evidence. Keep independent recovery media under the owner's chosen control.
+
+Timing definition for the future run:
+T0: authorized recovery starts on the clean independent target, including needed
+host/tool provisioning, operator waits, media transfer and reboots. Capture UTC
+wall timestamps plus monotonic elapsed intervals where possible. Record separate
+milestones for target provisioning, Docker availability, verified image import,
+credential/repository unlock, exact restore, integrity/number checks and full
+application acceptance. Tready occurs only after all required application checks
+pass; full recovery duration = Tready - T0. Record any excluded outage-discovery,
+hardware procurement or operator-response interval explicitly rather than hide it.
+
+Source-timer limitation:
+restore-drill.ps1 currently starts its reported elapsed interval at the supplied
+dockerAvailableAtUtc and compares it with 120 minutes. That excludes earlier host
+provisioning/reboots/operator/media work; it is not this full clean-host duration.
+The old two-hour value remains an existing rehearsal target, not a measured RTO,
+a promise or a newly approved acceptance limit. No timing result was fabricated.
+
+The owner's 151 same-PC-only storage decision remains recorded. Instruction 157
+requests an independent rehearsal, but no destination/device/custodian has been
+provided and no credentials were copied. The absence prevents passing this item;
+it is not silently reclassified as an unimplemented mandatory offsite feature or
+as an independent release blocker overriding the accepted same-PC risk boundary.
+Once an independent target/media and a real approved recovery set exist, this
+protocol can be executed and the measured stages/manual dependencies recorded.
+
+Evidence: root production-records/INDEPENDENT_RECOVERY_157_VERIFICATION.json.
+Actual independent host recovery, original-cache/workspace/PC independence,
+offline full application acceptance and measured recovery time: ALL NOT RUN.

@@ -1,0 +1,207 @@
+{
+  "instruction": 166,
+  "recordedAtUtc": "2026-10-08T15:35:37.4043143+00:00",
+  "result": "SOURCE_AND_DISPOSABLE_CHECKS_PASS_INSTALLED_HOST_UNVERIFIED",
+  "repository": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad",
+  "head": "f766f2a707ce336fdc6f4cc8cf7593511aab155a",
+  "dirtyBeforeRequest": true,
+  "evidenceRoot": "C:\\RowadBuildCache\\disposable\\operations-166\\6bcf9915755c40188be0a20edbb8bc78",
+  "productionTouched": false,
+  "rowadStarted": false,
+  "workloadQualificationPerformed": false,
+  "genericApiAuditAdded": false,
+  "installedMonitorActivated": false,
+  "sourceHashes": [
+    {
+      "path": "backend/src/main/java/com/rowad/operations/OperationalSignals.java",
+      "bytes": 5399,
+      "sha256": "cf9e065fa7cdb660af9986c408f336f87b39487e9837a0d8411b3ddad36004a3"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/operations/CertificateStatusReader.java",
+      "bytes": 4940,
+      "sha256": "52fc0454e92fe474a0f26010d32a3b92ba3ac7225eb9a7b7e9104a409480363b"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/operations/OperationsStatusService.java",
+      "bytes": 3488,
+      "sha256": "32b24d5ddd66865bb34e453e98b7c58fb6b312edcc8df2380885a23154ece109"
+    },
+    {
+      "path": "backend/src/main/java/com/rowad/shared/api/OpenApiCatalog.java",
+      "bytes": 103915,
+      "sha256": "90df157449888087f6fb3552756eefc07c2b96d33d06d36eeecc9fd16c548262"
+    },
+    {
+      "path": "backend/src/test/java/com/rowad/operations/OperationalSignalsTests.java",
+      "bytes": 5556,
+      "sha256": "26ace334e2206757efac8e0b97faf804b7403e2de21e8543c158a485ca9b66fc"
+    },
+    {
+      "path": "backend/src/test/java/com/rowad/operations/CertificateStatusReaderTests.java",
+      "bytes": 4740,
+      "sha256": "ba17ea4c1dbb2282638327b1a117822cb79a2fe9c123b5a53e68bc88c30fc1b6"
+    },
+    {
+      "path": "backend/src/test/java/com/rowad/operations/OperationsStatusServiceTests.java",
+      "bytes": 4051,
+      "sha256": "6f2f0a749b41dbf736e428cbc5b80c3d0624de98aa23ad49c2b86c4d0b60dcbc"
+    },
+    {
+      "path": "backend/src/test/java/com/rowad/operations/OperationsControllerTests.java",
+      "bytes": 4907,
+      "sha256": "60f7bc9c5d1bdf5e499fbf2d34266a5c57e3b17f5e59e6ac31d67deee83c21ec"
+    },
+    {
+      "path": "backend/src/test/java/com/rowad/operations/OperationsOpenApiTests.java",
+      "bytes": 1444,
+      "sha256": "690a4eea65610fd354d0aef958840c893b26e4bbc56cdcc0b990b3bb8042aa1f"
+    },
+    {
+      "path": "frontend/src/features/operations/OperationsPage.tsx",
+      "bytes": 33544,
+      "sha256": "dd6cc9c33dc47bba38b0353e6653aa70af60e6e8647098c2a796bc5334745318"
+    },
+    {
+      "path": "frontend/src/features/operations/operationsApi.ts",
+      "bytes": 3860,
+      "sha256": "5f567eb25ed4043d8a13a1be6d67d8963e616be6a6539542daae9b3e93e54591"
+    },
+    {
+      "path": "frontend/src/features/operations/operationsPresentation.ts",
+      "bytes": 2108,
+      "sha256": "b7d199df89664b44e313c10e9a1671fa6724598d4440a242ad342ad5341118c2"
+    },
+    {
+      "path": "frontend/tests/operations-presentation.test.mjs",
+      "bytes": 3531,
+      "sha256": "99d097e2bc5ae8767fbd57d5eea8fe6582226f4e717ac53bb7b36efcdffe1b3e"
+    },
+    {
+      "path": "frontend/package.json",
+      "bytes": 1599,
+      "sha256": "fb47189b50d5d3482b59fd17e5b78d66ef1b9c5825cb0cfb785ce130e7a9608d"
+    },
+    {
+      "path": "deployment/scripts/Measure-CertificateStatus.ps1",
+      "bytes": 4418,
+      "sha256": "8d62c406025dfa4a5e2afd8253d6171177d192bb46ef0c29f7d1509df8b1133d"
+    },
+    {
+      "path": "deployment/scripts/Measure-BackupDisk.ps1",
+      "bytes": 4622,
+      "sha256": "4b8ee95d6fbc4265280e6ba427e4191a5326b406cdf96f68f38b9f09bdc4b2f6"
+    },
+    {
+      "path": "deployment/scripts/Register-BackupSchedule.ps1",
+      "bytes": 8640,
+      "sha256": "83472459ac23c39ca8f7f199020a82b5df1846dd0da554f2c713adcf6b592020"
+    },
+    {
+      "path": "deployment/scripts/package-release.ps1",
+      "bytes": 30298,
+      "sha256": "a86a9e8824d41864d93a21f29fdab4ac51dd8ab106b1280ec6c1d74d957a0ef1"
+    },
+    {
+      "path": "tests/release/certificate-status.Tests.ps1",
+      "bytes": 5667,
+      "sha256": "f3a8ebf4657434d1e57584e1277aa08278e06b16e761b74ee355038d52e37ed0"
+    },
+    {
+      "path": "tests/release/operational-signals-sql.Tests.ps1",
+      "bytes": 7054,
+      "sha256": "dd873cb42a78e44cbc711526ac8621c67a0217c26bc955f8765b6f441454ce15"
+    },
+    {
+      "path": "tests/release/operational-status-page.mjs",
+      "bytes": 10472,
+      "sha256": "6de9f6a81089deaa879c572321fcd9e0a44388d3918f610de51e2047517010cb"
+    },
+    {
+      "path": "docs/openapi.yaml",
+      "bytes": 287203,
+      "sha256": "4501a17b756476670929fbfd26e35acadae8711379bf4ed352169a0188191274"
+    },
+    {
+      "path": "docs/operator-operations-status.md",
+      "bytes": 9304,
+      "sha256": "bba028c202f758f62a133aa298a535ed4c4340735a382baf4aa48d82794152bf"
+    },
+    {
+      "path": "docs/operational-status-verification-166.txt",
+      "bytes": 8792,
+      "sha256": "56424af603af5423f279427224aa1951a0a33751a515e0e583c3a7b68f98efe3"
+    }
+  ],
+  "protectedBaselineHashes": {
+    "frozenArchive": {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\rowad.zip",
+      "actual": "cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43",
+      "expected": "cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43"
+    },
+    "productionKnowledgeBase": {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\docs\\KNOWLEDGE_BASE.md",
+      "actual": "6978d0a8743c507a3c4e365080826ea1059121096e70460411b890c52d1e225d",
+      "expected": "6978d0a8743c507a3c4e365080826ea1059121096e70460411b890c52d1e225d"
+    },
+    "rootKnowledgeBase": {
+      "path": "C:\\Users\\Neo\\Desktop\\Accounting App\\KNOWLEDGE_BASE.md",
+      "actual": "781418518cff358f950f7116816e1f70a76bcf70ceb8d63c99417e5e9facb951",
+      "expected": "781418518cff358f950f7116816e1f70a76bcf70ceb8d63c99417e5e9facb951"
+    }
+  },
+  "checks": {
+    "existingBackupSchedule": 20,
+    "postgresqlAggregateFixtures": 4,
+    "browserRuntimeErrors": [],
+    "browser": 7,
+    "frontendBuild": "PASS_WITH_LARGE_CHUNK_ADVISORY",
+    "operationalPosts": [],
+    "nativeCertificate": 15,
+    "frontend": 84,
+    "unexpectedBrowserReads": [],
+    "typescript": "PASS",
+    "frontendBundle": 2,
+    "backendOperations": 43,
+    "backendApiContract": 13,
+    "disposableSqlContainerRemoved": true
+  },
+  "freshness": {
+    "futureToleranceSeconds": 120,
+    "pagePollSeconds": 5,
+    "existingHostSeconds": 93600,
+    "existingBackupDiskSeconds": 3600,
+    "backupWarningSeconds": 79200,
+    "jobsLoginsSeconds": 15,
+    "backupToleranceSeconds": 86400,
+    "jobDueDelaySeconds": 300,
+    "pageExpiryTimerSeconds": 1,
+    "pageSeconds": 15,
+    "certificateSeconds": 3600,
+    "backupOverdueSeconds": 93600
+  },
+  "actualCertificateProbe": "schemaVersion=1\nmeasuredAtUtc=2026-10-08T15:31:54.1679253+00:00\nstate=MISSING\n",
+  "limits": [
+    "Installed API/session/task wiring unverified; Rowad left stopped.",
+    "Certificate scope is local public files only; served endpoint and client trust unverified.",
+    "Configured renderer is not a successful render canary.",
+    "Login counts are existing throttle buckets, not a complete history.",
+    "Document/export stuck-work signals are not all-subsystem liveness.",
+    "Instruction 165 partition/reserve-policy gaps remain open.",
+    "No workload, design coexistence, storage growth or recovery drill qualification."
+  ],
+  "beforeCopies": [
+    {
+      "sha256": "1293f7f9e9c173ddfee7d15fde01d1f746a10587afbe0268c084496de0a729be",
+      "name": "openapi.yaml"
+    },
+    {
+      "sha256": "b882a2c23f32244d8d3db0382f282ae38312caa243241d5dcbe13c460ce993d6",
+      "name": "OpenApiCatalog.java"
+    },
+    {
+      "sha256": "355f6e90c512adcad2fa277a1ddc6538a15e2adf8dda7c22e26f5d9627685be4",
+      "name": "operator-operations-status.md"
+    }
+  ]
+}

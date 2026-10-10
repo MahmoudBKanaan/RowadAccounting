@@ -1,0 +1,98 @@
+Instruction 46 — trusted proxy and client-address verification (2026-10-05)
+
+Result: FAIL, 13 executed checks: 8 PASS / 5 FAIL / 0 errors or skips.
+C46-R01 remains OPEN/BLOCKING. Spoofed standard Forwarded headers falsify
+persisted login-throttle IP hashes and bypass the independent IP limit through
+the unchanged production Nginx configuration. The fifth-failure username block
+still protects a single username; it does not cure the separate IP bypass.
+
+Execution used the reviewed instruction 31 app/web images after exact current
+working-tree production-source comparison, archive SHA-256 checks and running
+JAR/frontend/configuration byte checks. This was not a HEAD-only rebuild or a
+new build. A fresh isolated PostgreSQL 17.11 database applied all 46 migrations;
+two synthetic usable managers and one synthetic employee were seeded only in
+the fixture. No approved production roster, credentials or data were used.
+
+The TLS endpoint was bound only to a random host-loopback port. Nginx's actual
+socket peer was independently read from its /proc/net/tcp established 8443
+connection, then SHA-256 compared with the existing login_throttle IP bucket.
+Node's built-in HTTPS client supplied valid session/CSRF state. Certificate
+verification was relaxed only inside the owned two-day loopback TLS fixture;
+this does not qualify production TLS trust or installed LAN networking.
+
+Observed controls and failures:
+* Plain requests persisted the actual socket-peer hash. Spoofed X-Real-IP,
+  X-Forwarded-For, host, protocol and port headers were overwritten by Nginx.
+* A standard Forwarded for=198.51.100.77 persisted that attacker's IP hash.
+  Quoted IPv6 with a port and a multi-hop Forwarded chain also created spoofed
+  buckets. These metadata checks FAIL against the required actual-client rule.
+* Without standard Forwarded spoofing, 30 distinct-user failed logins were 401
+  and the 31st was 429. Rotating Forwarded values produced 31 responses of 401
+  and 31 IP buckets from the same real socket peer: FAIL.
+* An explicit fixture allowlist containing the actual Nginx private peer was
+  tested by restarting only the owned app at its retained private address with
+  the same executable. Normal requests remained correct, but spoofed hashes
+  and the 31-attempt bypass persisted: two additional FAIL checks.
+* Six attempts against one real synthetic manager while rotating Forwarded
+  values produced five 401 responses and then 429: username limit PASS.
+* Three loopback-spoof header sets with the valid synthetic maintenance key
+  received 404 on all eight proxy maintenance reads/mutations (24 requests).
+* A separate private-network container, with the correct key and plain/spoofed
+  IPv4/IPv6 loopback headers, received 403 for status, summary and prepare
+  (12 requests). The servlet's additional local-socket loopback requirement
+  held; no maintenance lease or business fingerprint changed.
+* Genuine app-container loopback status/summary reads received 200 only with
+  the correct key, and 403 for missing/wrong keys (six requests). No successful
+  maintenance mutation was requested by this regression.
+
+The existing durable client-address metadata examined here is the hashed IP
+bucket in login_throttle, with its mutable failure count/window/block state.
+It is not a complete read, denial, login-attempt or generic API audit record.
+Nginx access logging is disabled by the current configuration. No generic audit
+store or new application role was assumed or added.
+
+Source explanation: production compose selects framework forwarded-header
+handling; Nginx replaces X-* forwarding headers but leaves standard Forwarded
+untouched. LoginThrottle bases trust/fallback on request.getRemoteAddr(). The
+executed spoof hashes support the inference that forwarded processing has
+rewritten that address before the service checks its configured allowlist.
+The maintenance controller checks both remote and local loopback addresses;
+private-network spoofing did not satisfy the local-socket check.
+
+The evidence contains 271 HTTP responses, including 12 temporary 502 responses
+while the explicitly reconfigured owned app restarted; the readiness polling
+required a subsequent 200 before that configuration's assertions ran. Those
+startup observations are retained and do not qualify interruption recovery.
+
+The native Node test command and parent wrapper both exit 1. All five failed
+security assertions, JUnit/spec output and observations remain intact. No
+passing rerun, assertion weakening or production-source fix was substituted.
+All six owned containers (including the default app replaced for the second
+configuration), two networks, database volume and synthetic credentials/TLS
+files were removed. The existing eight containers and their recorded image,
+mount, port and running-state facts are unchanged. Logs/evidence exclude the
+fixture secrets; one-way secret digests support an independent evidence check.
+The checker initially assumed aggregated testsuite attributes; Node's reporter
+places testcases directly under testsuites. Its native exit 1/source/log are
+retained separately. The corrected checker counts the unchanged 13 case nodes
+and five failure children; its native exit 0 verifies evidence integrity only.
+
+The current complete gate has 50 mandatory modules, including trusted-proxy.
+Its 35 evidence-validator guard cases and Windows PowerShell parsing pass;
+these do not turn the failed proxy regression into PASS or qualify a release.
+The KB/build hash guard, application production source and all 46 original
+migrations are unchanged. Earlier C44-R01, C45-R01 and all prior launch blockers
+remain OPEN. Complete clean release-ref gate, hosted CI, actual installed
+Nginx/LAN/client diversity and production credential provisioning remain NOT
+RUN. Offline release NOT FROZEN; launch NOT APPROVED.
+
+Repeat command on the prepared Windows host (fresh owned fixture each run):
+pwsh -NoProfile -File tests/release/trusted-proxy.Tests.ps1 -ResultPath <new.json>
+The wrapper also accepts explicit -CandidateBuildRecord and
+-CandidateImagesRecord; both must describe matching reviewed current bytes.
+The expected security contract is strict: the current baseline exits nonzero.
+
+Evidence:
+C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\TRUSTED_PROXY.json
+C:\Users\mbk73\OneDrive\Desktop\Accounting App\production-records\TRUSTED_PROXY_OPEN_FINDING.json
+C:\RowadBuildCache\disposable\trusted-proxy\edafb3100cdb4a20a7640f347f0f2ca2

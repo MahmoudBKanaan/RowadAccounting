@@ -1,0 +1,120 @@
+INSTRUCTION 18 — APPROVED PRODUCTION USERS AND ADMINISTRATOR LOSS
+================================================================
+Production configuration status: AWAITING OWNER INPUT / NOT RUN.
+No production accounts, passwords or role assignments were created or changed.
+Technical review: Codex under explicit instruction 18, 2026-10-05 local.
+
+Inputs actually found
+---------------------
+The staff roster/approved grants, production release/endpoint, manager identity and
+operator appointments remain PENDING in setup-inputs.txt, release-gate.txt and the
+root responsibility register. Read-only docker ps found only rowad-dev-app/web/db
+and the build helper. C:\RowadApp contains a maintenance build manifest, not evidence
+of an approved installed application. No production access/session is established.
+Historical 23.03 and 23.05 records already say real production setup/staff approval
+was not performed; they do not supply an approved roster. No person is inferred
+from a Windows username, test seed or an old named development-account list.
+
+The user has been asked for: approved login/Arabic display name/role combinations,
+approved production HTTPS endpoint and installed release, responsible manager or
+host operator. Passwords are not requested in chat. The blank operating register
+docs/production-user-approval-register.json contains no accounts or credentials;
+it is a human approval/evidence record, not a new app role, feature or bootstrap seed.
+
+Current provisioning flow when these inputs are supplied
+-------------------------------------------------------
+1. Bind the actual intended destination to its installed release manifest, source
+   identity and current schema. Inspect it without mutating the development stack.
+   A build-only manifest or placeholder URL does not identify a production target.
+2. Record the human-approved roster and role combinations. Existing standard codes
+   are SYSTEM_MANAGER, EMPLOYEE, CASHIER and TECHNICIAN; multiple managers and roles
+   per person remain allowed. Resolve actual role IDs through GET /api/v1/admin/roles;
+   do not import IDs/users/passwords from development/browser/rehearsal seed files.
+   Operating responsibilities do not automatically authorize an app role/grant.
+3. For a verified genuinely new installation only, the approved operator runs the
+   current one-time bootstrap with the specifically approved manager identity and
+   unique credential in the existing protected secret-file flow. Complete first-use
+   password change and fresh login. Existing installations use their manager session;
+   never replay bootstrap, migrations, a DB reset, or SQL INSERTs to create staff.
+4. Use /admin/users, which calls POST /api/v1/admin/users with username/displayName/
+   roleIds, and PATCH /api/v1/admin/users/{id} with a current quoted If-Match version.
+   Creation/assignment requires protected membership plus users.manage/roles.manage.
+   Use current CSRF/Origin protection and the app-generated unique temporary password.
+   Deliver each credential privately to its approved recipient; record only delivery
+   acknowledgement/expiry/first-use completion, never its value. The recipient changes
+   it promptly and logs in again. Do not put a credential in source, approval register,
+   general logs, command-line arguments, or this conversation.
+5. Read back every page of current staff and exact role memberships. Compare the
+   actual installation with the approved people/normalized usernames/role IDs and
+   demonstrate each approved person's actual granted workflow. Record existing
+   unapproved/test identities as discrepancies; do not mass-delete referenced users
+   or grant broad permissions to make a checklist pass. Resolve via authorized current
+   administration with version checks and preserved historical links. No such user
+   was found/provisioned on a verified production destination in this run.
+6. Keep tests in proven isolated stores. No fake transactions or synthetic accounts
+   are added to production to satisfy pilot/drill minimums. Provisioning and operating
+   approval do not approve launch. F03 is a demonstrated source safety defect, not an
+   optional exactly-one-manager/audit/live-restore feature requirement.
+
+Executed isolated regression: 1 JUnit test / five scenario checks PASS
+--------------------------------------------------------------------
+Fresh marked native PostgreSQL 17.11, loopback only, actual Flyway V1–V46, runtime
+and migrator roles. All 310 main and 106 test Java sources were freshly compiled
+from the upload-based working tree. Previous target outputs were preserved outside
+the repo. DisposableDatabaseGuard checked the exact URL, real marker and physical
+data_directory before Spring/Flyway. Real HTTPS/cookies/CSRF/Origin, no MockMvc.
+Identity writes used the actual BootstrapManagerInitializer and administration
+HTTP APIs. The bootstrap CLI's credential-file ACL/deletion wrapper is NOT RUN here.
+No direct identity/role SQL writes, development roster or fixed app password used.
+Synthetic usernames contain this random run ID; each app secret is generated afresh
+and exists only in test memory and the disposable server's credential hash.
+
+Checks:
+- One-time bootstrap creates one protected manager; first-use administration returns
+  403, password change returns 204 and fresh manager administration succeeds (200).
+- Administration creates exactly two additional fixture users, including a second
+  SYSTEM_MANAGER and combined employee/technician then employee/cashier roles. Read
+  back all three users with exact memberships, no extra users and completed first-use
+  changes. Role editing revokes the prior session; the ordinary staff account cannot
+  administer. Two usable managers coexist. These identities are not production approvals.
+- With manager A logged out and its supplied credential unavailable, a wrong secret
+  gets 401. Manager B resets A through the protected endpoint (200); the old password
+  fails (401); first use is blocked from administration (403), then password change
+  and fresh login restore A's administrator access (200).
+- Disable B through the current API; B's session is revoked. Last active A cannot
+  deactivate itself (LAST_MANAGER_REQUIRED/409) or self-reset (SELF_RESET_BLOCKED/409).
+- Log out A, with every retained fixture-manager session confirmed 401. Unknown A
+  password and inactive B login get 401. Anonymous list/reset/reactivation get 401.
+  The durable consumed marker rejects repeat bootstrap. Full identity/assignment/
+  bootstrap row fingerprint remains unchanged by these denied attempts.
+
+What administrator loss proves and does not prove
+------------------------------------------------
+A second approved usable manager can recover a lost password using the existing
+reset/first-use flow. Choosing additional managers remains an owner decision, not
+an exactly-two or maximum-one application assignment constraint.
+If no manager can authenticate and no valid manager session survives, the app has
+no tested unauthenticated reset or repeat-bootstrap escape. Safe denial PASS is not
+an administrator recovery availability PASS. A separately authorized host recovery
+procedure, named owners, accessible protected credentials, a verified snapshot and
+isolated recovery qualification are still required. This run performs none of that
+on a live installation and does not invent a recovery credential or execute SQL reset.
+F03 from instruction 17 remains OPEN: an expired active temporary-credential manager
+can be counted while the only login-usable manager is removed (three real API FAIL).
+No application change or migration was made to conceal that failure. Production
+recovery/first-manager-loss resilience and staff provisioning remain NOT RUN.
+
+Evidence
+--------
+Test: backend/src/test/java/com/rowad/identity/ProductionAccountAdministrationApiTests.java
+Runner: tests/release/production-account-administration.Tests.ps1
+Run: 9a0c37f23e6d47428062f3a0c051dfab
+Fixture: C:\RowadBuildCache\disposable\account-provisioning\9a0c37f23e6d47428062f3a0c051dfab
+Results: ../../production-records/PRODUCTION_ACCOUNT_ADMINISTRATION_RESULTS.json
+Manifest: ../../production-records/PRODUCTION_USER_PROVISIONING.json
+The owned cluster was stopped and preserved, along with JSON/JUnit/log evidence.
+All 627 production source/deployment files stayed unchanged
+during the test. Application sources, migrations, production scripts, prior manager
+tests, frozen upload/expanded working tree, embedded HEAD and KB/build guard retain
+their hashes. Only new isolated tests and current preparation documents are added.
+All 83 candidate acceptance rows remain NOT RUN; business launch NOT APPROVED.

@@ -1,0 +1,127 @@
+INSTRUCTION 68 - ARCHIVED ORIGINALS AND DERIVED DOWNLOAD VIEWS
+================================================================
+Scoped qualification PASS: 12 PASS / 0 FAIL.
+Fixture: C:\RowadBuildCache\disposable\document-views\c2041da59be141cd9b4bfcb109465126
+Exact reviewed working-tree application/web images and production Nginx proxy,
+PostgreSQL 17.11 with the full V1-V46 chain. All 555 production source inputs
+match the reviewed candidate. Application, KB, migrations and production unchanged.
+
+Archived originals
+------------------
+Six distinct stored documents are exported directly from PostgreSQL after their
+real render worker has completed: one invoice-v2, one installment-receipt-v1,
+two tax-invoice-preview-v3, one receipt-v2 and one receipt-v3. Each archive keeps
+the actual snapshot_json::text, snapshot_html and raw cached pdf_bytes, with
+three separate file SHA-256 values. The cached pdf_sha256 is independently
+compared with SHA-256(pdf_bytes) and the exported original PDF file. The snapshot
+JSON content, exact HTML hash, template, original PDF bytes/hash and document
+identity stay unchanged across payments, refunds, repeated downloads and later
+company/catalog configuration. There are 18 original files.
+They remain in archived-originals; no archived original is overwritten by a
+downloaded or rerendered copy. Earlier instruction-65/66/67 seals and all
+2391 associated sealed files also rehash unchanged.
+
+Status-stamped downloads
+-----------------------
+The authenticated /api/v1/invoices/{id}/pdf route uses the cached original as
+its base. Current installment/full-preview receipt templates similarly use the
+retained base PDF. CurrentPaymentStatusPdf adds the current order payment status
+to every downloaded page. The test covers PENDING_PAYMENT, PARTIALLY_PAID, PAID
+and REFUNDED, including an earlier partial receipt after later full payment and
+refund. The saved snapshot's original installment amount and cumulative balance
+remain historical; the added badge describes the current status separately.
+
+All 31 downloads have their own captured SHA-256, byte length,
+number/filename, current status, authorization result and source-document link.
+Download acceptance does not compare every copy with an archived original hash.
+Correctness is verified by document identity, saved contents, correct current badge and unchanged
+business records. No universal byte equality between downloads and archived
+originals, between different statuses, or between repeated rerenders is required.
+The originals have their separate hash manifest; downloaded copies have their own
+SHA-256 ledger. Byte equality alone would not qualify a derived view. Downloads remain no-store
+PDF responses with inline safe filenames; anonymous requests return 401 and an
+unrelated employee restricted to own records receives 404 for all six documents.
+
+Legacy receipt rerendering
+-------------------------
+Actual retained ReceiptTemplateV2 and ReceiptTemplateV3 classes are extracted
+from the exact reviewed executable JAR and compiled with the controlled Java 21
+toolchain into a test-only historical fixture helper. Two new pending orders are
+created through the real API. A recorded insert-only transaction adds each full
+115 SAR historical payment, older receipt snapshot/HTML and document job, then
+transitions its order to PAID. Every existing database constraint and trigger
+stays enabled. No issued receipt is edited, and no applied migration is changed.
+The real application worker renders and retains the original R- receipt PDF.
+This is synthetic historical-input compatibility testing, not production data
+import or an additional database-upgrade certification.
+
+For those retained receipt-v2/v3 records, the real authorized receipt PDF API
+reconstructs the saved snapshot through TaxInvoicePreviewService into the
+current itemized TaxInvoicePreviewTemplateV2 layout, then stamps current status.
+The derived filename/document heading uses TI-{savedOrderNumber} while the
+archived old layout still contains its distinct R- receipt number. Its original
+HTML/PDF, stored template, identity, payment link and hash remain intact. Repeated
+PAID and REFUNDED rerenders, including after company/catalog changes, retain the
+saved old company identifiers, buyer, lines and totals. They create no number,
+invoice, payment, job or issuance event and never replace the stored original.
+The receipt-v1 fallback is retained in code; no genuine receipt-v1 fixture is
+present and that historical-template instance remains NOT RUN. No exact old
+receipt-v1 layout is fabricated for qualification.
+
+Independent checks and visual inspection
+---------------------------------------
+17 full read-only database/job comparisons and exact sequence
+comparisons cover every download group. The final ledger is 4 orders, 5 payments,
+5 receipts, 1 invoice, 3 full refunds and 6 SUCCEEDED render jobs. Collected 460,
+refunded 345 and retained 115 SAR reconcile; all historical payments/receipts stay.
+Order, task, invoice and receipt sequence state is preserved inside read actions.
+All 6 originals and 31 derived PDFs are parsed and rendered, covering
+37 pages. Expected numbers are extracted from actual PDFs.
+Every derived page has one 1000x140 current-status badge, with independently
+checked background/foreground colors and identical badge pixels for the same
+status across invoice/receipt/legacy paths. Archived originals contain no such
+current-status badge. The Arabic badge labels and all rendered pages are visually
+inspected. Original old receipt headings and derived itemized previews remain
+legible; all four Arabic status labels are correct. Three separate negative
+controls alter copied manifests only: a corrupt original hash, incorrect current
+status and wrong legacy TI- number each fail the real PDF checker with native
+exit 1. The source originals/downloads remain unchanged. Physical printing NOT RUN.
+
+Cleanup and release boundary
+----------------------------
+All owned isolated Docker resources and protected active fixture inputs removed;
+eight pre-existing containers unchanged. PowerShell/Node syntax, exact-JAR Java
+compilation and all 35 evidence guard tests PASS. document-views is registered in
+the current 70-module release gate. This is scoped qualification: the actual
+release-branch/tag full gate, hosted CI, offline freeze and installed acceptance
+remain NOT RUN. Existing release blockers remain OPEN. Company and authorized
+compatible production artwork approval remain PENDING. Synthetic fixture details
+are not production company/logo approval. Local tax-style previews, including
+legacy-derived TI- downloads, establish no fiscal clearance or reporting.
+Official invoicing remains external. Launch NOT APPROVED.
+
+Reviewed preliminary harness
+----------------------------
+The preliminary run is retained separately: 12
+PASS / 0 FAIL, native exit
+0. Review removed per-download original-hash
+comparisons from its assertions and added the mandatory PDF content/status
+regression. Its original source, commands, logs, JUnit and raw fixture are
+preserved as preliminary evidence; they do not qualify the reviewed final
+harness. Only this complete fresh final run supplies current qualification.
+No application behavior changed.
+
+Executed cases
+--------------
+PASS: fresh reviewed production images real migrations and distinct authorized creator cashier and managers
+PASS: pending legacy invoice download is derived stamped copy with separately archived original
+PASS: partial payment stamps invoice and installment receipt without changing either archived original
+PASS: paid status is derived for retained invoice earlier installment and final full preview
+PASS: refund downloads show current refunded status and preserve paid snapshot PDF originals
+PASS: current full payment original PDF and status stamped copy remain distinct
+PASS: insert-only historical receipt v2 keeps original receipt PDF while API rerenders saved snapshot
+PASS: insert-only historical receipt v3 keeps original receipt PDF while API rerenders saved snapshot
+PASS: company catalog changes cannot rewrite originals or historical derived snapshot contents
+PASS: historical v2 and v3 refunded rerenders preserve original hashes numbers payments and jobs
+PASS: derived downloads retain current authorization rather than expose archived originals publicly
+PASS: archived original manifests and derived copy ledger reconcile independently

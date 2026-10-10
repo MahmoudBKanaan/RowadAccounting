@@ -1,0 +1,114 @@
+INSTRUCTION 156 — PRESERVATION CHECKS PASS; DECISION VALIDATION GAP OPEN
+2026-10-08 | Windows identity DESKTOP-SLO5H96\Neo
+
+Status: INCOMPLETE_NO_SELECTED_SNAPSHOT_AND_INVALID_EXTERNAL_NUMBER_ACCEPTED.
+Fresh disposable execution: 25 checks, 24 PASS, 1 FAIL. No production sequence
+or transient record was changed. The owner confirmed no snapshot yet under 153;
+there is no selected production cutoff or approved allocation decision. Surviving
+external issued-number records have not been established. Synthetic test numbers
+and fixture snapshot IDs are not evidence of actual issued identifiers.
+
+Executed reconciliation:
+Imported the unchanged Get-RowadNumberState/Assert-RowadRestoreDecision helpers
+and the exact reconciliation statements from Restore-Host.ps1. A transport-only
+adapter restricted SQL to the new owned database. The host Prepare/Activate
+entry points, volume replacement and creation-unblock paths were never invoked.
+Actual PostgreSQL custom archive restoration retained nonempty representative
+business rows and four real sequence definitions from the migrations.
+
+Namespace | Retained row max | Restored allocated ceiling | Synthetic reservation
+order     | 100              | 117                        | 167
+invoice   | 1                | 18                         | 68
+receipt   | 3                | 20                         | 70
+task      | 2                | 19                         | 69
+The synthetic surviving issued-number ceilings were restored allocation +40;
+reservations were +50. All four nextval calls returned reservation +1. The
+algorithm retains the maximum of restored rows, restored sequence allocations
+and evidenced surviving identifiers. Legitimate gaps remain; identifiers do not
+need to be contiguous and numeric overlap across namespaces is intentional.
+
+Per-namespace checks reject reservations below restored allocations or surviving
+issued identifiers and reject missing external evidence references. A complete
+evidence decision with no positive external identifier is rejected by the
+reconciliation block. Manual reservations retain their existing explicit
+snapshot/cutoff/operator/rationale requirements. No production decision was
+invented, approved or written. Sequence state was reset between independent
+fixture controls only; this does not authorize lowering a recovered live ceiling.
+
+C156-R01 — OPEN, reproduced failure:
+COMPLETE_EVIDENCE with knownExternalHighWater=-5 for all four namespaces passes
+both the decision validator and exact reconciliation statements when otherwise
+valid reserved ceilings are supplied. Negative issued identifiers below each
+namespace's unused sentinel are impossible. The helper currently type-checks
+these complete-evidence values without enforcing their bounds. The existing
+restored high-water minimum still held in this fixture; no reuse was observed.
+This is an invalid-evidence acceptance defect, not evidence of a real negative
+identifier or successful production reconciliation. Application/restore code
+was not changed under this verification instruction.
+
+Approved existing transient-reset scope tested:
+ - DELETE report_job and its report_job_dataset/report_job_dataset_part cascades.
+ - DELETE temporary_upload metadata and file_cleanup_job queue entries.
+ - DELETE spring_session and its spring_session_attributes cascade.
+ - Requeue RUNNING document_job rows as RETRY; clear captured claim/worker/lease
+   and completion fields, preserve target IDs, attempts and last error, and
+   choose a retry time no earlier than creation. Other document job rows remain.
+ - Replace the captured maintenance lease with fresh blocked RECOVERY state.
+No invoice, receipt, payment, refund, order, task, complaint, durable file or
+historical document row is an approved deletion/reset target. Finalized business
+files are not cleared. Clearing metadata does not certify any omitted transient
+file as recovered or schedule arbitrary filesystem deletion.
+
+Observed preservation and transaction behavior:
+Rich source fixture additions were made before its archive, never by rewriting
+restored history to make a check pass. It contained three installment/payment
+rows, one refund and three archived original byte payloads. Canonical complete
+business-row fingerprints (including saved JSON/HTML, PDF bytes/hash and links)
+remained identical after reconciliation and transient reset. Number sequences
+were unchanged by transient reset. Only RUNNING document jobs changed; PENDING,
+SUCCEEDED and FAILED rows remained identical, as did job target/attempt/error
+fields. Synthetic byte originals are not PDF rendering qualification.
+
+A deliberate mid-reset SQL failure rolled back all session/job/maintenance
+changes. The unmodified reset then cleared all approved parent/dependent rows,
+requeued the running job and retained business_writes_blocked=true in RECOVERY.
+
+Separate full-schema proof:
+Restored the exact hash-bound full V1–V46 fixture archive from 155 into another
+fresh database. Populated real session/attribute, temporary-upload, report/
+dataset/part and cleanup tables using current constraints. The unmodified reset
+passed all real FK cascades, all durable rows stayed unchanged, and the seven
+business-state validator groups returned zero. This V46 source has complaint/
+user/file history but no financial documents; populated document-job and
+financial preservation scenarios used the separate representative rich schema.
+The rich schema deliberately relaxes business constraints for fixture use.
+
+Reproducibility and limits:
+Pinned PostgreSQL image linux/amd64 ID:
+ sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652
+Owned labeled container, network none, no published ports; cleanup removed the
+container and its anonymous volume. Final Docker container inventory is empty.
+First attempt failed because the fixture omitted report dataset part row_count;
+its source/result/log were retained. The corrected fixture passed reset checks
+and reproduced C156-R01. The intentional rollback SQL error is a passing negative
+control; the negative external-identifier acceptance is the actual failed check.
+Production scripts, protected recovery plan and financial history were unchanged.
+
+Completion requirements:
+Select and explicitly confirm an actual verified snapshot/destination. Preserve
+the source cutoff and identify surviving database records, retained issued
+documents/exports or controlled issue registers, recording provenance and maximum
+per namespace. Reconcile those maxima with restored rows AND allocated sequence
+ceilings; a missing source is unknown, not automatically zero. Obtain the exact
+protected decision (complete evidence or approved manual reservation with a
+concrete rationale). Correct/retest C156-R01 before relying on complete evidence.
+Run only the hash-bound approved transient script on the isolated write-blocked
+copy and compare durable rows/original hashes before and after. Keep the app
+stopped until verification and later cutover authorization are complete.
+RUNTIME_RESTORED alone does not execute this full reconciliation/reset workflow.
+
+Evidence: root production-records/NUMBER_TRANSIENT_156_VERIFICATION.json and
+NUMBER_TRANSIENT_156_TESTS.json/.log; failed first attempt retained separately.
+Actual selected-snapshot reconciliation, surviving issued-record inventory,
+approved operator decision and production transient reset: ALL NOT RUN.
+Instruction 156 remains incomplete; launch approval remains false.

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "instruction": 123,
+  "recordedOn": "2026-10-08",
+  "purpose": "Measured and selected host runtime; documentary record, not an executable launch guard",
+  "computerName": "DESKTOP-SLO5H96",
+  "testedWindowsAccount": "Neo",
+  "runtime": {
+    "backend": "WSL2",
+    "platform": "linux/amd64",
+    "wslVersion": "3.0.1.0",
+    "distribution": "docker-desktop",
+    "dockerDesktopVersion": "4.94.0",
+    "dockerDesktopBuild": "241994",
+    "engineVersion": "29.8.2",
+    "cliVersion": "29.8.2",
+    "composeVersion": "5.5.1",
+    "context": "desktop-linux",
+    "endpoint": "npipe:////./pipe/dockerDesktopLinuxEngine",
+    "kernel": "6.18.40.1-microsoft-standard-WSL2"
+  },
+  "licensing": {
+    "basis": "Owner attestation of private business below both published limits",
+    "organizationEmployeesFewerThan250": true,
+    "organizationAnnualRevenueBelowUsd10000000": true,
+    "paidSubscription": false,
+    "freeSmallBusinessEligibleOnAttestedFacts": true,
+    "independentlyAudited": false,
+    "productionVendorSupportClaimed": false
+  },
+  "updatePolicy": {
+    "channel": "stable",
+    "reviewCadence": "weekly and on applicable urgent security advisories",
+    "execution": "operator-controlled maintenance window after business hours",
+    "notificationChecksDesired": true,
+    "automaticDownloadsDesired": false,
+    "effectiveUiUpdateSettingsVerified": false,
+    "hostSettingsChangedByInstruction123": false,
+    "scheduledRestartCreated": false,
+    "permanentVersionFreeze": false,
+    "beforeUpgrade": ["verify recoverable backup", "record versions and release digests", "coordinate maintenance lock and clean application stop", "verify vendor host requirements"],
+    "afterUpgrade": ["isolated Linux amd64 host probe", "application health checks", "backup and restore checks", "installed release acceptance", "record new baseline"],
+    "operatorAndExactWindowAssigned": false
+  },
+  "runtimeProbe": {
+    "status": "PASS",
+    "checksPassed": 13,
+    "cleanup": "PASS",
+    "image": "alpine@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+    "imagePurpose": "Disposable validation fixture only",
+    "applicationAcceptanceProven": false
+  },
+  "windowsServicingResolved": false,
+  "unattendedOperationQualified": false,
+  "launchApproved": false,
+  "report": "docs/docker-wsl-environment-123.txt"
+}

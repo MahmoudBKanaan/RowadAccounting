@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ApiError } from "../../shared/api/client";
-import { prepareCommand, type CommandState } from "../../shared/api/commands";
+import { finishCommand, preparePaymentCommand, type CommandState } from "../../shared/api/commands";
 import { useConnectionState } from "../../shared/api/connection";
 import { useDialogFocus } from "../../shared/forms/useDialogFocus";
 import "../../shared/forms/fields.css";
@@ -23,10 +23,7 @@ export function OrderListActionDialog({ action, orderId, onClose, onPaid }: {
   const detail = useQuery({ queryKey: ["order-detail", orderId],
     queryFn: ({ signal }) => getOrder(orderId, signal), retry: false });
   const [intent] = useState(() => action === "payment"
-    ? prepareCommand<ConfirmedPayment>(`payment:${orderId}`, {
-      operation: "payments.confirm",
-      path: `/api/v1/orders/${encodeURIComponent(orderId)}/payment`, method: "POST",
-    }) : null);
+    ? preparePaymentCommand<ConfirmedPayment>(orderId) : null);
   const [command, setCommand] = useState<CommandState<ConfirmedPayment> | null>(
     intent?.state ?? null);
   const [busy, setBusy] = useState(false);
@@ -46,6 +43,7 @@ export function OrderListActionDialog({ action, orderId, onClose, onPaid }: {
       const result = reconciling ? await intent.reconcile() : await intent.submit();
       setCommand(result);
       if (result.kind === "confirmed") {
+        finishCommand(`payment:${orderId}`);
         await onPaid();
         onClose();
       } else if (result.kind !== "unsubmitted") {

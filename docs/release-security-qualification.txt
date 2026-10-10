@@ -1,0 +1,98 @@
+Instruction 31 — exact-input security qualification
+
+Outcome: SCANNED AND FORMALLY DISPOSITIONED; SECURITY BLOCKED.
+No risk was accepted, no final offline release was frozen or published, and production was not changed.
+This report qualifies the evidence and records release-blocking dispositions. It does not qualify launch.
+
+Source identity
+---------------
+The uploaded working-tree freeze, expanded nested archives and embedded Git HEAD are preserved. The candidate was built from the filesystem, including uploaded changes, using the existing fresh-working-tree build driver; it was not built from HEAD alone.
+rowad.zip SHA-256: cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43
+Embedded/current Git HEAD: f766f2a707ce336fdc6f4cc8cf7593511aab155a
+Adopted docs/KNOWLEDGE_BASE.md SHA-256: 781418518cff358f950f7116816e1f70a76bcf70ceb8d63c99417e5e9facb951
+build.ps1 SHA-256 (KB guard retained): a0477cff0ce2da282f45739ad5f98f3563ea791500ff00954d97aad88dd2b175
+Instruction-26 input catalog SHA-256: 0476a9c4e1487159b50c38b6d79c0901ffb9d70a3d29f1b1d3a54cb59169de13
+Build source-manifest SHA-256: b1d6914d839cb636906f8163cdd43dc933369d63df86a65d37d72bba4d27749a
+
+Inventory and scan boundary
+---------------------------
+The exact catalog mirror contains 3,852 individually verified files, 3,763,347,592 bytes. The acquisition workspace has additional files; its broader preliminary scan is retained separately and is not presented as catalog-only evidence.
+Maven/npm/Go discovery was supplemented with 920 exact acquired coordinates, including all 80 lockfile/platform npm tarballs and 82 restic corresponding-source modules. Build/plugin/test inputs remain visible even where they are absent from the deployed application.
+Inventories include source/lockfiles, fresh backend/renderer JARs and frontend output, extracted Windows Java/Node/npm/Maven/PostgreSQL tools, browser assets, restic binaries/sources, six previously acquired OCI image exports and three newly built candidates. OCI configuration/history and every image layer were scanned for secret patterns.
+Six acquired images have all-layer SBOMs; the three current candidates each have squashed and all-layer SBOMs. Syft JSON and CycloneDX outputs plus Grype reports are retained with SHA-256. The structured summary maps all 16 primary vulnerability scopes to their exact inventories.
+Raw match counts overlap across source, archive, cache, image and layer scopes. The 4,467 raw vulnerability matches are not 4,467 distinct vulnerabilities or exploitable incidents.
+
+Current candidate image identities
+----------------------------------
+app: sha256:3d18df1ab1be7502de4139a2a3a2121271b9a5fb6fefbdab290ff133f24c8c94
+  Export SHA-256: c814c584f421d33b9e7efdf1479a03358348ff7b1cbd45a266aa648885cfde56
+  Platform/user: linux/amd64; 10001:10001
+  Tag: rowad/security-candidate-31-app:2b330272b98f
+web: sha256:acc0c77fc85785ae468c9fc2eb37a1821dec8d59fce9a9229813d173aeab92e2
+  Export SHA-256: dd242cdc516cadc01a5347bbb250d748416dfa69578687922a68006e4d6b0c03
+  Platform/user: linux/amd64; 101:101
+  Tag: rowad/security-candidate-31-web:2b330272b98f
+maintenance: sha256:bd8ab5d1e037f7c1070927d264982b63c0bbc588f7c08224e02fde68aade5373
+  Export SHA-256: 4ad68f89b22291cabb920b53c97e12e4c9cd62488747521adffcbac01a3c418f
+  Platform/user: linux/amd64; 10002:10002
+  Tag: rowad/security-candidate-31-maintenance:2b330272b98f
+Database base: postgres:17.11-bookworm@sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652. Its acquired export is included in the six input-image inventories.
+
+Vulnerability dispositions
+--------------------------
+There are 1,308 unique component/advisory records: 79 Critical, 392 High, 571 Medium, 125 Low, 19 Unknown and 122 Negligible. Every record is blocked pending remediation or a justified applicability disposition. Severity is the scanner/advisory rating; exploitability and prerequisites require review.
+The three squashed candidate reports contain:
+  app: 237 matches (3 Critical, 7 High).
+  web: 203 matches (21 Critical, 81 High).
+  maintenance: 515 matches (29 Critical, 143 High).
+These are per-image counts and overlap with the other inventories.
+
+Priority examples and recorded remediation routes:
+  Tomcat embed core 11.0.24: three critical scanner advisories, with scanner fixes at 11.0.25. The vendor has additional fixes at 11.0.26; the scanner minimum is not a complete vendor assessment. Review the supported Spring Boot/Tomcat dependency set, affected ranges and enabled features before any version change.
+  Jackson core/databind 3.1.5: scanner fixes include 3.1.6/3.1.7. Review the compatible BOM/patch set, update the verified Maven closure deliberately and retest.
+  restic 0.19.1 embeds Go 1.26.4 and additional modules with advisory matches. A restic version label alone does not certify its compiled Go/toolchain closure. Obtain a supported rebuilt release and verify the corresponding inputs before replacement.
+  Native npm tooling includes tar 7.5.16 (scanner fix 7.5.19); the EDB tool archive includes pyjwt 2.13.0 (scanner fix 2.14.0). These are build/host-tool findings, separate from the browser bundle.
+  Historical Maven/plugin coordinates and base-image OS packages also have findings. Do not silently drop them from the inventory because they are not application runtime dependencies.
+
+The 175 vendor supplement references include Tomcat and stock Firefox advisories. They are provisional affected-range/fork-mapping review items and may overlap scanner matches. Chromium/Firefox/WebKit supplied with Playwright must be mapped to the exact vendor-patched revision; a stock-browser advisory list does not certify the fork. Native embedded-library version/matching gaps also remain blocking.
+
+Secret-pattern dispositions
+---------------------------
+There are 1,170 reported occurrences across the exact inputs, image layers, history and targeted follow-up scans. The registers contain locations, rule IDs, evidence hashes and dispositions; they contain neither matched secret values nor matched source snippets.
+Thirty-two follow-up matches were proved to be typed public APT package checksum fields and closed as false positives. No detector rule, global allowlist or baseline suppression was added. The remaining 1,138 occurrences have blocking dispositions; many are upstream examples/test certificates or pattern matches needing review, not confirmed production-credential leaks.
+The current source/generated-output scan, source extras and all nine OCI configuration/history records reported zero patterns. This is detector coverage, not proof that arbitrary passwords cannot exist. Manual configuration review confirms required database credential environment inputs without literal defaults and no migration-created user/password roster.
+Git history contains two matches: docs/source-to-code-map.md and test-fixtures/container-smoke-01.03/lan-client-test.ps1 in historical commits. The derived history bundle is blocked from distribution pending review. The frozen upload/Git history was not rewritten.
+The maintenance/base PostgreSQL image layers include the upstream ssl-cert-snakeoil private key. Its release disposition remains blocking: confirm it is unused for production TLS and prefer removal of unused default material from rebuilt derived images. Approved protected production certificates must remain separate.
+If a match is confirmed as a protected credential, quarantine the affected derived release and have the authorized credential owner rotate/revoke it. Do not authenticate a suspected token against an external service. No credential or production-user change was performed.
+
+Archive diagnostics and controls
+--------------------------------
+Original scanner logs are retained, including failed and interrupted attempts. The completed archive diagnostic review recorded 1,649 link diagnostics across repeated attempts (links have no separate file payload), three empty OCI whiteouts, six plain alternatives-metadata records subsequently scanned with zero matches, and four malformed upstream compression-test fixture records. The malformed fixture review remains blocking; no unreadable archive is silently declared clean.
+A generated, nonfunctional token positive control proved secret detection, nested-archive traversal and full report/log redaction. It is outside all release/source/image inputs.
+Windows image inventory attempts failed on colon-bearing layer cache paths. The same exact archives were successfully inventoried using verified Linux Syft in owned, network-disabled containers. Advisory matching then ran locally with the verified Windows Grype binary and private database. Interrupted/failed attempts are not classified as successes.
+The first Go-coordinate inventory used archive paths as names; that attempt was invalidated and retained. Correct module coordinates were rescanned. Long-path and cataloger-selection fixture repairs are also retained; no dependency or business implementation was changed.
+The initial renderer smoke fixture lacked required trusted HTML structure and was correctly rejected. The corrected fixture passed; the application trust guard was preserved.
+
+Build and runtime validation
+----------------------------
+Fresh private wrapper package build: PASS. Both npm projects installed from lockfiles with npm ci. Frontend: 68 unit tests, type check, production build and two bundle-verification tests PASS.
+The current app candidate rendered real Arabic PDF content through Java/Chromium with network disabled, read-only root and its runtime user. Web and maintenance native-tool smoke checks also passed. These are smoke checks, not full application/installation acceptance.
+No dependency declaration or image recipe changed in instruction 31. The full backend suite was not rerun in this instruction. Instruction 29 remains historical evidence: 524 of 530 mandatory distinct assertions passed, with six F03 usable-manager safeguards failing. Installed acceptance and hosted CI remain NOT RUN.
+
+Operating ownership and closure
+-------------------------------
+Named developer, Windows host operator, business approver, backup owner and recovery decision-maker are still pending the instruction-2 input. Those responsibilities are operating duties, not new application roles. No person or assistant was invented as an approver.
+Developer: triage dependencies/source and implement reviewed fixes. Windows host operator/backup owner: control host tools and protected credentials according to approved responsibility. Business approver: approve launch after evidence review. Recovery decision-maker: authorize destructive recovery only under the separately approved recovery process.
+All finding registers require closure BEFORE OFFLINE FREEZE AND LAUNCH. A blocking disposition is not a risk waiver. Any deliberate dependency/image update requires new provenance/license/checksum inventories, fresh wrapper and npm-ci builds, the complete disposable-PostgreSQL backend suite, applicable browser/recovery/Windows guard tests and fresh exact-artifact scans.
+Existing F03 failures, logo/icon/audio redistribution rights, unassigned operating ownership, an unapproved production-user roster and unexecuted installed checks also remain blocking. External official accounting/invoicing remains required; preview documents have no cleared/reported fiscal status.
+
+Evidence and repeatability
+--------------------------
+Machine summary: docs/release-security-qualification.json
+Registers: docs/security-vulnerabilities.jsonl, docs/security-secret-findings.jsonl, docs/security-vendor-findings.jsonl.
+Private scanner output, acquisition, database, layer/config, runtime and repair records: C:\RowadBuildCache\disposable\security-qualification\2b330272b98f404bb2a786e1dcae5232
+Repeat helpers are retained under production-records in the project folder. Use a fresh marked private fixture, source the current working tree including uploaded changes, verify each selected input hash, build/export new uniquely tagged candidates, generate both image scopes, retain full scanner exits/logs/database identity and regenerate dispositions. Do not reuse a previous report for new archive/image bytes.
+Primary references: https://github.com/anchore/syft ; https://github.com/anchore/grype ; https://github.com/gitleaks/gitleaks ; https://tomcat.apache.org/security-11.html ; https://github.com/FasterXML/jackson-core/security/advisories ; https://github.com/FasterXML/jackson-databind/security/advisories ; https://www.postgresql.org/support/security/ ; https://nginx.org/en/security_advisories.html ; https://nodejs.org/en/blog/vulnerability/ ; https://www.mozilla.org/en-US/security/known-vulnerabilities/firefox/ .
+Advisory database built: 2026-10-04T08:11:47Z; recorded file inventory SHA-256: 68a3ddd3cb2092d7ef7e86938816643c2441746d31601f045267fdca00a06b2c
+
+This is a security candidate qualification. There is no final release archive; eventual final archive/image/handover identities must be rescanned before freeze.

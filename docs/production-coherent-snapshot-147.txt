@@ -1,0 +1,101 @@
+COHERENT DATABASE, TASK AND COMPLAINT SNAPSHOT — INSTRUCTION 147
+=============================================================
+2026-10-08 | Capture plan prepared; production activation/capture pending.
+
+CURRENT CONFIGURATION
+---------------------
+Windows account: DESKTOP-SLO5H96\Neo.
+Repository: C:\Users\Neo\Desktop\نسخ_رواد_الاحتياطية.
+Protected capture plan: C:\RowadData\config\backup-snapshot-plan-147.json.
+Run draft: C:\RowadData\config\backup-path-plan-145\backup-run.draft.json.
+The draft still needs the actual approved installed releaseBundlePath. No live
+backup-run.json or invented release approval was created for this instruction.
+The production installation and initialized repository are absent (item 146).
+The plan is not an installed job, executed snapshot or recovery certificate.
+
+Use the approved installed package's inventory/deployment/scripts/backup.ps1:
+  backup.ps1 -SnapshotOnce -ConfigPath C:\RowadData\config\backup-run.json
+Host command processing and scheduled-backup.ps1 already invoke this same mode.
+DumpOnly is an archive diagnostic; RecoverySetOnly stages a recovery set. Neither
+publishes a successful encrypted backup. Do not substitute a separate pg_dump
+job or independent filesystem copy for the coordinated SnapshotOnce operation.
+
+COMPLAINT COVERAGE
+------------------
+Earlier instructions 9–11 corrected task-only coverage and recovery verification.
+Current maintenance-entrypoint.sh exports UNION ALL references from both
+task_attachment and complaint_attachment, groups unique file identities, and
+records typed link counts including zero. Complaint-only files are retained.
+A shared blob is included once with both reference counts; neither link is lost.
+
+Current version 2 facts, CSV, JSONL, manifest and include-list hashes reconcile
+file IDs, storage keys, sizes, SHA-256 and typed counts. Snapshot health also
+reconstructs expected identities directly from the restored PostgreSQL tables,
+using independent queries rather than trusting export aggregates. Unsupported
+new durable file parents, missing/changed bytes and coherent task-only omissions
+fail verification. Old task-only formats must be regenerated, not relabelled.
+
+ONE CAPTURE UNIT
+----------------
+One generation and one restic snapshot contain:
+* Complete PostgreSQL custom archive, object list and dump metadata, preserving
+  database-owned business/PDF data, owners and ACLs.
+* Versioned database facts, typed reference CSV/JSONL, recovery manifest, exact
+  LF include list and reviewed transient-metadata reset script.
+* Every unique referenced /uploads/final/<storage-key>/blob for tasks/complaints,
+  checked against database-declared length and SHA-256 before capture.
+* Protected copies of canonical setup, installed release/identity/environment,
+  upload policy, approved assets, public PKI/issuance and backup-run/path config;
+  application/database/repository credentials, TLS private key/chain and CA PFX.
+* The synchronization-root record and repository initialization configuration
+  when present. Instruction 147 adds the latter through the existing protected
+  staging/hash/include mechanism. It does not create absent configuration.
+
+Unreferenced files, temporary uploads, multipart scratch, report scratch and logs
+are excluded from this recovery unit. Document PDF bytes already held in PostgreSQL
+are in the archive. Matching offline release artifacts are independently verified
+and identified in the recovery manifest; retain that approved offline package.
+Public evidence contains no credential values or protected file contents.
+
+LEASE AND DRAIN ORDER RETAINED
+------------------------------
+The host mutex covers the attempt. Prepare acquires the database maintenance-row
+lock and blocks new writes after in-flight guarded transactions drain. A heartbeat
+maintains the durable lease; Quiesce drains registered local work and must confirm
+QUIESCED, blocked=true, the same owner and zero active work before copying starts.
+Snapshotting then covers archive creation, reference export, configuration stage,
+finalized-file hashing, exact-list restic backup and isolated snapshot-health work.
+Verifying follows; release requires matching ownership and proof that no backup
+reader container remains. Heartbeat expiry does not automatically reopen writes.
+Failures retain the previous successful-backup identity and stay failed/blocked
+as required. Snapshot success is published only after health verification and safe
+release. No lease, drain, reader-stop or installation-identity check was weakened.
+
+VERIFICATION SCOPE
+-------------------
+Focused PostgreSQL reference tests execute the current mounted maintenance script
+on disposable schemas: mixed/shared, complaint-only, task-only and empty counts;
+independent restored identities and transient reset are checked.
+The manifest tests execute real encrypted restic backup/restore with the exact
+include list, actual synthetic finalized bytes and protected synthetic config.
+They reject changed complaint-only bytes, duplicate keys/includes, inconsistent
+counts, legacy formats and a mutually consistent task-only omission using an
+independent PostgreSQL reconstruction. The archive in these manifest fixtures is
+synthetic: this pass is not a complete real application-database restore test.
+Earlier real complaint HTTPS/database restore evidence is historical, not promoted
+to current installed acceptance. Fresh production lease/drain execution is NOT RUN.
+
+The fixture tool image uses the cached pinned PostgreSQL 17.11 base and checksum-
+verified restic 0.19.1 binary, with no network build/download. It is explicitly a
+disposable test image, not a production package or alternative deployment topology.
+Production Compose and canonical packaging remain unchanged apart from shipping
+this operator document; the existing builder stays the capture source.
+
+See production-records/COHERENT_SNAPSHOT_147_* for actual test/plan/source hashes.
+Production capture needs approved installed identity, initialized repository,
+completed protected run configuration and matching offline release/tools. Local-
+only recovery material remains the owner's choice. Instruction 151 records the
+accepted whole-PC/disk-loss exposure; a separate physical/offline destination
+is recommended and conditional on approval, not an unimplemented requirement.
+See same-pc-backup-boundary-151.txt. No real backup, schedule registration or
+launch approval was created.

@@ -1,0 +1,171 @@
+{
+  "instruction": 162,
+  "schemaVersion": 1,
+  "preparedOn": "2026-10-08",
+  "timeZone": "Asia/Riyadh",
+  "state": "DRAFT_PENDING_OWNER_AGREEMENT",
+  "qualificationRun": false,
+  "performancePassClaimed": false,
+  "authority": [
+    "Current item 162 request",
+    "KNOWLEDGE_BASE.md section 20 NFR04, NFR05, NFR07 and NFR12",
+    "KNOWLEDGE_BASE.md section 16.2 and AT65",
+    "Current production-preparation source behavior"
+  ],
+  "observedHost": {
+    "capturedAt": "2026-10-08T17:34:39+03:00",
+    "computerName": "DESKTOP-SLO5H96",
+    "manufacturer": "Gigabyte Technology Co., Ltd.",
+    "model": "H97M-D3H",
+    "cpu": "Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz",
+    "physicalCores": 4,
+    "logicalProcessors": 8,
+    "physicalMemoryBytes": 17034555392,
+    "operatingSystem": "Microsoft Windows 10 Pro",
+    "osVersion": "10.0.19045",
+    "selectedHostingAccount": "Neo",
+    "hostingIdentityAuthority": "deployment/hosting-identity.json, instruction 128",
+    "declaredWslProfile": {
+      "memoryGiB": 5,
+      "logicalProcessors": 4,
+      "swapGiB": 2,
+      "autoMemoryReclaim": "gradual",
+      "source": "C:/Users/Neo/.wslconfig",
+      "effectiveEngineLimitsRecheckedForInstruction162": false
+    },
+    "resourceCeilingsAreCapacityAcceptance": false,
+    "runtimeAuthority": "deployment/host-runtime-baseline.json and deployment/host-resource-baseline.json; record effective values again before qualification"
+  },
+  "qualificationPrerequisites": [
+    "Owner agrees this complete threshold/method contract before qualification starts",
+    "Item 161 workload profile is owner-confirmed, loaded and verified",
+    "Freeze source/build/image/config/profile hashes and exact endpoint/action matrix",
+    "Record actual host, runtime limits, hosting identity, client hardware/browser and LAN topology",
+    "Use disposable business data with the intended Docker/HTTPS/LAN runtime; a loopback run is supplementary",
+    "Declare baseline, renderer/export contention and backup scenarios before testing",
+    "No hypothetical generic API-audit traffic or absent functionality is added"
+  ],
+  "thresholds": [
+    {
+      "id": "ORDINARY_LIST",
+      "statistic": "p95",
+      "comparison": "strictly_less_than",
+      "thresholdMs": 1000,
+      "measurement": "Client request dispatch until complete authenticated response body received and validated",
+      "scope": "Ordinary paginated list/filter operations in the agreed route/action matrix"
+    },
+    {
+      "id": "ORDINARY_DETAIL",
+      "statistic": "p95",
+      "comparison": "strictly_less_than",
+      "thresholdMs": 1000,
+      "measurement": "Client request dispatch until complete authenticated response body received and validated",
+      "scope": "Ordinary authorized detail operations in the agreed route/action matrix"
+    },
+    {
+      "id": "ORDINARY_MUTATION",
+      "statistic": "p95",
+      "comparison": "strictly_less_than",
+      "thresholdMs": 2000,
+      "measurement": "Client request dispatch until the complete validated command response, including durable business commit",
+      "scope": "Ordinary business mutations, including non-final and final payments; excludes file transfers and actual rendering/export work"
+    },
+    {
+      "id": "SMALL_PDF",
+      "statistic": "maximum",
+      "comparison": "strictly_less_than",
+      "thresholdMs": 10000,
+      "draftInterpretation": "Below ten seconds applies to every measured fresh small document, rather than weakening it to an average or cached-download benchmark",
+      "fixture": "One A4 Arabic invoice/receipt with 1-5 lines, current retained template/fonts and declared logo; hash-bound before qualification",
+      "measurement": "Dispatch of the action that queues or directly requests fresh generation until complete valid downloadable PDF bytes; includes queue, renderer startup, render/store, status polling and download",
+      "cachedDownloadCanSatisfyGenerationGate": false,
+      "coldFirstUseIncludedAndReportedSeparately": true
+    },
+    {
+      "id": "EMITTED_LIVE_EVENT",
+      "statistic": "maximum",
+      "comparison": "strictly_less_than",
+      "thresholdMs": 2000,
+      "draftInterpretation": "The inherited two-second event benchmark is proposed for every sampled live notice; owner agreement also covers this quantifier and timing boundary",
+      "measurement": "Initiating client command dispatch until matching authorized live SSE notice received, using one monotonic client-controller clock",
+      "includesCommandProcessing": true,
+      "commitTimestampAvailableToBrowser": false,
+      "sseReceiptMeansUiAlreadyUpdated": false,
+      "onlyActuallyEmittedPermittedEvents": true,
+      "types": [
+        "ORDER_CREATED", "ORDER_UPDATED", "ORDER_DELETED", "INVOICE_ISSUED",
+        "ORDER_PAID", "ORDER_REFUNDED", "TASK_CREATED", "TASK_UPDATED",
+        "TASK_DELETED", "TASK_STARTED", "TASK_COMPLETED", "TASK_FAILED"
+      ],
+      "notApplicable": [
+        "Non-final installments (no durable payment-change event)",
+        "Complaint workflows or any action that emits no event",
+        "Unauthorized recipients",
+        "Disconnected/reconnecting/replay-gap/fallback-poll scenarios (separate recovery checks)"
+      ]
+    }
+  ],
+  "nonFinalPayment": {
+    "initiator": "Validate paid/remaining totals and PARTIALLY_PAID response under the ordinary mutation gate",
+    "durableEventRequired": false,
+    "trackingPollIntervalMs": 15000,
+    "pollRunsOnlyAsSseFallback": false,
+    "trackingCheck": "A visible, online, authorized payment-tracking page sees the committed balance on its next successful scheduled read; verify configured 15000-ms interval and measure actual request/UI delays",
+    "crossSessionTwoSecondTarget": false,
+    "exactFifteenSecondVisibilityGuarantee": false,
+    "networkReadAndBrowserSchedulingAddToPollWait": true,
+    "hiddenSuspendedOfflineOrExpiredSessionsAreSeparateCases": true,
+    "finalPayment": "ORDER_PAID uses the emitted-live-event criterion for actual authorized recipients",
+    "manualRefresh": "Retain and verify the implemented manual refresh path"
+  },
+  "proposedMeasurementProtocol": {
+    "simultaneousAuthenticatedUsers": 10,
+    "roleAndActionMixAuthority": "Owner-confirmed item 161 profile plus route/action matrix",
+    "warmupMinutes": 2,
+    "minimumSteadyStateMinutesPerRun": 15,
+    "independentRuns": 3,
+    "minimumOrdinarySamplesPerCriticalOperationStratumPerRun": 100,
+    "minimumFreshSmallPdfsPerRun": 20,
+    "minimumEmittedLiveEventsPerApplicableTypePerRun": 20,
+    "percentileMethod": "Sort n unrounded millisecond samples ascending; p95 = sample at one-based ceil(0.95*n)",
+    "aggregation": "Evaluate each run and declared critical route/action/role/scenario separately; do not hide a slow stratum in a pooled percentile",
+    "insufficientSamples": "INCOMPLETE, not PASS",
+    "record": [
+      "Raw unrounded timings and statuses, counts, p50/p95/maximum, errors/timeouts and per-route coverage",
+      "Cold first-use PDF separately and all fresh PDF queue/render/store/end-to-end timings available",
+      "Emitted event correlation IDs/type/recipient scope, command-to-SSE, response-to-SSE and actual UI-refresh timings separately",
+      "Non-final-payment poll scheduling, read duration and displayed-balance observation; no invented event latency",
+      "Actual Windows/WSL/Docker/app/DB/Chromium/backup CPU, memory, disk/free-space and other host work",
+      "Declared and actual client concurrency, think time, source/image/config/profile hashes and clock method"
+    ],
+    "failuresCannotBeDroppedFromEvidence": true,
+    "unexpectedPositiveWorkflowErrorsFailRegardlessOfLatency": true,
+    "intentionalNegativeTestsReportedSeparately": true,
+    "unrelatedHostWork": "Record and isolate where possible; interrupted/contaminated runs remain in evidence and require a separately identified rerun",
+    "resourcePercentageTargetInvented": false
+  },
+  "scenarioPolicy": {
+    "normalWorkload": "Apply agreed thresholds with ten authenticated users and the confirmed ordinary design/workflow mix",
+    "rendererContention": "Measure alongside the declared large export/design workload; queue time stays in the PDF result; failure/overload is not discarded",
+    "backup": "Measure allowed reads/events plus backup/write-pause/resource peaks. Explicit maintenance write rejection is reported as planned unavailability, not successful mutation latency",
+    "peakExceptions": "Any different peak target, allowed pause or excluded operation must be agreed before that scenario; otherwise label acceptance INCOMPLETE",
+    "replayAndFallback": "Verify authorization, replay/deduplication, query reconciliation and recovery separately; the normal live two-second target does not promise delivery while disconnected"
+  },
+  "agreement": {
+    "agreed": false,
+    "agreedBy": null,
+    "agreedAt": null,
+    "agreedContractSha256": null,
+    "sourceMessage": null,
+    "openDecisions": [
+      "Confirm inherited numeric gates for this measured host",
+      "Confirm the proposed per-sample PDF/live-event interpretation and client timing boundaries",
+      "Confirm sampling/repetition protocol, small-PDF fixture and route/action matrix",
+      "Confirm scenario-specific peak budgets or reviewed exceptions before testing"
+    ],
+    "retrospectiveThresholdChangesCanTurnFailedRunIntoOriginalPass": false,
+    "exceptions": []
+  },
+  "qualificationResult": "NOT_RUN",
+  "launchApproved": false
+}

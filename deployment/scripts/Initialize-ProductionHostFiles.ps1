@@ -1,12 +1,24 @@
 param()
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'common.ps1')
 $root = 'C:\RowadData'
+$null = Assert-RowadUnsyncedLocalPath -Path $root -Label 'Live host data'
 if (-not (Test-Path -LiteralPath $root -PathType Container)) { throw 'Protected C:\RowadData root is missing.' }
+Assert-RowadProtectedDirectory $root
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 $requiredIdentities = @('NT AUTHORITY\SYSTEM', 'BUILTIN\Administrators', $identity.Name)
 
 function Assert-RestrictedAcl([string] $path) {
+    $cursor = $path
+    while ($cursor) {
+        if ((Get-Item -LiteralPath $cursor -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw 'Host provisioning cannot traverse a reparse point.'
+        }
+        $parent = Split-Path -Parent $cursor
+        if (-not $parent -or $parent -eq $cursor) { break }
+        $cursor = $parent
+    }
     $acl = Get-Acl -LiteralPath $path
     $observed = @($acl.Access | ForEach-Object { $_.IdentityReference.Value })
     foreach ($name in $observed) {
@@ -17,13 +29,13 @@ function Assert-RestrictedAcl([string] $path) {
     }
 }
 
-foreach ($name in @('uploads', 'reports-temp', 'config', 'secrets', 'logs', 'status', 'runs', 'backup-staging')) {
+foreach ($name in @('uploads', 'uploads\final', 'uploads\staging', 'reports-temp', 'config', 'secrets', 'logs', 'status', 'status\access-gate', 'runs', 'backup-staging', 'backup-commands')) {
     $path = Join-Path $root $name
-    if (-not (Test-Path -LiteralPath $path)) { New-Item -ItemType Directory -Path $path | Out-Null }
+    if (-not (Test-Path -LiteralPath $path)) { New-RowadProtectedDirectory $path }
     Assert-RestrictedAcl $path
 }
 $multipart = Join-Path $root 'uploads\multipart-temp'
-if (-not (Test-Path -LiteralPath $multipart)) { New-Item -ItemType Directory -Path $multipart | Out-Null }
+if (-not (Test-Path -LiteralPath $multipart)) { New-RowadProtectedDirectory $multipart }
 Assert-RestrictedAcl $multipart
 
 function New-RandomSecret() {

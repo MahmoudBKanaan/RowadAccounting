@@ -1,0 +1,78 @@
+INSTRUCTION 79 - TASK CLAIM VERSUS SPECIFICATION AND ATTACHMENT EDITS
+=================================================================
+Qualification PASS: 9 PASS / 0 FAIL.
+Main native exit 0; independent evidence validation PASS.
+Fixture: C:\RowadBuildCache\disposable\task-edit-claim-races\7daa66207eb5458ea25b2ac279299741
+Original dirty working-tree app/web images, production Nginx, PostgreSQL 17.11,
+complete V1-V46 chain, all 555 reviewed executable source inputs unchanged.
+WAN disabled; fresh isolated database/storage and labelled disposable resources.
+No application/KB/migration/live-data change.
+
+Six deterministic PostgreSQL-backed API races
+-------------------------------------------
+Claim queued before specification edit: one successful claim, edit conflict,
+original title/description/conditions/deadline/options/files preserved. A new
+edit with the current claimed version is also rejected.
+Specification edit queued before claim: edit commits, waiting claim succeeds,
+saved revised title/description/conditions/deadline/line options remain frozen,
+original attachments and hashes persist. Version increases once per command.
+Claim before attachment replacement: task remains bound to its original file,
+the losing save returns ACTION_UNAVAILABLE and cannot queue that file for deletion.
+The new upload may legitimately advance STAGED -> VERIFIED before the task lock;
+it must have zero durable business references and must not be CONSUMED. Both owner
+and technician downloads of that unbound file return 404 without original bytes.
+The same verified upload succeeds in an eligible draft and is consumed exactly once.
+Attachment replacement owns parent lock first: a held attachment row pauses its
+transaction; the technician demonstrably waits on that editing backend. Replacement,
+specification, option updates, upload consumption and task version commit together
+before claim. New file downloads match their original SHA-256. Removed old file
+cannot be downloaded through the former task reference. A later replacement fails.
+Claim during finalization: temporary-upload row lock blocks save before task locking;
+claim succeeds while upload is STAGED. After release, finalization completes but the
+claimed-task check rejects binding. Old files survive and the verified upload can
+still be used exactly once in a valid draft.
+Retained design/remove mockup edit commits before the waiting claim: retained
+attached_by/attached_at provenance and bytes persist. Removed mockup cannot be
+downloaded. Claimed-state file removal/reordering conflicts without changing file
+references or adding cleanup jobs. Removed unreferenced files are eligible for
+the existing durable cleanup mechanism; they are not required business references.
+
+Evidence records actual waiting PostgreSQL PIDs, blockers, transaction transcripts,
+both API responses and stored states. HTTP promises are observed safely while locks
+are held; gates are released before waiting for commands that depend on them.
+15 rejected-edit before/after snapshots match. Financial ledger hashes
+remain unchanged through all edit/claim tests. 13 runtime SQL sessions include
+7 expected native exit-3/SQLSTATE-23514 rejections: claimed title, description,
+conditions, attachment update/delete/insert and line-option deletion. APIs also
+reject hours/options/attachment changes and terminal edits. All seven claimed tasks
+close through their assigned technician; final state has seven COMPLETED drafts,
+one eligible CREATED draft, eight links/permanent claims and ten durable attachments.
+Each upload was consumed once; twelve original/final blob SHA-256 and byte counts
+match, including removed files protected by still-owned upload metadata. Thirty-five
+download checks include seven 404 denials and authorized byte/hash comparisons.
+Task events retain two intentional creation recipients and one start/closure event
+per claimed task; permitted draft edits retain their separate versions/events.
+
+Qualification limits and existing blockers
+-----------------------------------------
+C76-D01 remains OPEN: runtime SQL can change claimed delivery-hours/deadline fields.
+This test verifies API rejection and the enumerated existing SQL guards; it does
+not assert that every task field is immutable at database level. C44 large complaint
+download truncation remains OPEN; these bounded task-file checks do not close it.
+Other earlier release blockers and human commercial/operating approvals remain.
+Production physical installation/full release-ref gate NOT RUN. Launch NOT APPROVED.
+No bootstrap/development identities were provisioned into production.
+
+Historical first attempt: 7 PASS / 2 FAIL, native exit 1. The finalization race
+incorrectly queued its task-detail read on the same maxSockets=1 owner client
+whose edit was waiting on a held upload row. Its timeout prevented the planned
+reuse step, so final reconciliation correctly failed the still-VERIFIED upload.
+Original source, evidence, logs, exits and cleanup are retained. Only the test
+read was moved to the separately authenticated assigned technician's client;
+a fresh complete nine-case regression supplies the qualification result above.
+
+Windows PowerShell parsing/Node syntax PASS; complete mandatory gate is 81 modules
+including task-edit-claim-races. 35 release evidence guard tests PASS. All
+844 prior instruction-78 sealed entries rehashed unchanged. Owned resources
+and protected synthetic credentials/TLS files removed; eight pre-existing containers
+unchanged. Exact inputs/commands/native exits/logs and reviewed source are sealed.

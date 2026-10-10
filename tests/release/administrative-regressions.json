@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "scope": "Current executable administrative protections, delegation, review history and operation boundaries",
+  "source": "Complete uploaded rowad.zip working tree plus reviewed fixes; never HEAD alone",
+  "mandatory": [
+    {"id": "managers", "runner": "protected-manager-safeguards.Tests.ps1", "expectedTests": 31, "expectedInstruction": 17, "productionTestClass": "ProtectedManagerSafeguardsApiTests", "groups": ["two independently valid managers", "multiple-manager creation and assignment", "last active manager", "last login-usable manager", "protected role and core grants", "version/session/credential guards", "database-backed manager races"]},
+    {"id": "concurrency", "runner": "manager-active-task-concurrency.Tests.ps1", "expectedTests": 34, "expectedInstruction": 21, "productionTestClass": "ManagerAndActiveTaskConcurrencyApiTests", "groups": ["simultaneous user/role/grant edits and role deletion", "active-task administrative guards", "legitimate credential and grant recovery", "last login-usable manager", "task claim/administration serialization"]},
+    {"id": "delegation", "runner": "protected-delegated-capabilities.Tests.ps1", "expectedTests": 15, "expectedInstruction": 20, "productionTestClass": "ProtectedAndDelegatedCapabilitiesApiTests", "groups": ["protected membership plus relevant explicit grant", "custom-role denial", "independent catalog/settings/report delegation", "session revocation"]},
+    {"id": "reviews", "runner": "manual-price-review.Tests.ps1", "expectedTests": 19, "expectedInstruction": 22, "productionTestClass": "ManualPriceReviewApiTests", "groups": ["ACCEPT and INVESTIGATE", "required reason", "separate revision and stale decisions", "immutable history", "commercial locks", "no invented approval prerequisite", "actual rendered review page"]},
+    {"id": "operations", "runner": "operations-restore.Tests.ps1", "expectedTests": 9, "expectedInstruction": 23, "productionTestClass": "OperationsRestoreCommandsApiTests", "groups": ["BACKUP and RESTORE_VERIFY only", "protected commands", "single busy command slot", "absent live-replacement mapping", "actual rendered controls", "fresh isolated restore preserving surviving source"]}
+  ],
+  "hostContractRunner": "operations-host-dispatch.Tests.ps1",
+  "expectedHostContractChecks": 8,
+  "clientTests": ["tests/route-policy.test.mjs", "tests/event-query-policy.test.mjs", "tests/order-review-api.test.mjs"],
+  "expectedClientTests": 11,
+  "excludedHypotheticalRequirements": ["exactly one SYSTEM_MANAGER or a maximum-one manager assignment", "generic API attempt/result audit tables or dispatch", "API-audit fail-closed behavior", "browser live database replacement"],
+  "excludedDeveloperHarness": {"path": "tests/e2e/operations.spec.ts", "reason": "Uses named development identities and mocked host statuses; current actual page/API and restore tests above are mandatory. Corrected existing failure wording is not claimed as an executed developer harness."},
+  "failurePolicy": "Any failing mandatory regression keeps a nonzero exit and blocks qualification; known F03 failures are never skipped, inverted or relabelled PASS.",
+  "limits": "Source and disposable regression qualification only; protected installed worker, approved production users, production LAN acceptance and launch remain separate NOT RUN responsibilities. Bootstrap-once is not a maximum-one manager rule. Negative absent-route assertions are not requests to implement absent features."
+}

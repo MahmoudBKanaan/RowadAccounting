@@ -96,6 +96,8 @@ tests/evidence/restore-drill/*
 !tests/evidence/restore-drill/verified-restore.example.json
 tests/e2e/fixtures/accounts.local.json
 release/out/
+# Versioned release packages are generated; keep source manifests and documentation.
+release/*/
 release/.build-staging-*/
 release/.build-previous-*/
 release/.package-staging-*/

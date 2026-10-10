@@ -1,0 +1,456 @@
+{
+  "schemaVersion": 1,
+  "instruction": 174,
+  "runId": "dff72a6aee2c43798095e2aca6b2fc45",
+  "startedAtUtc": "2026-10-08T18:07:01.9583036+00:00",
+  "completedAtUtc": "2026-10-08T18:07:04.6519495+00:00",
+  "host": "DESKTOP-SLO5H96",
+  "overall": "BLOCKED_NOT_RUN_UPGRADE_AND_ROLLBACK",
+  "acceptancePassed": false,
+  "productionLaunchApproved": false,
+  "endToEndScenariosExecuted": 0,
+  "endToEndScenariosPassed": 0,
+  "sourceRepository": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad",
+  "sourceHead": "f766f2a707ce336fdc6f4cc8cf7593511aab155a",
+  "sourceHashes": [
+    {
+      "path": "deployment/scripts/update.ps1",
+      "sha256": "7a091edeb830e58e2d02c4721a3374c9434803db4912cc75269d367c3151b469"
+    },
+    {
+      "path": "deployment/scripts/Update-Preflight.ps1",
+      "sha256": "09c9b14807745524d117a4598f5bcfdc77eccfb2bc339ff4a1e297f5bd94f85f"
+    },
+    {
+      "path": "deployment/scripts/common.ps1",
+      "sha256": "a3174ccc0b9e1ae2325169db1205358be35ff69623e61ca93566e4f395577057"
+    },
+    {
+      "path": "deployment/scripts/Backup-Preflight.ps1",
+      "sha256": "adc414796af87d1a7a8d0152234fdc2d8b512914ba678b163186cd60fc93b2c4"
+    },
+    {
+      "path": "deployment/scripts/Restore-Host.ps1",
+      "sha256": "01c49a8a453b2fb12b21deea838d97e378e1d002e6fca6222ea05c06afe8075d"
+    },
+    {
+      "path": "deployment/scripts/Restore-Stage.ps1",
+      "sha256": "68f385a6b35ac99677ebbc7f9c3ae24158b73852d5624f7fca3eb14c64be9404"
+    },
+    {
+      "path": "deployment/scripts/Restore-RuntimeStage.ps1",
+      "sha256": "1ba846660ed9307c3d65559342db06bc9fa1de85ce93f309a0be7c213fa2b523"
+    },
+    {
+      "path": "deployment/scripts/restore.ps1",
+      "sha256": "c55c2b32311725b509973d6b1aaadcf3baa1e0c6caf736b24e513d0eb4367946"
+    },
+    {
+      "path": "tests/release/update-preflight.Tests.ps1",
+      "sha256": "510fc5cb57f67d9128957d9e7d512a9ef9d5bd816c175514a27a17492ee43bfc"
+    },
+    {
+      "path": "docs/update-ar.txt",
+      "sha256": "62ed7fc4299ba9fc6842966c331d11e29a4020378b9edd2b2cc659f04f9126a7"
+    },
+    {
+      "path": "docs/release-reload-instructions.txt",
+      "sha256": "a44481ef8902d9e1271db16686aea3118a008b6a9d22fd7dcb1c7e836a06f067"
+    }
+  ],
+  "measuredSourceFilesUnchanged": true,
+  "releasePair": {
+    "sourceSnapshotId": null,
+    "ownerInput": "Requested; not supplied.",
+    "candidateManifestSha256": null,
+    "candidateBundle": null,
+    "restoredCopy": null,
+    "currentBundle": null,
+    "destination": null,
+    "currentManifestSha256": null
+  },
+  "paths": [
+    {
+      "path": "C:\\RowadApp",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\installation.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\update-run.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\backup-run.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\release\\manifest.json",
+      "exists": false
+    },
+    {
+      "path": "C:\\RowadData\\config\\backup-repository-path.txt",
+      "exists": false
+    },
+    {
+      "path": "C:\\Users\\Neo\\Desktop\\نسخ_رواد_الاحتياطية",
+      "exists": false
+    }
+  ],
+  "commands": [
+    {
+      "name": "containers-before",
+      "executable": "docker",
+      "arguments": [
+        "ps",
+        "-a",
+        "--no-trunc",
+        "--format",
+        "{{.ID}}|{{.Names}}|{{.Status}}|{{.Image}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:07:02.0390812+00:00",
+      "completedAtUtc": "2026-10-08T18:07:02.1025052+00:00",
+      "exitCode": 0,
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\upgrade-verification-174\\dff72a6aee2c43798095e2aca6b2fc45\\containers-before.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": []
+    },
+    {
+      "name": "volumes-before",
+      "executable": "docker",
+      "arguments": [
+        "volume",
+        "ls",
+        "--format",
+        "{{.Name}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:07:02.1074104+00:00",
+      "completedAtUtc": "2026-10-08T18:07:02.1741160+00:00",
+      "exitCode": 0,
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\upgrade-verification-174\\dff72a6aee2c43798095e2aca6b2fc45\\volumes-before.log",
+      "logSha256": "6ea6370d74947b60479f7ff2c1c34e1363f6802f24261666a7aac8af2210cb3e",
+      "output": [
+        "1cc995e0ce88f17e49da5f6ac691411d850c9374ea198464ff3d2a88eb2da82c",
+        "3d40741396ecb61f9d6dfbfa6342a47fe1f2d2bc862a34a9f0be3475bb53eeb7",
+        "4c2587b6387c7114a974f433df2f47e56436f054eebbdf31b3b4f5ffd00c9d31",
+        "5ad3ea0d1a144f86409352c385a925d856e75ae7108c3c49baa71e3be7cb338a",
+        "6e846ac2edd0eb991b079079bc2cd2a4a43082dd465a4644d926811115ef243e",
+        "7d44b5dab63e8f9b73018ec51f9a6c482eff683169b87ceb99ec698f7c2c5670",
+        "9a692a53cc383fc31f7ab202ca0930be5a98baad252cf77634edf2487ad79788",
+        "9ca5effeb508aa9416bddfa31438a2dc254773081326f5c58a4033054928035a",
+        "015e294a991995633968bfb508aa111b9dc2d0a08e77ee848120d54836887267",
+        "30a825f0580ca80aaa040ac2d9bac66a86adff2fcf7d87b3e598cae95633a124",
+        "41ecf627974e38b3bc6dd0b7f0f2ff745292e0f255336738a25060f2bc61c5d0",
+        "52dee47fc192b28782d61dc7b65e7e61e9c64db3fe85bc6c9f9bd4817211cd47",
+        "89c879141cfefb05c14f4b957d658e5e6e3e24afbaa6cc922fb9fae29b4974c0",
+        "95c51bfc7af746d7932513a69942b0033748efd0ce109fa3bfa12bbf922f87bf",
+        "97b1a1e475b895661113d55d1bb212658fe8212f22a28b573b54640ee69e5e8e",
+        "601b38b5cf0635833b45ce7fc503b83278ed4ba1fcd94710176cad495f52f07d",
+        "968bff03e139bc0691ebca26e77c7276d409e38366de7d231ee8fa6736eec486",
+        "1787bb338e18cdb561934d15334bf8e9e9784cfa3a159f80ce522a7fa76e8ff3",
+        "6403f257c7d5e8a2015776f592f56d04b29c63855e2cf4256d51a2d43671b355",
+        "77403e8bc02dbeff1c1df9da4cefe5959fd7dcfc87f9056f5fdf675883cffdb7",
+        "a0c9f1dda12898634d267e09ebf9a04de41ccc0938a97916d49b263ae5d7d9a9",
+        "a0f4169f8bc3da76cf45fedebfa34a683ee123c243dd06afef05cd1020fa0cf5",
+        "a7db959b923b70a93451e5fe8b5e96c43d1871636f90d72f3cce1c0f5adbfe7f",
+        "a76ffdec7f7c8788b41a70aea8bac14adb04a9f741dfe8db2e869ac73dc745bc",
+        "af577575fac014fb09cf609cbf6f4278ebfcb68ec79e2a5a016a308e31162f44",
+        "b1f3144a12261d5d3ac4be52abf45c6dd5952ee2e5069363fb33de9441757286",
+        "c1c65ad71eb3c433f74a1ee1fc3edd4c57d02307269063dc45f809a5ff4e8771",
+        "c323e021dbd7d5103faeec414b13f8ed1c04b4020f9802295eaff049f1d622e8",
+        "c352df73762086bb3b4c3e1a8c4e0485658e14b3ad857aa36eed6bda61803c83",
+        "c1896b0fd1991c80b86417994fa8851acf184840a9aff6b78f40a9b4b3e7e13d",
+        "ca70266151f7a060144b5d3bedb74e1938b63ef82017a2cab7080cf6b0abc9c2",
+        "cba2278d6bd0208e82d5e650a24a5fa2836fb4136b601762afdfdb0e6432d621",
+        "cde60099d267d766cca6a84d531d02b20a4d099b98a2445bc023d25840ef65b3",
+        "d5a7622790321b3e410be824d47e034daf23dd27c9491a1d726e602a8c6417a1",
+        "d093fba14b47f3a1c058f3bc24bbf305d89146efc85229e2c33583e2caa53b4d",
+        "e8d37e2452b5ed84e9aedebb42be444ed068bbf271c2c43bbde30cfed63ec2aa",
+        "e5502961e7006ec051475e7c878a41eb68c830c08bf4625b589514ea305c8311",
+        "f0c8ec5492b8aafcc64c820b256676e43b2017c71ff6a19d2880df13495d7271",
+        "fa80044ce4f779f018799130f423fc30a23a578768b13abdbfb43ebc866e88d8",
+        "ffddfe311c0645f0e898773db7bea8115cb438c4f5a5a2d572c169aeb92b64d0",
+        "fff4b3e20e056a963fd665de36d64adab112be8fb645ed7accd3296c090d35a0"
+      ]
+    },
+    {
+      "name": "update-preflight-safety",
+      "executable": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "arguments": [
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\tests\\release\\update-preflight.Tests.ps1"
+      ],
+      "startedAtUtc": "2026-10-08T18:07:02.2008055+00:00",
+      "completedAtUtc": "2026-10-08T18:07:03.2122869+00:00",
+      "exitCode": 0,
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\upgrade-verification-174\\dff72a6aee2c43798095e2aca6b2fc45\\update-preflight-safety.log",
+      "logSha256": "c84a6ae67d422f1fe9b77e27f82f8a20c642101a1e3dd9c569c9168b65918e0e",
+      "output": [
+        "PASS verified old/new bundle pair and append-only migration",
+        "PASS rejected released migration change",
+        "PASS rejected out-of-order migration",
+        "PASS rejected PostgreSQL image change",
+        "PASS rejected frozen KB change",
+        "PASS rejected tampered image archive",
+        "PASS rejected production activation request",
+        "PASS 21.07 disposable preflight safety tests; no Docker or production state touched"
+      ]
+    },
+    {
+      "name": "actual-apply-refusal",
+      "executable": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "arguments": [
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\update.ps1",
+        "-ConfigPath",
+        "C:\\RowadData\\config\\update-run.json",
+        "-Action",
+        "Apply"
+      ],
+      "startedAtUtc": "2026-10-08T18:07:03.2187037+00:00",
+      "completedAtUtc": "2026-10-08T18:07:03.7469116+00:00",
+      "exitCode": 1,
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\upgrade-verification-174\\dff72a6aee2c43798095e2aca6b2fc45\\actual-apply-refusal.log",
+      "logSha256": "104aa387ce0d70e5d9645b257c5bfed893e46bd7448a8c8688aea886ad7b2abd",
+      "output": [
+        "Exception: C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\update.ps1:16",
+        "Line |",
+        "  16 |      throw 'ROWAD_UPDATE_BLOCKED: activation and rollback are not impl …",
+        "     |      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+        "     | ROWAD_UPDATE_BLOCKED: activation and rollback are not implemented or proven. Keep the current schema/image/data",
+        "     | pairing; see docs/update-ar.txt."
+      ]
+    },
+    {
+      "name": "actual-preflight-refusal",
+      "executable": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "arguments": [
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\update.ps1",
+        "-ConfigPath",
+        "C:\\RowadData\\config\\update-run.json",
+        "-Action",
+        "PreflightOnly"
+      ],
+      "startedAtUtc": "2026-10-08T18:07:03.7476021+00:00",
+      "completedAtUtc": "2026-10-08T18:07:04.5103948+00:00",
+      "exitCode": 1,
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\upgrade-verification-174\\dff72a6aee2c43798095e2aca6b2fc45\\actual-preflight-refusal.log",
+      "logSha256": "245f38899bc0c17cc7a1a140d829c9895dafd8710c9a317996f2bb31d55344d7",
+      "output": [
+        "Exception: C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad\\deployment\\scripts\\common.ps1:49",
+        "Line |",
+        "  49 |          throw 'Protected host file is missing or is a reparse point.'",
+        "     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+        "     | Protected host file is missing or is a reparse point."
+      ]
+    },
+    {
+      "name": "containers-after",
+      "executable": "docker",
+      "arguments": [
+        "ps",
+        "-a",
+        "--no-trunc",
+        "--format",
+        "{{.ID}}|{{.Names}}|{{.Status}}|{{.Image}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:07:04.5109352+00:00",
+      "completedAtUtc": "2026-10-08T18:07:04.5644050+00:00",
+      "exitCode": 0,
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\upgrade-verification-174\\dff72a6aee2c43798095e2aca6b2fc45\\containers-after.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": []
+    },
+    {
+      "name": "volumes-after",
+      "executable": "docker",
+      "arguments": [
+        "volume",
+        "ls",
+        "--format",
+        "{{.Name}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:07:04.5649425+00:00",
+      "completedAtUtc": "2026-10-08T18:07:04.6206314+00:00",
+      "exitCode": 0,
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\upgrade-verification-174\\dff72a6aee2c43798095e2aca6b2fc45\\volumes-after.log",
+      "logSha256": "6ea6370d74947b60479f7ff2c1c34e1363f6802f24261666a7aac8af2210cb3e",
+      "output": [
+        "1cc995e0ce88f17e49da5f6ac691411d850c9374ea198464ff3d2a88eb2da82c",
+        "3d40741396ecb61f9d6dfbfa6342a47fe1f2d2bc862a34a9f0be3475bb53eeb7",
+        "4c2587b6387c7114a974f433df2f47e56436f054eebbdf31b3b4f5ffd00c9d31",
+        "5ad3ea0d1a144f86409352c385a925d856e75ae7108c3c49baa71e3be7cb338a",
+        "6e846ac2edd0eb991b079079bc2cd2a4a43082dd465a4644d926811115ef243e",
+        "7d44b5dab63e8f9b73018ec51f9a6c482eff683169b87ceb99ec698f7c2c5670",
+        "9a692a53cc383fc31f7ab202ca0930be5a98baad252cf77634edf2487ad79788",
+        "9ca5effeb508aa9416bddfa31438a2dc254773081326f5c58a4033054928035a",
+        "015e294a991995633968bfb508aa111b9dc2d0a08e77ee848120d54836887267",
+        "30a825f0580ca80aaa040ac2d9bac66a86adff2fcf7d87b3e598cae95633a124",
+        "41ecf627974e38b3bc6dd0b7f0f2ff745292e0f255336738a25060f2bc61c5d0",
+        "52dee47fc192b28782d61dc7b65e7e61e9c64db3fe85bc6c9f9bd4817211cd47",
+        "89c879141cfefb05c14f4b957d658e5e6e3e24afbaa6cc922fb9fae29b4974c0",
+        "95c51bfc7af746d7932513a69942b0033748efd0ce109fa3bfa12bbf922f87bf",
+        "97b1a1e475b895661113d55d1bb212658fe8212f22a28b573b54640ee69e5e8e",
+        "601b38b5cf0635833b45ce7fc503b83278ed4ba1fcd94710176cad495f52f07d",
+        "968bff03e139bc0691ebca26e77c7276d409e38366de7d231ee8fa6736eec486",
+        "1787bb338e18cdb561934d15334bf8e9e9784cfa3a159f80ce522a7fa76e8ff3",
+        "6403f257c7d5e8a2015776f592f56d04b29c63855e2cf4256d51a2d43671b355",
+        "77403e8bc02dbeff1c1df9da4cefe5959fd7dcfc87f9056f5fdf675883cffdb7",
+        "a0c9f1dda12898634d267e09ebf9a04de41ccc0938a97916d49b263ae5d7d9a9",
+        "a0f4169f8bc3da76cf45fedebfa34a683ee123c243dd06afef05cd1020fa0cf5",
+        "a7db959b923b70a93451e5fe8b5e96c43d1871636f90d72f3cce1c0f5adbfe7f",
+        "a76ffdec7f7c8788b41a70aea8bac14adb04a9f741dfe8db2e869ac73dc745bc",
+        "af577575fac014fb09cf609cbf6f4278ebfcb68ec79e2a5a016a308e31162f44",
+        "b1f3144a12261d5d3ac4be52abf45c6dd5952ee2e5069363fb33de9441757286",
+        "c1c65ad71eb3c433f74a1ee1fc3edd4c57d02307269063dc45f809a5ff4e8771",
+        "c323e021dbd7d5103faeec414b13f8ed1c04b4020f9802295eaff049f1d622e8",
+        "c352df73762086bb3b4c3e1a8c4e0485658e14b3ad857aa36eed6bda61803c83",
+        "c1896b0fd1991c80b86417994fa8851acf184840a9aff6b78f40a9b4b3e7e13d",
+        "ca70266151f7a060144b5d3bedb74e1938b63ef82017a2cab7080cf6b0abc9c2",
+        "cba2278d6bd0208e82d5e650a24a5fa2836fb4136b601762afdfdb0e6432d621",
+        "cde60099d267d766cca6a84d531d02b20a4d099b98a2445bc023d25840ef65b3",
+        "d5a7622790321b3e410be824d47e034daf23dd27c9491a1d726e602a8c6417a1",
+        "d093fba14b47f3a1c058f3bc24bbf305d89146efc85229e2c33583e2caa53b4d",
+        "e8d37e2452b5ed84e9aedebb42be444ed068bbf271c2c43bbde30cfed63ec2aa",
+        "e5502961e7006ec051475e7c878a41eb68c830c08bf4625b589514ea305c8311",
+        "f0c8ec5492b8aafcc64c820b256676e43b2017c71ff6a19d2880df13495d7271",
+        "fa80044ce4f779f018799130f423fc30a23a578768b13abdbfb43ebc866e88d8",
+        "ffddfe311c0645f0e898773db7bea8115cb438c4f5a5a2d572c169aeb92b64d0",
+        "fff4b3e20e056a963fd665de36d64adab112be8fb645ed7accd3296c090d35a0"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "U01",
+      "test": "Release upgrade on restored production-like copy",
+      "outcome": "BLOCKED_NOT_RUN",
+      "reason": "No selected restored source or distinct approved old/new bundles. Activation is explicitly blocked by current source.",
+      "requiredEvidence": "Record exact source snapshot/cutoff, old/new release and image hashes, configs and full restore verification. Keep an immutable survivor and isolate the copy. Run only a supported reviewed activation procedure."
+    },
+    {
+      "id": "U02",
+      "test": "Schema compatibility",
+      "outcome": "BLOCKED_NOT_RUN",
+      "reason": "No actual old/new release pair or selected data-bearing source. Fixture append-only inventory checks are not SQL migration qualification.",
+      "requiredEvidence": "Compare all old migration checksums and versions, execute actual candidate migrations on the restored copy, verify Flyway/JPA/runtime grants/constraints, preserve all business states and repeat startup with no extra migration. Test the old app against new schema only if explicitly supported."
+    },
+    {
+      "id": "U03",
+      "test": "Stale browser tabs across release change",
+      "outcome": "BLOCKED_NOT_RUN",
+      "reason": "No old and new approved UI/API runtimes. Current reload instructions document absent generic version negotiation and missing-chunk recovery.",
+      "requiredEvidence": "Keep authenticated old tabs open through upgrade; exercise old loaded code, missing lazy assets, permissions, pending payment/refund same-key recovery and unsaved edits. Resolve uncertain mutations before reload, then verify no duplicate effects and current-code login/read-back."
+    },
+    {
+      "id": "U04",
+      "test": "Data and original-file persistence",
+      "outcome": "BLOCKED_NOT_RUN",
+      "reason": "No selected restored baseline or actual release transition.",
+      "requiredEvidence": "Before/after compare orders, configured pricing, installments/refunds, immutable document bytes, linked task state/files, complaints including complaint-only files, reviews/provenance, sequences and exact stored/download hashes. Preserve survivor bytes and identities."
+    },
+    {
+      "id": "U05",
+      "test": "New coherent backup after upgrade",
+      "outcome": "BLOCKED_NOT_RUN",
+      "reason": "No upgraded runtime, approved backup config or initialized production repository.",
+      "requiredEvidence": "Run current coordinated backup against the upgraded disposable deployment; prove a fresh full snapshot and cutoff bound to candidate schema/images/config/files. Restore that exact new snapshot independently and verify business state/original bytes. Old snapshots or pg_dump alone do not qualify."
+    },
+    {
+      "id": "U06",
+      "test": "Supported application rollback",
+      "outcome": "UNSUPPORTED_CURRENT_IMPLEMENTATION_NOT_RUN",
+      "reason": "update.ps1 -Action Apply unconditionally refuses: activation and rollback are not implemented or proven. No supported application rollback command is supplied.",
+      "requiredEvidence": "Identify or implement a separately scoped supported rollback procedure and its explicit schema compatibility contract. Do not run old images against incompatible migrated schema. Preserve writes after cutoff; uncertain cutover must keep access/writes closed."
+    },
+    {
+      "id": "U07",
+      "test": "Disaster recovery to fresh volume",
+      "outcome": "BLOCKED_NOT_RUN",
+      "reason": "A guarded missing-volume recovery path exists, but no selected real snapshot, matching offline old bundle, fresh destination or independent recovery target is configured. Surviving-volume switch/rollback is not supported by that helper.",
+      "requiredEvidence": "On a separate disposable recovery target, retain failed upgraded state, restore exact pre-upgrade snapshot to a new volume with matching old images/config/certificates/files, validate all finances/links/provenance/sequence decisions and closed-access acceptance before supported activation. Record cutoff and any post-cutoff reconciliation; never silently discard newer writes."
+    }
+  ],
+  "supportingSafetyChecks": {
+    "expected": 7,
+    "actualApplyRefusalVerified": true,
+    "passed": 7,
+    "individualPassLines": [
+      "PASS verified old/new bundle pair and append-only migration",
+      "PASS rejected released migration change",
+      "PASS rejected out-of-order migration",
+      "PASS rejected PostgreSQL image change",
+      "PASS rejected frozen KB change",
+      "PASS rejected tampered image archive",
+      "PASS rejected production activation request"
+    ],
+    "scope": "Fresh current-source helper tests with synthetic manifest/archive text fixtures; no database migration, real image switch, browser transition, backup or disaster recovery performed.",
+    "suiteExit": 0,
+    "actualPreflightMissingConfigRefusalVerified": true
+  },
+  "resourceComparison": {
+    "containersInventoryUnchanged": true,
+    "volumeInventoryUnchanged": true,
+    "protectedStatusFilesUnchanged": true
+  },
+  "statusBefore": [
+    {
+      "path": "C:\\RowadData\\status\\backup-last-run.json",
+      "bytes": 242,
+      "sha256": "d6a4bce750cba7529f9c46128d75128b0efa9e5a6b2571aa342e96e2b223f732"
+    },
+    {
+      "path": "C:\\RowadData\\status\\backup-repository-init-last-run.json",
+      "bytes": 258,
+      "sha256": "4b2293f88981c546ff2a30e5b0477fc25115bdc1e2b4ed54a06f523db81bbb6a"
+    },
+    {
+      "path": "C:\\RowadData\\status\\setup-last-run.json",
+      "bytes": 240,
+      "sha256": "eba61b3cbe8f287f4d0a1501c0aed833f65c099f23e43e29d57b79a28776afb4"
+    }
+  ],
+  "statusAfter": [
+    {
+      "path": "C:\\RowadData\\status\\backup-last-run.json",
+      "bytes": 242,
+      "sha256": "d6a4bce750cba7529f9c46128d75128b0efa9e5a6b2571aa342e96e2b223f732"
+    },
+    {
+      "path": "C:\\RowadData\\status\\backup-repository-init-last-run.json",
+      "bytes": 258,
+      "sha256": "4b2293f88981c546ff2a30e5b0477fc25115bdc1e2b4ed54a06f523db81bbb6a"
+    },
+    {
+      "path": "C:\\RowadData\\status\\setup-last-run.json",
+      "bytes": 240,
+      "sha256": "eba61b3cbe8f287f4d0a1501c0aed833f65c099f23e43e29d57b79a28776afb4"
+    }
+  ],
+  "actions": {
+    "volumeRestored": false,
+    "rowadStarted": false,
+    "productionConfigurationWritten": false,
+    "backupCreated": false,
+    "imageImportedOrSwitched": false,
+    "rollbackPerformed": false,
+    "businessDataWritten": false,
+    "databaseMigrated": false
+  },
+  "historicalReferencesOnly": [
+    "docs/database-upgrade-copies-verification.txt",
+    "docs/controlled-live-recovery-159.txt",
+    "docs/concurrency-fault-verification-172.txt"
+  ],
+  "historicalPassesReused": false,
+  "limitation": "Passing safety refusals are not a successful release upgrade or rollback. No end-to-end upgrade qualification can be claimed. Existing migration/recovery/browser/readiness failures remain open."
+}

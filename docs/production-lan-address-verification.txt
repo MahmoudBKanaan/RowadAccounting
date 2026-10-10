@@ -1,0 +1,88 @@
+INSTRUCTION 129 — PRODUCTION HOST LAN ALLOCATION
+2026-10-08 (Asia/Riyadh) | INCOMPLETE — exclusive address allocation/conflict resolution pending
+
+Owner-selected target
+---------------------
+The project owner explicitly selected THIS PC for 192.168.1.3:
+  Computer: DESKTOP-SLO5H96
+  Adapter: Wi-Fi / TP-Link Wireless Nano USB Adapter
+  MAC: 20-E1-5D-F7-3E-50
+Keep the production endpoint https://192.168.1.3:443/.
+The owner states that this adapter is manually addressed and all other nodes
+use automatic assignment. Retain that manual configuration. A router change
+is unnecessary if current allocation evidence already proves .3 outside the
+DHCP pool or excluded/reserved exclusively for the selected host. Manual
+assignment alone does not prove that exclusivity; the recorded conflict remains.
+The previous documented host MAC 28-F0-76-1B-B0-08 must not retain this address
+when the selected current PC uses it. Its alternative allocation must be
+resolved through the router/operator; a DHCP reservation alone does not change
+a manually configured address on that other device.
+
+Measured current state
+----------------------
+This PC already has 192.168.1.3/24 assigned manually, DHCP disabled, address
+state Preferred. Gateway 192.168.1.1 responds to both ICMP probes; its MAC is
+B0-C7-87-99-2B-8C. The active Windows network profile is Public. No TCP 443
+listener exists at the observation time. Protected production network-settings
+and server fullchain.pem files are absent on this PC at their configured paths.
+Historical certificates/host records are not proof of a current installation.
+
+Windows System/Tcpip event 4199, record 289, reports a real 192.168.1.3 address
+conflict with 28-F0-76-1B-B0-08 at 2026-10-07 22:13:05 +03:00
+(2026-10-07T19:13:05.4278183Z). Preferred address state and a successful gateway
+ping do not establish conflict freedom. No claim is made that the competing
+host was still online at the later observation.
+
+Router http://192.168.1.1/ is reachable. Its browser login identifies a Huawei
+LG8245X6-10. Administrator sign-in is required before its DHCP allocation,
+reservation/exclusion table and connected clients can be inspected. No router
+login, reservation transfer or lease renewal has been completed by this item.
+The historical 24 September owner-confirmed reservation applied to a different
+host/MAC and cannot certify this PC after the later conflict evidence.
+
+Required completion
+-------------------
+1. Obtain the current router DHCP pool/exclusion/reservation evidence from its
+   administrator, or inspect it after sign-in. No credentials belong in this record.
+2. Confirm that 192.168.1.3 is outside the pool or excluded/reserved exclusively
+   for this PC, and inspect any existing lease/client binding for that address.
+3. Only if needed, reserve/exclude 192.168.1.3 for 20-E1-5D-F7-3E-50 using the
+   supported router mechanism; resolve any conflicting lease/allocation to the previous MAC.
+   If that device uses a manual address, its owner/operator must change that
+   configuration or disconnect it before both devices resume LAN operation.
+4. Read back the saved reservation/exclusion and current client mapping.
+5. Verify from another LAN client that 192.168.1.3 resolves to the selected MAC,
+   and check for newly recorded duplicate-address events. Prove persistence
+   across an approved reconnect/reboot. Local self-ping is insufficient.
+6. Preserve current 192.168.1.3/443 guards. Public-profile, certificate, HTTPS
+   listener and intended-client acceptance remain separate installation gates.
+
+Configuration consistency
+-------------------------
+setup.ps1 and start.ps1 require 192.168.1.3 and 443. New-ProductionTls.ps1
+validates this exact IP and requires ReservationVerified before issuance.
+Set-ProductionFirewall.ps1 uses this address, TCP 443, the Private profile and
+192.168.1.0/24 remote scope. The setup template, generated production.env and
+Arabic operating instructions use the same selected endpoint. Production Compose
+publishes only web and receives the address via the guarded host configuration.
+No alternate address, environment-only bypass, development stack, firewall
+widening or certificate replacement was introduced. A future endpoint change
+requires coordinated guard/config/SAN/firewall/operator updates and testing.
+
+Evidence and unchanged state
+----------------------------
+production-records/PRODUCTION_LAN_ADDRESS_DIAGNOSTICS.json retains the host
+measurements, event/time/record ID, listener inventory, gateway probes and
+SHA-256 for eight relevant production configuration/guard files.
+production-records/PRODUCTION_LAN_ADDRESS_TARGET.json records the owner's
+selection and pending router handoff without storing credentials.
+No adapter IP, DHCP mode, network category, router setting, firewall, TLS,
+production Compose or installed deployment was changed. Instruction 129 must
+remain INCOMPLETE until the router and conflict-resolution evidence exists.
+Prior findings remain open; launch NOT APPROVED.
+
+Technical basis: Microsoft DHCP deployment guidance explains that static addresses
+inside a DHCP pool can conflict with automatic leases, and exclusions prevent
+the DHCP server from leasing those addresses. This does not assert the actual
+Huawei pool or identify the allocation method of the conflicting device.
+https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-deploy-wps

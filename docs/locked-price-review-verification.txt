@@ -1,0 +1,110 @@
+INSTRUCTION 55 — MANUAL-PRICE REVIEW ON LOCKED ORDERS
+=====================================================
+Result: PASS — 22 freshly compiled regressions, zero failures/errors/skips:
+18 real HTTPS/controller/PostgreSQL cases and four existing service/database cases.
+138 recorded non-authentication HTTPS business requests. All 35 release-evidence
+guard checks and Windows PowerShell parsing passed. The complete gate now requires
+59 modules, including this locked-price-review module and the historical instruction
+22 manual-price-review module. Full release/installed acceptance remains NOT RUN.
+
+Current workflow and flags
+-------------------------
+GET /api/v1/order-reviews and GET /api/v1/order-reviews/{id} require protected
+SYSTEM_MANAGER membership plus orders.review. POST /api/v1/order-reviews/{id}/decision
+accepts action ACCEPT or INVESTIGATE, note and a quoted If-Match reviewVersion.
+Two valid protected managers participate in the concurrent decision test. Creator,
+cashier and anonymous requests are rejected as applicable. This scope does not
+requalify the previously failing last-usable-manager cases or add a manager maximum.
+
+Both legacy whole-order MANUAL and configured CATALOG lines with manualUnitGross
+are flagged. A manual price equal to the reference catalog price remains flagged.
+Mixed configured orders expose exactly the manually priced line/count; ordinary
+configured catalog orders with a general discount remain outside the review queue.
+ACCEPT retains manual_review_required while moving the order to ACCEPTED, removing
+it from OPEN and including it in the ACCEPTED queue. Catalog pricing remains CATALOG.
+
+INVESTIGATE needs a nonblank written reason. Null/empty/whitespace fail 422
+REVIEW_NOTE_REQUIRED; unsafe/overlong notes fail REVIEW_NOTE_INVALID. Reasons are
+trimmed. ACCEPT allows no note. Duplicate ACCEPT fails REVIEW_ALREADY_ACCEPTED;
+accepted orders may be investigated again. Invalid actions, queues, pagination,
+missing If-Match (400) and stale review revisions (409 REVIEW_ORDER_CHANGED) leave
+order, line and history rows unchanged. No additional decision is introduced.
+
+Independent review versions and preserved events
+-----------------------------------------------
+Invoice issuance, installments, task links and refunds may advance the global
+order version without changing review_version. A decision using the unchanged
+reviewVersion still succeeds. Each actual decision advances BOTH global order
+version and review_version and stores the new global version on order_review_event.
+Commercial draft edits reset review, advance its revision and append RESET while
+preserving earlier complete event rows; their old review revisions are rejected.
+
+Two HTTP reviewers are visibly blocked in PostgreSQL behind an owned order-row
+lock before release. Exactly one succeeds (200); the other receives 409. Exactly
+one revision/event is appended with the winning reviewer's actual actor_id/action.
+This tests real row locking against PostgreSQL 17.11, not an H2 substitute or mock.
+Runtime UPDATE/DELETE on review history fail 42501; deleting a referenced actor
+fails 23503. This is application/runtime append-only history, not a claim that a
+privileged database owner cannot rewrite data. API actorName is a current display
+name joined from app_user; preserved event attribution is actor_id, not a historical
+display-name snapshot. It is not a generic API read/denial/login audit ledger.
+
+Review decisions on locked orders
+--------------------------------
+Six current states are exercised: invoice issued, partially paid, fully paid,
+refunded, linked task and completed task. Each still permits INVESTIGATE and ACCEPT.
+After each decision, canonical commercial/customer fields, lines, invoice/payment/
+refund/receipt rows, task rows and permanent task-line claims remain identical.
+Twelve ordinary commercial API updates fail 409 ACTION_UNAVAILABLE. Twelve owned
+administrator SQL attempts mixing review metadata with a customer edit fail 23514
+without changing state. Review decisions therefore cannot unlock commercial data.
+Deletion with review history remains denied.
+
+No approval prerequisite for payments or eligible tasks
+------------------------------------------------------
+Four cases cover PENDING and INVESTIGATING for legacy and configured manual pricing.
+Actual cashier payment APIs record 5.00 legacy or 1.00 configured initial installments.
+Creators then create tasks through the current API with required funded order-line
+links, staged design attachments and deadlines; technician start/complete succeed.
+At these points each order has zero ACCEPT events. Review state/revision and complete
+earlier event rows survive the business operations. Configured cases then accept the
+already completed, commercially locked order using its separate review revision;
+task/financial snapshots remain unchanged and commercial editing remains denied.
+Existing positive-payment and task-link rules are preserved. No manager approval
+before payment or eligible task creation has been added.
+
+Execution and limitations
+-------------------------
+Fresh marked Windows PostgreSQL 17.11 cluster, loopback port 55435, separate migrator
+and runtime identities. Complete 46-migration chain succeeds. Maven wrapper runs
+offline against the controlled dependency cache with Java 21.0.12.1. All backend
+source is copied into a new fixture and recompiled there, including uploaded working-
+tree changes; existing backend/target and application code are not changed. Test
+HTTPS sessions/CSRF use the actual service. Design PDFs are staged through the
+authenticated upload service for these task-controller tests; this is not a new
+upload-validation qualification. Rendering/host-command handoff is disabled solely
+in this fixture to keep snapshot comparisons deterministic.
+
+First attempt retained: 22 tests, 15 PASS / 7 ERROR, Maven/native exit 1. Every error
+was STORAGE_RESERVE during design setup: measured free disk was below the default
+host reserve plus backup forecast. The final fresh fixture explicitly uses 1 GiB
+reserve and 1 GiB backup forecast. Source production defaults are unchanged. Both
+owned clusters are stopped and both ephemeral TLS private-key files removed.
+
+Current instruction 55 browser/proxy, PDF generation and isolated restore checks
+are NOT RUN. Instruction 22 browser evidence and earlier recovery qualification
+remain historical; this run does not relabel them as new execution. Only the scoped
+backend workflow is qualified. The existing KB hash/build guard, application,
+financial rules and 46 migrations are unchanged. Production users/data untouched.
+The exact instruction 54 seal and all 828 sealed inputs were rehashed unchanged.
+
+Source identity: archive SHA-256 cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43
+Embedded Git HEAD: f766f2a707ce336fdc6f4cc8cf7593511aab155a; release ref UNASSIGNED.
+Fixture: C:\RowadBuildCache\disposable\locked-price-review\f557d8ea64a245099b6f994e7ef693e1
+Records: production-records/LOCKED_PRICE_REVIEW*.json and .log, raw JUnit/source/log
+records and final SHA-256 seal. Native exits and the failed first attempt are kept.
+Earlier OPEN findings, real release-ref/CI execution, operating-owner/production-user
+and commercial approvals, security dispositions, offline release freeze and all 83
+installed acceptance rows retain their prior status. LaunchApproved remains false.
+The local tax-invoice-style preview is not a cleared/reported fiscal document;
+external official accounting/invoicing remains part of the release boundary.

@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "instruction": 49,
+  "baselineSummary": {
+    "categories": 19,
+    "items": 88,
+    "options": 50,
+    "activeItems": 58,
+    "selectableItems": 58,
+    "inactiveItems": 30,
+    "unpricedItems": 30,
+    "units": {
+      "القطعة": 33,
+      "المتر الطولي": 7,
+      "المتر المربع": 18,
+      "خدمة": 5,
+      "قطعة": 13,
+      "متر مربع": 12
+    },
+    "optionRules": {
+      "ITEM_ADD": 2,
+      "PERCENT": 11,
+      "UNIT_ADD": 15,
+      "UNIT_REPLACE": 22
+    }
+  },
+  "currentDatabase": "EXPLICIT_EXPORT_COMPARED_SOURCE_REQUIRES_CONFIRMATION",
+  "commercialApproval": "PENDING",
+  "approver": null,
+  "launchApproved": false,
+  "matchingUsesStableIds": true,
+  "changes": [
+    {
+      "section": "items",
+      "id": "00000000-0000-4000-8400-000000000001",
+      "action": "VERSION_ONLY",
+      "beforeVersion": 0,
+      "afterVersion": 1
+    },
+    {
+      "section": "items",
+      "id": "00000000-0000-4000-8400-000000000008",
+      "action": "VERSION_ONLY",
+      "beforeVersion": 0,
+      "afterVersion": 1
+    },
+    {
+      "section": "items",
+      "id": "00000000-0000-4000-8400-000000000024",
+      "action": "CHANGED",
+      "fields": {
+        "grossPrice": {
+          "before": null,
+          "after": "55.00"
+        }
+      }
+    },
+    {
+      "section": "items",
+      "id": "00000000-0000-4000-8400-000000000027",
+      "action": "CHANGED",
+      "fields": {
+        "grossPrice": {
+          "before": null,
+          "after": "55.00"
+        }
+      }
+    },
+    {
+      "section": "items",
+      "id": "00000000-0000-4000-8400-000000000030",
+      "action": "CHANGED",
+      "fields": {
+        "grossPrice": {
+          "before": null,
+          "after": "30.00"
+        }
+      }
+    },
+    {
+      "section": "items",
+      "id": "f3b5046e-6018-431a-83af-960c0df954d0",
+      "action": "ADDED",
+      "before": null,
+      "after": {
+        "id": "f3b5046e-6018-431a-83af-960c0df954d0",
+        "sourceCode": null,
+        "nameAr": "زيتون",
+        "categoryId": "00000000-0000-4000-8000-000000000007",
+        "kind": "PRODUCT",
+        "unit": "المتر الطولي",
+        "grossPrice": "50.00",
+        "active": false,
+        "version": 1,
+        "descriptionAr": null,
+        "materialAr": null,
+        "deliveryHours": null,
+        "warrantyAr": null
+      }
+    }
+  ],
+  "currentSummary": {
+    "categories": 19,
+    "items": 89,
+    "options": 50,
+    "activeItems": 58,
+    "selectableItems": 58,
+    "inactiveItems": 31,
+    "unpricedItems": 27,
+    "units": {
+      "القطعة": 33,
+      "المتر الطولي": 8,
+      "المتر المربع": 18,
+      "خدمة": 5,
+      "قطعة": 13,
+      "متر مربع": 12
+    },
+    "optionRules": {
+      "ITEM_ADD": 2,
+      "PERCENT": 11,
+      "UNIT_ADD": 15,
+      "UNIT_REPLACE": 22
+    }
+  },
+  "currentSourceLabel": "READ-ONLY existing rowad-dev-db-1 / rowad_dev; DEVELOPMENT, NOT APPROVED PRODUCTION",
+  "currentSourceConfirmation": "PENDING",
+  "productionValues": "NOT APPROVED",
+  "inputs": [
+    {
+      "path": "C:\\RowadBuildCache\\disposable\\catalog-commercial-config\\062fc8af1d55489bb079cc54657254a9\\catalog-fresh-baseline.json",
+      "sha256": "ef3c0a35e3813b870786574925cfaf6816dabc6a92f8b2d83340730e0283cfda"
+    },
+    {
+      "path": "C:\\Users\\mbk73\\OneDrive\\Desktop\\Accounting App\\production-records\\CATALOG_COMMERCIAL_CURRENT_DEVELOPMENT.json",
+      "sha256": "ac66244479964a4410e5f1709e41d19891f7c59b17f3955e2225d615e605208a"
+    }
+  ],
+  "databaseLineage": {
+    "frozenSourceVersions": 46,
+    "currentDevelopmentVersions": 48,
+    "additionalVersions": [
+      {
+        "installed_rank": 47,
+        "version": "47",
+        "script": "V47__single_system_manager_account.sql",
+        "checksum": 1642388416,
+        "success": true
+      },
+      {
+        "installed_rank": 48,
+        "version": "48",
+        "script": "V48__user_action_audit.sql",
+        "checksum": -97824919,
+        "success": true
+      }
+    ],
+    "missingVersions": [],
+    "changedAppliedHistory": []
+  }
+}

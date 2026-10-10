@@ -1,0 +1,80 @@
+INSTRUCTION 13 — FULL AGGREGATE REFUND AND SEPARATE PAYMENT LINK
+==============================================================
+Technical review: Codex under explicit instruction 13, 2026-10-05 local.
+Result: PASS — 49 actual PostgreSQL validator cases (13 accepted, 36 rejected).
+Production untouched; installed candidate/host recovery qualification NOT RUN.
+
+Source change
+-------------
+Instruction 12 already removed the uploaded validator's incorrect joined-payment
+refund comparisons. Instruction 13 makes the two independent refund checks explicit
+inside Restore-Host.ps1's refund subquery:
+1. Refund net/VAT/gross must equal both the complete refunded order amounts and the
+   summed collection for that order. The existing state check also requires a fully
+   collected REFUNDED order and exactly one refund. Payment totals are aggregated
+   before refund/receipt checks; no join multiplies the collection.
+2. A separate NOT EXISTS query validates refund.payment_id: the designated payment
+   must exist and belong to that same order. No individual installment's amount is
+   compared with the full refund, and no other installment must share that payment ID.
+   Refund time still cannot precede the last installment.
+
+This follows V42's same-order designated-link membership rule. RefundRepository
+normally designates the latest payment by paid_at/id when creating a refund. The
+restore validator preserves the schema-supported designated link independently
+from money totals; it does not add a new latest-link constraint or change the API.
+Payment/receipt/state/task/file validation and every other line of the production
+host script are unchanged. Payment services, migrations, application roles and
+historical business data are unchanged. The KB/build hash guard stays pinned.
+
+Executed proof
+--------------
+From production-work/rowad:
+pwsh -NoProfile -File tests/release/restore-financial-invariants.Tests.ps1 -Instruction 13 -ResultPath <result.json>
+The actual production function executes against pinned PostgreSQL 17.11, network
+none, no published port. A complete representative custom archive restores to a
+fresh empty database before validation. The original uploaded guard rejects that
+valid installment sample. Existing 43 cases plus six targeted refund cases pass.
+
+New accepted cases:
+- Three installments: gross 20.00/40.00/55.00, aggregate 115.00/100.00/15.00
+  gross/net/VAT, one 115.00 refund linked to the final 55.00 payment. The other two
+  payments remain distinct and are not treated as designated refund links.
+- The same complete two-payment refund designates an existing earlier same-order
+  installment without changing its money aggregate, proving the checks are separate.
+- A fully paid cent-sized order retains a 0.04 full refund linked to a 0.01
+  installment whose net is zero; the aggregate/order net remains 0.03.
+
+New rejected cases:
+- Refund gross remains 115.00 but refund net/VAT is 99.00/16.00 instead of 100.00/15.00.
+- Refund incorrectly equals only the non-designated 20.00 installment.
+- Full correct refund amounts with a NULL designated payment link.
+
+Retained negative cases cover a missing/foreign-order payment link, final-installment
+only refund amounts, duplicate/absent refunds, incomplete original collection and
+refund-before-payment timing, plus installment/receipt/task integrity failures.
+Both changed PowerShell files parse; unsafe restore-target guards still pass.
+
+Run ID: eb51ecf3e9d24fc49ad0742cedff0c11
+Completed UTC: 2026-10-04T21:32:36.6945954+00:00
+Retained synthetic SQL/function/archive/result evidence: C:\RowadBuildCache\disposable\restore-financial-invariants\eb51ecf3e9d24fc49ad0742cedff0c11
+Validator SHA-256: 791af1a08f2addd028e861f4a0b272db9df160857ad06fbc9221bed5270e30ce
+Restored representative archive SHA-256: d0238c094793b93a95300e1257bd91895ae0a76144268bea5045e2d2b4163f20
+The exact owned disposable container/anonymous volume is cleaned up and container
+absence is independently checked. No dev/live database, customer data or production
+volume/credential is modified.
+
+Qualification limits and provenance
+-----------------------------------
+Test tables use representative current column types with relaxed financial
+constraints so corrupt snapshots can reach this guard. This is real production
+query/archive execution, not complete migrated-application or installed-host recovery
+qualification. No production restore entry point, activation, image/package build
+or launch is executed. All 83 candidate-bound AT/NFR criteria remain NOT RUN and
+production launch remains NOT APPROVED. Prior instruction-12 results retain their
+dated 43-case context and hashes; this record describes the expanded current overlay.
+
+Machine records under ../../production-records:
+RESTORED_REFUND_VALIDATION.json, RESTORED_REFUND_VALIDATION_RESULTS.json,
+RESTORED_REFUND_SYNTAX_RESULTS.json. Before/after/evidence hashes and unchanged-source
+checks are bound together. Frozen archive, embedded HEAD, adopted KB and build guard
+are unchanged. F01/F02 installed package/host qualification remains separate.

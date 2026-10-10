@@ -1,0 +1,89 @@
+INSTRUCTION 130 — PROTECTED TLS STORAGE PREPARED; PRODUCTION ISSUANCE BLOCKED
+2026-10-08 (Asia/Riyadh) | INCOMPLETE
+
+Selected endpoint and prerequisite
+----------------------------------
+The owner selected current PC DESKTOP-SLO5H96 / MAC 20-E1-5D-F7-3E-50 for
+https://192.168.1.3:443/. The actual approved access identifier is the IP;
+no LAN DNS name is verified, so no invented hostname/SAN is introduced.
+New-ProductionTls.ps1 requires ReservationVerified and rejects false before
+writing anything. Instruction 129 retains a recorded duplicate-IP event and
+unverified DHCP pool/exclusion. Manual host assignment alone does not prove
+exclusive allocation. That precondition was not asserted falsely or bypassed.
+Production CA/server issuance, recovery-password escrow and client distribution
+remain pending. This item is not complete and does not approve production use.
+
+Completed host preparation
+--------------------------
+Created these previously absent local directories on the selected PC:
+  C:\RowadData
+  C:\RowadData\secrets
+  C:\RowadData\config
+  C:\RowadData\secrets\pki-ca
+  C:\RowadData\secrets\tls-server
+  C:\RowadData\config\pki-public
+All six have NTFS inheritance disabled and explicit FullControl only for the
+current Windows user SID, SYSTEM (S-1-5-18) and Administrators (S-1-5-32-544).
+Paths were checked for reparse points before creation. Private material will
+remain outside the repository, Desktop/shared folders and cloud-synced paths.
+No ordinary Users/Everyone/Authenticated Users grant is present. This does not
+appoint a hosting/backup identity or prove Docker host-file access; those duties
+and any narrowly scoped runtime access remain installation work.
+
+Existing production-tool contract, preserved
+--------------------------------------------
+  CA private key: encrypted rowad-local-ca.pfx in secrets\pki-ca
+  Server private key: privkey.pem in secrets\tls-server (required by Nginx)
+  Server chain: fullchain.pem in secrets\tls-server
+  Public CA and issuance metadata: config\pki-public
+The CA signing key is not mounted in production Compose. Only the server TLS
+directory is mounted read-only into web. The issuer requires a SecureString
+recovery password of at least 20 characters and refuses existing output files.
+The eventual real recovery password must be chosen/escrowed securely by the
+credential owner; it must not enter chat, command literals, source or logs.
+No production password was generated or persisted by this preparation.
+No private key, PFX or password was copied into the project. The historical
+operating-pc-certificate/rowad-local-ca.crt was preserved, not relabeled as a
+new certificate for this PC. No Windows trust store was changed.
+
+Executed isolated qualification
+--------------------------------
+tests/release/production-tls.Tests.ps1 uses the unchanged production issuer in
+an ACL-protected synthetic fixture under C:\RowadData\secrets\tls-qualification.
+ReservationVerified=true applies only to that disposable synthetic fixture;
+it is not production reservation evidence or a production CA approval.
+12 checks PASS: unverified allocation rejection with zero writes; unsupported
+IP rejection; actual fixture issuance; exact DER SAN IP:192.168.1.3; CA/server
+constraints and serverAuth EKU; server key matching; encrypted CA PFX password
+verification; offline in-memory custom-root chain/validity verification;
+public PEM without private bytes; private-file principal restrictions;
+overwrite refusal with unchanged hashes; unchanged issuer source.
+Fixture CA/server keys are deleted after the test. Generated random fixture
+passwords are never saved or logged. Certificate loading uses ephemeral key
+storage; no OS trusted-root import or application deployment occurs.
+
+The initial harness failed because CreateFromPemFile also tried to read a
+private key from a public-only PEM. The harness was corrected to CreateFromPem
+for public certificates, preserving issuer/security expectations. The failed
+record is retained as PRODUCTION_TLS_TOOL_ATTEMPT1.json; it is not a passing
+result. Cleanup removed its fixture keys too.
+
+Command from production-work/rowad:
+  pwsh -NoProfile -NonInteractive -File tests/release/production-tls.Tests.ps1 -ResultPath ../../production-records/PRODUCTION_TLS_TOOL_VERIFICATION.json
+Additional host ACL/preparation evidence: PRODUCTION_TLS_PREPARATION.json.
+No full application suite, installed HTTPS/TLS client acceptance, trust
+distribution or physical LAN certificate test was executed by this item.
+
+Ready issuance after instruction 129 is genuinely resolved
+----------------------------------------------------------
+On the selected host, run the existing production issuer and securely enter
+the recovery password when prompted (never put it on the command line):
+  pwsh -NoProfile -File deployment/scripts/New-ProductionTls.ps1 -ReservedIp 192.168.1.3 -ReservationVerified
+Run only after exclusivity evidence exists and the protected recovery-password
+arrangement is ready. Under instruction 151 this remains protected
+local recovery with accepted whole-PC/disk-loss exposure; an additional offline
+destination requires approval (same-pc-backup-boundary-151.txt). Then independently validate the real leaf SAN/key/chain,
+fingerprints, expiry and ACLs; distribute only the verified public CA using
+Export-OperatingPcCertificate.ps1. Client trust installation is separate.
+No alternative IP/environment-only change or development certificate was used.
+Earlier address/security/recovery/UI/reporting findings remain OPEN; launch false.

@@ -48,8 +48,9 @@ public class FileCleanupWorker {
         this.clock = clock;
     }
 
-    @Scheduled(initialDelayString = "${rowad.files.cleanup-initial-ms:300000}",
-            fixedDelayString = "${rowad.files.cleanup-poll-ms:3600000}")
+    @Scheduled(initialDelayString = "${rowad.files.cleanup-initial-ms:10000}",
+            fixedDelayString = "${rowad.files.cleanup-poll-ms:60000}",
+            scheduler = "fileCleanupScheduler")
     public void scheduled() { runOnce(); }
 
     public Summary runOnce() {
@@ -59,7 +60,11 @@ public class FileCleanupWorker {
             int expired = 0;
             int processed = 0;
             try {
-                expired = transactions.execute(status -> expireBatch());
+                expired = transactions.execute(status -> {
+                    int count = expireBatch();
+                    queueExpiredTaskFiles();
+                    return count;
+                });
                 for (int index = 0; index < BATCH; index++) {
                     Boolean found;
                     try {
@@ -69,7 +74,7 @@ public class FileCleanupWorker {
                             mutations.admit();
                             jdbc.update("UPDATE file_cleanup_job SET attempts=attempts+1,"
                                     + "not_before=?,last_error='FILESYSTEM' WHERE id=?",
-                                    Timestamp.from(clock.instant().plus(1, ChronoUnit.HOURS)),
+                                    Timestamp.from(clock.instant().plus(1, ChronoUnit.MINUTES)),
                                     failure.jobId);
                         });
                         LOG.warn("Deferred file cleanup after storage failure");
@@ -164,13 +169,32 @@ public class FileCleanupWorker {
         List<UUID> owners = jdbc.query("SELECT id FROM temporary_upload "
                 + "WHERE final_storage_key=? OR file_id=? FOR UPDATE",
                 (row, index) -> row.getObject(1, UUID.class), job.key(), objectId);
-        if (!owners.isEmpty()) { defer(job, "ACTIVE_OWNER"); return true; }
         if (objectId != null) {
             List<UUID> locked = jdbc.query("SELECT id FROM file_object WHERE id=? FOR UPDATE",
                     (row, index) -> row.getObject(1, UUID.class), objectId);
             if (locked.isEmpty()) { defer(job, "CHANGED_OWNER"); return true; }
+            Boolean expired = jdbc.queryForObject("SELECT task_expires_at<=clock_timestamp() "
+                    + "FROM file_object WHERE id=?", Boolean.class, objectId);
+            if (Boolean.TRUE.equals(expired)) {
+                Long complaints = jdbc.queryForObject("SELECT count(*) FROM complaint_attachment "
+                        + "WHERE file_id=?", Long.class, objectId);
+                if (complaints != null && complaints > 0) {
+                    defer(job, "COMPLAINT_REFERENCE"); return true;
+                }
+                try { files.deleteFinal(job.key()); }
+                catch (IOException ex) { throw new CleanupIoFailure(job.id(), ex); }
+                // Commit a tombstone only after physical deletion succeeds. Retrying a
+                // delete after a crash is safe and never renews the upload lifetime.
+                jdbc.update("UPDATE file_object SET purged_at=clock_timestamp() "
+                        + "WHERE id=? AND purged_at IS NULL", objectId);
+                jdbc.update("DELETE FROM file_cleanup_job WHERE id=?", job.id());
+                return true;
+            }
+            if (!owners.isEmpty()) { defer(job, "ACTIVE_OWNER"); return true; }
             if (hasAttachment(objectId)) { defer(job, "RETAINED_REFERENCE"); return true; }
             jdbc.update("DELETE FROM file_object WHERE id=?", objectId);
+        } else if (!owners.isEmpty()) {
+            defer(job, "ACTIVE_OWNER"); return true;
         }
         try { files.deleteFinal(job.key()); }
         catch (IOException ex) {
@@ -188,6 +212,26 @@ public class FileCleanupWorker {
         return Boolean.TRUE.equals(attached);
     }
 
+    private void queueExpiredTaskFiles() {
+        mutations.admit();
+        List<UUID> keys = jdbc.query("SELECT f.storage_key FROM file_object f "
+                + "WHERE f.task_expires_at<=clock_timestamp() AND f.purged_at IS NULL "
+                + "AND NOT EXISTS(SELECT 1 FROM complaint_attachment a WHERE a.file_id=f.id) "
+                + "AND NOT EXISTS(SELECT 1 FROM file_cleanup_job j "
+                + "WHERE j.storage_key=f.storage_key AND j.kind='FINAL') "
+                + "ORDER BY f.task_expires_at,f.id LIMIT ? FOR UPDATE OF f SKIP LOCKED",
+                (row, index) -> row.getObject(1, UUID.class), BATCH);
+        for (UUID key : keys) enqueue("FINAL", key);
+        // A previously queued removal must not postpone lifetime deletion by an hour.
+        jdbc.update("UPDATE file_cleanup_job SET not_before=? WHERE id IN ("
+                + "SELECT j.id FROM file_cleanup_job j JOIN file_object f "
+                + "ON j.storage_key=f.storage_key WHERE j.kind='FINAL' "
+                + "AND f.task_expires_at<=clock_timestamp() AND f.purged_at IS NULL "
+                + "AND j.last_error IN ('ACTIVE_OWNER','RETAINED_REFERENCE','CHANGED_OWNER') "
+                + "ORDER BY j.not_before,j.id LIMIT ? FOR UPDATE OF j SKIP LOCKED)",
+                Timestamp.from(clock.instant()), BATCH);
+    }
+
     private void enqueue(String kind, UUID key) {
         jdbc.update("INSERT INTO file_cleanup_job(id,storage_key,kind,not_before) "
                 + "VALUES (?,?,?,?)", UUID.randomUUID(), key, kind,
@@ -202,7 +246,7 @@ public class FileCleanupWorker {
     private void retry(Job job) {
         jdbc.update("UPDATE file_cleanup_job SET attempts=attempts+1,not_before=?,"
                 + "last_error='FILESYSTEM' WHERE id=?",
-                Timestamp.from(clock.instant().plus(1, ChronoUnit.HOURS)), job.id());
+                Timestamp.from(clock.instant().plus(1, ChronoUnit.MINUTES)), job.id());
     }
 
     private static final class CleanupIoFailure extends RuntimeException {

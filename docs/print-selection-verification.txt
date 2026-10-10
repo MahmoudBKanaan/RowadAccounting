@@ -1,0 +1,121 @@
+INSTRUCTION 65 - ACTUAL PRINT SELECTION AND HISTORICAL DOCUMENTS
+================================================================
+Scoped qualification: PASS - 14 PASS / 0 FAIL.
+Fixture: C:\RowadBuildCache\disposable\print-selection\90c7a6b2af664c848c850a99b1a2f6f4
+Exact reviewed working-tree production images, Nginx and PostgreSQL 17.11;
+complete V1-V46 chain, verified locked Chromium/Node/npm and fresh npm ci.
+Application/KB/migrations and production data unchanged. The isolated fixture
+uses test-only approved artwork and a 1 GiB storage reserve/backup forecast;
+production defaults and commercial/brand approvals remain unchanged.
+
+Actual executable selection
+---------------------------
+Both order detail and the order-list print dialog select the following routes:
+- PENDING_PAYMENT: GET /api/v1/orders/{id}/quotation/pdf, Q-{orderNumber}.
+- PARTIALLY_PAID: GET /api/v1/receipts/{latestReceiptId}/pdf. The installment-
+  receipt-v1 snapshot describes this payment, cumulative collection and balance;
+  the filename is its distinct R- receipt number.
+- PAID: the same latest-receipt API serves tax-invoice-preview-v3, named
+  TI-{orderNumber}. The underlying receipt remains one payment's immutable record.
+  Its FULL_INVOICE presentation prints the complete saved order, not just the
+  last installment. A 30 + 20 + 65 payment plan prints 115 gross / 100 net / 15 VAT
+  after the final 65 payment. That final receipt's paid allocation remains
+  65 gross / 56.52 net / 8.48 VAT; totalPaid=115 and remainingBalance=0.
+- Earlier installment receipts remain separate links on order detail. Refunded
+  orders retain the latest full preview and historical links with current status.
+
+Ten state/selection groups exercise both real browser entry points, twenty real
+GET links/popups and headless window.print invocations. The ordinary pending,
+partial and fully paid path has invoiceIssued=false throughout. Printing and
+payment work for an isolated cashier whose invoice-issuance grants were removed
+through the current role-administration API. The default CASHIER role includes
+an issuance grant; this fixture change is explicit, not a claim about its default.
+Omitted-body
+direct full payment also produces the company-buyer full tax-preview document.
+No issuance approval or prerequisite was added.
+
+Distinct legacy issuance and historical records
+----------------------------------------------
+POST /api/v1/orders/{id}/invoice remains a separate authorized idempotent command.
+The fixture explicitly issues exactly one I- invoice on a pending order, verifies
+its original-key replay, and downloads it through /api/v1/invoices/{id}/pdf.
+Despite invoiceIssued=true, pending UI still prints a quotation. Later 5 + 110
+installments select their receipts/full preview and retain the original invoice.
+Payment snapshots retain their separate invoiceIdAtPayment link when applicable.
+Paid-order issuance is rejected with INVOICE_ORDER_STATE; the cashier's lack of
+issuance authority is separately rejected. Paid quotation requests reject with
+QUOTATION_ORDER_STATE. Those guards do not prevent ordinary authorized printing.
+
+All seven stored documents preserve original snapshots, HTML SHA, template version
+and PDF SHA through later payments, catalog/company changes, two full refunds,
+and repeated historical downloads. Print copies may carry a new current-payment-
+status badge; their delivery bytes need not equal the retained original PDF or
+an earlier copy from another financial status. Stored originals stay unchanged.
+Actual browser routes, headers, stored snapshots and 48 independent
+decimal checks validate the document contents and payment allocations.
+
+Fiscal boundary
+---------------
+The UI's Arabic tax-invoice label and FULL_INVOICE snapshot field describe the
+implemented internal preview. They are not evidence of fiscal clearance,
+reporting, approval, bank settlement or electronic payment processing. The full
+preview's existing internal/unconnected-Fatoora disclaimer is retained. Official
+accounting/invoicing remains external; the legacy issued invoice is also an
+internal document rather than a replacement fiscal system.
+
+Evidence and limits
+-------------------
+Final ledger: 3 orders / 6 payments / 6 receipts / 1 explicit legacy invoice /
+2 full refunds / 7 jobs. Collected gross 345, refunded 230, retained 115 SAR.
+Exactly one INVOICE_ISSUED event belongs to the explicitly called legacy API;
+ordinary quotation/payment/preview printing creates none. 16
+complete before/after comparisons include financial rows, idempotency results,
+document jobs, reviews, all domain events and sequences. All twenty downloaded
+PDFs are independently extracted and rendered from their original bytes.
+Visual inspection is recorded separately in PRINT_SELECTION_VISUAL.json.
+Physical printer operation is NOT RUN; twenty headless invocations verify browser
+selection and the read-only print boundary. No actual-host restore is exercised
+in this module; instruction 64 isolated recovery remains separately sealed.
+
+All owned containers/networks/volumes and active fixture credentials/TLS files
+removed; eight pre-existing containers unchanged. Original uploaded archive/HEAD
+identity and all 555 reviewed executable inputs still match the tested images.
+The prior instruction 64 seal's 1,052 files remain unchanged. PowerShell/Node
+parsing and 35 release-evidence guards PASS. Mandatory gate now has 68 modules.
+The actual release branch/tag full gate, hosted CI, offline release and 83 installed
+acceptance checks remain NOT RUN. Physical printing/operating owner, training,
+commercial and security approvals remain pending where recorded. Existing launch
+blockers including C60-R01 remain OPEN. Launch NOT APPROVED.
+
+Historical failed attempt
+-------------------------
+The first run retained 0 PASS / 14 FAIL and native exit 1. Its case-zero expectation
+that default CASHIER had no issuance grant was wrong; the rest of its fixture
+depended on initialization that stopped at that assertion. All original source,
+logs, JUnit and cleanup evidence remain preserved as ATTEMPT1. A reviewed harness
+change removes issuance grants through the current API before creating the test
+cashier. The complete qualification then reruns from fresh isolated resources.
+The failed run is not promoted, and no application rule was changed.
+The second complete run also remains historical FAIL: the proxy and backend both
+add nosniff, which the initial header assertion incorrectly expected as a single
+serialized token. Its reviewed correction requires every effective comma-separated
+value to be nosniff; it does not weaken the protection or change proxy/application
+headers. Exact case counts, original source, native exit 1, JUnit and closed logs
+are retained in ATTEMPT2 and PRINT_SELECTION_HEADER_CORRECTION.json.
+
+Executed cases
+--------------
+PASS: fresh reviewed production images real migrations and distinct authorized creator cashier and managers
+PASS: pending ordinary order selects quotation in detail and list without issuance payment or document job
+PASS: first partial installment selects its receipt and saved collected remaining values without invoice prerequisite
+PASS: next partial installment selects latest receipt and keeps the earlier immutable receipt accessible
+PASS: final installment selects full order tax preview using final receipt not a separately issued invoice
+PASS: omitted body direct full payment prints company full tax preview with no legacy issuance
+PASS: legacy invoice API issues separately while pending UI still selects quotation and historical invoice remains downloadable
+PASS: legacy issued order accepts partial payment and selects installment receipt while preserving historical invoice
+PASS: legacy final payment selects full preview receipt and retains separately numbered original invoice
+PASS: later company and catalog changes preserve every historical snapshot HTML template and retained PDF
+PASS: refund keeps original receipts invoice and print choice with current status stamp and unchanged retained bytes
+PASS: printing is independent of issuance grant and paid issuance and stale quotation are rejected without duplicate records
+PASS: repeated historical receipt and invoice downloads never create issuance payment refund event or sequence allocation
+PASS: final ledger has one receipt per successful installment and only the explicit legacy issuance event

@@ -1,0 +1,197 @@
+WAN-DISCONNECTED / LAN-CONNECTED ACCEPTANCE — INSTRUCTION 136
+2026-10-08 | NOT RUN — PRODUCTION AND DEVICE PREREQUISITES INCOMPLETE
+
+Measured readiness and existing evidence
+---------------------------------------
+No production containers or TCP 443 listener exist on this host. Installation
+identity, issued production TLS files, host-worker heartbeat/result and backup
+status are absent. No Rowad scheduled task was visible in the successful local
+task query. Prepared host directories alone are not an installed backup worker.
+129-134 LAN/TLS/firewall/router/client prerequisites remain incomplete, and
+135 / C135-R01 preserves the known forwarded-client-identity release blocker.
+No WAN/LAN settings were changed, and no business data or backup request created.
+The owner says router administration is unavailable. The finite workstation/
+phone list and role coverage have been requested and remain pending.
+
+This is the AT42 / NFR02 acceptance procedure, not a passing test record.
+Historical offline-documents container tests, browser setOffline(true), an
+unplugged client Wi-Fi adapter, a host-only pass or the 135 synthetic upstream
+do not satisfy this instruction. Browser Offline mode also removes LAN access.
+All current device/workflow outcomes remain NOT RUN until witnessed on the
+actual candidate and the complete roster. An empty roster can never pass.
+
+Supporting checks actually executed here (not installed WAN acceptance):
+* Bounded backup command contract PASS: fresh fixed BACKUP/RESTORE_VERIFY only.
+* Eight source host-dispatch/argument/isolation checks PASS, using fixture stubs
+  at host callees; the actual installed worker and snapshots were NOT RUN.
+* Existing disposable backup-preflight suite PASS on retry: low space, missing
+  secret, active recovery, unavailable database, mutex overlap, healthy
+  preflight and immutable previous-good metadata. First attempt failed because
+  postgres:17.11-bookworm was missing. Before any WAN test, the exact production
+  digest 639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652
+  was acquired and assigned to that previously missing local test tag. This
+  preparation download is NOT a successful WAN-disconnected test. Test execution
+  uses --pull never and creates only disposable PostgreSQL/sentinel containers.
+  Those containers were removed by the test. Its two anonymous test volumes and
+  four ACL-protected synthetic credential files remain retained: automatic
+  approval review rejected their cleanup with only 'blocked by policy'. No
+  production volume/credential was targeted, no prune used and no deletion
+  retried. Selected Docker create/mount/unmount/destroy events prove the test
+  resource association; no credential contents are included in project records.
+  Public fixture metadata is retained. No installed snapshot was created.
+
+Before the test window
+-----------------------
+1. Complete production prerequisites and approve the exact canonical app/web/
+   maintenance/database image identity, source/config/KB hashes and schema.
+   Use the installed HTTPS endpoint https://192.168.1.3/ with genuine public CA
+   trust on each client, no certificate warning or disabled TLS validation.
+   Keep database/backend/diagnostics/maintenance private. Record actual local
+   backup repository/worker readiness through protected host evidence.
+2. Enumerate every participating PC and Android phone, including the host if it
+   is used for business: device name, LAN IP, OS/browser version, owner, tested
+   staff roles, installed CA identity, LAN connection and printer path. Approved
+   access eligibility for any LAN device does not identify the finite test set.
+   Any subsequently introduced device requires its own acceptance row.
+3. Prepare permitted acceptance data and approved local upload files, record their
+   hashes, and make sure the test will not be mistaken for real payments or
+   finalized business documents. Record the designated acceptance dataset and
+   operator before financial commands. Do not edit/delete real transactions or
+   use raw SQL to force workflow prerequisites.
+4. Install all required software beforehand: release images, JAR/isolated PDF
+   renderer/browser binaries, templates, fonts, sounds, host backup tools,
+   client browser/PDF viewer and local printer drivers/services. Check their
+   candidate-bound offline inventory. Downloading a missing component during
+   the test is a failure of offline readiness, not part of the test setup.
+5. Each device must exercise positive workflows using appropriately authorized
+   staff accounts. Use ordinary staff for permitted records/files, a cashier
+   for installments, assigned technician for task work, authorized report user
+   and a protected manager with operations.read for backup. If multiple roles
+   need different accounts, their authorized owners sign in individually.
+   Do not grant broad roles or share passwords just to complete the checklist.
+   Unauthorized-role denial is recorded separately; it cannot stand in for a
+   missing positive workflow on that device. Unavailable role coverage stays
+   NOT RUN and prevents that device from passing.
+
+Remove WAN while keeping LAN
+-----------------------------
+6. The network operator disconnects ONLY the Internet-facing uplink, or applies
+   a verified equivalent upstream block, keeping router/AP/switch power, Wi-Fi,
+   LAN addressing and local HTTPS intact. Record who, method, UTC start/end and
+   the observed disconnected link/control. Do not disable client Wi-Fi, unplug
+   LAN, stop Docker, change Windows profiles/default gateways or turn off TLS.
+   Router administration is unavailable now; no disconnect was attempted here.
+7. Eliminate alternate Internet paths for the whole test: secondary host/client
+   adapters, VPN/tunnels/hotspots, Android mobile data and automatic cellular
+   fallback. Keep phone Wi-Fi associated with the approved LAN. Verify BOTH
+   IPv4 and IPv6, since this host currently has global IPv6 addresses.
+   Record bounded negative connection checks to operator-approved external
+   endpoints whose reachability was confirmed before the window, including
+   the host and every participating client. A DNS failure or an external ping
+   failure alone is insufficient. Retain the operator's uplink evidence as well.
+8. At the same times, prove positive LAN HTTPS access on EVERY device and local
+   host health. Run the separate-workstation Test-ProductionLanClient.ps1 with
+   its Production-NetworkPolicy.ps1 companion and real public certificate
+   fingerprints where PowerShell 7 is available; Android uses browser/client
+   evidence. A host self-check cannot replace separate-workstation boundaries.
+   Keep WAN blocked throughout the complete workflows and host backup completion.
+
+Per-device workflow checklist (duplicate the CSV template per real device)
+-------------------------------------------------------------------------
+9. COLD_LOGIN: start a fresh browser session / disable cache for the test site's
+   requests without deleting unrelated browsing data. Load the exact HTTPS URL
+   from the LAN with valid trust and authenticate. Fresh local JS/CSS/fonts/
+   sounds load without external download; Arabic layout/fonts are inspected.
+   Record user role and server-observed success, never a password/cookie/token.
+10. PERMITTED_RECORD: create and read back a permitted quotation/order or other
+    agreed role-appropriate record. Verify its server identity, actor and values
+    after reload and from another authorized workstation during the same window.
+11. INSTALLMENT: as cashier, record an approved partial installment, verify exact
+    amount/current paid/remaining totals and one payment/receipt. Confirm server
+    read-back, then record the subsequent permitted installment if the scenario
+    requires it. A repeated click, lost response or disabled button is not proof
+    of failure or success; reconcile through existing keyed retry/read-back rules.
+12. TASK: from an eligible saved paid/part-paid line, create the permitted task,
+    inspect instructions/design, claim/start as the technician, and complete
+    the agreed work. Verify state/actor and another user's live update. Include
+    actual workshop work where the acceptance job requires it; simulated button
+    changes are labeled simulated and cannot certify physical completion.
+13. UPLOAD_DOWNLOAD: upload an approved supported local file through the normal
+    permitted workflow, bind/save it, download again as an authorized user and
+    match SHA256/length to the original. Verify unauthorized access remains
+    denied. Do not fetch samples, antivirus/cloud services or converters from
+    the Internet during this test. Record the local safety policy's behavior.
+14. DOCUMENT_PRINT: generate/download the relevant real quotation, receipt and
+    supported internal preview PDF from the local renderer. Inspect Arabic,
+    totals/status and page layout. Print using the real local/USB/LAN printer
+    from each device; record printer/output and witness. A screenshot, browser
+    print dialog, saved PDF or queued print job alone is not physical printing.
+    Android needs its preinstalled local print service; a cloud print path does
+    not count. Print/open must not create duplicate issuance/payment records.
+15. REPORT: as authorized user, run the agreed report/filter/date period including
+    the test records and compare expected totals. Generate and open the full
+    permitted PDF/ZIP export locally. Check actual downloaded content and scope;
+    do not invent an XLSX or general-ledger capability.
+16. HOST_BACKUP: on THIS device, a protected manager opens Operations and requests
+    BACKUP through the normal authenticated/CSRF-protected application. Record
+    the sanitized request ID and time. Process each device's request sequentially
+    because a second active request is intentionally rejected. Ordinary staff
+    must remain denied access to this protected manager-only operation.
+    A 202 response / QUEUED / RUNNING / worker heartbeat is NOT backup success.
+    While WAN is still off, the actual installed host worker must consume that
+    same ID, execute backup.ps1 -SnapshotOnce and retention, publish SUCCEEDED,
+    and leave a new verified host snapshot. The host operator separately confirms
+    the protected success record, repository snapshot/time, independent content/
+    database verification and last-good publication for the new candidate.
+    This must include installment/receipt and task/file references. Retain only
+    sanitized confirmation in the per-device record; protect repository paths,
+    snapshot details, command logs and credentials on the host. Dispatch stubs,
+    synthetic manifests, pg_restore --list or an older snapshot do not count.
+    If the worker is absent/stale or verification fails, record FAIL/NOT RUN;
+    do not invoke an ad-hoc replacement from the client or mark success manually.
+17. NO_EXTERNAL_DOWNLOADS: review application-initiated requests in the fresh
+    session, renderer/application and installed worker logs for the entire
+    window. All required resources/actions must be local. Chrome/Edge DevTools
+    can preserve the Network log and disable cache; keep throttling online so
+    LAN requests work. For Android use approved local remote debugging/capture
+    or equivalent network evidence. Separate unrelated OS/browser background
+    traffic from requests initiated by this app; record any unexpected external
+    dependency even if the request failed or a warm cache hid it.
+    Retain sanitized origins, resource categories, times/status/byte counts;
+    HAR files and raw payloads can contain session/business information and do
+    not belong in the public certificate folder or ordinary project records.
+18. RELOGIN_AND_READBACK: log out, reauthenticate and reload saved records/reports
+    while WAN is still blocked. Verify no stale cached success, lost installment,
+    duplicate task/file/payment or unexpected external startup download. Record
+    actual client TLS/browser status and the same candidate identity throughout.
+
+Finish and evidence
+-------------------
+19. After all devices AND their host backup requests have completed, the operator
+    restores only the WAN uplink and confirms LAN still works. Record UTC end
+    and unchanged address/TLS/firewall/private topology. Review discrepancies
+    without deleting evidence, weakening validation or changing financial facts.
+20. Every real device has a completed CSV copy with outcome PASS/FAIL/NOT RUN,
+    times, tested authorized role, safe server reference and local evidence path
+    for every checklist item. Every PASS needs witnessed evidence; a prefilled
+    template, empty roster, representative PC, skipped phone, synthetic result
+    or NA for a required positive workflow cannot yield overall PASS.
+    Overall completion additionally requires host/operator evidence, WAN-off
+    proof covering the full interval, no external downloads and all device rows.
+    Keep AT42/NFR02 and instruction 136 NOT RUN/incomplete until then. This test
+    alone never clears other open security/recovery/release blockers.
+
+Ready-to-copy template:
+  docs/production-wan-client-checklist.csv
+  project-root production-ca-client/WAN-DISCONNECTED-CHECKLIST.csv
+The project-root copy is for sharing the blank procedure/checklist, not secrets.
+The current measured record is production-records/PRODUCTION_WAN_VERIFICATION.json.
+
+Related existing procedures:
+  docs/operator-operations-status.md (fixed host command/result contract)
+  docs/technician-workshop-acceptance.txt (actual task work)
+  docs/offline-document-verification.txt (historical isolated renderer tests)
+  docs/production-nginx-verification.txt (current ingress findings)
+  docs/client-ca-windows-android.txt (public-only client trust)
+Chrome Network recording/cache controls reference:
+  https://developer.chrome.com/docs/devtools/network/reference

@@ -1,0 +1,114 @@
+INSTRUCTION 80 - TECHNICIAN PRODUCTION INFORMATION AND WORKSHOP ACCEPTANCE
+======================================================================
+Overall instruction NOT QUALIFIED. Automated behavior: 11 PASS /
+1 FAIL, Main native exit 1. Evidence validation PASS.
+Actual technicians completing physical jobs and approving wording: NOT RUN.
+Actual client-PC audible alerts and workshop LAN timing: NOT RUN.
+Fixture: C:\RowadBuildCache\disposable\technician-workshop\630d7181ac3d41d982d5dba4dc71733b
+Original reviewed dirty working-tree app/web images, production Nginx and real
+PostgreSQL 17.11, V1-V46. All 555 executable source inputs unchanged. No live
+database/mount/container or application/KB/migration change; WAN disabled.
+
+Ordinary TECHNICIAN, two separate technician identities, a technician with explicit
+reports.read, and a separate technician with explicit orders.read.all were exercised
+through current session/CSRF APIs. Fixture accounts are disposable test identities;
+they were not provisioned into production and are not a required employee roster.
+Both protected managers remain usable. Delegation used current administration.
+
+Production information verified
+-------------------------------
+Clean task detail preserves task/order/line identities, creator, Arabic title,
+long description, conditions, deadline/hours, count, saved quantity/units and
+centimetre length, saved thickness/specification labels, line options, per-line
+design/mockup binding and download names. The configured AA37 fixture preserves
+two pieces, 75 cm, quantity 1.500 and its saved thickness option. Task detail does
+not independently calculate prices. Ordinary/report-only technicians receive
+null structured grossAmount; explicit order-read-all supplies the saved amount
+as a positive authorization control. Queue filters/list summaries expose production
+state, responsibility and deadline, without commercial/customer/storage fields.
+Authorized clean design downloads and raster previews succeed; original hashes
+and byte lengths match. Direct order, financial-document, report and order-picker
+requests from a plain technician fail 403. Search for a financial/phone canary
+returns zero tasks. Unsupported financial filters/sorts and malformed IDs fail
+without exposing financial canaries, database exceptions or storage metadata.
+Plain technician dashboard contains task metrics without sales totals.
+
+Four actual replay/live SSE streams (plain technician, report-delegated technician,
+creator, manager) observe real created/start/completion commands. Every change
+notice has exactly eventId, type, entityId, entityVersion. No description, files,
+customer or amounts are carried. Plain/report-only streams receive task hints;
+manager ORDER_PAID supplies a real financial-event positive control. The browser
+receives new-task hints, then refreshes the permitted queue without page reload.
+Hints are not a production work specification: technicians open the task for its
+authoritative current details. Two creation recipient events produce one sound.
+
+Actual pinned Chromium loads the original generated frontend from the production
+proxy. Browser sessions complete a simple and configured job simulation under
+separate technician identities, and fail a multi-line simulation with a meaningful
+reason. Empty failure reason is rejected locally before sending a command. Arabic
+controls, permanent completion/failure warnings, full production detail, file
+bindings and final state are captured as text and screenshots. No claim is made
+that automation manufactured a real job or represents an actual technician's
+judgment. Final isolated ledger has three completed tasks, one failed and two
+created, seven durable line claims/attachments, one claim/outcome per executed
+task and immutable creator/technician/event provenance. Read-only checks preserve
+financial and task state. 24 view/download observations retained.
+
+Sound and corrected operating documentation
+-------------------------------------------
+Published task-new/completed/failed WAV bytes match the exact image/source inputs:
+SHA-256 3c7c7030c94eba210fcb6ab967cd74d3739e986f7eee7918984dd1c3a41aad91.
+Each is 10.0 seconds, mono 48000 Hz. Sound starts inactive and requires the Account
+button's user gesture. The browser invokes actual native media playback; the
+observer preserves the original play implementation. This proves browser delivery
+and activation behavior, not audibility on workshop speakers. The old operator
+guide's six-second/enabled-by-default claims are corrected to the implementation.
+
+Confidentiality finding remains OPEN/BLOCKING
+-------------------------------------------
+C45-R01 is freshly reproduced. A plain technician has no order/report grant and
+structured grossAmount remains null, but uploader-supplied 8123.47 SAR appears in
+task description, conditions, API originalName metadata and an authorized PDF.
+The derived downloadName/UI filename in this fixture uses the saved item name
+and has no price; it must not be confused with the originalName API field.
+The browser renders that text and the downloaded PDF matches the uploaded hash
+and includes the commercial text. The literal no-commercial-details assertion
+therefore FAILS; its native test exit remains 1. This is an uploader-controlled
+content boundary, not an unauthorized structured database financial projection.
+No automatic text/file redaction is implemented. Content in names, notes, option
+labels and attachments also needs appropriate preparation/review. The business
+approver must disposition the precisely described boundary and operating controls,
+or authorize separately scoped implementation and retesting. This verification
+does not add a new application role, approval prerequisite or redaction feature.
+
+Human acceptance required
+-------------------------
+Actual technicians/names, intended client PCs, workshop job evidence and wording
+approval are not supplied. The user was asked to arrange participants/feedback;
+no colleagues were messaged and no identities or approvals were invented.
+Use docs/technician-workshop-acceptance.txt on an authorized isolated acceptance
+installation with approved production-only designs. Fill a COPY with operator,
+technician, job identifiers, material/count/dimension checks, physical completion,
+heard alerts, timestamps, ambiguous wording, proposed Arabic changes and reviewer
+disposition. A prepared form or scripted command does not qualify this human gate.
+
+Windows PowerShell parsing/Node syntax PASS. 35 release evidence guards PASS.
+Mandatory executable gate: 82 modules including technician-workshop. All
+910 instruction-79 sealed entries rehashed unchanged. Test resources and protected
+synthetic credentials/TLS files removed; eight pre-existing containers unchanged.
+Other earlier blockers remain OPEN. Full actual release-ref/installed gate NOT RUN.
+Production launch NOT APPROVED.
+
+Historical first attempt: 0 PASS / 12 FAIL, native exit 1. A helper edit targeted
+unitGross instead of the actual unitPriceGross request field, leaving SAR 115.00
+saved lines while requesting SAR 81234.70 payment. The backend correctly returned
+PAYMENT_AMOUNT_EXCEEDS_BALANCE; missing fixtures caused downstream failures. Exact
+source, logs/native exit and cleanup remain retained. Only the test helper's unit
+price was corrected; the new complete run above supplies the actual observations.
+
+Agent visual inspection of original browser screenshots confirms joined readable
+Arabic, configured piece count/75 cm/thickness/options, creator/technician/deadline
+and per-line files. The unsafe description/conditions visibly contain the entered
+price, while the linked UI download name is derived from the saved item. A fixture
+storage-capacity warning is visible; these images do not prove installed-host disk
+capacity or production readiness. This visual review is not workshop user approval.

@@ -1,0 +1,164 @@
+INSTRUCTION 95 - COMPLAINT REGRESSION AND NEW-MACHINE-STYLE DATA RECOVERY
+=====================================================================
+DATA RECOVERY PASS; ORDINARY RESTORE RUNTIME NOT QUALIFIED (C95-R01).
+Twelve real API/PostgreSQL/encrypted-backup/recovery cases pass under the
+explicit owning archive reader described below. Eight complaints
+include three PENDING, two ACCEPTED and three REJECTED; four anonymous and four
+named. Each state has a named and anonymous attachment-bearing example. Six
+distinct original files and two valid complaints without attachments are covered.
+Five decisions were made by two protected managers through the real API.
+All 35 release-evidence guards PASS. Mandatory gate: 98 modules including
+complaint-state-recovery. No application/schema/migration/KB change was needed.
+Fixture: C:\RowadBuildCache\disposable\complaint-state-recovery\188d72dbbcbf4ddab47aa4c49cab7f69
+Owned recovery generation: C:\RowadBuildCache\disposable\20-05-recovery-probe\dump-20260923T200000Z-465b3ffa
+Encrypted exact snapshot: 29e5d713f41827579f12b5a249bccb10a2a2639d20675b0a92fe3f22875bd0cd
+
+Open archive-reader finding C95-R01
+----------------------------------
+An actual restic-restored dump from this valid root-run backup is UID0/GID0,
+mode0600. The initial pg_restore as the DB container's normal UID999 failed
+with Permission denied (native exit1), preserving the closed target. Direct
+readability probes reproduce rejection for UID999 and UID10002 and success for
+the owning UID0. The existing Restore-RuntimeStage.ps1 runs pg_restore as
+postgres and does not normalize/copy this archive's ownership or mode; that
+ordinary path is NOT QUALIFIED for this valid snapshot. This fixture's producer
+is UID0; production's maintenance UID10002 can produce a different owner, so
+this report does not claim every snapshot or Restore-Host route has been tested
+to fail. The reader/producer permission contract requires operational repair.
+
+To finish the requested complaint DATA validation, the test explicitly executes
+only the archive reader as owning UID0 in the isolated target container. Its
+archive bind remains read-only and its effective restore SQL role remains
+rowad_migrator. No chmod, application elevation, broad credential grant, live
+replacement or production-script change is made. Ordinary restore verification
+is not marked qualified by this administrative data-recovery test. Launch stays
+blocked. Source and target API authorization use their usual non-root app user.
+
+Source regression
+-----------------
+Ordinary employee/cashier creators submit all eight complaints using current
+required fields and upload consumption. Source reads cover owner and both
+protected managers, status, title/body, anonymity, file metadata, decision reply,
+version and decision timestamp. Replies include multiline Arabic text and the
+accepted 2,000-character boundary. Anonymous DTOs suppress creatorName while
+the stored submitted_by and attachment/uploader provenance remain intact.
+Pending reply/actor/time are NULL; terminal rows retain their required complete
+reply/actor/time/version. The exact whole complaint, attachment and file rows
+are saved independently before recovery. No production transactions are inserted.
+
+Actual backup and fresh isolated destination
+-------------------------------------------
+The source application/proxy are stopped and its database is quiesced. The current
+maintenance dump-list command exports a complete PostgreSQL custom-format dump
+through a separate read-only backup role. The current references command exports
+both durable parent types. Build-RecoveryManifest.ps1 creates the version-two
+facts/index/include/manifest set: six unique complaint files, six complaint
+references, zero task references. Restic performs an encrypted backup, an actual
+check --read-data, exact snapshot listing and restore-stage into a previously
+absent destination. The snapshot file set equals the include list exactly.
+
+Before restored API checks, the source PostgreSQL container is stopped and each
+source blob is moved to an explicitly preserved source-evidence filename. Its
+original runtime blob path is absent. The source app/proxy/database stay stopped.
+A separate empty PostgreSQL volume, DB network and database are created; absence
+of application tables is checked before pg_restore. Administrative, migration,
+runtime and backup roles are separately provisioned from synthetic restored
+configuration. The full restored archive is applied transactionally with ACLs.
+All durable rows match the source exactly before transient reset; all 46 successful
+Flyway versions survive. Original dump and recovery manifest SHA-256 match.
+
+The current restore-transient-metadata.sql sets a fresh blocked RECOVERY state and
+clears excluded temporary uploads and old sessions. No durable complaint/file
+metadata is deleted. Current Assert-RowadRecoveryFileInventory and independent
+Assert-RowadRestoredFileReferences checks pass. Restore-Host's actual read-only
+count and financial/task checks and Restore-BusinessState checks also pass. The
+full Restore-Host live cutover entry point is not executed. The reset's blocked
+RECOVERY flag is checked before starting the restored application. Subsequent
+API qualification uses reads and fresh authentication.
+
+Restored APIs and independent reconciliation
+-------------------------------------------
+Fresh application/proxy containers use the exact reviewed instruction90 candidate
+images. The restored app uses the restored app configuration and finalized file
+directory, fresh report/log directories, a new DB network/volume and TLS files
+recovered from the encrypted snapshot. The old source session is rejected. Fresh
+owner and both-manager logins succeed and exercise actual HTTPS endpoints through
+the production proxy. Source and restored detail DTOs compare exactly for every
+one of 24 actor/complaint pairs: 48 views in total. This includes exact reply text,
+anonymity, body, dates, version and file names/IDs. All 36 authorized source/restored
+downloads match the six independently retained originals by SHA-256 and byte size.
+All six restored on-disk blobs and preserved unavailable source blobs also match.
+
+Foreign owners, unauthenticated clients and generic task-file routes are denied
+for all six complaint-only files before and after recovery: 36 denial checks.
+Both protected managers with complaints.read remain usable. Whole durable rows,
+file ownership/reference links and the empty financial/task ledger reconcile.
+Recovery does not turn accepted/rejected complaints pending, expose submitter
+display for anonymous complaints or lose the required decision reply/files.
+
+Evidence and qualification limits
+--------------------------------
+The historical first run remains native exit 1, five PASS and seven FAIL. The
+source API cases passed. The existing fixture factory made placeholder dump
+files, so the real dump command correctly refused to overwrite one. Dependent
+recovery cases then failed. The harness now preserves those placeholders in its
+new owned generation before exporting a real dump, and prevents dependent case
+bodies after an earlier failure. The full fresh rerun is the qualification.
+All failed raw/source/command evidence is retained; no application change.
+The second historical run also remains five PASS/seven FAIL, native exit 1.
+Its real dump/reference export succeeded, then the disposable builder correctly
+rejected an upload root outside its marked generation. Dependent bodies did not
+run. The final fixture independently hashes and stages the six source finalized
+blobs inside that generation, then inventories and backs up that exact tree.
+The third historical run remains eight PASS/four FAIL, native exit 1. Its
+actual encrypted backup/check/restore and source-unavailability cases passed.
+The fresh DB fixture's Unix-socket readiness probe admitted the temporary init
+server just before shutdown; native psql exited 2. The corrected fixture waits
+for the final TCP listener before role/schema setup. Full empty-destination,
+transactional archive restore, validators and API reads still determine success.
+This is a fixture correction; the previous application-readiness finding is OPEN.
+The fourth historical run remains eight PASS/four FAIL, native exit 1. Target
+initialization passed, then Docker cp correctly rejected its read-only root.
+The final harness mounts the exact recovered dump read-only for pg_restore.
+It also compares inventory sets without culture-specific ordering and removes
+unused browser/package setup: this API recovery module uses Node built-ins.
+The fifth historical run remains eight PASS/four FAIL, native exit1. The dump
+was mounted correctly, but pg_restore under UID999 could not read its preserved
+UID0/mode0600. This is retained as C95-R01 OPEN, rather than relabelled a harness
+success. The final scoped data test uses the explicitly owning reader above.
+The sixth historical run remains ten PASS/two FAIL, native exit1. Database
+restore and the inventory/business validators passed, but the fresh app rejected
+a missing empty multipart-temp directory. Backups intentionally exclude this
+transient path; existing Initialize-ProductionHostFiles/Shape setup creates it.
+The final fixture recreates only that empty directory before fresh startup and
+checks that the fresh app remains running during readiness. No durable data is
+fabricated and no production implementation changes.
+After independently confirming the app had exited1, the historical run's owned
+relay was stopped to shorten repeated proxy timeouts. The labelled-container
+identity checks, command and native exit0 are retained as an explicit diagnostic
+intervention; the run remains failed and does not count as qualification.
+Both production guards remain intact. This staging adapts only the isolated
+fixture layout and does not change the live production upload-root contract.
+
+
+The 556 executable inputs still match instruction90's working-tree candidate;
+the preceding 800 instruction94 sealed entries remain unchanged. Eight pre-existing
+containers were only inspected read-only and remain unchanged. Only this run's
+labelled containers/networks/volumes are removed. Synthetic plaintext credential
+and TLS inputs are removed after checks; encrypted backup/evidence is retained.
+Native exit codes, file hashes, source identity and cleanup are independently
+validated and sealed.
+
+This is new-machine-style DATA recovery on the current Windows/Docker host, using
+a new directory, database, volume, networks, application, proxy and restored TLS.
+It is not physical replacement-machine or installed-host acceptance. The guarded
+manifest builder uses its existing explicitly disposable synthetic offline-bundle
+metadata fixture; that fixture is not an approved deployable release package.
+Actual execution uses the instruction90 candidate image IDs and verifies running
+JAR/proxy configuration bytes. No application was rebuilt from HEAD and uploaded changes are
+not omitted. Whole-machine provisioning, real credentials/company assets,
+supported historical customer DB copies and complete release-ref qualification
+remain unexecuted or pending. Existing C84-D01 dual-parent and C44 large-download
+findings and other earlier blockers remain OPEN; these small PNG recovery checks
+do not close them. Full backend/security reruns and physical host replacement are
+NOT RUN. LaunchApproved=false. Official accounting/invoicing remains external.

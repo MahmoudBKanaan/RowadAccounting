@@ -1,3 +1,9 @@
+HISTORICAL HOST RECORD - SUPERSEDED FOR THE PERMANENT HOST
+Instruction 121 (2026-10-08): see host-inventory-121.txt and
+production-records/HOST_INVENTORY_121.json for fresh DESKTOP-SLO5H96 evidence.
+The iMac details below describe the earlier host, not the current installation.
+Retained unchanged below as historical evidence; do not carry its facts forward.
+
 ROWAD ACTUAL HOST INVENTORY AND COMPATIBILITY CHECK
 ===================================================
 
@@ -272,4 +278,3 @@ Actual 01.03 results:
 No Docker resource or firewall rule was created or removed during this check.
 Detailed evidence and the exact remaining completion rule are in:
   docs/evidence/01.03-container-execution-verification.txt
-

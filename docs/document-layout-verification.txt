@@ -1,0 +1,92 @@
+INSTRUCTION 69 - ARABIC DOCUMENT LAYOUT AND PHYSICAL PRINT QUALIFICATION
+========================================================================
+Overall qualification: FAIL - C69-R01 ordinary Arabic native PDF search.
+Physical printed-sample review: NOT RUN. Instruction 69 remains incomplete.
+Production printer/paper/driver/path approval: PENDING HUMAN INPUT.
+
+Executed digital evidence
+-------------------------
+Exact reviewed working-tree application/web images and production Nginx;
+fresh disposable PostgreSQL 17.11, complete V1-V46 migrations, two valid protected
+managers and separate creator/cashier; verified locked Node/npm/Chromium inputs
+and fresh offline npm ci. Application/KB/migrations/production unchanged.
+Fixture: C:\RowadBuildCache\disposable\document-layout\70e7a953c3664c5eb7eab07194e6cb79
+7 API cases PASS / 0 FAIL. Independent PDF structure/Unicode checks:
+310 PASS / 0 FAIL. Four actual authorized API PDF downloads,
+28 parsed/rendered pages, all visually reviewed. The quotation,
+separate legacy invoice and full-order internal tax-style preview each have nine
+pages; the partial receipt has one. These are synthetic qualification records,
+not approved commercial/company/logo inputs or production transactions.
+
+Each itemized document contains all 24 rows once, in order, with its beginning
+and end markers on the same page; repeated table headings/order identity,
+legible joined Arabic, complete long names/notes, no clipped text, page counters
+and totals together on the final page. Order number 00000000, phone 0512345678
+(normalized from Arabic input digits) and REF-A19 retain their LTR presentation.
+Mixed Latin item references are visible beside Arabic; adjacent suffix digits
+need human readability review on printed samples. Narrow description columns
+produce nine pages but do not lose text. Rendered review checks all rows/pages,
+and full-resolution first/continuation/final samples for every document family.
+
+Independent line ledger: quantity 2, unit gross 11.50 + 1.15*i for i=0..23;
+net SAR 1,032.00 / VAT 154.80 / gross 1,186.80 / discount 0.00.
+Installments 30.00 then full remaining 1,156.80; one receipt per payment.
+The partial receipt shows 30.00 collected, 1,156.80 remaining. Full-order preview
+prints the complete 1,186.80 order. Four complete read-only financial/job/sequence
+comparisons prove downloading did not issue/allocate/pay again.
+
+Search failure C69-R01 - OPEN
+----------------------------
+Native PDFium FPDFText_FindStart/FindNext (bundled engine 153.0.7999.0,
+pypdfium2 5.13.0) uses ordinary logical Arabic queries with no normalization or
+reversal for acceptance: 22 Arabic search assertions FAIL, 23 assertions PASS
+(16 LTR identifiers, four absent-term controls and three Arabic 'معارض' cases).
+Examples 'مؤسسة', 'الإبداع', 'لوحات' return no normal-query matches although
+they are visibly present. Some reversed-query diagnostics find text; diagnostic
+reversal is not a user workflow or a passing workaround. Pypdf NFKC extraction
+recovers Arabic text, but that result alone does not qualify viewer search.
+The mandatory document-layout module runs native search and correctly exits 1;
+it cannot report success after this failure. Browser-specific Ctrl+F on the
+intended production viewer is still NOT RUN; no claim that every viewer behaves
+identically. Application rendering/search code has not been changed by this
+VERIFY instruction. Review/fix and repeat search qualification before launch.
+
+Paper and printer boundary
+-------------------------
+PDF media/crop boxes are A4 portrait (210 x 297mm). Current invoice/quotation/
+preview CSS has nominal top 14mm, left/right 12mm, bottom 20mm and bottom page
+counters. Independent glyph-box bounds allow one PDF point (0.353mm) against
+nominal lateral margins; strict page-clipping checks remain separate. The first
+run failed six overly tight glyph-bound checks by under 0.25mm; its actual exit 1
+and all original evidence were preserved. Reviewed explicit measurement
+tolerance and a fresh run were followed by an additional reviewed native search
+gate and a third fresh integrated run. The intermediate extraction-only PASS
+does not qualify this instruction. All three owned fixtures were cleaned up.
+
+Read-only host observations: 'Spson L8050' and 'L8050 Series(Network)' use EPSON
+L8050 Series drivers and currently default to Letter / OneSided / color. They
+have not been selected/approved as production queues. Scaling, orientation,
+paper tray and production browser/reader path remain unconfirmed. No printer
+settings were changed and no physical print jobs were submitted. Printing A4
+documents with Letter defaults cannot be assumed to preserve layout/margins.
+
+Required remaining acceptance
+-----------------------------
+Use the four exact sample PDFs and physical-print-review.json template in the
+fixture. Confirm the production printer, driver/version, viewer/browser/version,
+tray, actual A4 stock, portrait, intended scale and duplex before printing.
+Record actual settings rather than assuming dialog/driver defaults. Inspect the
+physical sheets: joined Arabic, full names, correct order/phone direction,
+all table rows and repeating headers, page order/breaks, totals, page counters,
+readability, margins and clipping. Measure the printed table/brand geometry and
+record any printer scaling/offset. Retain operator/reviewer names, timestamp,
+page count and evidence from the actual printed sheets; rendered screenshots
+alone are insufficient. A virtual PDF queue is not a physical print test.
+Verify ordinary Arabic Find in the intended viewer and disposition C69-R01.
+Company and compatible approved artwork remain pending under instruction 66.
+
+35 release evidence guards PASS; mandatory gate now 71 modules. Full gate on an
+actual release branch/tag, installed acceptance, physical printing NOT RUN.
+4315 prior sealed entries rehashed unchanged. Previous blockers remain OPEN.
+Internal tax-style preview is not a cleared/reported fiscal document; official
+accounting/invoicing remain external. Launch NOT APPROVED.

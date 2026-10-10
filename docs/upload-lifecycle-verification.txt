@@ -1,0 +1,103 @@
+INSTRUCTION 84 - TEMPORARY UPLOAD OWNERSHIP, EXPIRY AND BINDING
+================================================================
+Overall NOT QUALIFIED: 14 automated cases PASS / 1 FAIL; Main native exit 1.
+Independent evidence validation PASS; all 35 release-evidence guards PASS.
+Fixture: C:\RowadBuildCache\disposable\upload-lifecycle\74a3ef9c41a949eb8d086f01739cc8ea
+Frozen dirty working-tree candidate app/web images, production Nginx, real
+disposable PostgreSQL 17.11, V1-V46, WAN disabled. Original candidate backend JAR
+SHA-256: 35969f134df827d5b5a11bcebaaeb73dc1df35075327d8209be35db2ccd804b4
+All 555 executable source inputs unchanged. No application, KB, migration,
+production-user or live-data change. Two protected usable managers retained.
+
+C84-D01 OPEN / BLOCKING - cross-table one-time file reuse lacks a SQL guard
+-------------------------------------------------------------------------
+Using only the actual trusted rowad_runtime database role, an INSERT into
+task_attachment successfully referenced a consumed file already belonging to
+complaint_attachment for the same uploader. Both references existed in the
+transaction; native psql exit 0. The original complaint and temporary CONSUMED
+state were preserved. The entire synthetic probe was rolled back and unchanged
+business rows verified afterwards. Separate foreign-uploader and unselected-line
+inserts failed with SQLSTATE 23503 / native exit 3. No exposed arbitrary-SQL API
+or remote exploit is claimed. The API paths below enforce one-time consumption;
+that success does not establish equivalent cross-table database protection.
+This VERIFY instruction records the defect without changing the application.
+
+Verified API ownership and ordinary complaint submission
+-------------------------------------------------------
+Cashier, technician and an active custom-role user with zero permissions each
+uploaded through POST /api/v1/uploads and submitted/downloaded their own complaint
+file. Technician and zero-grant user lacked tasks.create; task creation remained
+HTTP 403 for them. Standard CASHIER has a bundled tasks.create grant, which is
+recorded explicitly rather than treating it as a grantless role. Technician's
+anonymous complaint still retained its internal uploader ownership. Capacity
+worked for these authenticated users; unsigned upload returned 401. No added
+task-create-only upload restriction. Temporary rows carried actual uploader ID,
+24-hour expiry, byte count and SHA-256; original staged bytes matched.
+Other owner and protected manager could neither cancel nor bind another owner's
+temporary upload (404). Own cancellation returned 204 and removed row/part.
+
+Selected-line resources and one-time use
+--------------------------------------
+Linked task attachment missing line, unselected/foreign/random line, wrong
+line-option binding and task-wide options were rejected 422 without business
+changes. Valid DESIGN and MOCKUP attachments identified two selected saved
+order lines; per-line options and resource snapshots were retained and original
+downloads matched for creator and technician. Keeping existing files on the same
+task preserved attachment timestamps; retaining another task's file was denied.
+Ambiguous upload/retained selectors and file/token IDs as upload IDs were denied.
+Consumed task/complaint upload IDs could not create another parent or be cancelled.
+
+Concurrency uses genuine overlapping PostgreSQL row-lock waits: two tasks, two
+complaints from the no-grant user, and task versus complaint. Each race observed
+two rowad_runtime sessions in the lock chain rooted at the held temporary_upload
+row, including transitive blocking from tuple/order locks. After lock
+release one request returned 201 and the other 409, with exactly one parent,
+one file reference and one CONSUMED upload. Copies of the same authenticated
+session used independent request clients. No sequential race simulation.
+
+Expiry and cleanup scope
+------------------------
+A test-only Java harness wires unchanged original executable service classes
+against the real runtime database role and protected fixture storage with an
+explicit fixed clock. At exactly expires_at and one microsecond after, STAGED
+finalization rejects 409 UPLOAD_EXPIRED unchanged. One microsecond before permits
+VERIFIED with original SHA-256. At expiry, task consumption rejects UPLOAD_EXPIRED
+and complaint consumption rejects COMPLAINT_UPLOAD_INVALID, without binding.
+Real public task/complaint API checks also reject an already-expired STAGED row.
+VERIFIED finalization itself revalidates the existing original before the binding
+layer checks expiry; no new public clock, finalize or cleanup route was added.
+Only the disposable app's background cleanup schedule was delayed one day, so it
+could not interfere with artificial expiry. The unchanged original cleanup worker
+was then invoked explicitly using a clock beyond every fixture expiry.
+
+A failed multi-file complaint can leave an earlier owned file VERIFIED, while
+foreign upload stays STAGED and no complaint is created; retry with only the owned
+file succeeded. This recoverable intermediate behavior is documented as actual.
+Cleanup removed every expired temporary row, unbound blob and cleanup job while
+preserving all durable task and complaint rows, claims, files and original bytes.
+All retained originals were downloaded again through their authorized APIs and
+SHA-256 compared. Staging and multipart temporary storage ended empty.
+A synthetic historical unlinked task with nullable resource line remained readable;
+new public unlinked task creation was rejected. This is compatibility evidence,
+not authorization to create new unlinked tasks through the public API.
+Final durable inventory: 5 tasks, 6 task files,
+6 complaints, 6 complaint files,
+12 distinct file objects; no temporary rows or cleanup jobs.
+
+Evidence and release boundary
+-----------------------------
+Owned containers/networks/volume and synthetic credentials/TLS keys removed;
+eight pre-existing containers unchanged. Prior instruction-83 sealed 2,282 files
+independently rehashed unchanged. Native command logs, SQL inputs/stdout/stderr,
+actual lock waits, API requests/results, test-only compiled probe/original classes,
+strict JUnit and physical original file hashes retained in fixture evidence.
+The first complete native run remains historical and NOT QUALIFIED: its matrix
+incorrectly assumed CASHIER lacked tasks.create. That harness assumption was
+corrected and the entire suite rerun against a fresh fixture; original executable
+behavior was preserved. The race observer also initially required both sessions
+to block directly on the gate PID; it was corrected to inspect the actual
+transitive lock chain instead of rejecting valid tuple/order locking.
+Both native results, roots, commands and logs are archived.
+Mandatory complete gate has 87 modules including upload-lifecycle. Actual release
+branch/tag complete gate and installed production acceptance remain NOT RUN.
+C84-D01 and all previous findings remain OPEN. Launch NOT APPROVED.

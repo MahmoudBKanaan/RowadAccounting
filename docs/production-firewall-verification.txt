@@ -1,0 +1,131 @@
+PRODUCTION HTTPS LAN FIREWALL — INSTRUCTION 133
+2026-10-08 | CONFIGURATION TOOLING QUALIFIED; LIVE APPLICATION/WORKSTATION INCOMPLETE
+
+Measured current host
+---------------------
+DESKTOP-SLO5H96: physical Wi-Fi / TP-Link Wireless Nano USB Adapter,
+MAC 20-E1-5D-F7-3E-50, interface index 15, preferred manual 192.168.1.3/24.
+Connection Da2026_4G currently uses the PUBLIC category. All three effective
+Windows Firewall profiles are enabled with inbound default BLOCK. This session
+is not elevated. ActiveStore rule enumeration was denied by Windows, so no
+claim is made about existing broad Docker/application rules or effective ingress.
+TCP 443 has no listener; actual production certificate/issuance is still missing.
+Host TCP listeners on Windows management/sharing and other OS ports are present;
+listening does not establish LAN reachability. An application rule alone does
+not certify that the entire Windows host exposes no other services.
+
+No firewall rule, interface profile, router, port forwarding, production Compose,
+certificate or running application was changed. Router/DHCP conflict-resolution
+and no-WAN-forwarding/UPnP evidence remain unverified. Do not assert the existing
+LanAndRouterVerified guard merely to run the installer. The owner's supplied
+192.168.1.3 is the production HOST, not a separate workstation. A different-PC
+identity/execution route is still needed; no host-only result is relabeled remote.
+
+Configured source behavior
+--------------------------
+Set-ProductionFirewall.ps1 now derives its single rule from the verified actual
+adapter/address. Production-FirewallPolicy.ps1 rejects a different MAC, virtual
+adapter, wrong prefix/IP/interface, non-preferred address, disconnected link,
+Public/different profile, disabled/allow-by-default effective policy or GPO that
+disallows the local rule. The exact selected physical adapter remains required.
+It does not automatically change any profile or disable any existing rule.
+
+Rule Rowad.Production.Https.Lan is inbound ALLOW TCP 443 ONLY, local address
+192.168.1.3, remote source 192.168.1.0/24, InterfaceAlias equal to that physical
+adapter's measured name (currently Wi-Fi), Private profile, edge traversal BLOCK.
+There is no IPv6/all-interface/Any-source/HTTP/backend/database allow. The rule is
+stored in PersistentStore and read back from effective ActiveStore. Mismatched
+readback or output failure removes only the rule newly created by this invocation;
+if rollback itself fails, inspect/repair the named rule before proceeding.
+Existing production-name/display-name rules are not overwritten. Existing broad
+Any-program/Any-service port allows or Docker/Rowad/Java/Node port allows covering
+application/management ports require operator review before creation. Port ranges
+and Any-port rules are included. This conservative inventory is a review guard,
+not an exhaustive Windows WFP/third-party firewall or vulnerability assessment.
+No unrelated RDP/SMB/OS/application rule is silently disabled or altered.
+
+The existing production Compose still publishes only web on 192.168.1.3:443;
+PostgreSQL/backend/management/renderer remain private. No development stack,
+Redis/Kubernetes/cloud service or new port mapping was introduced.
+
+Live operator procedure AFTER prerequisites are actually verified
+---------------------------------------------------------------
+1. Resolve item 129 allocation conflict/DHCP exclusion and verify controlled LAN,
+   no WAN forwarding and no UPnP mapping. Complete real certificate issuance and
+   public-CA client installation under 130/131. Use the approved production bundle.
+2. In an elevated PowerShell session, inventory ActiveStore inbound rules with
+   their application/service/address/port/interface filters. Review broad Docker
+   backend and Any-program allows. Preserve prior policy for rollback; narrow or
+   disable only specifically reviewed rules. Do not disable Windows Firewall.
+   Because changing Public to Private can activate unrelated existing rules,
+   review sharing/management/app ingress before making that profile change.
+3. On the selected verified interface only, after that review:
+     Set-NetConnectionProfile -InterfaceIndex 15 -NetworkCategory Private
+   First recheck index 15 still belongs to MAC 20-E1-5D-F7-3E-50; never target a
+   stale index or a WSL/Hyper-V/VPN interface. The source installer rechecks this.
+4. From the approved release source, validate without creating a rule:
+     ./deployment/scripts/Set-ProductionFirewall.ps1 -LanAndRouterVerified -ValidateOnly
+   Then apply with a fresh evidence path:
+     ./deployment/scripts/Set-ProductionFirewall.ps1 -LanAndRouterVerified -ResultPath C:\RowadData\config\firewall-YYYYMMDD.json
+   Require APPLIED_WORKSTATION_TEST_PENDING and effectiveScopeVerified=true.
+   If rejected for an existing rule, inspect its effective filters; do not
+   delete/replace rules blindly or broaden the policy to make a test pass.
+5. Confirm only the installed production web listener publishes the approved
+   address/443; compare Compose config, container port bindings and host listener.
+   Start through the existing guarded production launcher, preserving storage and
+   recovery identity. Do not start an alternate listener to simulate acceptance.
+6. On a DIFFERENT Windows workstation with a preferred 192.168.1.x/24 address
+   (x is neither 0, 3 nor 255), install only the independently verified public CA.
+   Transfer Test-ProductionLanClient.ps1 and the public expected CA/leaf SHA-256
+   values from protected issuance.json. Run PowerShell 7 there:
+     ./Test-ProductionLanClient.ps1 -ExpectedCaSha256 <actual-ca-DER-sha256> -ExpectedServerSha256 <actual-leaf-DER-sha256> -ResultPath ./rowad-lan-client.json
+   Replace the placeholders with actual 64-hex fingerprints, never sample values.
+   The script refuses execution on this host or any device owning 192.168.1.3.
+   It requires a positive 443 connection and closed 80/5432/8080/9090/8443/18080/
+   2375/2376, verifies the actual client source interface, then uses ordinary OS
+   root trust and IP-name validation in SslStream (no validation callback/bypass).
+   It checks exact served CA/leaf fingerprints and a valid HTTPS web response.
+   Offline CA has no CRL/OCSP, so online revocation is not claimed. The result is
+   PASS_NETWORK_AND_OS_TLS_BROWSER_LOGIN_PENDING only if all these checks pass.
+   Closed private ports while 443 is absent are a FAILURE, not isolation proof.
+7. On that workstation, separately open https://192.168.1.3/ in its real browser,
+   verify the expected leaf/CA with no warning bypass, log in with an authorized
+   account and check the application. Record device/source IP/OS/browser versions,
+   timestamps, screenshots and result alongside the JSON. Verify other known OS
+   listener ports against the approved host exposure policy. The scripted port
+   subset does not certify every possible host service or authenticated workflow.
+8. Where another interface/subnet or IPv6 test client is available, confirm that
+   production HTTPS is NOT reachable through those unintended paths. Record any
+   unavailable path as NOT RUN. Review post-reboot rule/profile/binding persistence
+   and repeat the separate-workstation check before installed acceptance.
+
+Rollback
+--------
+If ingress is wrong, stop only production web while investigating; do not alter
+database/storage. Remove only the newly approved rule by its exact Name if needed:
+  Remove-NetFirewallRule -PolicyStore PersistentStore -Name Rowad.Production.Https.Lan
+Restore the previously recorded profile only on the same verified interface if
+the profile change caused unintended exposure. Restore reviewed prior rules from
+their recorded values, without importing a blanket all-ports allow. Re-test from
+the separate workstation; preserve failure evidence. Do not reset all firewall
+rules or disable security controls as an improvised fix.
+
+Executed evidence and limits
+----------------------------
+28 isolated policy guard checks PASS: correct scope, wrong address/prefix/state/
+interface/MAC/link/virtual adapter/profile, disabled/permissive/GPO policy, broad
+port/range/application allows, existing-rule refusal and effective-scope mismatch.
+The actual entry script rejects LanAndRouterVerified=false before native changes.
+The separate-workstation script's local-host refusal is tested separately; its
+positive remote network/OS-trust/HTTP/browser path has NOT RUN. Source checks and
+release evidence guards validate source/integration only, not installed ingress.
+See production-records/PRODUCTION_FIREWALL_TOOL_VERIFICATION.json,
+PRODUCTION_FIREWALL_PREFLIGHT.json and PRODUCTION_LAN_CLIENT_HOST_REFUSAL.json.
+Live elevated policy application, separate workstation, unintended-interface/
+outside-subnet/IPv6 tests and installed reboot persistence remain INCOMPLETE.
+Earlier blockers remain OPEN; production launch is NOT APPROVED.
+
+Primary references
+------------------
+https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule
+https://docs.docker.com/desktop/features/networking/networking-how-tos/

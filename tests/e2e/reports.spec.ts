@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { startRealServiceOrigin } from "./fixtures/real-service.mjs";
 
 const families = [
-  ["order-register", "سجل الطلبات", "creation", ["gross", "net", "vat"]],
+  ["order-register", "سجل الطلبات", "creation", ["gross", "paidTotal", "remainingBalance"]],
   ["current-financial-position", "المركز المالي الحالي", "creation",
     ["pendingBalance", "currentlyPaid", "recordedRefunds"]],
   ["payment-refund-activity", "حركة السداد والاسترداد", "event",
@@ -39,7 +39,8 @@ function sum(rows: Record<string, unknown>[], field: string) {
 }
 
 function reconcile(type: string, report: Report) {
-  if (report.totalElements > report.size) return;
+  expect(report.rows.length, `${type}: reconciliation requires every page`)
+    .toBe(report.totalElements);
   const { rows, totals } = report;
   const equal = (field: string, rowField = field) =>
     expect(sum(rows, rowField), `${type}: ${field} must sum from visible rows`)
@@ -50,11 +51,10 @@ function reconcile(type: string, report: Report) {
       for (const field of ["gross", "net", "vat", "discount"]) equal(field);
       break;
     case "current-financial-position":
-      for (const [field, status] of [["pendingBalance", "PENDING_PAYMENT"],
-        ["currentlyPaid", "PAID"], ["refundedOrderValue", "REFUNDED"]]) {
-        expect(sum(rows.filter((row) => row.status === status), "gross"), `${type}: ${field}`)
-          .toBeCloseTo(Number(totals[field]), 2);
-      }
+      equal("pendingBalance");
+      equal("currentlyPaid");
+      expect(sum(rows.filter((row) => row.status === "REFUNDED"), "gross"),
+        `${type}: refundedOrderValue`).toBeCloseTo(Number(totals.refundedOrderValue), 2);
       break;
     case "payment-refund-activity":
       equal("netCollections", "signedGross");
@@ -101,13 +101,33 @@ test("eight live Arabic reports reconcile charts, tables and URL filters over HT
     const context = await browser.newContext({ ignoreHTTPSErrors: true });
     try {
       const page = await login(context, service.origin, "e2e_manager");
+      const creator = await browser.newContext({ ignoreHTTPSErrors: true });
+      try {
+        const employee = await login(creator, service.origin, "e2e_employee");
+        const statuses = await employee.evaluate(async () => {
+          const { token } = await (await fetch("/api/v1/auth/csrf")).json();
+          const statuses: number[] = [];
+          for (let n = 0; n < 3; n++) {
+            statuses.push((await fetch("/api/v1/orders", { method: "POST", headers: {
+              "Content-Type": "application/json", "X-CSRF-TOKEN": token,
+              "Idempotency-Key": crypto.randomUUID(),
+            }, body: JSON.stringify({ customerName: `عميل صفحات ${n}`,
+              customerPhone: "0512345678", pricingMode: "CATALOG", discountPercent: 0,
+              items: [{ catalogItemId: "00000000-0000-4000-8700-000000000001",
+                catalogVersion: 0, quantity: "1.000" }] }) })).status);
+          }
+          return statuses;
+        });
+        expect(statuses).toEqual([201, 201, 201]);
+      } finally { await creator.close(); }
       let lastJob = "";
       for (const [type, title, basis, chartKeys] of families) {
-        const url = `${service.origin}/reports/${type}?dateBasis=${basis}&size=100`;
+        const url = `${service.origin}/reports/${type}?dateBasis=${basis}&size=${type === "order-register" ? 2 : 100}`;
         const received = page.waitForResponse((response) =>
           response.url().includes(`/api/v1/reports/${type}?`) && response.status() === 200);
         await page.goto(url);
         const report = await (await received).json() as Report;
+        if (type === "order-register") expect(report.totalElements).toBeGreaterThan(report.size);
         await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
         await expect(page.locator("tbody tr")).toHaveCount(report.rows.length);
         if (report.rows.length) {
@@ -142,7 +162,19 @@ test("eight live Arabic reports reconcile charts, tables and URL filters over HT
             name: `${summary!.label}: ${value.toLocaleString("ar-SA-u-nu-latn")}`,
           })).toBeVisible();
         }
-        reconcile(type, report);
+        const allRows = [...report.rows];
+        for (let number = 1; number < Math.ceil(report.totalElements / report.size); number++) {
+          const nextUrl = new URL(`/api/v1/reports/${type}`, service.origin);
+          nextUrl.search = new URL(page.url()).search;
+          nextUrl.searchParams.set("page", String(number));
+          const next = await context.request.get(nextUrl.href);
+          expect(next.status()).toBe(200);
+          const nextReport = await next.json() as Report;
+          expect(nextReport.totalElements).toBe(report.totalElements);
+          allRows.push(...nextReport.rows);
+        }
+        reconcile(type, { ...report, rows: allRows });
+        console.log(`Reconciled ${type}: ${allRows.length}/${report.totalElements} rows`);
         const exportButton = page.getByRole("button", { name: "تصدير PDF" });
         await expect(exportButton).toBeEnabled();
         const createdResponse = page.waitForResponse((response) =>
@@ -152,11 +184,13 @@ test("eight live Arabic reports reconcile charts, tables and URL filters over HT
         const created = await createdResponse;
         const submitted = created.request().postDataJSON() as {
           type: string; filters: Record<string, string> };
-        expect(submitted).toEqual({ type, filters: { dateBasis: basis } });
+        const expectedFilters = Object.fromEntries([...new URL(page.url()).searchParams]
+          .filter(([key, value]) => key !== "page" && key !== "size" && value.trim()));
+        expect(submitted).toEqual({ type, filters: expectedFilters });
         const job = await created.json() as { id: string; asOf: string; rowCount: number };
         lastJob = job.id;
         expect(job.rowCount).toBe(report.totalElements);
-        await expect(page.getByText("وقت تثبيت البيانات:", { exact: false })).toBeVisible();
+        await expect(page.getByText("وقت تثبيت البيانات", { exact: true })).toBeVisible();
         const downloadButton = page.getByRole("button", { name: "تنزيل التقرير" });
         await expect(downloadButton).toBeVisible({ timeout: 90_000 });
         const downloadEvent = page.waitForEvent("download");

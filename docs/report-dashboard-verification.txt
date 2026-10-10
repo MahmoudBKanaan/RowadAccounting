@@ -1,0 +1,170 @@
+INSTRUCTION 97 — GOLDEN REPORT AND DASHBOARD QUALIFICATION
+2026-10-07 | Scoped PASS; full release / installed acceptance NOT RUN
+
+Result and boundary
+18 direct-API/PostgreSQL golden cases PASS. 29 targeted backend regressions PASS
+on a separate fresh marked PostgreSQL 17.11 cluster; zero failures/errors/skips.
+The complete backend suite and actual release-ref gate were NOT RUN. This is
+candidate qualification, not production deployment or approval. Existing eight
+containers remain unchanged; all owned containers/networks/volumes and synthetic
+plaintext credential/TLS inputs were removed. Instruction96 business policy
+approval remains PENDING. Earlier launch/security/recovery findings remain OPEN,
+including C95-R01 ordinary restored-dump reader permissions. Launch false.
+
+Golden data and independent calculations
+Ten orders from two creators: three unpaid, two partially paid, three currently
+paid and two fully refunded. Sixteen installments, sixteen receipts, three legacy
+invoices, two cashiers and two protected refund actors. Historical order creation
+timestamps straddle Riyadh midnight (2026-09-30T20:59:59.999999Z / 21:00:00Z), set
+only before payments/document snapshots. Financial event timestamps are actual
+server times. Cases include omitted-body legacy full payment, SAR0.01 installments,
+SAR0.04 final balancing and full refund after multiple installments.
+Expected money is computed with integer cents from declared plans and independently
+allocated net/VAT. API/DB payment and receipt records are reconciled first; report
+totals are not used to generate their own expected results.
+Expected order ledger: gross1146.54 / net996.99 / VAT149.55; collected647.56,
+remaining498.98, full refunds345.00, currently paid302.56 and non-refunded801.54.
+Unbounded issue-date legacy cohort: net350.00/VAT52.50; current non-refunded issued
+net150.00/VAT22.50. All payments allocate net563.10/VAT84.46; refund allocations
+are net300.00/VAT45.00. These fixed monetary values also have independent closure
+assertions, in addition to the request-by-request golden comparisons.
+Unbounded event-date VAT cohort excludes the issued-but-unpaid invoice: original
+issued net250.00/VAT37.50, current issued net50.00/VAT7.50. This differs from the
+issue-date cohort by the unpaid invoice net100.00/VAT15.00.
+Fixture-only historical
+task SQL runs in the owned database with ordinary constraints/triggers enabled.
+Historical task attachments provide relational fixture metadata; these rows do
+not qualify finalized-file download or recovery. That remains separate file and
+recovery evidence. The linked-task deletion control uses an actual API upload.
+Eight tasks: 2 CREATED, 2 IN_PROGRESS, 3 COMPLETED, 1 FAILED; two technicians,
+eleven overlapping option memberships, fixed queue waits/durations, historical
+and current-month completions, two due today and two overdue (one overlaps).
+They include legacy unlinked task rows. One additional valid linked task is created
+and deleted through the public API; its first-task claim remains and reports/
+dashboard count only the eight remaining tasks. No orphaned FK data is fabricated.
+
+Eight implemented families
+order-register: whole orders, saved commercial/customer values, collected and
+  remaining totals; pagination preserves complete totals.
+current-financial-position: partial collected amounts enter currentlyPaid and
+  outstanding portions enter pendingBalance; refunded orders are not subtracted
+  again from currently paid amounts.
+payment-refund-activity: each installment and full refund is a separate event;
+  signed refund movement, event date and cashier/refund actor are distinct.
+sales-by-employee: creator attribution remains distinct from cashier/refund actor;
+  current financial totals and original legacy-issued values reconcile.
+products-services: saved line quantities/units, net/VAT/gross/discount remain stable
+  after catalog/category retirement/rename. Existing backend golden regressions
+  separately verify whole-order item filtering versus matching product lines.
+internal-vat: issue cohort and event basis remain distinct; original issued and
+  current non-refunded issued totals are separate from installment allocations.
+  This is an internal operational report, not a fiscal filing.
+task-overview: distinct tasks and state/creator/option/filter/date/page aggregates;
+  overlapping option memberships are explicitly non-additive.
+technician-activity: start/finish basis, outcomes, current activity, queue-wait mean,
+  execution mean and median; active tasks do not enter completed duration averages.
+All eight have empty-period checks. Historical rows and disabled/retired references
+remain included where filters match. Used catalog/category/user/option references
+remain protected by RESTRICT; supported deletion history is tested as permanent
+task claims, rather than inserting impossible deleted catalog references.
+
+Dashboard golden values (protected managers, ALL scope)
+ORDERS_TOTAL=10; ORDERS_PENDING=5; ORDERS_PAID=3; ORDERS_REFUNDED=2;
+ORDERS_THIS_MONTH=8; SALES_THIS_MONTH_COUNT=3; SALES_THIS_MONTH_AMOUNT=172.54;
+TASKS_TOTAL=8; TASKS_CREATED=2; TASKS_IN_PROGRESS=2; TASKS_COMPLETED=3;
+TASKS_FAILED=1; TASKS_DUE_TODAY=2; TASKS_OVERDUE=2;
+TASKS_COMPLETED_THIS_MONTH=1.
+All fifteen values are checked independently for two managers and both creators;
+technician has eight task metrics and no commercial metrics. Six unique selected
+choices persist. Three overlapping selections cover all fifteen keys; stale
+versions and five/seven/duplicate/unknown/null choices fail. Existing backend
+regression separately tests grant removal filtering saved preferences.
+Monthly sales count/full-order value require current PAID, creation in the current
+Riyadh month and latest payment in that month through now; they are not the sum
+of this month's installment receipts. Unpaid plus partial count as pending.
+
+Access scope is intentionally separate
+Dashboard uses current orders.read.own/all and tasks.read.own/all independently.
+Employee own order count remains five. A custom reports.read-only user has no
+dashboard metrics but reads all eight report families, identical rows/totals to
+the manager for the same filters. Adding delegated reports.read to an employee
+allows ten orders in reports while the dashboard stays five own orders. Removing
+the grant denies report reads while retaining authorized own dashboard access.
+Anonymous and ordinary technician/employee report reads are denied for every
+family. Protected manager membership is not required for delegated report reads.
+Report grant delegation deliberately exposes the global filtered report dataset;
+it does not automatically inherit own-order dashboard scope. Export/download
+qualification is covered by earlier evidence and is not asserted anew here.
+
+Documentation baseline change
+Executable pending metric already includes PENDING_PAYMENT and PARTIALLY_PAID.
+Corrected the stale KB sentence, preserving the monthly/scoping definitions.
+No application behavior, schema, payment gate or manager-role constraint changed.
+Old KB: 781418518cff358f950f7116816e1f70a76bcf70ceb8d63c99417e5e9facb951
+Final KB: 0991d8e756b9e2e2adf1e131a965078bc84edd26466d7ff0fe699b474d2e9431
+build.ps1 retains its mandatory SHA-256 comparison and rejection. Matching, one-byte
+tampered, missing and superseded baseline cases PASS; matching fixture deliberately
+stops after the guard before real tests and the nonzero stop is expected evidence.
+The clean-build baseline check is updated deliberately to the same final hash.
+
+Candidate identity and execution
+Original frozen ZIP: cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43
+Embedded Git HEAD: f766f2a707ce336fdc6f4cc8cf7593511aab155a (working tree retained).
+Fresh full working-tree copy: C:\RowadBuildCache\disposable\working-tree-build\0d56ef963adb42b9b3c3f585264616e0\source
+Source manifest: 23152371b7c6338b1ac1ee7d6b91410a1269947bc6bb577744c8387f3de2649b
+Backend JAR: 69ca57b1356374a1f4d6b9ab3ac66b4edb7158f9476ebd061e926d3dc61a3e89
+  app: sha256:c08cd3dbfe28166f1bce4db08650559d6b1428d6f64bb4a52573a449fa3e119c
+    archive SHA-256 73a283a17fa335d14aa6646963ea8c7670e98c19e1ae13c72104508dd2ea4d4c
+  web: sha256:78597bdd3d7267607aa2ecdc76758d5d23e7fd587240d8cadde694dc3322ec51
+    archive SHA-256 6a82cc89a4310ff13266d41ebb4991733f783b5192052d2a64f020af29b2704d
+All 556 production executable inputs match instruction96; docs/guard/test changes
+are recorded separately. Both npm ci runs, wrapper clean package, frontend unit,
+typecheck, production build and fresh bundle verification PASS. Wrapper packaging
+compiled tests but skipped their execution; only the 29 listed backend tests were
+subsequently executed. Full suite is NOT RUN. No HEAD-only source substitution.
+Backend test detail:
+  com.rowad.reporting.ReportControllerTests: 2 PASS, 0 failed/error/skipped
+  com.rowad.reporting.ReportPeriodResolverTests: 4 PASS, 0 failed/error/skipped
+  com.rowad.reporting.ReportQueriesIT: 14 PASS, 0 failed/error/skipped
+  com.rowad.reporting.ReportReadIntegrationTests: 4 PASS, 0 failed/error/skipped
+  com.rowad.reporting.ReportRegistryTests: 3 PASS, 0 failed/error/skipped
+  com.rowad.tasks.DashboardMetricsIntegrationTests: 2 PASS, 0 failed/error/skipped
+API fixture: C:\RowadBuildCache\disposable\report-dashboard\3cf1fcbc22e7478699b3ede987dcbced
+Backend fixture: C:\RowadBuildCache\disposable\report-dashboard-backend\23cdfcaacd2047b38b984c4bbd2209bd
+81 financial report responses; 38 task
+report responses; 7 full dashboard comparisons;
+408 HTTPS requests; 937 native Docker commands.
+100 mandatory gate modules now include report-dashboard; 35 evidence guards PASS.
+Exact commands, native exits, environment versions, source/image hashes, fixture
+plans, golden expectations, API/DB samples and JUnit results are retained/sealed.
+The initial copied TLS-helper destination assertion failed native1 before container
+startup. The first API dataset run recorded 10 PASS / 8 FAIL because a shared-file
+uploader violated task_attachment_file_uploader_fk (native SQL exit3), rolling back
+the historical task fixture and causing subsequent task-count failures. Each
+creator now owns a separate fixture file. Both failed runs are historical failed
+evidence, never converted to PASS; the full API dataset was rerun with fresh
+database/containers after corrected fixture, complete KB paragraph, fresh build
+and new image inputs. The 29 backend regressions used the earlier fresh source
+copy; all backend main/test source files are independently byte-compared to the
+final source copy. Post-build test-only differences are identified in
+REPORT_DASHBOARD_VERIFICATION.json.
+The next run recorded 17 PASS / 1 FAIL: the harness incorrectly expected
+technician outcome=IN_PROGRESS to succeed. ReportFilter correctly accepts only
+COMPLETED/FAILED and returned422 INVALID_OUTCOME. Corrected positive checks and
+explicit IN_PROGRESS/CREATED/UNKNOWN rejection assertions were rerun with the
+same exact images and a fresh isolated database. No application/filter relaxation
+was made. Fixture-only refinements use the real final/<key>/blob file layout,
+prior-month historical tasks and an independently chosen future empty period.
+The first supplemental closure check exited1 because its fixed VAT assertion used
+issue-cohort values for the event basis. The per-request API golden test already
+distinguished them correctly. Both independent fixed cohort assertions are now
+checked separately, with the failed closure log/command retained as history.
+
+NOT RUN / retained limits
+Actual release branch/tag gate, installed production acceptance, human report/dashboard
+review, production data comparison, physical prints and instruction96 staff/policy
+approval remain NOT RUN/PENDING. This synthetic golden dataset is correctness
+qualification, not a replacement for the separately recorded 100,000-order/
+50,000-task planning performance baseline. External official accounting/invoicing
+remains in scope outside this application; preview documents are not cleared or
+reported fiscal documents. No new application role or generic API audit is added.

@@ -1,0 +1,211 @@
+STORAGE PROJECTION — INSTRUCTION 164
+==================================
+2026-10-08 | DESKTOP-SLO5H96 / Neo | production-work/rowad
+Result: BASELINE_MEASURED; DISTRIBUTION-BASED PROJECTION NOT YET VERIFIED.
+
+Current storage was measured read-only. No application, database, design job,
+backup or load test was started. No retention, pruning, deletion, disk move or
+runtime budget change was performed. The terminated item-163 qualification
+was not resumed. This record does not approve production capacity or launch.
+
+Fresh host evidence
+-------------------
+Capture: 2026-10-08 14:57:59–14:58:02 UTC (17:57:59–17:58:02 Riyadh).
+C: total 1,023,616,954,368 bytes; free 927,175,135,232 bytes (about 863.5 GiB).
+D: total 479,979,368,448 bytes; free 479,813,365,760 bytes. D: is not selected
+as Rowad storage or backup capacity. Current C: and D: map to disks 1 and 0.
+
+Docker data VHDX: 6,236,930,048 bytes of reported host allocation.
+Docker distribution VHDX: 100,663,296 bytes of reported host allocation.
+Total observed VHDX allocation: 6,337,593,344 bytes, already included in C:'s
+used space. The data guest filesystem reports 5,393,842,176 bytes used;
+duplicate df mount aliases are the same filesystem and are counted once.
+Guest available space is not additional Windows physical capacity.
+
+Docker reports no containers and no rowad_pgdata volume at capture. Cached
+images, anonymous test volumes and about 692.7 MB of reported build cache are
+present. These are host/development overhead, not a representative business
+database. Shared image layers, build cache and VHDX allocation overlap; do
+not sum their displayed sizes as independent Windows consumption. No cleanup
+or speculative credit for reclaimable space was taken.
+
+C:\RowadData\uploads\final and uploads\staging do not exist. Multipart
+temp, reports-temp, backup-staging and logs exist and contain zero files.
+Runs contains 42 files / 15,125 logical bytes; status contains 3 / 740 bytes.
+C:\RowadApp and the configured candidate repository
+C:\Users\Neo\Desktop\نسخ_رواد_الاحتياطية do not exist. Prepared directories
+and configuration do not prove an installed release or initialized backup.
+Directory totals are logical file bytes; volume free bytes are the physical
+headroom measure. None of these empty/absent stores predicts business demand.
+
+Evidence directory:
+C:\RowadBuildCache\disposable\storage-projection-164\cffa5768c5a7463d89e2a138f770c956
+It contains footprint.json, raw Docker/WSL observations, collector source and
+evidence-sha256.json. Exact machine-readable findings, source hashes and open
+inputs are in docs/storage-projection-164.json. Free space changes over time.
+
+What is and is not an actual workload input
+------------------------------------------
+The owner confirmed Illustrator/Photoshop files up to 20,000,000 bytes and
+open/edit/save/export work. That is a maximum, not the typical file size or
+a distribution. The planned history is 36,500 orders and 18,250 tasks; ten
+users affects temporary concurrency, not a direct history-size multiplier.
+Item 161 has no approved distributions or loaded representative dataset.
+The owner answered "none is available" on 2026-10-08 when asked for an existing
+representative attachment/history folder or database/export. This confirms the
+input gap; it is not approval to substitute fabricated distributions.
+No actual task/complaint attachment sample inventory, PDF-size distribution,
+installment/receipt rate, review/complaint frequency or measured restic growth
+is available in the inspected production paths. Existing synthetic test
+databases/files must not be relabelled as real business samples.
+
+The owner's requested example, attachment intake only, decimal units:
+  50 tasks/day x 2 files/task x 20,000,000 bytes/file = 2,000,000,000 bytes/day.
+  Seven intake days: 14 GB; 30: 60 GB; 365: 730 GB (about 679.9 GiB).
+These are conditional arithmetic examples, NOT a forecast, quota, accepted
+file-count distribution, operating-day agreement or time-to-full estimate.
+They exclude all components below and assume no removals or blob reuse.
+
+Projection components and measurement rules
+------------------------------------------
+1. Retained task and complaint blobs
+   Inventory file_object byte_size, MIME/extension and created_at, joined to
+   task_attachment and complaint_attachment without multiplying shared rows.
+   Count each physical storage key once across both reference types. Reconcile
+   recorded sizes and hashes with final/<UUID>/blob; unreferenced leftovers
+   still occupy disk until safely cleaned. Equal hashes in different physical
+   keys are separate live files unless actual storage sharing is established.
+   Report sample count, date span, provenance, size histogram, mean/p50/p95/max,
+   zero-inclusive files per task/complaint and total bytes per business item.
+   Prefer observed SUM(file sizes) per item or new physical bytes per day;
+   multiplying independent averages can miss size/count correlation and reuse.
+   Project new intake by approved daily cohorts and business calendar. Retain
+   existing referenced business files; no age-based business purge is assumed.
+   Finalization atomically moves staging to final on the same filesystem; it
+   does not create a permanent second full copy of every finalized upload.
+
+2. PostgreSQL, PDFs, reviews and complaints
+   Measure pg_database_size and pg_total_relation_size for every application
+   table, with heap/TOAST/index attribution, in a consistent read-only snapshot.
+   Measure invoice/receipt octet_length(pdf_bytes), snapshot JSON/HTML sizes,
+   template/version mix, rendered coverage and documents per issued order or
+   installment. Retained PDFs live in PostgreSQL, not final-file storage.
+   Include order lines, payments/refunds, permanent order_review_event history,
+   review notes, complaint bodies/decision replies and attachment references.
+   Count actual existing operational rows (domain events, sessions, report and
+   document jobs, idempotency, file cleanup, identities/settings/logo), without
+   inventing generic API-audit rows or an API-audit store.
+   Project physical DB growth from representative matched cohorts; raw PDF or
+   text bytes alone omit indexes/TOAST/page overhead and reuse/free space. Do
+   not add PDF totals a second time to measured physical relation/DB bytes.
+   Separately measure PG cluster overhead, pg_wal high-water, temporary sort
+   files and vacuum/bloat behavior inside the Docker data filesystem. Deleted
+   rows or expired events do not imply an equal reduction in host VHDX size.
+
+3. Upload, report and working-space peaks
+   Current upload limit: 20 MB/file, 21 MB/multipart request, two active streams.
+   The existing admission allowance is 2 x (21 MB + 20 MB) = 82 MB for active
+   multipart/staging overlap. It is not a cap on accumulated abandoned uploads.
+   Temporary uploads expire after 24 hours; cleanup polls hourly with bounded
+   batches of 128. Maintenance, stopped services and failed cleanup extend
+   occupancy. Model the observed peak and backlog/recovery delay, not just TTL.
+   Report datasets expire after 24 hours; successful output expires 24 hours
+   after completion. Hourly bounded cleanup is not an exact deletion deadline.
+   Source limits report input to 128 MiB/job, 512 MiB queued accounting and 32
+   active jobs. These do not bound all physical DB/TOAST/output/partial files.
+   Include simultaneously retained ready PDF/ZIP exports, partial output,
+   renderer work and database datasets; measure failure/restart backlogs.
+   Container tmpfs is memory-backed; track host swap/VHD behavior separately
+   instead of pretending its configured size is a persistent disk allocation.
+
+4. Backup staging, retention and restore
+   Snapshot inputs include a custom-format full database dump, dump metadata,
+   reference indexes/manifests and copied protected configuration. Finalized
+   task AND complaint blobs are read directly from /uploads/final; current
+   backup code does not first stage a second complete copy of every attachment.
+   Each backup uses a distinct dump generation. No automatic old-generation
+   deletion was found in the reviewed dump/snapshot/retention path. Therefore
+   staging(H) includes SUM(dump_i + metadata_i + copied_config_i) over all
+   locally retained generations, plus the next in-flight generation. Restic
+   forget/prune does not remove these source staging files. Until a separately
+   approved and verified cleanup policy exists, do not assume one dump only.
+   Full dumps can grow as the business history grows, so this sum can grow
+   faster than a fixed bytes-per-backup estimate. Failed generations count too.
+   The existing retention defaults are 14 daily, 8 weekly, 12 monthly and latest
+   2, tag rowad-production, grouping disabled. Operator confirmation remains
+   pending in instruction 150. Calendar buckets overlap; do not multiply the
+   live dataset by 34, 36 or the raw snapshot count as a restic forecast.
+   Measure first repository allocation, new stored bytes per verified backup,
+   total physical repository size and post-prune high-water across the actual
+   retained snapshots. Unchanged retained live attachments can remain shared
+   across snapshots; changed/deleted versions and changing full dumps consume
+   additional chunks. Do not assume a compression/deduplication percentage.
+   Include prune/repack temporary space, interrupted operations, restic cache,
+   and an isolated full restore/rehearsal working set where it will actually
+   run. Backups of growing permanent history do not cap that history's size.
+
+5. Docker/WSL, releases and other host growth
+   Record host-allocated VHDX bytes AND guest df bytes across matched phases.
+   Include images/shared layers, writable layers, named/anonymous volumes,
+   build cache, upgrade rollback copies and offline release image archives.
+   Host archives and loaded Docker layers are separate copies; shared layers
+   inside Docker are counted once. Observe retained test/build artifacts too.
+   Measure VHDX change per qualification phase; do not apply a made-up daily
+   growth factor or credit unperformed deletion/compaction. Other registered
+   WSL distributions, Windows updates, designer originals/exports/scratch and
+   other software consume the same containing volumes and need separate growth
+   allowance. The 20 MB upload maximum does not cap designer scratch space.
+   Source bounds app local logs to an active 10 MB file plus two archives and
+   Compose JSON logs to 10m x 3 per service/container. Include rotation overrun,
+   retained stopped containers, host run/status logs and maintenance logs.
+
+Containing-volume calculation
+----------------------------
+For each future horizon H, forecast INCREMENTAL demand above the measured
+baseline: new retained live blobs + host-allocated Docker/WSL growth (including
+DB/WAL/container growth) + added repository/staged-generation/release bytes +
+other host growth + simultaneous incremental temporary/restore/prune peaks.
+Do not add guest DB/images/volumes again when already included in VHDX growth.
+For independent volume budgets, allocate each component to its real volume;
+capacity on an unselected D: is not available to a path on C:.
+
+Projected free(H) = measured containing-volume free - incremental demand(H).
+Require it to cover the untouched reserve and measured next-operation headroom,
+without double-counting peak allowances already included in demand. Check both
+Windows headroom and guest filesystem limits. No numeric headroom verdict or
+time-to-full is issued while any material component is unknown.
+
+Current configuration is not measured demand: backup preflight floors are
+21,474,836,480 staging bytes + 88,811,160,064 repository bytes + 50,000,000,000
+untouched reserve bytes on a shared volume (160,285,996,544 total). The app
+defaults to a 10 GiB DB budget, 1 MiB DB growth allowance, 20 GiB backup forecast
+and the 82 MB active upload allowance. Passing those fixed floors today cannot
+verify the planned history, actual daily growth, a year's retention or capacity.
+No floor, upload limit, reserve or durability setting was changed here.
+
+All selected/planned paths and observed VHDX files currently share C:. This is
+one capacity budget and one disk failure exposure; same-PC free space does not
+establish independent recovery protection (see instructions 142 and 151).
+
+Remaining evidence required to close 164
+---------------------------------------
+Obtain representative file/history provenance and the item-161 distributions;
+measure actual cohorts and DB/PDF/review/complaint bytes; observe coherent dump,
+repository retention/prune, restore and temporary-work peaks; measure Docker/
+WSL growth and other host allowance; calculate chosen horizons and resolve
+staged-generation retention. Until then, forecast totals remain null rather
+than invented. No commercial Adobe installation or combined-host test is
+needed for the read-only storage baseline performed here.
+
+Reproduce footprint only, without starting jobs (PowerShell 7, from repo):
+  pwsh -NoProfile -File tests/load/Measure-StorageFootprint.ps1 -ResultDirectory <new-absolute-directory>
+The collector is scoped to this Neo host's documented paths. It follows no
+directory reparse points, records incomplete queries as unknown, reads no
+business file contents or secret configuration, and preserves raw evidence.
+Collection queries are sequential; independently changing host work can cause
+small differences across observations. Repeat before an operational decision.
+
+Primary documentation checked 2026-10-08:
+  https://learn.microsoft.com/en-us/windows/wsl/disk-space
+  https://docs.docker.com/desktop/features/wsl/
+  https://restic.readthedocs.io/en/stable/060_forget.html

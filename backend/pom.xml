@@ -88,6 +88,7 @@
             <include>**/*TestCase.java</include>
             <include>**/ReportQueriesIT.java</include>
             <include>**/ReportExportIT.java</include>
+            <include>**/InvoiceIT.java</include>
           </includes>
         </configuration>
       </plugin>

@@ -12,6 +12,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
+if (-not $DisposableProbe) { $null = Assert-RowadInstallationIdentity -Mode Running }
 $generation = [IO.Path]::GetFullPath($GenerationDirectory).TrimEnd('\')
 $id = [IO.Path]::GetFileName($generation)
 $probeBase = 'C:\RowadBuildCache\disposable\20-05-recovery-probe'
@@ -119,7 +120,7 @@ $factsPath = Join-Path $generation 'database-facts.json'
 foreach ($item in @($dump,$dumpList,$dumpMetadata,$dumpRecovery,$refs,$factsPath)) { Assert-PlainFile $item 'Recovery input' }
 if ((Get-Item -LiteralPath $dump).Length -le 0 -or
     (Get-Item -LiteralPath $dumpList).Length -le 0 -or
-    (Get-Content -LiteralPath $dumpList -Raw) -notmatch 'PostgreSQL database dump') {
+    (Get-Content -LiteralPath $dumpList -Raw) -notmatch '(?m)^[0-9]+;') {
     throw 'Custom-format database dump/list are absent or invalid.'
 }
 $dumpStream = [IO.File]::OpenRead($dump)
@@ -138,12 +139,39 @@ if ($dumpRecord.generation -ne $id -or $dumpRecord.sanityCheck -ne 'PG_RESTORE_L
     $dumpRecord.listSha256 -ne (Get-Sha $dumpList)) {
     throw 'Verified dump-stage recovery record does not match its files.'
 }
-if ($facts.schemaVersion -ne 1 -or $facts.referencedFileCount -lt 0 -or
+if ($facts.schemaVersion -ne 2 -or $facts.referencedFileCount -lt 0 -or
     $facts.attachmentReferenceCount -lt 0 -or $facts.companySettingsCount -ne 1 -or
     $facts.invoiceCount -lt $facts.invoicePdfCount -or
     $facts.receiptCount -lt $facts.receiptPdfCount -or
     $facts.brandAssetCount -lt 0 -or $facts.migrationVersion -notmatch '^[0-9]+$') {
     throw 'Database recovery facts are incomplete or inconsistent.'
+}
+$typedReferences = $facts.schemaVersion -eq 2
+if (-not $typedReferences -and [long]$facts.migrationVersion -ge 44) {
+    throw 'Legacy task-only references cannot verify a database with complaint attachments.'
+}
+if ($typedReferences) {
+    if (-not $facts.ContainsKey('referenceCounts') -or
+        $facts.referenceCounts -isnot [Collections.IDictionary] -or
+        @($facts.referenceCounts.Keys).Count -ne 2 -or
+        -not $facts.referenceCounts.Contains('task_attachment') -or
+        -not $facts.referenceCounts.Contains('complaint_attachment') -or
+        @($facts.referenceTypes).Count -ne 2 -or
+        (@($facts.referenceTypes | Sort-Object) -join ',') -ne 'complaint_attachment,task_attachment') {
+        throw 'Database durable reference types are missing or unsupported.'
+    }
+    foreach ($value in @($facts.referenceCounts.task_attachment,
+            $facts.referenceCounts.complaint_attachment, $facts.referencedStorageKeyCount,
+            $facts.referencedFileCount, $facts.attachmentReferenceCount)) {
+        if (($value -isnot [int] -and $value -isnot [long]) -or $value -lt 0) {
+            throw 'Database durable reference counts must be nonnegative integers.'
+        }
+    }
+    if ([long]$facts.referenceCounts.task_attachment + [long]$facts.referenceCounts.complaint_attachment -ne
+            [long]$facts.attachmentReferenceCount -or
+        [long]$facts.referencedStorageKeyCount -ne [long]$facts.referencedFileCount) {
+        throw 'Database durable reference totals or unique storage keys disagree.'
+    }
 }
 if ([string]$dumpRecord.migrationVersion -ne [string]$facts.migrationVersion) {
     throw 'Reference index and dump-stage migration versions disagree.'
@@ -251,7 +279,7 @@ $include.Add("/staging/$id/restore-transient-metadata.sql")
 $include.Add("/staging/$id/include-files.txt")
 $hashes = [Collections.Generic.List[object]]::new()
 New-RowadProtectedDirectory $secureStage
-foreach ($entry in @(@('config','upload-policy.properties'),@('config','approved-logos.txt'),
+foreach ($entry in @(@('config','setup.json'),@('config','upload-policy.properties'),@('config','approved-logos.txt'),
         @('config','pki-public\rowad-local-ca.crt'),@('config','pki-public\issuance.json'),
         @('config','backup-repository-path.txt'),@('config','backup-run.json'),
         @('config','installation.json'),@('config','release\compose.yaml'),
@@ -259,7 +287,10 @@ foreach ($entry in @(@('config','upload-policy.properties'),@('config','approved
         @('secrets','app.env'),
         @('secrets','postgres-admin-password.txt'),@('secrets','backup-db-password.txt'),
         @('secrets','backup-repository-password.txt'),@('secrets','tls-server\fullchain.pem'),
-        @('secrets','tls-server\privkey.pem'),@('secrets','pki-ca\rowad-local-ca.pfx'))) {
+        @('secrets','tls-server\privkey.pem'),@('secrets','pki-ca\rowad-local-ca.pfx'),
+        @(if (Test-Path -LiteralPath (Join-Path $config 'synchronization-roots.json')) { 'config'; 'synchronization-roots.json' }),
+        @(if (Test-Path -LiteralPath (Join-Path $config 'backup-repository.config.json')) { 'config'; 'backup-repository.config.json' }))) {
+    if ($entry.Count -eq 0) { continue }
     $root = if ($entry[0] -eq 'config') { $config } else { $secrets }
     $source = Join-Path $root $entry[1]
     Assert-PlainFile $source 'Required protected configuration'
@@ -287,10 +318,14 @@ $referenceWriter = [IO.StreamWriter]::new($referenceOutput, $false, [Text.UTF8En
 $reader = [IO.StreamReader]::new($refs, [Text.UTF8Encoding]::new($false))
 $count = [long]0
 $attachmentCount = [long]0
+$taskAttachmentCount = [long]0
+$complaintAttachmentCount = [long]0
 $seenIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 $seenKeys = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 try {
-    if ($reader.ReadLine() -ne 'file_id,storage_key,byte_size,sha256,attachment_count') {
+    $expectedHeader = 'file_id,storage_key,byte_size,sha256,attachment_count'
+    if ($typedReferences) { $expectedHeader += ',task_attachment_count,complaint_attachment_count' }
+    if ($reader.ReadLine() -ne $expectedHeader) {
         throw 'Reference index header is invalid.'
     }
     while ($null -ne ($line = $reader.ReadLine())) {
@@ -299,7 +334,8 @@ try {
         $links = [long]0
         $fileGuid = [guid]::Empty
         $keyGuid = [guid]::Empty
-        if ($fields.Count -ne 5 -or -not [guid]::TryParseExact($fields[0], 'D', [ref]$fileGuid) -or
+        $fieldCount = if ($typedReferences) { 7 } else { 5 }
+        if ($fields.Count -ne $fieldCount -or -not [guid]::TryParseExact($fields[0], 'D', [ref]$fileGuid) -or
             -not [guid]::TryParseExact($fields[1], 'D', [ref]$keyGuid) -or
             -not [long]::TryParse($fields[2], [ref]$size) -or $size -lt 1 -or
             $size -gt 100000000 -or $fields[3] -notmatch '^[a-f0-9]{64}$' -or
@@ -307,29 +343,56 @@ try {
             -not $seenIds.Add($fields[0]) -or -not $seenKeys.Add($fields[1])) {
             throw 'Referenced finalized file row is invalid or duplicated.'
         }
+        $taskLinks = $links
+        $complaintLinks = [long]0
+        if ($typedReferences -and
+            (-not [long]::TryParse($fields[5], [ref]$taskLinks) -or $taskLinks -lt 0 -or
+             -not [long]::TryParse($fields[6], [ref]$complaintLinks) -or $complaintLinks -lt 0 -or
+             $taskLinks + $complaintLinks -ne $links)) {
+            throw 'Referenced finalized file type counts do not reconcile.'
+        }
         $blob = Join-Path $uploads "final\$($fields[1])\blob"
         Assert-PlainFile $blob 'Referenced finalized blob'
         if ((Get-Item -LiteralPath $blob).Length -ne $size -or (Get-Sha $blob) -ne $fields[3]) {
             throw 'Referenced finalized blob length or SHA-256 mismatch.'
         }
-        $record = [ordered]@{ fileId = $fields[0]; storageKey = $fields[1]; bytes = $size;
-            sha256 = $fields[3]; attachmentCount = $links }
+        $record = [ordered]@{ schemaVersion = 2; fileId = $fields[0]; storageKey = $fields[1]; bytes = $size;
+            sha256 = $fields[3]; attachmentCount = $links
+            referenceTypes = @('task_attachment','complaint_attachment' | Where-Object {
+                if ($_ -eq 'task_attachment') { $taskLinks -gt 0 } else { $complaintLinks -gt 0 }
+            })
+            referenceCounts = [ordered]@{ task_attachment = $taskLinks; complaint_attachment = $complaintLinks }
+        }
         $referenceWriter.WriteLine(($record | ConvertTo-Json -Compress))
         $include.Add("/uploads/final/$($fields[1])/blob")
         $count++
         $attachmentCount += $links
+        $taskAttachmentCount += $taskLinks
+        $complaintAttachmentCount += $complaintLinks
     }
 } finally { $reader.Dispose(); $referenceWriter.Dispose() }
 if ($count -ne [long]$facts.referencedFileCount -or
     $attachmentCount -ne [long]$facts.attachmentReferenceCount) {
-    throw 'Referenced file and task attachment counts disagree with database facts.'
+    throw 'Referenced file and durable attachment counts disagree with database facts.'
+}
+if ($typedReferences -and
+    ($taskAttachmentCount -ne [long]$facts.referenceCounts.task_attachment -or
+     $complaintAttachmentCount -ne [long]$facts.referenceCounts.complaint_attachment -or
+     $seenKeys.Count -ne [long]$facts.referencedStorageKeyCount)) {
+    throw 'Durable reference type counts or storage keys disagree with database facts.'
 }
 $restoreSql = Join-Path $generation 'restore-transient-metadata.sql'
 $restoreSource = Join-Path $PSScriptRoot 'restore-transient-metadata.sql'
 Assert-PlainFile $restoreSource 'Reviewed restore transient-metadata script'
 [IO.File]::Copy($restoreSource, $restoreSql, $false)
+$includePath = Join-Path $generation 'include-files.txt'
+[IO.File]::WriteAllText($includePath, (($include -join "`n") + "`n"),
+    [Text.UTF8Encoding]::new($false))
 $manifest = [ordered]@{
-    schemaVersion = 1
+    schemaVersion = 2
+    installationIdentity = if ($DisposableProbe) { $null } else { $installed.identity }
+    inventory = [ordered]@{ schemaVersion = 2; csvSchemaVersion = 2; indexSchemaVersion = 2; includeListSchemaVersion = 1
+        databaseFactsSha256 = Get-Sha $factsPath; includeListSha256 = Get-Sha $includePath }
     generationId = $id
     sourceCutoffUtc = [string]$facts.sourceCutoffUtc
     createdAtUtc = [DateTimeOffset]::UtcNow.ToString('o')
@@ -348,6 +411,9 @@ $manifest = [ordered]@{
     }
     finalizedFiles = [ordered]@{
         uniqueCount = $count; attachmentReferenceCount = $attachmentCount
+        uniqueStorageKeyCount = $seenKeys.Count; referenceSchemaVersion = [int]$facts.schemaVersion
+        referenceTypes = if ($typedReferences) { @('task_attachment','complaint_attachment') } else { @('task_attachment') }
+        referenceCounts = [ordered]@{ task_attachment = $taskAttachmentCount; complaint_attachment = $complaintAttachmentCount }
         index = 'file-references.jsonl'; indexSha256 = Get-Sha $referenceOutput
         sourceIndexSha256 = Get-Sha $refs
     }
@@ -370,7 +436,5 @@ $manifest = [ordered]@{
 }
 $manifestPath = Join-Path $generation 'recovery-manifest.json'
 Write-RowadAtomicJson -Path $manifestPath -Value $manifest
-$includePath = Join-Path $generation 'include-files.txt'
-[IO.File]::WriteAllText($includePath, (($include -join "`n") + "`n"),
-    [Text.UTF8Encoding]::new($false))
-Write-Output "RECOVERY SET VERIFIED: $count finalized files, $attachmentCount attachment references, $($facts.invoicePdfCount) invoice PDFs and $($facts.receiptPdfCount) receipt PDFs in dump."
+
+Write-Output "RECOVERY SET VERIFIED: $count finalized files/storage keys, $taskAttachmentCount task and $complaintAttachmentCount complaint references ($attachmentCount total), $($facts.invoicePdfCount) invoice PDFs and $($facts.receiptPdfCount) receipt PDFs in dump."

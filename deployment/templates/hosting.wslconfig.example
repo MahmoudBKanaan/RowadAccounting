@@ -1,0 +1,11 @@
+# Instruction 126: provisional starting allocation for the measured 16 GiB host.
+# Install as .wslconfig in the qualified hosting user's own Windows profile.
+# Verify effective limits after a clean Docker/WSL restart with no active jobs.
+# This affects all WSL2 distributions in that user's environment.
+[wsl2]
+memory=5GB
+processors=4
+swap=2GB
+
+[experimental]
+autoMemoryReclaim=gradual

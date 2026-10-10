@@ -20,6 +20,7 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.CancellationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -87,28 +88,37 @@ public final class LocalPdfRenderer implements DocumentPdfRenderer, AutoCloseabl
         }
         Future<byte[]> task;
         try {
-            task = worker.submit(() -> process.render(helperJar, html, RENDER_TIMEOUT));
+            task = worker.submit(() -> validatedPdf(process.render(helperJar, html, RENDER_TIMEOUT)));
         } catch (RejectedExecutionException busy) {
             throw new IllegalStateException("Local PDF renderer is at its one-worker limit", busy);
         }
         try {
-            byte[] pdf = task.get(RENDER_TIMEOUT.multipliedBy(2).plusSeconds(5).toMillis(),
+            return task.get(RENDER_TIMEOUT.multipliedBy(2).plusSeconds(5).toMillis(),
                     TimeUnit.MILLISECONDS);
-            if (pdf.length < 8 || pdf.length > MAX_PDF_BYTES
-                    || !new String(pdf, 0, 5, StandardCharsets.US_ASCII).equals("%PDF-")) {
-                throw new IllegalStateException("Local renderer produced invalid PDF bytes");
-            }
-            return pdf;
         } catch (InterruptedException interrupted) {
             task.cancel(true);
+            worker.remove((Runnable) task);
             Thread.currentThread().interrupt();
             throw new IllegalStateException("PDF rendering interrupted", interrupted);
         } catch (TimeoutException timeout) {
             task.cancel(true);
+            worker.remove((Runnable) task);
             throw new IllegalStateException("PDF rendering exceeded its time limit", timeout);
+        } catch (CancellationException cancelled) {
+            throw new IllegalStateException("PDF rendering cancelled during shutdown", cancelled);
         } catch (ExecutionException failure) {
             throw new IllegalStateException("Local PDF rendering failed", failure.getCause());
         }
+    }
+
+    private static byte[] validatedPdf(byte[] pdf) throws IOException {
+        if (pdf.length < 8 || pdf.length > MAX_PDF_BYTES
+                || !new String(pdf, 0, 5, StandardCharsets.US_ASCII).equals("%PDF-")) {
+            throw new IllegalStateException("Local renderer produced invalid PDF bytes");
+        }
+        pdf = SearchablePdfText.normalize(pdf);
+        if (pdf.length > MAX_PDF_BYTES) throw new IllegalStateException("Rendered PDF exceeds the local size limit");
+        return pdf;
     }
 
     private static String sha256(byte[] bytes) {
@@ -118,15 +128,24 @@ public final class LocalPdfRenderer implements DocumentPdfRenderer, AutoCloseabl
     }
 
     @PreDestroy
-    @Override public void close() { worker.shutdownNow(); }
+    @Override public void close() {
+        for (Runnable queued : worker.shutdownNow()) {
+            if (queued instanceof Future<?> future) future.cancel(true);
+        }
+    }
 
-    private static final class OneShotPdfProcess implements PdfProcess {
+    static final class OneShotPdfProcess implements PdfProcess {
         @Override public byte[] render(Path helperJar, String trustedHtml, Duration timeout)
                 throws Exception {
             Path scratch = Files.createTempDirectory("rowad-pdf-render-");
             Path output = scratch.resolve("rendered.pdf");
+            Path input = scratch.resolve("trusted.html");
             Process child = null;
             try {
+                // A regular file keeps the worker out of an uninterruptible
+                // native stdin write if the child stops consuming HTML.
+                Files.writeString(input, trustedHtml, StandardCharsets.UTF_8);
+                if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
                 Path java = Path.of(System.getProperty("java.home"), "bin",
                         System.getProperty("os.name").startsWith("Windows") ? "java.exe" : "java");
                 child = new ProcessBuilder(java.toString(), "-Xms32m", "-Xmx128m",
@@ -134,10 +153,8 @@ public final class LocalPdfRenderer implements DocumentPdfRenderer, AutoCloseabl
                         "-Djava.awt.headless=true", "-jar", helperJar.toString(), output.toString())
                         .redirectError(ProcessBuilder.Redirect.DISCARD)
                         .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                        .redirectInput(input.toFile())
                         .start();
-                try (var input = child.getOutputStream()) {
-                    input.write(trustedHtml.getBytes(StandardCharsets.UTF_8));
-                }
                 if (!child.waitFor(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
                     throw new IllegalStateException("Chromium render process timed out");
                 }
@@ -150,14 +167,34 @@ public final class LocalPdfRenderer implements DocumentPdfRenderer, AutoCloseabl
                 }
                 return Files.readAllBytes(output);
             } finally {
-                if (child != null && child.isAlive()) {
-                    ProcessHandle[] descendants = child.descendants().toArray(ProcessHandle[]::new);
-                    for (ProcessHandle descendant : descendants) descendant.destroyForcibly();
-                    child.destroyForcibly();
-                    child.waitFor(5, TimeUnit.SECONDS);
+                // Cancellation must not interrupt the cleanup itself. Windows can
+                // release inherited file handles shortly after process termination.
+                boolean interrupted = Thread.interrupted();
+                try {
+                    if (child != null) {
+                        ProcessHandle[] descendants = child.descendants().toArray(ProcessHandle[]::new);
+                        for (ProcessHandle descendant : descendants) descendant.destroyForcibly();
+                        if (child.isAlive()) child.destroyForcibly();
+                        child.waitFor(5, TimeUnit.SECONDS);
+                        child.getOutputStream().close();
+                        child.getInputStream().close();
+                        child.getErrorStream().close();
+                    }
+                    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+                    while (true) {
+                        try {
+                            Files.deleteIfExists(output);
+                            Files.deleteIfExists(input);
+                            Files.deleteIfExists(scratch);
+                            break;
+                        } catch (IOException busy) {
+                            if (System.nanoTime() >= deadline) throw busy;
+                            Thread.sleep(25);
+                        }
+                    }
+                } finally {
+                    if (interrupted) Thread.currentThread().interrupt();
                 }
-                Files.deleteIfExists(output);
-                Files.deleteIfExists(scratch);
             }
         }
     }

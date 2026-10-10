@@ -11,11 +11,25 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import java.time.Duration;
+import java.util.jar.*;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class LocalPdfRendererTest {
-    private static final byte[] PDF = "%PDF-1.4\n%%EOF\n".getBytes(StandardCharsets.US_ASCII);
+    @TempDir Path fixture;
+    private static final byte[] PDF = validPdf();
+
+    private static byte[] validPdf() {
+        try (var document = new org.apache.pdfbox.pdmodel.PDDocument();
+                var out = new java.io.ByteArrayOutputStream()) {
+            document.addPage(new org.apache.pdfbox.pdmodel.PDPage());
+            document.save(out); return out.toByteArray();
+        } catch (java.io.IOException failure) { throw new java.io.UncheckedIOException(failure); }
+    }
 
     @Test void rejectsActiveHtmlAndEveryNonlocalReferenceBeforeStartingBrowser() {
         String safe = html("<h1>فاتورة</h1><img src=\"data:image/png;base64,AA==\">");
@@ -71,6 +85,87 @@ class LocalPdfRendererTest {
             copy[0] = 'X';
             assertEquals('%', a.pdf()[0]);
         } finally { Files.deleteIfExists(fakeJar); }
+    }
+
+    @Test void shutdownCompletesBothActiveAndQueuedCallersPromptly() throws Exception {
+        Path jar = Files.createFile(fixture.resolve("configured.jar"));
+        var entered = new CountDownLatch(1);
+        try (var renderer = new LocalPdfRenderer(jar, (j, h, t) -> {
+            entered.countDown(); new CountDownLatch(1).await(); return PDF;
+        }); var callers = Executors.newFixedThreadPool(2)) {
+            var first = callers.submit(() -> renderer.renderReportHtml(html("فاتورة")));
+            assertTrue(entered.await(5, TimeUnit.SECONDS));
+            var second = callers.submit(() -> renderer.renderReportHtml(html("فاتورة")));
+            var field = LocalPdfRenderer.class.getDeclaredField("worker"); field.setAccessible(true);
+            var worker = (ThreadPoolExecutor) field.get(renderer);
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            while (worker.getQueue().isEmpty() && System.nanoTime() < deadline) Thread.sleep(10);
+            assertEquals(1, worker.getQueue().size());
+            renderer.close();
+            assertThrows(ExecutionException.class, () -> first.get(3, TimeUnit.SECONDS));
+            assertThrows(ExecutionException.class, () -> second.get(3, TimeUnit.SECONDS));
+            assertTrue(worker.awaitTermination(3, TimeUnit.SECONDS));
+        }
+    }
+
+    @Test void timeoutCoversAChildThatNeverReadsItsLargeInputAndCleansScratch() throws Exception {
+        Path jar = unreadChildJar();
+        long begin = System.nanoTime();
+        assertThrows(IllegalStateException.class, () -> new LocalPdfRenderer.OneShotPdfProcess()
+                .render(jar, html("a".repeat(2_000_000)), Duration.ofMillis(800)));
+        assertTrue(System.nanoTime() - begin < TimeUnit.SECONDS.toNanos(5));
+        assertChildAndScratchGone();
+    }
+
+    @Test void callerCancellationKillsANonReadingChildAndReleasesTheWorker() throws Exception {
+        Path jar = unreadChildJar();
+        try (var renderer = new LocalPdfRenderer(jar.toString()); var callers = Executors.newSingleThreadExecutor()) {
+            var call = callers.submit(() -> renderer.renderReportHtml(html("a".repeat(2_000_000))));
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            while (!Files.exists(fixture.resolve("child.pid")) && System.nanoTime() < deadline) Thread.sleep(20);
+            assertTrue(Files.exists(fixture.resolve("child.pid")));
+            call.cancel(true);
+            assertChildAndScratchGone();
+            var field = LocalPdfRenderer.class.getDeclaredField("worker"); field.setAccessible(true);
+            var worker = (ThreadPoolExecutor) field.get(renderer);
+            deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            while (worker.getActiveCount() != 0 && System.nanoTime() < deadline) Thread.sleep(20);
+            assertEquals(0, worker.getActiveCount());
+        }
+    }
+
+    private Path unreadChildJar() throws Exception {
+        var manifest = new Manifest();
+        manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
+        manifest.getMainAttributes().put(Attributes.Name.MAIN_CLASS, UnreadInputChild.class.getName());
+        Path jar = fixture.resolve("unread.jar");
+        String entry = UnreadInputChild.class.getName().replace('.', '/') + ".class";
+        try (var out = new JarOutputStream(Files.newOutputStream(jar), manifest);
+                var bytes = UnreadInputChild.class.getClassLoader().getResourceAsStream(entry)) {
+            assertNotNull(bytes); out.putNextEntry(new JarEntry(entry)); bytes.transferTo(out); out.closeEntry();
+        }
+        return jar;
+    }
+
+    private void assertChildAndScratchGone() throws Exception {
+        Path marker = fixture.resolve("child.pid");
+        if (!Files.exists(marker)) return; // timeout may precede JVM startup
+        long pid = Long.parseLong(Files.readString(marker));
+        Path scratch = Path.of(Files.readString(fixture.resolve("scratch.path")));
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while ((ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false) || Files.exists(scratch))
+                && System.nanoTime() < deadline) Thread.sleep(20);
+        assertFalse(ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false));
+        assertFalse(Files.exists(scratch));
+    }
+
+    public static class UnreadInputChild {
+        public static void main(String[] args) throws Exception {
+            Path root = Path.of(UnreadInputChild.class.getProtectionDomain().getCodeSource().getLocation().toURI()).getParent();
+            Files.writeString(root.resolve("scratch.path"), Path.of(args[0]).getParent().toString());
+            Files.writeString(root.resolve("child.pid"), Long.toString(ProcessHandle.current().pid()));
+            Thread.sleep(60_000);
+        }
     }
 
     private static DocumentSnapshot snapshot(String html) {

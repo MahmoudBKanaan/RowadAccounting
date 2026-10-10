@@ -8,7 +8,7 @@ import { soundManager } from "../notifications/SoundManager";
 import { getTask } from "../../features/tasks/taskApi";
 
 /** Maps scoped SSE hints to scoped API reads; no event data becomes UI state. */
-export function EventProvider({ me }: { me: Me | null }) {
+export function EventProvider({ me, onRevalidate }: { me: Me | null; onRevalidate: () => Promise<void> }) {
   const queries = useQueryClient();
   const viewer = useRef(me);
   viewer.current = me;
@@ -51,6 +51,6 @@ export function EventProvider({ me }: { me: Me | null }) {
 
   const onBacklog = useCallback(() => { soundManager.summarizeBacklog(); }, []);
 
-  return <EventConnection me={me} onReady={onReady} onPoll={onPoll}
+  return <EventConnection me={me} onRevalidate={onRevalidate} onReady={onReady} onPoll={onPoll}
     onGap={refetchPermitted} onBacklog={onBacklog} onNotice={onNotice} />;
 }

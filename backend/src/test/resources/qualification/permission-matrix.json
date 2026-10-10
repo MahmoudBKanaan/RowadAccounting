@@ -1,0 +1,629 @@
+{
+  "schemaVersion": 1,
+  "instruction": 41,
+  "transport": "real loopback HTTPS, cookie sessions and CSRF",
+  "expectedRoles": {
+    "EMPLOYEE": [
+      "orders.create",
+      "orders.read.own",
+      "orders.update.own",
+      "orders.delete.own",
+      "invoices.issue.own",
+      "documents.print.own",
+      "tasks.create",
+      "tasks.read.own",
+      "tasks.update.own",
+      "tasks.delete.own"
+    ],
+    "CASHIER": [
+      "orders.create",
+      "orders.read.all",
+      "orders.update.own",
+      "orders.delete.own",
+      "invoices.issue.all",
+      "documents.print.all",
+      "payments.confirm",
+      "tasks.create",
+      "tasks.read.all",
+      "tasks.update.own",
+      "tasks.delete.own"
+    ],
+    "TECHNICIAN": [
+      "tasks.read.all",
+      "tasks.start",
+      "tasks.complete.assigned",
+      "tasks.fail.assigned"
+    ],
+    "SYSTEM_MANAGER": [
+      "orders.read.all",
+      "documents.print.all",
+      "refunds.confirm",
+      "tasks.read.all",
+      "reports.read",
+      "reports.export",
+      "users.manage",
+      "roles.manage",
+      "catalog.manage",
+      "settings.manage",
+      "operations.read",
+      "orders.review",
+      "complaints.read"
+    ],
+    "CUSTOM_NONE": [],
+    "CUSTOM_OWN": [
+      "orders.read.own",
+      "tasks.read.own",
+      "documents.print.own"
+    ],
+    "CUSTOM_ALL": [
+      "orders.read.all",
+      "tasks.read.all",
+      "documents.print.all"
+    ],
+    "REPORT_READ": [
+      "reports.read"
+    ],
+    "REPORT_EXPORT": [
+      "reports.export"
+    ],
+    "REPORT_BOTH": [
+      "reports.read",
+      "reports.export"
+    ],
+    "ADMIN_LIKE": [
+      "users.manage",
+      "roles.manage",
+      "operations.read",
+      "catalog.manage",
+      "settings.manage"
+    ],
+    "ADVERSARIAL": [
+      "users.manage",
+      "roles.manage",
+      "operations.read",
+      "refunds.confirm",
+      "orders.review",
+      "complaints.read"
+    ]
+  },
+  "principals": [
+    {
+      "id": "employee",
+      "roles": [
+        "EMPLOYEE"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "documents.print.own",
+        "invoices.issue.own",
+        "orders.create",
+        "orders.delete.own",
+        "orders.read.own",
+        "orders.update.own",
+        "tasks.create",
+        "tasks.delete.own",
+        "tasks.read.own",
+        "tasks.update.own"
+      ],
+      "orderScope": "OWN",
+      "taskScope": "OWN",
+      "documentScope": "OWN"
+    },
+    {
+      "id": "designer",
+      "roles": [
+        "EMPLOYEE"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "documents.print.own",
+        "invoices.issue.own",
+        "orders.create",
+        "orders.delete.own",
+        "orders.read.own",
+        "orders.update.own",
+        "tasks.create",
+        "tasks.delete.own",
+        "tasks.read.own",
+        "tasks.update.own"
+      ],
+      "orderScope": "OWN",
+      "taskScope": "OWN",
+      "documentScope": "OWN"
+    },
+    {
+      "id": "cashier",
+      "roles": [
+        "CASHIER"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "documents.print.all",
+        "invoices.issue.all",
+        "orders.create",
+        "orders.delete.own",
+        "orders.read.all",
+        "orders.update.own",
+        "payments.confirm",
+        "tasks.create",
+        "tasks.delete.own",
+        "tasks.read.all",
+        "tasks.update.own"
+      ],
+      "orderScope": "ALL",
+      "taskScope": "ALL",
+      "documentScope": "ALL"
+    },
+    {
+      "id": "technician",
+      "roles": [
+        "TECHNICIAN"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "tasks.complete.assigned",
+        "tasks.fail.assigned",
+        "tasks.read.all",
+        "tasks.start"
+      ],
+      "orderScope": "NONE",
+      "taskScope": "ALL",
+      "documentScope": "NONE"
+    },
+    {
+      "id": "manager_a",
+      "roles": [
+        "SYSTEM_MANAGER"
+      ],
+      "active": true,
+      "protectedManager": true,
+      "expectedPermissions": [
+        "catalog.manage",
+        "complaints.read",
+        "documents.print.all",
+        "operations.read",
+        "orders.read.all",
+        "orders.review",
+        "refunds.confirm",
+        "reports.export",
+        "reports.read",
+        "roles.manage",
+        "settings.manage",
+        "tasks.read.all",
+        "users.manage"
+      ],
+      "orderScope": "ALL",
+      "taskScope": "ALL",
+      "documentScope": "ALL"
+    },
+    {
+      "id": "manager_b",
+      "roles": [
+        "SYSTEM_MANAGER"
+      ],
+      "active": true,
+      "protectedManager": true,
+      "expectedPermissions": [
+        "catalog.manage",
+        "complaints.read",
+        "documents.print.all",
+        "operations.read",
+        "orders.read.all",
+        "orders.review",
+        "refunds.confirm",
+        "reports.export",
+        "reports.read",
+        "roles.manage",
+        "settings.manage",
+        "tasks.read.all",
+        "users.manage"
+      ],
+      "orderScope": "ALL",
+      "taskScope": "ALL",
+      "documentScope": "ALL"
+    },
+    {
+      "id": "custom_none",
+      "roles": [
+        "CUSTOM_NONE"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [],
+      "orderScope": "NONE",
+      "taskScope": "NONE",
+      "documentScope": "NONE"
+    },
+    {
+      "id": "custom_own",
+      "roles": [
+        "CUSTOM_OWN"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "documents.print.own",
+        "orders.read.own",
+        "tasks.read.own"
+      ],
+      "orderScope": "OWN",
+      "taskScope": "OWN",
+      "documentScope": "OWN"
+    },
+    {
+      "id": "custom_all",
+      "roles": [
+        "CUSTOM_ALL"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "documents.print.all",
+        "orders.read.all",
+        "tasks.read.all"
+      ],
+      "orderScope": "ALL",
+      "taskScope": "ALL",
+      "documentScope": "ALL"
+    },
+    {
+      "id": "reports_read_only",
+      "roles": [
+        "REPORT_READ"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "reports.read"
+      ],
+      "orderScope": "NONE",
+      "taskScope": "NONE",
+      "documentScope": "NONE"
+    },
+    {
+      "id": "reports_export_only",
+      "roles": [
+        "REPORT_EXPORT"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "reports.export"
+      ],
+      "orderScope": "NONE",
+      "taskScope": "NONE",
+      "documentScope": "NONE"
+    },
+    {
+      "id": "reports_read_export",
+      "roles": [
+        "REPORT_BOTH"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "reports.export",
+        "reports.read"
+      ],
+      "orderScope": "NONE",
+      "taskScope": "NONE",
+      "documentScope": "NONE"
+    },
+    {
+      "id": "employee_reports",
+      "roles": [
+        "EMPLOYEE",
+        "REPORT_READ"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "documents.print.own",
+        "invoices.issue.own",
+        "orders.create",
+        "orders.delete.own",
+        "orders.read.own",
+        "orders.update.own",
+        "reports.read",
+        "tasks.create",
+        "tasks.delete.own",
+        "tasks.read.own",
+        "tasks.update.own"
+      ],
+      "orderScope": "OWN",
+      "taskScope": "OWN",
+      "documentScope": "OWN"
+    },
+    {
+      "id": "technician_reports",
+      "roles": [
+        "TECHNICIAN",
+        "REPORT_READ"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "reports.read",
+        "tasks.complete.assigned",
+        "tasks.fail.assigned",
+        "tasks.read.all",
+        "tasks.start"
+      ],
+      "orderScope": "NONE",
+      "taskScope": "ALL",
+      "documentScope": "NONE"
+    },
+    {
+      "id": "employee_cashier",
+      "roles": [
+        "EMPLOYEE",
+        "CASHIER"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "documents.print.all",
+        "documents.print.own",
+        "invoices.issue.all",
+        "invoices.issue.own",
+        "orders.create",
+        "orders.delete.own",
+        "orders.read.all",
+        "orders.read.own",
+        "orders.update.own",
+        "payments.confirm",
+        "tasks.create",
+        "tasks.delete.own",
+        "tasks.read.all",
+        "tasks.read.own",
+        "tasks.update.own"
+      ],
+      "orderScope": "ALL",
+      "taskScope": "ALL",
+      "documentScope": "ALL"
+    },
+    {
+      "id": "employee_technician",
+      "roles": [
+        "EMPLOYEE",
+        "TECHNICIAN"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "documents.print.own",
+        "invoices.issue.own",
+        "orders.create",
+        "orders.delete.own",
+        "orders.read.own",
+        "orders.update.own",
+        "tasks.complete.assigned",
+        "tasks.create",
+        "tasks.delete.own",
+        "tasks.fail.assigned",
+        "tasks.read.all",
+        "tasks.read.own",
+        "tasks.start",
+        "tasks.update.own"
+      ],
+      "orderScope": "OWN",
+      "taskScope": "ALL",
+      "documentScope": "OWN"
+    },
+    {
+      "id": "manager_employee",
+      "roles": [
+        "SYSTEM_MANAGER",
+        "EMPLOYEE"
+      ],
+      "active": true,
+      "protectedManager": true,
+      "expectedPermissions": [
+        "catalog.manage",
+        "complaints.read",
+        "documents.print.all",
+        "documents.print.own",
+        "invoices.issue.own",
+        "operations.read",
+        "orders.create",
+        "orders.delete.own",
+        "orders.read.all",
+        "orders.read.own",
+        "orders.review",
+        "orders.update.own",
+        "refunds.confirm",
+        "reports.export",
+        "reports.read",
+        "roles.manage",
+        "settings.manage",
+        "tasks.create",
+        "tasks.delete.own",
+        "tasks.read.all",
+        "tasks.read.own",
+        "tasks.update.own",
+        "users.manage"
+      ],
+      "orderScope": "ALL",
+      "taskScope": "ALL",
+      "documentScope": "ALL"
+    },
+    {
+      "id": "manager_cashier",
+      "roles": [
+        "SYSTEM_MANAGER",
+        "CASHIER"
+      ],
+      "active": true,
+      "protectedManager": true,
+      "expectedPermissions": [
+        "catalog.manage",
+        "complaints.read",
+        "documents.print.all",
+        "invoices.issue.all",
+        "operations.read",
+        "orders.create",
+        "orders.delete.own",
+        "orders.read.all",
+        "orders.review",
+        "orders.update.own",
+        "payments.confirm",
+        "refunds.confirm",
+        "reports.export",
+        "reports.read",
+        "roles.manage",
+        "settings.manage",
+        "tasks.create",
+        "tasks.delete.own",
+        "tasks.read.all",
+        "tasks.update.own",
+        "users.manage"
+      ],
+      "orderScope": "ALL",
+      "taskScope": "ALL",
+      "documentScope": "ALL"
+    },
+    {
+      "id": "manager_technician",
+      "roles": [
+        "SYSTEM_MANAGER",
+        "TECHNICIAN"
+      ],
+      "active": true,
+      "protectedManager": true,
+      "expectedPermissions": [
+        "catalog.manage",
+        "complaints.read",
+        "documents.print.all",
+        "operations.read",
+        "orders.read.all",
+        "orders.review",
+        "refunds.confirm",
+        "reports.export",
+        "reports.read",
+        "roles.manage",
+        "settings.manage",
+        "tasks.complete.assigned",
+        "tasks.fail.assigned",
+        "tasks.read.all",
+        "tasks.start",
+        "users.manage"
+      ],
+      "orderScope": "ALL",
+      "taskScope": "ALL",
+      "documentScope": "ALL"
+    },
+    {
+      "id": "inactive_employee",
+      "roles": [
+        "EMPLOYEE"
+      ],
+      "active": false,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "documents.print.own",
+        "invoices.issue.own",
+        "orders.create",
+        "orders.delete.own",
+        "orders.read.own",
+        "orders.update.own",
+        "tasks.create",
+        "tasks.delete.own",
+        "tasks.read.own",
+        "tasks.update.own"
+      ],
+      "orderScope": "OWN",
+      "taskScope": "OWN",
+      "documentScope": "OWN"
+    },
+    {
+      "id": "inactive_manager",
+      "roles": [
+        "SYSTEM_MANAGER"
+      ],
+      "active": false,
+      "protectedManager": true,
+      "expectedPermissions": [
+        "catalog.manage",
+        "complaints.read",
+        "documents.print.all",
+        "operations.read",
+        "orders.read.all",
+        "orders.review",
+        "refunds.confirm",
+        "reports.export",
+        "reports.read",
+        "roles.manage",
+        "settings.manage",
+        "tasks.read.all",
+        "users.manage"
+      ],
+      "orderScope": "ALL",
+      "taskScope": "ALL",
+      "documentScope": "ALL"
+    },
+    {
+      "id": "combined_custom",
+      "roles": [
+        "CUSTOM_OWN",
+        "CUSTOM_ALL"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "documents.print.all",
+        "documents.print.own",
+        "orders.read.all",
+        "orders.read.own",
+        "tasks.read.all",
+        "tasks.read.own"
+      ],
+      "orderScope": "ALL",
+      "taskScope": "ALL",
+      "documentScope": "ALL"
+    },
+    {
+      "id": "custom_admin_like",
+      "roles": [
+        "ADMIN_LIKE"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "catalog.manage",
+        "operations.read",
+        "roles.manage",
+        "settings.manage",
+        "users.manage"
+      ],
+      "orderScope": "NONE",
+      "taskScope": "NONE",
+      "documentScope": "NONE"
+    },
+    {
+      "id": "custom_protected_adversarial",
+      "roles": [
+        "ADVERSARIAL"
+      ],
+      "active": true,
+      "protectedManager": false,
+      "expectedPermissions": [
+        "complaints.read",
+        "operations.read",
+        "orders.review",
+        "refunds.confirm",
+        "roles.manage",
+        "users.manage"
+      ],
+      "orderScope": "NONE",
+      "taskScope": "NONE",
+      "documentScope": "NONE"
+    }
+  ],
+  "designerMapping": "EMPLOYEE; no additional application role",
+  "fixtureOnlyAdversarialRole": "Protected grant delegation is forbidden by the role API; the isolated adversarial SQL role tests membership independently.",
+  "reportScope": "reports.read/export are separate grants and grant access to ALL report records; ordinary record scopes remain independent."
+}

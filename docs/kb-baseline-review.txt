@@ -1,0 +1,42 @@
+KB BUILD BASELINE REVIEW — instruction 6, 2026-10-04
+====================================================
+Status: REVIEWED AND GUARD TESTED
+Reviewed by: Codex source review under the owner's explicit instruction 6.
+This is technical change review, not a named human launch approval.
+
+Adopted file: docs/KNOWLEDGE_BASE.md, revision 2.1
+Final SHA-256:
+781418518cff358f950f7116816e1f70a76bcf70ceb8d63c99417e5e9facb951
+Previous expected SHA-256 in the frozen build script:
+ba60c4c2ec5803172f5eb7486e7a62812986de98a0e2aa81808ad4e16af62f07
+Original archive KB SHA-256:
+3a5c9ea9e7f446d02cd455cda28bbdea9826893db89160950558e6e40a313b25
+The old expected value already mismatched the archive KB. The approved refresh
+pins the final adopted descriptive KB, not historical behavior requirements.
+
+Reviewed change
+---------------
+deployment/scripts/build.ps1 changes only the expectedKbHash literal. Exact
+normalized source comparison confirms all other script text is unchanged.
+Get-Sha256, the mismatch throw, failure/exit handling, pinned tool checks,
+full-suite requirement and staging/publication guards remain intact. The hash
+check still precedes real tests and packaging. No runtime behavior is reverted
+to superseded KB rules and no optional feature is added.
+
+Guard regression results — four PASS cases
+-----------------------------------------
+1. Adopted byte-identical KB passes the actual guard and reaches a disposable
+   test-runner sentinel. The sentinel deliberately exits 73 before real tests.
+2. A single changed byte is rejected with the checksum error before the runner.
+3. A missing KB is rejected before the runner.
+4. The original archive KB is rejected with the checksum error before the runner.
+All fixture invocations end with FAILED/exit 1 as expected for rejection or
+the deliberate stop. Existing fixture output survives and no bundle publishes.
+The real adopted KB and build script remain unchanged throughout testing.
+
+Test: tests/release/build-kb-guard.Tests.ps1
+Machine-readable evidence: ../../production-records/KB_GUARD_TEST_RESULTS.json
+The fixtures use copied build scripts and test documents, protected cached
+tool checks, and controlled stop sentinels; no production data is accessed.
+This tests the guard, not the full build or production acceptance. No release
+or launch is approved. Future KB edits require a new reviewed hash refresh.

@@ -1,0 +1,76 @@
+INSTRUCTION 137 — EXTERNAL POSTGRESQL VOLUME RETAINED; RUNTIME BLOCKED
+2026-10-08 (Asia/Riyadh)
+
+Result: configuration PASS; deployed mount BLOCKED; replacement NOT RUN.
+This instruction is incomplete. Source configuration is not deployed evidence.
+
+Retained configuration
+----------------------
+The active production preparation deployment/compose.yaml declares:
+  volumes.rowad_pgdata.name = rowad_pgdata
+  volumes.rowad_pgdata.external = true
+Both db and db-volume-init mount type=volume, source=rowad_pgdata,
+target=/var/lib/postgresql/data, volume.nocopy=true. The database root
+filesystem is read-only. The rendered source model has no PGDATA or entrypoint
+override. Its postgres command sets resource, durability and logging options,
+with no data-directory override. No development, shape-probe or writable-layer storage was
+selected. The explicit external name preserves the configured volume reference
+when Compose replaces a container, independently of generated container IDs.
+That configuration property does not establish live volume continuity.
+
+Normal start.ps1 validates the rendered database mount and inspects the existing
+rowad_pgdata before compose up. It stops when storage cannot be inspected and
+does not create a blank substitute. setup.ps1 refuses existing unmatched
+production storage before its fresh-install creation path. update.ps1 also
+requires the existing volume. Restore-Host.ps1 has a separate explicit recovery
+path, including a guarded retry of its own labeled incomplete restore target;
+it was not invoked. This verification does not authorize volume recreation.
+
+Executed evidence
+-----------------
+The existing production-topology.Tests.ps1 was rerun with native Docker Compose
+5.5.1 parsing against the actual preparation Compose and synthetic paths only.
+All 17 checks passed, including the nonexternal-volume negative fixture.
+Its instruction-113 test schema is retained in the separately named fresh
+production-records/POSTGRES_VOLUME_TOPOLOGY_CHECK.json, referenced by the
+instruction-137 production-records/POSTGRES_VOLUME_VERIFICATION.json.
+SHA-256 for all eight production configuration/tooling inputs remained unchanged.
+
+Read-only local Docker probes recorded context desktop-linux. Server discovery,
+production database discovery by Compose labels, and rowad_pgdata volume inspect
+each exited 1: "Docker Desktop is unable to start". The installation marker,
+setup.config.json, installed Compose and production.env were absent at their
+configured C:\RowadData paths. This does not prove the volume is absent: the
+engine could not enumerate it. No effective container Mounts, PostgreSQL query
+or replacement could be executed.
+
+Required deployed acceptance
+----------------------------
+On the actual installed production host with a functioning engine:
+1. Record Docker context/daemon identity and find exactly one running database
+   container using com.docker.compose.project=rowad and service=db labels.
+   Inspect only required identity/mount fields; do not export credentials.
+2. Inspect that container's effective Mounts. Require Type=volume,
+   Name=rowad_pgdata, Destination=/var/lib/postgresql/data and RW=true.
+   Reject bind/tmpfs/anonymous/development storage, conflicting nested mounts,
+   or an active data directory outside the persistent mount.
+3. Inspect the existing volume and record Name, Driver, Scope, Mountpoint and
+   CreatedAt (plus any driver-specific stable identity). Query PostgreSQL with
+   read-only SHOW data_directory and SELECT system_identifier FROM
+   pg_control_system(); resolve any path indirection inside the container.
+   These queries must reach the selected production database container.
+4. Capture this baseline before an operationally controlled database container
+   replacement through the installed production workflow. Keep the same
+   production Compose and existing external volume. Do not run volume rm/prune,
+   create a blank replacement, or use development/shape storage. Capture Docker
+   volume lifecycle events during the window to detect destroy/create actions.
+5. Repeat the same inspections afterward. Require a different database container
+   ID, the same daemon and external volume metadata/identity, no intervening
+   volume destruction/recreation, the same PostgreSQL system_identifier and
+   active data directory within the mounted volume. Verify existing business
+   records through read-only acceptance checks. Matching volume name alone or
+   merely restarting the same container does not pass replacement acceptance.
+
+No containers, images, volumes, database records, installed configuration or
+host settings were changed. Only verification evidence/documentation was saved.
+Earlier release blockers remain open; production launch remains NOT APPROVED.

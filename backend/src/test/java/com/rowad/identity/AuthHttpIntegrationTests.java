@@ -514,6 +514,28 @@ class AuthHttpIntegrationTests {
         assertDoesNotThrow(() -> throttle.check("different-unknown-" + user, otherIp));
     }
 
+    @Test void rotatingUntrustedForwardingHeadersCannotBypassTheRealIpLimit() throws Exception {
+        DisposableDatabaseGuard.verifyEnvironmentAndServer();
+        jdbc.update("DELETE FROM login_throttle");
+        try {
+            var csrf = get("/api/v1/auth/csrf", null);
+            for (int attempt = 0; attempt < 31; attempt++) {
+                String address = "203.0.113." + (attempt + 1);
+                var request = HttpRequest.newBuilder(uri("/api/v1/auth/login"))
+                        .header("Content-Type", "application/json")
+                        .header("Cookie", sessionCookie(csrf)).header("X-CSRF-TOKEN", token(csrf))
+                        .header("Forwarded", "for=" + address + ";proto=http;host=attacker.invalid")
+                        .header("X-Real-IP", address).header("X-Forwarded-For", address)
+                        .header("X-Forwarded-Proto", "http").header("X-Forwarded-Host", "attacker.invalid")
+                        .POST(HttpRequest.BodyPublishers.ofString("{\"username\":\"spoof_" + attempt
+                                + "\",\"password\":\"Wrong-Pass-2026!\"}")).build();
+                var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+                assertEquals(attempt < 30 ? 401 : 429, response.statusCode(), response.body());
+            }
+            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM login_throttle WHERE scope='IP'", Integer.class));
+        } finally { jdbc.update("DELETE FROM login_throttle"); }
+    }
+
     @Test
     void managerResetRevokesCookiesAndStreamingLeaseAndTemporaryPasswordIsSingleUse()
             throws Exception {

@@ -1,0 +1,102 @@
+INSTRUCTION 82 - UPLOAD BOUNDARIES, INTEGRITY, NAMES AND CONTENT SIGNATURES
+========================================================================
+Overall NOT QUALIFIED: 11 automated cases PASS / 1 FAIL; Main native exit 1.
+Evidence validation PASS. All 35 release-evidence guards PASS.
+Fixture: C:\RowadBuildCache\disposable\upload-safety\96fe54676bd44afba19fa5b436836009
+Original reviewed working-tree app/web images, production Nginx, isolated real
+PostgreSQL 17.11, V1-V46, WAN disabled. All 555 executable source inputs unchanged.
+No application, KB, migration, production user or live-data change. Test fixtures
+are inert bytes and synthetic artwork, never executed or opened in native tools.
+
+C82-S01 OPEN / BLOCKING - missing executable signature denial
+-----------------------------------------------------------
+An allowed .ai opaque filename admits two thin Mach-O header signatures:
+  CE FA ED FE - byte-swapped 32-bit Mach-O header
+  FE ED FA CF - 64-bit Mach-O header
+Both inert 64-byte fixtures carried an MH_EXECUTE file-type header, were accepted
+with HTTP 201, acquired independent STAGED rows/opaque storage keys, and their
+physical staged hashes matched the submitted bytes. They were left unbound; no
+fixture execution or demonstrated remote code execution is claimed. The current
+deny function explicitly handles FE ED FA CE and CF FA ED FE, but omits the other
+two thin-header forms. Ten other executable/script controls were rejected 415:
+PE MZ, ELF, the two implemented Mach-O forms, shebang, script, batch, PowerShell,
+PHP and HTML signatures. The matrix completed every sample before failing the
+all-signatures-refused assertion; a failing native exit was retained unchanged.
+Primary format definitions (Apple, consulted for independent fixture identity):
+https://github.com/apple-oss-distributions/xnu/blob/main/EXTERNAL_HEADERS/mach-o/loader.h
+This VERIFY instruction records the defect; it does not silently modify the
+application deny policy or rebuild a different implementation.
+
+Successful boundary/integrity tests
+----------------------------------
+Known Content-Length and chunked uploads accepted exactly 20,000,000 bytes and
+rejected 20,000,001 with 413 FILE_TOO_LARGE. Empty files returned 415
+UNSUPPORTED_DESIGN_FILE and failed staging left no partial blob. A successful
+exact-limit upload became a genuine linked task DESIGN attachment; both creator
+and authorized technician downloaded all 20,000,000 original bytes with the
+original SHA-256. This task-download control does not close C44's separate large
+complaint-download transport finding.
+
+An incomplete multipart framing request and an abandoned declared-length body
+created no staging/durable reference and the application remained usable. The
+incomplete framing request returned 503 UPLOAD_STORAGE_UNAVAILABLE with an Arabic
+retry message; the abandoned declared-length request ended with ECONNRESET. A
+subsequent upload succeeded. Neither reported success or persisted a partial
+business file. Physical multipart temporary files were absent
+after completion. A valid STAGED PNG was then truncated from 183 to 90 bytes and
+separately changed without changing length. Each task finalization returned 409
+UPLOAD_CHANGED without rows/claims/consumption. Restoring the original synthetic
+fixture bytes permitted a new authorized retry and hash-identical download.
+
+Cancellation: a foreign owner received 404 without removing bytes; the uploader's
+DELETE returned 204 and removed both row and .part file; repeated DELETE returned
+404. Consumed exact-limit upload cancellation returned 409 UPLOAD_NOT_CANCELLABLE,
+preserving its task/file reference and original bytes. Pinned Chromium throttled
+an actual multipart transfer, cancelled it through the Arabic UI, observed the
+browser's aborted request, removed the local draft and successfully retried a PNG.
+No task was saved by that browser exercise. The original executable validator,
+loaded in a standalone Java 21 probe, also handled an IOException after 10,000
+stream bytes and removed its partially written validation target.
+
+Filename tests
+--------------
+Two same-name PNG uploads with different contents retained different upload/file
+IDs and storage keys. One genuine task held both; authorized downloads preserved
+their distinct original hashes. No overwrite or basename-based deduplication.
+Arabic, emoji, Chinese, uppercase extension, decomposed cafe-accent normalized to
+NFC, a 254-byte Arabic filename and an exact 255-byte ASCII filename survived
+complaint finalization and authorized download. Content-Disposition remained an
+attachment with no CR/LF. Over-limit UTF-8/ASCII names, bidi-control names, reserved
+Windows device names, traversal and colon-containing names failed 422. Seven
+independent Unicode/name attachments were reconciled by position and original SHA.
+
+Content/extension tests and actual structural boundary
+-----------------------------------------------------
+Unsupported exe/DLL/ps1/jsx/zip/docx/txt and double-final .exe extensions, mismatched
+PNG renamed pdf/jpg/psd, and ordinary text renamed png/pdf failed 415. A PNG with a
+client-claimed application/pdf MIME type was classified by actual server content
+as image/png. Active SVG, external-entity SVG and a PDF action beyond the initial
+8,192-byte prefix failed 415. No external URI or uploaded content was executed.
+
+Native .ai remains intentionally opaque storage; the baseline does not implement
+an Adobe format parser or native preview. Complete multipart bodies containing
+only PNG/JPEG/PDF header bytes are also accepted by the current signature/content
+checks. This observed limit is recorded explicitly: intake is not a complete
+file-format parser, and stored-byte/hash verification does not certify file-format
+completeness. Complete short/header-only inputs differ from a broken HTTP transfer
+or a blob truncated after staging. No KB-only native-parser feature is introduced.
+
+Final evidence
+--------------
+Three genuine tasks, four task attachments, one complaint and seven complaint
+attachments; eleven durable file objects and exactly eleven consumed uploads.
+Every durable file byte count and SHA-256 matched an independently known original
+fixture; every durable file had exactly one business reference. Rejected-file
+staging remained FAILED without a .part blob. Accepted signature/header-only
+probes remained temporary/unbound. Owned containers, networks and volume plus
+protected temporary credentials/TLS keys removed; eight pre-existing containers
+unchanged. The prior 4,028-file instruction-81 seal was independently rehashed.
+
+Mandatory gate now has 84 modules including upload-safety. The actual release-ref
+complete gate, installed production acceptance and native workshop/physical work
+remain NOT RUN. C82-S01 and earlier blockers remain OPEN. Launch NOT APPROVED.

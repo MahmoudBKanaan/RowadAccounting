@@ -1,0 +1,86 @@
+INSTRUCTION 78 - TASK CONCURRENT COMMANDS AND IDENTITY CHANGES
+============================================================
+Qualification PASS: 13 PASS / 0 FAIL.
+Main native exit 0; evidence integrity PASS. Failed behavior
+checks remain FAIL and cannot approve launch.
+Fixture: C:\RowadBuildCache\disposable\task-command-races\f132e9d6a7bd4cf5973efb4910d1ae37
+Original reviewed app/web candidate images, production Nginx, PostgreSQL 17.11,
+real V1-V46 migration chain; all 555 executable source inputs match the reviewed
+dirty working-tree candidate. No application/KB/migration/live-data change.
+
+No instruction-78 findings.
+
+Executed checks
+---------------
+Eight independently authenticated concurrent start requests select one claimant
+(200) and seven TASK_ALREADY_STARTED conflicts (409), one start/version/event.
+Three same-key simultaneous claims, four same-key completions and four same-key
+failures return the same stored result without duplicate task outcomes. Changed
+failure reason with the same key returns IDEMPOTENCY_KEY_REUSED; new-key terminal
+commands fail. The original assigned technician, start time and reason persist.
+
+Stale If-Match draft update/delete are rejected. Execution start/complete/fail
+have no implemented If-Match requirement: an old header cannot override current
+state, but is ignored on an otherwise valid command. Current atomic state,
+assignee and idempotency guards apply. No new header gate was added. After a
+legitimate draft edit, execution versions progress 1 -> 2 -> 3. Unsupported
+reopen/reassign/retry routes, spoofed assignee bodies and runtime SQL reassignment
+or reopening are rejected without changes. Native SQL failures are exit 3,
+SQLSTATE 23514, explicitly recorded as expected negative tests.
+
+An idle disabled technician's old session and login cannot claim. Reactivation
+uses the real manager flow, consumes its reset credential, forces password change
+and reauthenticates; no temporary password is retained in evidence. Active-task
+administrative guards reject deactivation, user deletion, role changes removing
+closure ability, removal of either closure grant and deletion of an assigned role.
+After closure, legitimate grant removal invalidates old sessions (401), and fresh
+sessions cannot start or replay previously completed commands without current
+grants (403). Restoring grants allows a safe original-result replay, not reopening.
+A legitimate combined-role assignment retains closure grants, invalidates the old
+session and preserves the assigned technician's closure after reauthentication.
+
+Three deterministic real PostgreSQL row-lock schedules record actual waiting
+backend PIDs, blockers and native SQL transcripts. A task row is held before
+the HTTP command reaches its UPDATE/locked SELECT. The schedule observes whether
+administration can commit first or waits for the running command. If it waits,
+the held gate is released before waiting for the administration response; the
+completed command must still have been authorized when it committed. Disablement
+after a successful claim must fail ASSIGNED_TASKS_IN_PROGRESS. A start-grant edit
+may follow a committed claim while both closure grants remain; database completion
+time is compared with the later account/session revocation update. Old sessions
+then fail 401, and fresh current closure access remains valid. If administration
+commits first, the waiting command must reject revoked authorization. A waiting
+completion uses the same observed ordering, with safe current-grant replay after
+reauthentication. Observations and any failures above remain explicit.
+Observed final run: all three administration requests waited on the command's
+backend. Claim and closure committed before permitted grant/session edits;
+completed_at <= the later user updated_at was verified in PostgreSQL. Disablement
+after claim returned 409 ASSIGNED_TASKS_IN_PROGRESS and left the account active.
+Both permitted grant edits returned 200 after the authorized command. Revoked
+old-session closure replay returned 401; fresh current-grant replay returned the
+original 200 result without changing the terminal task. No stranded task remains.
+Fixture reactivation/grant restoration uses only approved administration,
+credential change if required, fresh login and the same actor's ordinary closure.
+No reassignment, reopen route or trigger disabling is used.
+
+27 retained rejected-command snapshots match. Five real runtime SQL sessions,
+including two expected negative exits. Financial ledger hashes remain unchanged
+through all execution/identity tests. Final facts retain one start and terminal
+event per executed task and the two intentional OWNER/TECHNICIAN ROLE creation
+events. Business provenance is not a generic record of all API attempts.
+
+Initial Node syntax preflight failed because a new test helper shared the existing
+container helper name 'start'. It was renamed before qualification; original
+source/log/native exit 1 are retained. Corrected Node syntax/Windows PowerShell
+parsing PASS. Locked offline inputs and original executable image bytes checked.
+First behavioral run: 5 PASS / 8 FAIL, native exit 1. Test assumptions incorrectly
+refreshed CSRF on already revoked sessions, expected unknown routes to return 404
+instead of the deny-all fallback's 403, and waited for administration before
+releasing a command that could block it. Those failures and their downstream
+checks are preserved with original source and logs. Only test transport,
+expectations and scheduling were corrected; a fresh complete rerun qualifies.
+35 release evidence guards PASS; complete mandatory gate: 80 modules.
+All 912 instruction-77 sealed entries rehashed unchanged.
+Owned resources and private credential/TLS inputs removed; eight pre-existing
+containers untouched. Earlier blockers remain OPEN. Actual release-ref full
+gate and installed production acceptance NOT RUN. Launch NOT APPROVED.

@@ -269,8 +269,7 @@ class FinancialEventQueryIntegrationTests {
                 new QuantityAmount(new BigDecimal("1.000")), null, null))), key()).resourceId();
         // This fixture sets business dates deliberately; the production create
         // command uses the database clock rather than this test payment clock.
-        jdbc.update("UPDATE sales_order SET created_at=?,updated_at=? WHERE id=?",
-                java.sql.Timestamp.from(clock.instant()),
+        jdbc.update("UPDATE sales_order SET created_at=? WHERE id=?",
                 java.sql.Timestamp.from(clock.instant()), orderId);
         return orderId;
     }

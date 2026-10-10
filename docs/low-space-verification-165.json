@@ -1,0 +1,494 @@
+{
+  "instruction": 165,
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-10-08T15:09:57.3343560+00:00",
+  "state": "SOURCE_BOUNDARIES_PASS_INSTALLED_VALIDATION_AND_RESERVE_RECONCILIATION_OPEN",
+  "instructionVerified": false,
+  "capacityQualified": false,
+  "launchApproved": false,
+  "appStarted": false,
+  "diskFilled": false,
+  "runtimeSettingsChanged": false,
+  "productionTouched": false,
+  "evidenceDirectory": "C:\\RowadBuildCache\\disposable\\low-space-165-507da90ce5654ca8b334717e3769c6b4",
+  "evidenceManifestSha256": "5d6bb576a6f081ad81ece886b7f4c339da1b2a24f99fb6b05b4f40b3d638c396",
+  "native": {
+    "instruction": 165,
+    "state": "PASS_SOURCE_BOUNDARIES_AND_HOST_MAPPING_INSTALLED_ACCEPTANCE_NOT_RUN",
+    "startedAtUtc": "2026-10-08T15:07:29.1610370+00:00",
+    "fixtureRoot": "C:\\RowadBuildCache\\disposable\\low-space-165-507da90ce5654ca8b334717e3769c6b4",
+    "productionTouched": false,
+    "diskFilled": false,
+    "appStarted": false,
+    "limitsChanged": false,
+    "installedAcceptance": "NOT_RUN",
+    "capacityQualified": false,
+    "paths": [
+      {
+        "storage": {
+          "exists": true,
+          "fileSystem": "NTFS",
+          "volumeId": "\\\\?\\Volume{b9ee7ad4-23d4-4828-be37-5f44248381a7}\\",
+          "disks": [
+            {
+              "Number": 1,
+              "FriendlyName": "Lexar SSD NS100 1TB",
+              "BusType": "SATA",
+              "Size": 1024209543168,
+              "IsBoot": true,
+              "IsSystem": false,
+              "HealthStatus": "Healthy"
+            }
+          ],
+          "resolvedExistingPath": "C:\\RowadData\\uploads",
+          "driveLetter": "C",
+          "path": "C:\\RowadData\\uploads",
+          "physicalTopology": "DIRECT_DISKS_REPORTED_BY_WINDOWS",
+          "freeBytes": 927180312576,
+          "partitions": [
+            {
+              "DiskNumber": 1,
+              "PartitionNumber": 2,
+              "DriveLetter": "C",
+              "Size": 1023616957440,
+              "Type": "Basic"
+            }
+          ],
+          "diskNumbers": [
+            1
+          ],
+          "sizeBytes": 1023616954368
+        },
+        "role": "uploads"
+      },
+      {
+        "storage": {
+          "exists": true,
+          "fileSystem": "NTFS",
+          "volumeId": "\\\\?\\Volume{b9ee7ad4-23d4-4828-be37-5f44248381a7}\\",
+          "disks": [
+            {
+              "Number": 1,
+              "FriendlyName": "Lexar SSD NS100 1TB",
+              "BusType": "SATA",
+              "Size": 1024209543168,
+              "IsBoot": true,
+              "IsSystem": false,
+              "HealthStatus": "Healthy"
+            }
+          ],
+          "resolvedExistingPath": "C:\\RowadData\\backup-staging",
+          "driveLetter": "C",
+          "path": "C:\\RowadData\\backup-staging",
+          "physicalTopology": "DIRECT_DISKS_REPORTED_BY_WINDOWS",
+          "freeBytes": 927180312576,
+          "partitions": [
+            {
+              "DiskNumber": 1,
+              "PartitionNumber": 2,
+              "DriveLetter": "C",
+              "Size": 1023616957440,
+              "Type": "Basic"
+            }
+          ],
+          "diskNumbers": [
+            1
+          ],
+          "sizeBytes": 1023616954368
+        },
+        "role": "staging"
+      },
+      {
+        "storage": {
+          "exists": false,
+          "fileSystem": "NTFS",
+          "volumeId": "\\\\?\\Volume{b9ee7ad4-23d4-4828-be37-5f44248381a7}\\",
+          "disks": [
+            {
+              "Number": 1,
+              "FriendlyName": "Lexar SSD NS100 1TB",
+              "BusType": "SATA",
+              "Size": 1024209543168,
+              "IsBoot": true,
+              "IsSystem": false,
+              "HealthStatus": "Healthy"
+            }
+          ],
+          "resolvedExistingPath": "C:\\Users\\Neo\\Desktop",
+          "driveLetter": "C",
+          "path": "C:\\Users\\Neo\\Desktop\\نسخ_رواد_الاحتياطية",
+          "physicalTopology": "DIRECT_DISKS_REPORTED_BY_WINDOWS",
+          "freeBytes": 927180312576,
+          "partitions": [
+            {
+              "DiskNumber": 1,
+              "PartitionNumber": 2,
+              "DriveLetter": "C",
+              "Size": 1023616957440,
+              "Type": "Basic"
+            }
+          ],
+          "diskNumbers": [
+            1
+          ],
+          "sizeBytes": 1023616954368
+        },
+        "role": "backup-candidate"
+      },
+      {
+        "storage": {
+          "exists": true,
+          "fileSystem": "NTFS",
+          "volumeId": "\\\\?\\Volume{b9ee7ad4-23d4-4828-be37-5f44248381a7}\\",
+          "disks": [
+            {
+              "Number": 1,
+              "FriendlyName": "Lexar SSD NS100 1TB",
+              "BusType": "SATA",
+              "Size": 1024209543168,
+              "IsBoot": true,
+              "IsSystem": false,
+              "HealthStatus": "Healthy"
+            }
+          ],
+          "resolvedExistingPath": "C:\\Users\\Neo\\AppData\\Local\\Docker\\wsl\\disk\\docker_data.vhdx",
+          "driveLetter": "C",
+          "path": "C:\\Users\\Neo\\AppData\\Local\\Docker\\wsl\\disk\\docker_data.vhdx",
+          "physicalTopology": "DIRECT_DISKS_REPORTED_BY_WINDOWS",
+          "freeBytes": 927180312576,
+          "partitions": [
+            {
+              "DiskNumber": 1,
+              "PartitionNumber": 2,
+              "DriveLetter": "C",
+              "Size": 1023616957440,
+              "Type": "Basic"
+            }
+          ],
+          "diskNumbers": [
+            1
+          ],
+          "sizeBytes": 1023616954368
+        },
+        "role": "docker-data-disk-candidate"
+      },
+      {
+        "storage": {
+          "exists": true,
+          "fileSystem": "NTFS",
+          "volumeId": "\\\\?\\Volume{6f21659d-c79d-4334-ad64-037e349a5cf0}\\",
+          "disks": [
+            {
+              "Number": 0,
+              "FriendlyName": "KINGSTON SA400S37480G",
+              "BusType": "SATA",
+              "Size": 480103981056,
+              "IsBoot": false,
+              "IsSystem": true,
+              "HealthStatus": "Healthy"
+            }
+          ],
+          "resolvedExistingPath": "D:\\",
+          "driveLetter": "D",
+          "path": "D:\\",
+          "physicalTopology": "DIRECT_DISKS_REPORTED_BY_WINDOWS",
+          "freeBytes": 479813365760,
+          "partitions": [
+            {
+              "DiskNumber": 0,
+              "PartitionNumber": 3,
+              "DriveLetter": "D",
+              "Size": 479979372544,
+              "Type": "Basic"
+            }
+          ],
+          "diskNumbers": [
+            0
+          ],
+          "sizeBytes": 479979368448
+        },
+        "role": "unrelated-volume-control"
+      }
+    ],
+    "checks": [
+      {
+        "state": "PASS",
+        "name": "actual selected paths map to containing Windows volume identities"
+      },
+      {
+        "name": "shared-volume floor offset -1 bytes",
+        "state": "PASS",
+        "stagingFreeBytes": 160285996543,
+        "injected": true,
+        "refused": true,
+        "repositoryFreeBytes": 160285996543,
+        "sameVolume": true
+      },
+      {
+        "name": "shared-volume floor offset 0 bytes",
+        "state": "PASS",
+        "stagingFreeBytes": 160285996544,
+        "injected": true,
+        "refused": false,
+        "repositoryFreeBytes": 160285996544,
+        "sameVolume": true
+      },
+      {
+        "name": "shared-volume floor offset 1 bytes",
+        "state": "PASS",
+        "stagingFreeBytes": 160285996545,
+        "injected": true,
+        "refused": false,
+        "repositoryFreeBytes": 160285996545,
+        "sameVolume": true
+      },
+      {
+        "name": "separate staging floor offset -1 bytes; unrelated repository remains healthy",
+        "state": "PASS",
+        "stagingFreeBytes": 71474836479,
+        "injected": true,
+        "refused": true,
+        "repositoryFreeBytes": 479813365760,
+        "sameVolume": false
+      },
+      {
+        "name": "separate repository floor offset -1 bytes; unrelated staging remains healthy",
+        "state": "PASS",
+        "stagingFreeBytes": 927180312576,
+        "injected": true,
+        "refused": true,
+        "repositoryFreeBytes": 138811160063,
+        "sameVolume": false
+      },
+      {
+        "name": "separate staging floor offset 0 bytes; unrelated repository remains healthy",
+        "state": "PASS",
+        "stagingFreeBytes": 71474836480,
+        "injected": true,
+        "refused": false,
+        "repositoryFreeBytes": 479813365760,
+        "sameVolume": false
+      },
+      {
+        "name": "separate repository floor offset 0 bytes; unrelated staging remains healthy",
+        "state": "PASS",
+        "stagingFreeBytes": 927180312576,
+        "injected": true,
+        "refused": false,
+        "repositoryFreeBytes": 138811160064,
+        "sameVolume": false
+      },
+      {
+        "name": "separate staging floor offset 1 bytes; unrelated repository remains healthy",
+        "state": "PASS",
+        "stagingFreeBytes": 71474836481,
+        "injected": true,
+        "refused": false,
+        "repositoryFreeBytes": 479813365760,
+        "sameVolume": false
+      },
+      {
+        "name": "separate repository floor offset 1 bytes; unrelated staging remains healthy",
+        "state": "PASS",
+        "stagingFreeBytes": 927180312576,
+        "injected": true,
+        "refused": false,
+        "repositoryFreeBytes": 138811160065,
+        "sameVolume": false
+      },
+      {
+        "name": "empty staging refuses despite healthy unrelated partition",
+        "state": "PASS",
+        "stagingFreeBytes": 0,
+        "injected": true,
+        "refused": true,
+        "repositoryFreeBytes": 479813365760,
+        "sameVolume": false
+      },
+      {
+        "name": "empty repository refuses despite healthy unrelated partition",
+        "state": "PASS",
+        "stagingFreeBytes": 927180312576,
+        "injected": true,
+        "refused": true,
+        "repositoryFreeBytes": 0,
+        "sameVolume": false
+      },
+      {
+        "name": "backup refuses at the host critical level where upload-only Java check still admits",
+        "state": "PASS",
+        "stagingFreeBytes": 102361695436,
+        "injected": true,
+        "refused": true,
+        "repositoryFreeBytes": 102361695436,
+        "sameVolume": true
+      },
+      {
+        "name": "actual measured selected-volume free space clears arithmetic only",
+        "state": "PASS",
+        "stagingFreeBytes": 927180312576,
+        "injected": true,
+        "refused": false,
+        "repositoryFreeBytes": 927180312576,
+        "sameVolume": true
+      },
+      {
+        "state": "PASS",
+        "name": "missing containing-volume measurement throws rather than substituting another drive"
+      }
+    ],
+    "source": [
+      {
+        "path": "deployment/scripts/common.ps1",
+        "sha256": "8ee3e525764c059a0b194b144faff4c8253dcc0bd33c82b25c3cbee5ed338d43"
+      },
+      {
+        "path": "deployment/scripts/Backup-Preflight.ps1",
+        "sha256": "adc414796af87d1a7a8d0152234fdc2d8b512914ba678b163186cd60fc93b2c4"
+      },
+      {
+        "path": "deployment/scripts/Measure-FileHostDisk.ps1",
+        "sha256": "fa6ceb278e32be4c57cb42ba1374dbc131b8609c4afa3e2704f00297a813da3d"
+      },
+      {
+        "path": "deployment/scripts/Measure-BackupDisk.ps1",
+        "sha256": "671f3fb5022368f8b4e83cd2a9b063d69f4027f8ae7b4d82cd95ac24b5d81437"
+      },
+      {
+        "path": "backend/src/main/java/com/rowad/operations/StorageCapacityService.java",
+        "sha256": "dc0807cbe59cdac82498f4f15c487a760a372fed8ef6a1682a5749b3e6ae2acf"
+      },
+      {
+        "path": "backend/src/main/java/com/rowad/operations/HostStatusReader.java",
+        "sha256": "48bd8e2bf295ac1ec4e1716c7a659b5bc02d2894056f19bd9dda9929d9303a3d"
+      },
+      {
+        "path": "backend/src/main/java/com/rowad/operations/BusinessMutationInterceptor.java",
+        "sha256": "fa2fcee93d924e1726e9f6c9948664cef2cfb545c196ddfd01b7a7b37dd37102"
+      },
+      {
+        "path": "backend/src/main/java/com/rowad/operations/BackupDiskStatusReader.java",
+        "sha256": "68aca44d259609fa621bf8594cc708a7403c4ec310dce4aed547ddffc75c0376"
+      },
+      {
+        "path": "frontend/src/features/operations/OperationsPage.tsx",
+        "sha256": "db0bcf8307c419e5543db469ddc98532b0ce29ce47e3601aff734636b0cb556e"
+      },
+      {
+        "path": "backend/src/test/java/com/rowad/operations/StorageCapacityThresholdTests.java",
+        "sha256": "f3b371fe411361c8a33a0026e1a6f8d029d2b051477b10b92f99e1172cddfd8f"
+      },
+      {
+        "path": "tests/release/low-space-boundaries.Tests.ps1",
+        "sha256": "7feb407a76ce350a900f5b95b648643ecae2c6188d98d77c4194b191d5463328"
+      }
+    ],
+    "backupRunConfigExists": false,
+    "repositoryCandidateExists": false,
+    "databaseMountVerified": false,
+    "thresholds": {
+      "uploadReserveRefusalAtOrBelowBytes": 71556836480,
+      "sharedBackupRefusalBelowBytes": 160285996544,
+      "stagingSeparateRequiredBytes": 71474836480,
+      "uploadHostWarningFreeBytes": 204723390873,
+      "uploadHostCriticalFreeBytes": 102361695436,
+      "databaseCriticalBytes": 9663676416,
+      "databaseRefusalAtOrAboveBytes": 10736369664,
+      "repositorySeparateRequiredBytes": 138811160064,
+      "databaseWarningBytes": 8589934592
+    },
+    "completedAtUtc": "2026-10-08T15:07:30.7142106+00:00"
+  },
+  "layoutEvidenceDirectory": "C:\\RowadBuildCache\\disposable\\rowad-storage-layout-7ddc3a5850564dcca1c7b87ac0cc8fcd",
+  "layoutChecksPassed": 35,
+  "javaSuites": [
+    {
+      "skipped": 0,
+      "errors": 0,
+      "tests": 8,
+      "failures": 0,
+      "measuredVolumeTotalBytes": 1023616954368,
+      "suite": "StorageCapacityThresholdTests"
+    },
+    {
+      "skipped": 0,
+      "errors": 0,
+      "tests": 6,
+      "failures": 0,
+      "measuredVolumeTotalBytes": 1023616954368,
+      "suite": "StorageCapacityServiceTests"
+    },
+    {
+      "skipped": 0,
+      "errors": 0,
+      "tests": 2,
+      "failures": 0,
+      "measuredVolumeTotalBytes": 1023616954368,
+      "suite": "BackupDiskStatusReaderTests"
+    },
+    {
+      "skipped": 0,
+      "errors": 0,
+      "tests": 2,
+      "failures": 0,
+      "measuredVolumeTotalBytes": 1023616954368,
+      "suite": "HostStatusReaderTests"
+    }
+  ],
+  "javaTestsPassed": 18.0,
+  "testsScope": "Native containing-volume readback and injected source boundaries, not physical disk exhaustion or installed app/API acceptance",
+  "thresholds": {
+    "uploadReserveRefusalAtOrBelowBytes": 71556836480,
+    "sharedBackupRefusalBelowBytes": 160285996544,
+    "stagingSeparateRequiredBytes": 71474836480,
+    "uploadHostWarningFreeBytes": 204723390873,
+    "uploadHostCriticalFreeBytes": 102361695436,
+    "databaseCriticalBytes": 9663676416,
+    "databaseRefusalAtOrAboveBytes": 10736369664,
+    "repositorySeparateRequiredBytes": 138811160064,
+    "databaseWarningBytes": 8589934592
+  },
+  "reserveMismatch": {
+    "exampleUploadOutcome": "CRITICAL_BUT_ADMITTED",
+    "runtimeValuesChanged": false,
+    "reconciliationRequired": true,
+    "exampleFreeBytes": 102361695436,
+    "exampleBackupOutcome": "REFUSED",
+    "uploadRefusalAtOrBelowBytes": 71556836480,
+    "backupPreflightRequiredBytes": 160285996544
+  },
+  "findings": [
+    {
+      "state": "OPEN",
+      "id": "165-F1",
+      "finding": "Upload admission preserves a smaller free-space envelope than shared-volume backup preflight"
+    },
+    {
+      "state": "OPEN",
+      "id": "165-F2",
+      "finding": "Physical database guest filesystem/WAL headroom is not checked by the DB-size upload budget; ordinary DB mutations are not universally capacity-gated"
+    },
+    {
+      "state": "OPEN",
+      "id": "165-F3",
+      "finding": "Installed volume binding and refresh of optional 26-hour host manifest and one-hour backup manifest are not qualified"
+    },
+    {
+      "state": "OPEN",
+      "id": "165-F4",
+      "finding": "Backup screen specific space warning uses default 20 GiB forecast rather than larger repository preflight requirement",
+      "verification": "SOURCE_INSPECTION_ONLY_NO_BROWSER_RUN"
+    },
+    {
+      "state": "OPEN",
+      "id": "165-F5",
+      "finding": "No installed production DB mount, repository or backup-run config available for full actual-path refusal testing"
+    }
+  ],
+  "unresolvedWorkloadForecast": "Instruction 164: owner confirmed no representative data; operational/recovery peaks are not measured",
+  "requiredBeforeClose": [
+    "Reconcile measured upload, database, backup, staging and recovery reserves without reducing safety to make a test pass",
+    "Bind and refresh measurements for actual deployed containing volumes and PGDATA guest filesystem",
+    "Qualify installed warning/refusal and safe-operation/recovery paths using controlled injection, retaining real production capacity"
+  ]
+}

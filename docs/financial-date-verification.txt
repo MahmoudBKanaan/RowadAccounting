@@ -1,0 +1,97 @@
+INSTRUCTION 98 — FINANCIAL DATE AND DASHBOARD ACCEPTANCE VERIFICATION
+2026-10-07 | 4 PASS / 1 FAIL | OPEN C98-D01 | Production unchanged
+
+Result
+Four targeted integration tests PASS against a newly initialized, marked, loopback
+PostgreSQL 17.11 cluster. The pending-only acceptance test FAILS with the precise
+assertion expected1/actual2. That Maven invocation exits1 and is retained as FAIL.
+The evidence runner exits0 only when it proves this exact known failure alongside
+the four passing date tests; this is not a passing application/release gate.
+Both runs have zero errors/skips. The new class ends in Tests, so the existing
+Surefire include and complete backend gate discover all five enabled tests.
+No test was disabled, inverted into a baseline-pass assertion or excluded from the
+mandatory backend suite. The complete backend/release gate itself was NOT RUN.
+
+Independent fixture
+Ten historical synthetic orders, each SAR115/net100/VAT15; eleven payments and
+eleven receipt rows, one full refund. All financial rows are committed with normal
+database constraints/triggers enabled. There is one unpaid and one partial order,
+seven currently paid and one refunded. Two orders have two installments. Receipt
+fixture snapshots are test placeholders; this module qualifies date/report reads,
+not PDF rendering, API payment creation, file recovery or production transactions.
+Creators, cashier and refund manager are distinct principals. ReportController is
+invoked through its actual authorization/dispatch beans with a current manager
+principal; dashboard uses actual service/SQL/authorization with an explicitly fixed
+Clock. This is backend integration, not a new HTTPS/proxy/browser qualification.
+All earlier507 backend source/resource files are byte-identical to the97 fresh
+working-tree build. Only a new regression class was added. Main code, schema,
+KB and executable production inputs remain unchanged. Existing containers and
+production databases were not contacted by this runner. Owned PG cluster stopped.
+
+Transaction dates, creation cohort and current position
+Payment/refund activity filters paid_at/refunded_at separately using inclusive
+Riyadh calendar days translated to a half-open UTC interval. At the Oct1 Riyadh
+boundary (Sep30T21:00:00Z), the immediately preceding microsecond remains Sep30.
+Collections/refund outflow/net by Riyadh day:
+Sep30:23/0/23; Oct1:230/0/230; Oct2:138/0/138;
+Oct5:0/115/-115; Oct6:92/0/92; Oct7:345/0/345 (SAR).
+October event totals: gross collections805, refund outflow115, net690.
+A September-created order contributes its Oct1 final installment92 to October
+collections and is absent from the October order-creation cohort.
+The October creation register instead contains8 orders/gross920. Current position
+for that cohort: currentlyPaid598, pendingBalance207, recordedRefunds115.
+The September30 creation cohort currently shows115 paid, while its Sep30 cash
+collection was23. Current position is current saved state, not a reconstructed
+historical balance or a cash-flow measure for the creation period.
+All-time current paid828, outstanding207, non-refunded value1035, refunded115.
+Refund events retain their own date/manager; payment rows retain cashier, not creator.
+
+Monthly sales dashboard
+Fixed as-of2026-10-07T10:00:00Z, business zoneAsia/Riyadh. Actual query requires
+current statusPAID, creation>=Riyadh month start AND creation<=now, and
+max(order_payment.paid_at)>=month start AND <=now. It counts each eligible order
+once and sums full-order gross, not that month's installment receipts.
+Three eligible orders/SAR345. Seven currentPAID orders are not the monthly count;
+old creation, previous-month payment, partial, refunded, unpaid and after-now final
+payments do not qualify. Creator-own and manager-all views agree for this single
+creator fixture. A first installment at month start is insufficient when the final
+installment lies after the fixed clock. One exact-midnight fully-paid order qualifies.
+As-of one microsecond before now:2/SAR230; exactly now:3/SAR345;
+one microsecond later:5/SAR575. Next Riyadh month starts with0 sales. Tests exercise
+real timestamp comparisons and independent expected monetary/count constants.
+Historical/future-relative-to-fixed-clock timestamps are fixture-only SQL inputs;
+no financial timestamps in production were edited and no future-dated API feature
+is claimed.
+
+C98-D01 — OPEN, pending-only dashboard acceptance not met
+Requested98: PARTIALLY_PAID must not count in ORDERS_PENDING.
+Executable DashboardService.orders currently uses:
+count(*) FILTER (WHERE o.status IN ('PENDING_PAYMENT','PARTIALLY_PAID')).
+One unpaid plus one partial therefore returns2; requested pending-only value is1.
+The regression asserts1 and fails. The original frozen executable also includes
+both states; this is not a regression introduced by97. Instruction97's correction
+of the KB described that executable truth. Its scoped PASS does not satisfy this
+new pending-only criterion. KB remains descriptive of actual behavior and its
+preserved guard hash remains0991d8e756b9e2e2adf1e131a965078bc84edd26466d7ff0fe699b474d2e9431.
+No application behavior is changed in this VERIFY step. Closing this criterion
+requires a deliberate implementation/baseline change and requalification of the
+dashboard golden expectations, KB final hash and preserved build guard. Do not
+waive the failure by editing an expected value to2 or falsely documenting exclusion.
+Reports still show partial status/amounts separately; this finding concerns the
+dashboard count, not pendingBalance or transaction activity.
+
+Evidence and limitations
+production-records/FINANCIAL_DATE_VERIFICATION.json records exact Maven invocations,
+native exits, raw logs, JUnit hashes, copied source inventory and cluster identity.
+The startup entry is a concise process summary; full actual pg_ctl argv is in the
+sealed runner and supplemental closure. FINANCIAL_DATE_FINAL_SEAL.json freezes
+the source, helpers, logs, reports and review changes. The native acceptance exit1
+is not relabeled PASS. Initial harness failure hashing an open startup log happened
+before any test execution; its stopped cluster/logs/runner are retained in HISTORY.
+Correction defers that hash until shutdown. No new production build/image is needed
+or claimed for this test-only addition. Original zip/working-tree identity and97
+image qualification are preserved; this module compiles the full copied backend
+source with its wrapper, then executes only the five stated regressions.
+Full release-ref/installed acceptance remainsNOT RUN, launchfalse. Earlier open
+security/recovery/business-approval blockers remain open, including95 archive
+reader permissions and96 policy/operating-owner approvals.

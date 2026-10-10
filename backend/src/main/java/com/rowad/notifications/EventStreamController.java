@@ -131,7 +131,8 @@ public final class EventStreamController {
                 .contentType(MediaType.TEXT_EVENT_STREAM).body(emitter);
     }
 
-    @Scheduled(fixedDelayString = "${rowad.events.stream-poll-ms:500}")
+    @Scheduled(fixedDelayString = "${rowad.events.stream-poll-ms:500}",
+            scheduler = "eventStreamScheduler")
     public void push() {
         for (Stream stream : streams.values()) {
             if (!stream.open.get()) continue;

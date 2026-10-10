@@ -1,74 +1,138 @@
-Instruction 06.06 — Arabic custom UI and interaction audit
-Review date: 2026-09-22 (Asia/Riyadh)
-Baseline: archived docs/KNOWLEDGE_BASE.md §§3.2, 12, 15.1; NFR01 and AT40.
+INSTRUCTION111 — ARABIC/RTL AND ACCESSIBILITY REVIEW
+2026-10-07 | REVIEW EXECUTED; ACCEPTANCE FAILED/PENDING
 
-Result: PASS for the currently implemented application-owned shell, auth,
-staff/role administration, list controls and dialogs. NOT A COMPLETE AT40
-release pass: business documents, report charts, uploads and date pickers
-are not yet implemented. Repeat this audit when each is connected.
+Eight role-aware browser review groups completed with native0. A separate
+three-case supplement repeats real fixture setup/seed and executes the new
+configured-control regression; six other cases are excluded by the name filter
+and were NOT RUN there. Node reports three tests, three passes and zero skips.
+The combined review contains 474 screenshots. Neither zero native exit
+nor a successfully rendered state means accessibility acceptance. The current
+nine-case default module was not rerun as a complete suite after adding the
+supplement. Its default acceptance mode rejects findings/incomplete checks;
+-ReviewOnly and -ControlsOnly are evidence collection modes, not release PASS.
 
-Current control inventory and review:
-  - Global document: lang=ar and dir=rtl. Local Almarai loaded in Edge and
-    Chrome; no external font/CDN requests. Technical usernames, IDs and
-    user-entered Latin text remain allowed and are direction-isolated where
-    displayed. No language switch or second-language UI is present.
-  - Pagination/search: Arabic custom labels, loading/empty/error/conflict
-    states and 25/50/100 options. Search uses an explicitly Arabic clear
-    button; the native search-input clear control was removed by using an
-    accessible text searchbox. The surrounding form and button say بحث.
-  - Validation: login and password forms use noValidate and app-owned Arabic
-    messages for empty/short values; staff and role forms already use
-    noValidate. English browser constraint bubbles are not used for these
-    forms. Backend API business errors remain Arabic. Native password
-    manager/autofill UI belongs to the browser, not to app translation.
-  - Dialogs: staff/role editor, confirmation, deletion and one-time
-    credential surfaces use Arabic controls. A shared focus hook moves focus
-    inside on open, traps Tab/Shift+Tab, supports Escape where dismissal is
-    safe, and returns focus to the opener or a page-heading fallback.
-    The one-time credential dialog deliberately requires explicit closure
-    instead of Escape so a temporary secret is not dismissed accidentally.
-  - Long text: a 179-character mixed Arabic/Latin display-name draft and
-    Latin username stayed intact at 1024px, with no page-level horizontal
-    overflow. The native single-line input scrolls internally. This is
-    presentation evidence, not permission to exceed the 200-character rule.
-  - Dates: only the custom Riyadh Gregorian formatter is present. No date
-    picker is implemented; audit its labels, calendar headings, weekday
-    names and keyboard behavior when a picker is added.
-  - Uploads: no active upload control is implemented. Audit custom file
-    selection/progress/error/cancel text and native filename display when
-    task upload screens arrive. Preserve user-supplied file extensions.
-  - Charts: none is rendered; reports are policy-blocked placeholders.
-    Audit Arabic axes, legend, tooltips, table equivalent and empty/error
-    states when reports are authorized and implemented.
-  - App-owned print views: invoice/receipt/report print views are not yet
-    implemented. Audit document/PDF Arabic joining, headings, pagination,
-    numerical identifiers and clipping when connected. The operating
-    system's native browser/printer dialogs may use the workstation's
-    language and are explicitly outside the app translation promise.
+Source coverage and running identity
+Inventoried148 TS/TSX/CSS files,26 Route declarations,1730 Arabic source lines
+and538 semantic control/state lines. This is a UTF-8 source-line inventory,
+not AST/branch coverage or proof that every conditional state was executed.
+Initial TypeScript7 root-import analyzer failure is retained. Every runtime
+observation identifies route, role, state, viewport, text/AX/control facts and
+screenshot hash. Read ARABIC_ACCESSIBILITY_ROUTE_MATRIX.json and raw observations
+for the exact coverage; source-only/unexecuted branches remain explicit.
 
-Automated/browser evidence:
-  - Full browser-only runner: 6 tests passed against real local HTTPS auth
-    and marked disposable PostgreSQL. Arabic-shell test ran both installed
-    Microsoft Edge and Google Chrome in en-US browser contexts.
-  - Final frontend follow-up: 20 tests, typecheck, production build and
-    bundled-local-asset verification passed.
-  - The shell test checked Arabic empty-login and account validation,
-    custom button/label/alert text, RTL/local font, no external requests,
-    pagination labels, long mixed-direction draft, 1024px layout, Tab trap,
-    Escape and focus return. Existing role/staff tests still passed.
-  - Screenshots manually reviewed: Edge and Chrome long-Arabic editor views
-    showed no clipped dialog or unreadable controls. Background page content
-    below the fixed viewport is visible in a full-page screenshot; the
-    modal overlay itself correctly covers the interactive viewport.
+All557 executable production inputs match the freshly built instruction110
+working-tree candidate, including both reviewed editor fixes and uploaded
+changes. No application/backend/dependency/migration/KB changes were made here.
+KB guard hash remains 6978d0a8743c507a3c4e365080826ea1059121096e70460411b890c52d1e225d.
+Candidate build/image manifests and running JAR/web/config hashes are retained.
+The reused build's79 frontend tests/typecheck/build/bundle checks are historical
+instruction110 evidence, not a new111 rebuild. Each completed browser fixture
+ran25 focused frontend tests;39 release-evidence guards pass.110 mandatory
+modules are registered, including arabic-accessibility.
 
-Evidence paths:
-  tests/e2e/arabic-shell.spec.ts
-  tests/evidence/20260922-085741-7b25094b/summary.txt
-  tests/evidence/20260922-085741-7b25094b/browser-junit.xml
-  tests/evidence/20260922-085741-7b25094b/browser-artifacts/06.06-edge-long-arabic-dialog.png
-  tests/evidence/20260922-085741-7b25094b/browser-artifacts/06.06-chrome-long-arabic-dialog.png
+Executed review
+Static/dynamic routes, review alias,404, login, forced password, permission
+denials and all eight report families were observed. Manager administration
+does not grant order/task creation: employee sessions exercise creation/edit
+forms; denial screenshots are distinguished from authorized content. Own
+employee, cashier and technician views, four financial states, four task states,
+pending/accepted/rejected and anonymous attachment-bearing complaints were
+created through real APIs in fresh PostgreSQL17.11/Flyway V1–V46 fixtures.
+Review decisions/history, required/disabled reply controls, company/customer
+forms, custom catalog keyboard choices, configured dimensions/manual fields,
+task selected-line options/uploads, native validation, inline successes/errors,
+filters, tables and print dialogs are identified in raw evidence.
+There is no separate toast implementation: existing feedback is inline.
 
-Re-audit trigger: every newly connected business screen or third-party
-component, especially date pickers, task upload controls, report charts,
-invoice/receipt/report print views and notification/sound UI. Run the
-Arabic-shell browser suite plus a visual review at each such integration.
+Observed dialog families cover catalog create/edit/retire, user create/edit/
+reset/deactivate, custom/protected-role edit/delete, payment/refund/print,
+order delete and task completion/failure. One-time credential review masks and
+redacts the synthetic password; it tests explicit acknowledgement and tab
+containment without copying a password to the host clipboard. Inspect individual
+substates for any locator/route checks that remained NOT RUN.
+
+Query loading/error checks hold actual GETs and substitute labelled503 responses
+at the browser transport boundary. Document/export state variants clone an
+actual authorized response solely to render current UI states. These clones
+do not qualify payment, generation, authorization, recovery or host execution.
+No BACKUP/RESTORE_VERIFY host action or browser live replacement was run.
+
+Synthetic viewports:1366x768 baseline,1920x1080,1280x800,390x844 and320x800.
+Native Chromium tabs.setZoom verifies100/200/400 percent and actual CSS viewport
+reduction across route families; CSS zoom/pinch is not presented as browser zoom.
+Ctrl++ did not change this headless environment. An initial400percent floating
+point assertion was repaired using numeric tolerance and its original evidence
+remains. These are planning/test viewports, not actual staff device approval.
+The full-page native-zoom PNGs are clipped by the capture environment, so they
+cannot establish visual acceptance. Native factor/DOM measurements remain valid;
+native-zoom visual acceptance is NOT RUN. This is an evidence limitation, not
+a demonstrated product clipping defect. The320/390 CSS-width reflow screenshots
+are usable separate evidence. Agent contact-sheet triage is recorded separately
+and does not replace full-resolution review or actual staff-device acceptance.
+
+Findings (OPEN unless a raw evidence disposition says otherwise)
+C111C01: report metadata labels are12px #69717d on #f4f2f9, computed4.441:1,
+below4.5:1. Opaque foreground/background calculations exclude disabled controls,
+opacity/gradient/image uncertainty; they are not an all-pixel contrast certificate.
+C111F01: filled-field styling can override focus shadow while global styles
+remove outlines. Real Tab observations compare focused/unfocused computed styles;
+the select pixel comparison and screenshots distinguish confirmed failures from
+mere candidate observations. Do not count a permanent inset shadow as focus proof.
+C111D01: raw UTC ISO report metadata timestamp remains visible.
+C111L01: English browser-native file/validation text remains in the tested binary;
+actual staff browser UI/OS Arabic configuration is unverified.
+C111T01: catalog helper copy contradicts active/priced starters.
+C111A02: some session/complaint loaders lack status/live semantics (source concern;
+spoken screen-reader behavior NOT RUN). Additional AX/reflow/table findings, if
+observed, are retained in ARABIC_ACCESSIBILITY_VERIFICATION/route matrix/raw files.
+C111V01: native-zoom screenshot capture limitation; visual acceptance NOT RUN.
+Shared LTR identifiers, explicit Riyadh/Gregorian date formatting and Arabic font
+loading were inspected; raw report cells and mixed free text still require
+staff visual acceptance. Screenshots cannot certify all bidirectional text.
+
+Acceptance and evidence limits
+Actual staff monitor/tablet/phone resolutions, zoom settings and browser UI/OS
+languages were requested and remain PENDING. Physical keyboard/device/monitor,
+installed Edge/Chrome, human Arabic terminology/usability and screen-reader
+speech acceptance are NOT RUN. The default complete9-case suite, complete
+backend suite and actual-release branch/tag gate are NOT RUN here. Source-only
+conditional branches are not counted as executed. Earlier unrelated findings
+and business/operating approvals remain OPEN; launch is NOT APPROVED.
+
+All completed fixtures removed only their marked resources and private test
+inputs, preserving all eight preexisting containers. One duplicate interrupted
+fixture has no remaining Docker resources and unchanged preexisting containers,
+but two protected test-only TLS files remain: automatic approval review rejected
+their deletion with “blocked by policy”. The interrupted result remains RUNNING
+in raw evidence and is separately classified INTERRUPTED_NOT_ACCEPTED/native1;
+it is not counted as cleaned up or passing. Private TLS/browser-profile files
+are excluded from the evidence seal and release inputs. No production was changed.
+
+Criteria references (primary W3C guidance)
+https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum
+https://www.w3.org/WAI/WCAG22/Understanding/reflow.html
+https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html
+https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html
+These inform review; this report is not a WCAG conformance certification.
+
+HISTORICAL REVIEW (retained; not current acceptance)
+
+ROWAD CURRENT ARABIC UI / PDF REVIEW CHECKLIST
+============================================
+
+Reconciled 2026-10-04 against the complete frozen rowad.zip working tree.
+Authority: latest explicit user instructions, then executable source, then
+docs/KNOWLEDGE_BASE.md revision 2.1 as its description. Old proposals do not
+override implemented behavior. Source presence is not production acceptance.
+
+Status: NOT RUN for this production candidate. The September shell-only
+audit remains historical; reports, uploads and business forms now exist.
+Inspect Arabic/RTL, focus/keyboard operation, local fonts, mixed-direction
+numbers and clear errors across customer/billing inputs, configured prices,
+installments/remaining balances, linked tasks/deadlines/files, complaints,
+price reviews, six selected dashboard metrics, all eight reports and admin.
+Inspect quotation, partial receipt, final full-order preview, legacy invoice
+and report PDF shaping, searchable text, multi-page tables and actual print.
+Verify sounds only after browser activation; do not claim audio from an
+asset existence check. Native browser/printer UI follows the workstation.
+Record exact release, client/browser, tester/time, screenshots and defects.

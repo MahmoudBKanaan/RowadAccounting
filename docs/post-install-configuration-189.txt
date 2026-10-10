@@ -1,0 +1,115 @@
+INSTRUCTION 189 — POST-INSTALL CONFIGURATION BLOCKED; LIVE DATA NOT VERIFIED
+2026-10-08 | No credentials, staff, company, catalog or business records changed.
+
+Actual state
+Item 188 did not run installation setup. The installed release/installation
+marker is absent, the release directory is empty, and native setup's last run
+is FAILED. Docker's Linux engine is unavailable in this session. No verified
+installed manager UUID, production database identity or live HTTPS login target
+is available. Unknown historical sources are not substituted as the live target.
+
+The exact protected manager-initial.txt handoff and bootstrap command-input file
+are both absent. They were NOT read or deleted by this task. Absence is not proof
+that a manager credential was changed, that bootstrap succeeded, or that a prior
+dataset has no accounts. No password was collected, printed, stored in evidence
+or changed; bootstrap was not rerun. The owner's requested account remains
+systemadmin@rowad.com with display name System Administrator; actual provisioning
+and authentication are NOT RUN. Do not reuse a password previously posted in chat
+as the permanent credential or copy secret handoff content into reports.
+
+The protected item 179 desired-business-setup.json still has company:null,
+users:[], catalogEdits:[], expectedCounts:null and approval:null. Its plan has no
+target installation/database/current exports or approved roster. The production
+user register is awaiting an approved roster and destination; the catalog approval
+register remains PENDING. The owner was asked whether approved source files are
+now available. No staff roster is inferred from the ten-user capacity limit.
+Catalog seed/workbook comparisons or synthetic rehearsal results do not approve
+commercial values, role assignments or production data imports.
+
+Required credential and handoff sequence AFTER verified installation
+1. Verify exact approved release/manifest, installation/database identity and
+   genuine manager UUID. Use the production HTTPS endpoint with validated local
+   TLS; require normal login and CSRF. Never point this flow at a test/legacy DB
+   to obtain a passing result. Do not create another manager or rerun bootstrap.
+2. The named operator enters current and NEW distinct permanent credentials only
+   in the local authenticated password-change UI. Source uses
+   POST /api/v1/auth/change-password. No credential belongs in command arguments,
+   chat, source files, browser artifacts or test evidence. Do not direct-update
+   app_user/password_hash or reset must_change_password to bypass the flow.
+3. Require successful change, session invalidation and fresh login with the new
+   credential. GET /api/v1/auth/me must identify the SAME manager UUID and show
+   mustChangePassword=false with the expected effective grants. Verify required
+   session revocation/temporary-credential rejection using controlled local
+   observations; do not record cookies, CSRF values or passwords. An expired
+   initial credential needs the separately controlled recovery/reset procedure.
+4. ONLY after this evidence, remove the exact protected Windows handoff:
+     Remove-Item -LiteralPath 'C:\RowadData\secrets\manager-initial.txt'
+   The bootstrap command consumes its own exact input on successful commit. If
+   that input remains, verify the commit and exact installed input identity
+   before its separately controlled cleanup. Never delete the secrets directory
+   or unrelated files. Record only absence, manager UUID, installed identity and
+   observation time. Current absent files require no deletion.
+
+Approved company/catalog/staff application
+Follow business-setup-procedure-179.txt. Obtain versioned read-only company/staff
+and catalog exports from the identified target; preserve them under protected
+storage. The approved SQL export excludes password hashes and financial balances.
+Do not replace target UUIDs/versions with synthetic fixture IDs.
+
+Reconcile actual company details, every staff identity/role decision, catalog
+codes/units/options/prices and real-job price examples. Catalogue.xlsx is source
+material with recorded unresolved differences; neither it nor an old seed is an
+automatic owner-approved current price list. Run prepare-business-setup.py only
+with the exact current target exports and reviewed desired configuration, to a
+fresh output. Preserve the owner decisions and source hashes.
+
+Apply reviewed batches through supported authenticated company/catalog/user
+administration, with freshly fetched versions/If-Match and duplicate checks.
+Stop on stale versions or uncertain writes, then re-export. Match existing
+catalog/staff IDs rather than blind POST/retries. Do not rerun seed migrations,
+bulk-reseed, import a development roster, create test users/orders or alter
+financial history. Re-export after each batch and reconcile exact changes.
+
+Final permission matrix acceptance is LIVE NOT RUN
+Historical qualification/permission-matrix.json and isolated tests describe
+expected behavior; they do not show actual installed users or effective grants.
+Record approved and actual manager/staff UUIDs, active state, role memberships
+and /auth/me grants. Test server authorization using genuine approved accounts
+and existing/approved probes: OWN versus ALL versus assigned tasks, foreign
+documents/task links, report-read/export separation, settings/catalog delegation,
+protected actions, inactive/revoked sessions and anonymous/CSRF denial. Navigation
+visibility or role names alone are insufficient. Do not create synthetic accounts
+or financial transactions in live data to run a fixture-based qualification suite.
+Keep source fixture suites in their independently owned disposable environment.
+
+The owner designated systemadmin@rowad.com as the sole backup/restore account.
+Current OperationsController source authorizes a protected manager holding
+operations.read; it does NOT independently restrict those operations to that
+named account. This policy requirement remains unresolved and must be reconciled
+and qualified in the approved candidate before final acceptance. Other protected
+managers may remain for permitted duties; do not globally reject multiple managers
+or weaken last-manager protections to achieve the exclusive operations requirement.
+Browser Restore must remain isolated verification; no live-replacement route.
+
+Synthetic/test-data absence is UNVERIFIED
+No live user or transaction counts were obtained; they remain null, not zero.
+An empty uploads folder, missing volume/file, unconnected engine or fixture pass
+does not establish a clean live dataset. After the target exists, capture complete
+approved read-only identity/configuration and relevant business record inventories
+and reconcile them to source provenance and the approved roster/records. Review
+all unmatched accounts/transactions, fixture identifiers, history links and import
+origins. A name regex alone is not proof. Do not remove immutable financial rows
+or unknown existing accounts to make this check pass. Preserve and investigate;
+use the separately verified migration/recovery route if needed.
+
+Current evidence and decision
+Protected assessment:
+  C:\RowadData\config\post-install-189\c027b9c029624f8a92c4b511972fba48\verification.json
+Project records:
+  production-records/POST_INSTALL_189_VERIFICATION.json
+  production-records/POST_INSTALL_189_HASHES.json
+  production-records/POST_INSTALL_189_INDEPENDENT_CHECK.json
+Inspected configuration/approval/source hashes are retained and unchanged. No
+credential change, handoff deletion, business import, DB query/write, synthetic
+cleanup or final live permission test was performed. No release gate was closed.
+Latest decision: docs/launch-decision-189.json, STOP_LAUNCH. Instruction incomplete.

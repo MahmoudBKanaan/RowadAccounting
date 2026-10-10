@@ -1,0 +1,104 @@
+INSTRUCTION 17 — PROTECTED MANAGER API AND DATABASE CONCURRENCY VERIFICATION
+============================================================================
+Verification completed; result: FAILED USABILITY SAFEGUARD.
+30 executed regressions: 27 PASS, 3 FAIL, 0 ERROR, 0 SKIPPED.
+Technical review: Codex under explicit instruction 17, 2026-10-05 local.
+Production untouched. No application change, role, maximum-one constraint or migration.
+
+Verified existing behavior
+-------------------------
+The real HTTPS controller/filter/service stack ran against fresh PostgreSQL 17.11,
+with the actual Flyway V1–V46 migrations, runtime/migrator separation, real password
+hashes, cookies, CSRF, Origin and version headers. All 310 main and 105 test Java
+sources were freshly compiled from the complete upload-based working tree. Prior
+backend/target evidence was preserved outside the source tree, not overwritten.
+DisposableDatabaseGuard checked the exact loopback URL, marked real directory and
+server data_directory before Spring/Flyway and before fixture cleanup. No dev/live
+database, existing Docker container, external user or business transaction was used.
+
+PASS: create and assign additional SYSTEM_MANAGER accounts via API, complete their
+temporary-password flow, and use users/roles administration. Four simultaneously
+active managers were observed; removing/deactivating extras remained possible.
+PASS: protected role deletion returns PROTECTED_ROLE/409; either core grant
+(users.manage or roles.manage) cannot be removed and returns LAST_MANAGER_REQUIRED/409.
+Non-core grant editing remains permitted; affected sessions are revoked and both
+managers can log in again with retained administration grants.
+PASS: sole active manager cannot be deactivated/deleted/unassigned, including a
+combined active/roles patch; an inactive assignment does not count as active.
+PASS: users.manage and roles.manage on an ordinary unprotected role do not confer
+protected-manager access. Eight authenticated forbidden requests returned 403;
+anonymous administration returned 401. Stale versions and self reset are rejected.
+PASS: resetting another manager revokes the old session; first use cannot administer
+until changing the temporary password; normal administration then succeeds.
+PASS: existing IdentityAdministrationIntegrationTests: 6/6; AdminConcurrencyTests:
+6/6, including role removal/deactivation, non-core grant edit/deactivation, task
+execution-grant retention and referenced task identity preservation.
+
+Nine real API races PASS (three repeats for each of three combinations)
+---------------------------------------------------------------------
+Two independent authenticated HTTP sessions submitted concurrent commands. A
+separate PostgreSQL transaction held the protected role row. A second independent
+observer connection recorded two distinct runtime backend PIDs actively waiting
+on tuple/transaction locks, plus nonempty pg_blocking_pids chains reaching the held
+lock, before releasing it. Each race admitted exactly one manager-removing action;
+the other returned LAST_MANAGER_REQUIRED/409 or a revoked-session 401. The surviving
+manager was checked in SQL and could freshly log in/use both administration APIs.
+Races: deactivation vs deactivation, role unassignment vs deactivation, and removal
+of roles.manage vs deactivation. The latter always rejects the invalid core edit.
+This proves database-backed serialization, rather than merely starting two threads.
+
+F03 — demonstrated temporary-credential expiry defect (three FAIL)
+----------------------------------------------------------------
+An authenticated manager A resets protected manager B through the actual API.
+Only B's fixture expiry is advanced to the past to avoid waiting one hour; its
+active flag, role, password hash and first-use state remain the real reset result.
+B's login returns 401. A is the only manager with usable login credentials.
+The following A-removal requests should retain usable administration but succeed:
+
+Command       Expected HTTP   Actual HTTP   Active assignments left   Login-eligible managers
+deactivate    409             200           1                         0
+unassign      409             200           1                         0
+delete        409             204           1                         0
+
+Both core grants remain present. AdministrationSafetyService.activeManagerCount
+counts active app_user/user_role assignments without credential-expiry eligibility;
+AuthenticationService rejects an expired first-use credential. Thus an active role
+assignment is not sufficient evidence for the stronger last-usable-manager claim.
+This is an observed executable safety defect, not an exactly-one-manager proposal
+or absent optional audit/browser-restore feature. No speculative credential policy,
+new role, audit table or migration is introduced by this verification request.
+The three regression tests deliberately remain red; the guarded runner exits 1 and
+preserves FAILED_USABILITY_GUARD. Verification must not be presented as overall PASS.
+
+Current documentation and release treatment
+------------------------------------------
+Source descriptors distinguish the proven active-assignment/core-grant safeguard
+from unverified stronger wording in frozen KB revision 2.1. KB and build hash guard
+remain unchanged; changing the pinned KB requires its reviewed baseline procedure.
+F03 is retained as a launch-blocking observed issue alongside host/package evidence
+requirements. Optional section 26 imposes no application completion requirements.
+All 83 identified-candidate criteria remain NOT RUN; scoped source verification has
+27 PASS/3 FAIL. No package/image/installed-host acceptance or launch approval exists.
+This is not an exhaustive test of concurrent credential resets/expiry or bootstrap,
+hardware/LAN readiness, lost credentials, raw owner SQL, or destructive recovery.
+Read-only restore checks from instruction 15 establish their stated active-manager
+and grant invariant; this run does not strengthen them to credential usability.
+
+Evidence and rerun
+------------------
+Runner: tests/release/protected-manager-safeguards.Tests.ps1
+Command: pwsh -NoProfile -File tests/release/protected-manager-safeguards.Tests.ps1
+The runner creates a new marked cache cluster, refuses an occupied shared test port,
+preserves build artifacts, runs exactly these three classes, retains JSON/JUnit/logs,
+checks unchanged production source, stops only its verified physical cluster, and
+returns a failure exit code for failed checks. Synthetic test credentials only.
+Fixture root: C:\RowadBuildCache\disposable\manager-safeguards\ea5fea5cc31046b194c91e349ebb01b9
+Run ID: ea5fea5cc31046b194c91e349ebb01b9
+Raw results: ../../production-records/PROTECTED_MANAGER_SAFEGUARDS_RESULTS.json
+Review/manifest: ../../production-records/PROTECTED_MANAGER_SAFEGUARDS.json
+All 627 production source/deployment files retained their
+pre-run SHA-256. Source-based schema has one protected role and ordinary per-user
+user_role uniqueness; no unique-role assignment index exists. The test cluster was
+stopped; its files/logs and prior build outputs are retained for review. Two earlier
+startup-only harness attempts were stopped and preserved; they executed no API tests
+and supply no PASS evidence. Frozen archive, expanded upload, HEAD and KB hash remain.

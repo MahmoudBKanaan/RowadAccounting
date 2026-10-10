@@ -1,0 +1,40 @@
+INSTRUCTION 178 — EXISTING DATA PRESERVED; INSTALLATION BLOCKED
+2026-10-08
+
+Configured the protected C:\RowadData\config\data-classification.json record
+as PENDING_OWNER_AND_PROVENANCE_REVIEW / BLOCKED_REVIEW. The actual canonical
+first-install guard refused this pending record. All wipe permissions are false.
+No existing database was started, initialized, adopted or deleted. Rowad remains stopped.
+
+Read-only scoped inventory found 41 empty Docker volumes and 15 native PostgreSQL
+clusters with matching recorded test-run provenance. Empty storage does not prove
+former use; test provenance does not authorize cleanup. Two business-reference
+workbooks are preserved. Another 550 candidates (41 clusters, 509 database/archive
+file candidates) remain UNKNOWN_PROTECTED. Some extensions may be false positives.
+Names such as disposable/test never establish classification. No claim is made
+that genuine business data is absent. Owner/provenance review remains incomplete.
+Scope: workspace, current Rowad host root and build-cache disposable area; excludes
+tools/generated caches and immutable evidence archive. This is not a machine-wide scan.
+
+The production installer now requires a protected approved no-wipe classification
+record before fresh installation and again before creating the production volume.
+It checks explicit owner decision, allowed classifications, exact current Docker
+engine/volume identities and reviewed-volume coverage. Existing volume, container,
+marker and surviving-file guards remain. Unknown/genuine Rowad data refuses the
+fresh route and requires separately validated migration/recovery. No such route
+has been validated here and no installation is approved.
+
+Current scoped verification passed: 20 classification checks, 33 production-volume
+safety checks, 48 release-evidence checks and setup-preflight regression. These use
+owned fixture files/mocks; they are not complete installed-candidate acceptance.
+The native pending-record refusal was also observed. Three changed PowerShell
+files parse cleanly; the mandatory registry now has 130 unique modules.
+
+Current tracking: tests/mandatory-gate-ledger-178.json and docs/launch-decision-178.json.
+Affected G01/G02/G04/G06/G07/G08/G09 require requalification after installer/registry
+changes. Previous instruction-176 records remain historical and unmodified.
+0/10 gates closed. Prior critical failures remain binding. STOP_LAUNCH continues.
+No approval, signature or test result was fabricated.
+
+Full paths, identities, hashes, inventory commands and raw logs are retained in:
+C:\Users\Neo\Desktop\Accounting App\production-records\data-classification-178\63e19c4b8fbd45acbf53ed2b91e66993

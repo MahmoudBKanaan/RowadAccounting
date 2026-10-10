@@ -71,7 +71,7 @@ test("employee creates tasks and a separate technician completes and fails throu
       const style = getComputedStyle(link);
       return { radius: style.borderTopLeftRadius, shadow: style.boxShadow };
     });
-    expect(createStyle.radius).toBe("20px");
+    expect(createStyle.radius).toBe("24px");
     expect(createStyle.shadow).toContain("7px 18px");
     await expect(employee.getByRole("button", { name: "إظهار فلاتر المهام" }))
       .toBeVisible();

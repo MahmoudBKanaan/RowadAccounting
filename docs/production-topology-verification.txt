@@ -1,0 +1,77 @@
+INSTRUCTION 113 — PRESERVED PRODUCTION COMPOSE TOPOLOGY
+2026-10-08 (Asia/Riyadh) | PASS, source/configuration verification only
+
+The production preparation source remains production-work/rowad. The frozen
+upload, separate development tree, production Compose, proxy, maintenance
+image recipe/entrypoint, installer, launcher and packager were not modified.
+No services, images, networks, volumes, live configuration or accounts were
+created, started, stopped or changed. No Redis, Kubernetes or cloud dependency
+was introduced. Production launch remains NOT APPROVED; earlier findings remain.
+
+Verified topology
+-----------------
+deployment/compose.yaml declares project rowad with exactly four services:
+db, app, web, db-volume-init. PostgreSQL joins only the internal database
+network and publishes no ports. The backend joins database and application
+networks, explicitly activates prod and publishes no ports. The HTTPS web
+proxy joins only application and is the sole published service: the configured
+private LAN address, port 443, forwards to container TLS port 8443. Nginx
+proxies the local app:8080 upstream and blocks internal/Actuator routes.
+
+db-volume-init uses the same pinned PostgreSQL image, no network, restart=no,
+and only chown 999:999 on the shared data-directory root. It is a one-shot
+service when started; it may run again on a subsequent Compose up. It does
+not migrate, wipe or reseed business data. PostgreSQL waits for its successful
+completion; app and web wait for healthy predecessors. Both initializer and
+database mount the external rowad_pgdata volume with nocopy.
+
+All four services use digest-pinned linux/amd64 images, pull_policy=never,
+read-only roots and no runtime build. No database/backend/renderer public
+endpoint, host-network mode or Docker socket is present. Installed start.ps1
+uses the installed production Compose, inspects expected existing storage and
+starts with --no-build --pull never. It does not select either development file.
+
+Maintenance stays separate, invoked on demand by the Windows host. The local
+maintenance image bundles PostgreSQL tools, restic and the finite maintenance
+entrypoint under UID/GID 10002. Invoke-MaintenanceTool.ps1 requires a pinned
+local image and --pull never: dump/reference operations use rowad_database;
+repository/version operations use network none. Offline packaging inventories
+app.tar, web.tar, db.tar and maintenance.tar plus production configuration and
+maintenance entrypoint. Build-time downloads are a separate packaging concern;
+this verification establishes the existing offline runtime configuration.
+
+Executed evidence
+-----------------
+tests/release/production-topology.Tests.ps1 executed with native Docker Compose
+5.5.1 config parsing, synthetic paths/image identities and a fixture-only env.
+No protected environment file was read; no Docker engine command was issued.
+The parser validates the actual source Compose, not a hand-written substitute.
+17 checks PASS: native model/topology; 12 rejected unsafe model mutations;
+HTTPS boundary; offline maintenance/package inventory; installed launcher;
+and unchanged SHA-256 for eight production configuration/tooling inputs.
+
+The negative fixtures reject database/backend published ports, an extra Redis
+service, a nonprivate database network, dev profile, runtime pulls/builds,
+restarting initializer, nonexternal data volume, all-interface HTTPS binding,
+web access to the database network and a missing initializer dependency.
+The maintenance Versions dry-run was also executed without running a container.
+
+Command from production-work/rowad:
+  pwsh -NoProfile -NonInteractive -File tests/release/production-topology.Tests.ps1 -ResultPath ../../production-records/PRODUCTION_TOPOLOGY_VERIFICATION.json
+
+Durable record: production-records/PRODUCTION_TOPOLOGY_VERIFICATION.json.
+Its fixtureRoot retains normalized synthetic Compose, parser stderr and result.
+The verification module is registered in the complete release test gate;
+the registry now contains 112 mandatory modules. Integration checks PASS:
+48 release-evidence/JUnit coverage validator cases, 179 PowerShell parses,
+source inventory and all 68 AT/15 NFR acceptance-matrix definitions. Definition
+validation does not execute or pass those production acceptance scenarios.
+
+Limits
+------
+This is source and native Compose configuration verification, not installation
+or network-traffic proof. Actual production image availability, protected host
+paths/TLS, effective LAN/firewall isolation, initializer execution, WAN-disconnected
+startup, backup/restore execution and complete actual-release-ref acceptance
+remain NOT RUN by this instruction. Earlier security, recovery, reporting, UI,
+release and approval findings are not waived. No production launch is approved.

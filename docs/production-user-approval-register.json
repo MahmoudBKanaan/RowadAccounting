@@ -1,0 +1,33 @@
+{
+  "recordType": "OPERATING_APPROVAL_REGISTER_NOT_APPLICATION_CONFIGURATION",
+  "instruction": 18,
+  "status": "AWAITING_APPROVED_ROSTER_AND_PRODUCTION_DESTINATION",
+  "productionProvisioning": "NOT RUN",
+  "productionEndpoint": null,
+  "installedReleaseId": null,
+  "approvedInstalledManifestSha256": null,
+  "approverName": null,
+  "approvedAtUtc": null,
+  "executingManagerOrOperator": null,
+  "approvedUsers": [],
+  "provisionedUsers": [],
+  "rowFieldsToSupply": [
+    "username",
+    "displayName",
+    "approvedRoleCodes",
+    "personOrBusinessIdentity"
+  ],
+  "standardRoleCodesAvailable": [
+    "SYSTEM_MANAGER",
+    "EMPLOYEE",
+    "CASHIER",
+    "TECHNICIAN"
+  ],
+  "multipleManagersPermitted": true,
+  "roleCombinationsPermitted": true,
+  "credentials": "NEVER_STORE_PASSWORDS_OR_SECRET_FILE_CONTENT_IN_THIS_REGISTER",
+  "developmentRosterImport": "EXCLUDED",
+  "developmentPasswordReuse": "EXCLUDED",
+  "lastUsableManagerSafety": "F03 OPEN; see protected-manager-safeguards-review.txt",
+  "launch": "NOT APPROVED"
+}

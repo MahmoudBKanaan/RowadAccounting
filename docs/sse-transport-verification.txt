@@ -1,0 +1,85 @@
+SSE TRANSPORT QUALIFICATION — INSTRUCTION107
+2026-10-07 | PASS10/10 real HTTPS/PostgreSQL/browser cases on the rebuilt candidate.
+
+Independent sessions
+Separate Chromium contexts ran CASHIER, EMPLOYEE (designer/creator, own scope) and
+protected SYSTEM_MANAGER (all scope). A second usable protected manager remained
+present. All identities/data/artwork were synthetic in an owned fresh V1–V46
+PostgreSQL17.11 database with a short-lived loopback TLS certificate. Native
+EventSource delivery was observed through CDP;
+additional authenticated fetch streams captured actual wire chunks/comments.
+No fabricated business notices, accelerated clock or replacement EventSource
+was used. Audio spies prove calls/suppression, not audible output on real PCs.
+
+Transport checks
+Actual Nginx1.28 configuration and running assets/JAR/digests were verified.
+HTTP200 text/event-stream, Cache-Control:no-store, X-Accel-Buffering:no, no
+content encoding and immediate ready chunks verify unbuffered delivery. Real
+heartbeat comments near20seconds keep three healthy connections open beyond
+the90second upstream-read timeout. Freezing only the owned disposable app
+causes real upstream silence and measured90second proxy stream failures;
+unpausing recovers independent native browser streams/current authorized views.
+The5second connect and90second send timeout directives are verified from the
+effective configuration. Separate blocked-connect/slow-reader timeout paths
+were NOT RUN; the measured fault specifically exercises proxy_read_timeout.
+
+Normal ORDER_PAID updates each authorized browser and financial detail from a
+fresh API read. Payloads contain only eventId,type,entityId,entityVersion.
+No refetch/poll/replay created another payment or receipt. Last-Event-ID
+and after replay retained scoped hints; the header takes precedence. Negative,
+malformed, overflowing and future cursors reject with EVENT_CURSOR_INVALID.
+A current cursor replays no changes. Real app restart closes upstream streams;
+deliberately older persisted cursors replay the already observed payment.
+The server is an at-least-once hint transport: duplicate replay frames are
+legitimate. Event IDs/cursors, current API reads and tab-local sound ID/signal
+deduplication avoid duplicate business rows, detail state and alert sounds.
+
+Repeated SSE-request failures switch visible active authorized detail views to
+bounded15second polling. A refund committed while streams are blocked reaches
+each permitted browser via authoritative GETs, without a synthetic event or
+sound. Restoring SSE replays the missed refund and stops fallback detail polls;
+the test waits beyond another15second interval to prove the timer stopped.
+This fallback is distinct from the tracking page's ordinary15second polling.
+Non-final installments still emit no durable event; optional item204 is unchanged.
+
+Owned-database retention fault injection removes synthetic delivery rows and
+advances the existing durable watermark transactionally. Expired native browser
+cursors receive RETENTION_EXPIRED replay-gap metadata, refetch authoritative
+views and persist resumeAfter. A later normal payment is delivered live after
+the gap with a higher ID. This is a real gap/reconciliation test, not a claim
+that the actual seven-day scheduled retention interval elapsed in this run.
+
+Measured rebuilt candidate: cashier delivery 205ms after acknowledgement, designer delivery 138ms after acknowledgement, manager delivery 98ms after acknowledgement.
+Silent-stream timeouts since last bytes: cashier 89995ms, designer 89941ms, manager 89977ms.
+
+Defect corrected
+C107-S01: The original default single scheduling thread also executed blocking
+document/report rendering. The first cold payment's ORDER_PAID was delayed about
+11seconds, failing the existing normal emitted-event two-second target.
+EventSchedulingConfiguration now keeps ordinary scheduled jobs on their existing
+one-thread lane and assigns EventStreamController.push its own one-thread lane.
+Worker/stream bounds, financial transactions, event types, grants, replay/retention,
+frontend behavior and dependencies remain unchanged. The Spring regression
+blocks a default scheduled job while requiring the actual qualified SSE lane to
+continue. The rebuilt candidate passes the same real normal-delivery target.
+The initial native exit1 run is retained:6PASS/4FAIL. One actual latency failure
+prevented fixture cursor assignment and caused three dependent replay failures.
+The refined fixture captures delivery facts/cursor before asserting latency;
+it does not weaken the target. All initial raw sources/results are preserved.
+
+Validation boundary
+Fresh lockfile npm ci, wrapper clean/package,79 frontend unit tests, typecheck,
+production build and2 fresh bundle checks PASS.18 focused policy/sound cases,
+one new Spring scheduler isolation regression, parser checks and35 release
+evidence guards PASS.557 current executable inputs match the new build; one
+existing backend source changed, one scheduler configuration was added and555
+inputs match candidate106. No migration, dependency, frontend/event-enum change.
+KB SHA-256 and its tested build guard remain unchanged from instruction106.
+106 mandatory release modules are registered; the complete release-ref gate,
+full backend suite, intended multi-PC LAN/load acceptance and physical speaker/
+printer checks are NOT RUN in this instruction. Exact commands/native exits,
+raw frames/timings, current balances, image identities, screenshots, before
+copies and initial failure are retained in SSE_TRANSPORT_* records and its seal.
+Only owned labelled resources were removed. Eight preexisting containers were
+unchanged. Production untouched; business approvals pending; earlier unrelated
+findings remain OPEN; launch NOT APPROVED.

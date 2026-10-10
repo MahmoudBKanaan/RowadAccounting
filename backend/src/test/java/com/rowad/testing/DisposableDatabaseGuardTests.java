@@ -15,6 +15,9 @@ class DisposableDatabaseGuardTests {
     @Test
     void permitsOnlyTheNamedLoopbackDisposableTarget() {
         assertDoesNotThrow(() -> DisposableDatabaseGuard.assertInputSafe(SAFE_URL, SAFE_DIR));
+        assertDoesNotThrow(() -> DisposableDatabaseGuard.assertInputSafe(SAFE_URL,
+                Path.of("C:/RowadBuildCache/disposable/backend-full-suite/"
+                        + "0123456789abcdef0123456789abcdef/cluster")));
     }
 
     @Test

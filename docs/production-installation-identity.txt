@@ -1,0 +1,93 @@
+INSTRUCTION 139 — STABLE PRODUCTION INSTALLATION IDENTITY CONFIGURED
+2026-10-08 (Asia/Riyadh) | implementation/fixture verification PASS
+
+The preparation source remains production-work/rowad. Production Compose is
+unchanged: project rowad, external volume rowad_pgdata at
+/var/lib/postgresql/data. No production installation, marker, volume, database,
+image or host configuration was created or changed during this work.
+
+Persistent identity
+-------------------
+Guarded first install records identity version 1 in the protected existing
+C:\RowadData\config\installation.json. The installation UUID derives from
+the first-install ownership label already required by instruction 138. It is
+also carried by explicitly recovered volumes. Recorded bindings include:
+  - Compose project rowad and database name rowad;
+  - Docker daemon ID;
+  - volume name, local driver/scope, mountpoint, exact creation timestamp,
+    empty driver-option count and installation UUID;
+  - PostgreSQL system identifier, database OID and active data directory;
+  - SHA-256 of installed compose.yaml, production.env and manifest.json;
+  - canonical resolved Compose configuration hash, without reading app.env.
+Container IDs are deliberately not persistent identity: replacement containers
+must use the same physical storage and logical database. JSON key ordering and
+Windows path casing do not create a new installation identity.
+
+Startup and normal maintenance
+------------------------------
+setup.ps1 and start.ps1 explicitly select project rowad. Setup captures identity
+only after the existing guarded new-install initialization and schema checks.
+A repeated matching setup verifies the existing identity and exits.
+start.ps1 verifies the installed marker/configuration, daemon, external volume
+and any existing database container's labels/image/effective mount before DB
+startup. A temporary one-off reader uses the pinned production db service,
+--no-deps, --pull never, pg_controldata as its explicit entrypoint, LC_ALL=C
+and the same external volume mounted read-only. It reads the cluster identity
+without executing the PostgreSQL initializer/server. Compose resolves the
+declared external volume; a raw implicit-volume-creation mount is not used.
+After PostgreSQL is healthy, a local-socket query verifies cluster identifier,
+rowad database OID, active data directory and recorded Flyway version before
+application startup. Missing/empty/different storage fails without reseeding.
+
+Normal backup/preflight, local maintenance control, repository initialization,
+retention and update preparation call the shared guard. Maintenance requests
+targeting project rowad also verify the installed application image/project.
+The existing explicitly marked disposable probes remain separate. Update
+preparation now holds the shared host maintenance lock; Apply remains blocked.
+Normal start, maintenance and update do not rewrite the identity marker.
+An approved future activation must preserve installation/volume/database
+bindings and update release hashes through its reviewed cutover procedure;
+this instruction does not implement or qualify that cutover.
+
+Recovery boundary
+-----------------
+Archive listing/check/restore stages validate the recorded installation and
+release configuration while allowing the live volume/database to be absent.
+They do not claim to verify unavailable live state. Production recovery sets
+include the installation identity; stage/runtime/host recovery refuse another
+or unbound installation's snapshot. Existing snapshot/destination/manager-cutoff
+and independently verified data/sequence/file checks remain in force.
+Only Restore-Host activation, after those checks, may rebind restored physical
+volume/cluster/database identities. It preserves the UUID, labels the recovered
+volume, archives the previous marker, records the snapshot and verifies the new
+binding before releasing the recovery write barrier. Other paths never enroll
+the currently running database as an automatic repair.
+
+Legacy markers/volumes without identity or label fail for independent review.
+Old unbound snapshots likewise require review. There is no automatic legacy
+enrollment. Deleting the marker, creating a blank volume or replacing its hashes
+with observed values is not an installation/recovery solution.
+
+Executed verification and limits
+--------------------------------
+47 installation identity checks PASS using real production helper functions,
+mocked Docker and isolated fixture files/ACL checks. Cases cover restart and
+container replacement, changed daemon/volume/cluster/database identity, empty
+database, mismatched labels/images/mounts, configuration/marker/environment
+changes, legacy markers, cold-start refusal, maintenance targets and recovery
+snapshot binding. Source wiring checks confirm guard order before business
+startup/access and identity rebind before recovery barrier release.
+The installation-identity module is mandatory in the complete release registry.
+Other verification results and exact source/evidence hashes are recorded in
+production-records/PRODUCTION_INSTALLATION_IDENTITY.json. Exact prior source
+copies are under provenance/instruction-139-before.
+
+Native cold-reader/installed first-install/restart/replacement/upgrade/recovery
+acceptance is NOT RUN. The required pinned PostgreSQL image is absent. The
+recovery-manifest suite attempted execution but was blocked at disposable
+repository initialization by missing rowad/maintenance:18-07-local; it did not
+pass. No image was downloaded. Docker and production inventory probes are
+recorded separately and do not substitute for installed-host acceptance.
+The shared mutex serializes Rowad host workflows, not independent Docker
+administrators. Earlier blockers and instruction 137 deployed continuity proof
+remain OPEN; production launch remains NOT APPROVED.

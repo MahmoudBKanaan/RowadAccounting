@@ -1,0 +1,82 @@
+FIREWALL PACKAGE-FILTER CORRECTION — ELEVATED ITEM 186 FOLLOW-UP
+2026-10-08 | Original firewall/installation admission remains conditional.
+
+Cause and evidence
+The owner ran the protected helper elevated. It stopped with twenty inbound-rule
+IDs from Production-FirewallPolicy.ps1 BEFORE network-profile, firewall-rule or
+machine-root mutation. The helper's original rule readers copied Program and
+Service but omitted the independent Package application filter. Windows Store
+package rules with Program=Any and Service=Any were consequently treated as
+unrestricted inbound rules, even though a package SID limited their application.
+This was a checker bug; disabling twenty Windows app rules is not the fix.
+
+Read-only registry metadata for the reported IDs identifies Cortana, Photos,
+Mail, Movies/Music, Xbox, OneNote, Sticky Notes, Solitaire, App Installer,
+CloudExperienceHost, AAD Broker, Start Menu, Search, Client CBS, Windows Security,
+WebViewHost, Skype and Microsoft Store. Their package constraints are specific
+S-1-15-2-<seven subauthorities> application SIDs. Independent Windows Firewall COM
+rule metadata reproduces the exact count: old policy flags 20; all 20 have a
+specific package constraint; corrected policy flags zero. This does not replace
+fresh elevated ActiveStore inspection by the helper.
+
+Microsoft documents Package as a SID that restricts a firewall rule to a Windows
+Store application, separate from Program. Official reference:
+https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule?view=windowsdefender#-package
+
+Correction
+Both Set-ProductionFirewall.ps1 and the protected operator helper now preserve
+Get-NetFirewallApplicationFilter.Package in rule metadata. The policy recognizes
+only a structurally valid specific app-package SID as that application constraint.
+It still requires review for truly unrestricted port allows and explicit Docker,
+ROWAD, Java/javaw or Node program rules, even if those carry package metadata.
+Any/unknown/missing/malformed/multiple package values and ALL APPLICATION PACKAGES
+SIDs do not exempt a broad rule. UInt32 subauthority overflow is rejected.
+Names such as Microsoft Store never provide an exemption by themselves.
+An unexpected package restriction on the newly created HTTPS rule is also refused.
+
+Existing selected adapter, IP /24, Private profile, enabled/default-deny firewall,
+LAN/router verification, no-conflict, exact HTTPS scope, 245 GiB reserve, Docker
+context/platform and TLS identity requirements remain enforced. No Windows rule
+was disabled/deleted/narrowed by this correction, and the production rule was not
+installed. No network profile, machine trust, database or app installation changed.
+
+The unchanged original item 186 status record and its source pins are preserved.
+A separate protected record, provisioning-status.firewall-corrected.json, records
+exactly two deployment-source hash changes with previous/current hashes and test
+evidence. Every unrelated original source hash was checked unchanged; no blind pin
+refresh was permitted. This record is correction provenance, not release approval.
+The corrected helper reads that separate record. Its previous installed bytes were
+retained in the evidence directory before replacement; original ACLs remain protected.
+
+The helper now saves protected firewall review metadata before its policy decision.
+If a genuine conflict remains, review.json records its package/application/port
+scope and refusal under host-provisioning-186\firewall-review-<GUID>. It still makes
+no profile/rule mutation until policy validation succeeds. Successful application
+continues to write host-provisioning-186\admin-<GUID>\result.json. A review record
+alone is not proof of firewall application or LAN/client acceptance.
+
+Verification
+All 46 firewall policy regression cases passed. Cases cover valid package scope,
+all-package/unknown/malformed/missing constraints, broad/database/runtime allows,
+exact interface/address/profile/port scope and actual entry-script prerequisite
+refusal. Read-only host COM metadata reproduces 20 original false flags and zero
+corrected flags. Corrected source parses; source/install helper hashes match; its
+actual non-admin execution still refuses without mutation. Elevated application
+and separate workstation/browser/blocked-port tests remain pending. Full release
+qualification must include these changed sources; no release gate is closed here.
+
+Operator continuation
+In an ADMINISTRATOR PowerShell 7 window under Neo, rerun the SAME command:
+  & 'C:\RowadHostSetup-186\Complete-HostNetworkAndTrust.ps1' -Apply
+Windows elevation is required to inspect effective ActiveStore rules and apply
+network/firewall/machine trust. If another refusal occurs, use its protected review
+record; do not remove rules by GUID or bypass the policy. This helper configures
+host networking/trust only; the missing approved bundle, failed setup preflight,
+data classification and remaining installation/launch prerequisites still apply.
+
+Protected evidence:
+  C:\RowadData\config\firewall-package-correction\1b934acfcae747d48210a9a2e2227a32
+Project receipt:
+  production-records/FIREWALL_PACKAGE_FILTER_CORRECTION.json
+Nonsecret integrity inventory:
+  production-records/FIREWALL_PACKAGE_FILTER_CORRECTION_HASHES.json

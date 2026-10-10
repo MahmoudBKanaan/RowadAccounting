@@ -1,0 +1,147 @@
+Instruction 54: immutable commercial, customer, company and task snapshots
+Date: 2026-10-06 (Asia/Riyadh)
+Qualification: PASS (12 PASS / 0 FAIL).
+Evidence integrity: PASS. Launch: NOT APPROVED.
+
+Executed scope
+Fresh isolated PostgreSQL 17.11 (Debian 17.11-1.pgdg12+2) and the complete original
+V1-V46 migration chain; separate migration/runtime roles. Actual reviewed
+production app/web images, unmodified production Nginx configuration, HTTPS
+sessions and CSRF, real document-job worker and installed Linux Playwright
+renderer. No mock renderer, fabricated PDF, live database mount or production
+user/catalog/company update. All 555 executable inputs still match the
+working-tree candidate. Frozen rowad.zip SHA-256
+cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43;
+embedded Git HEAD f766f2a707ce336fdc6f4cc8cf7593511aab155a. Dirty dev branch,
+actual release ref UNASSIGNED. No implementation, migration, KB or build guard
+change; no historical qualification relabelled.
+
+231 recorded HTTPS API requests. 21 runtime-role
+negative SQL probes plus 21 separate administrator trigger probes.
+26 independently inspected actual
+PDF originals/downloaded copies. Python pypdf reads the rendered pages, text,
+embedded images, file lengths and SHA-256; it does not generate documents.
+Independent Decimal checks covered 19 captured order
+responses. Windows PowerShell parser and all 35 evidence guard tests PASS.
+The recorded HTTP 502 responses are only retry probes during application restart;
+authenticated business/document reads resumed successfully afterward.
+
+01. PASS: fresh full production images schema synthetic users catalog and checksum approved artwork
+02. PASS: saved unpaid customer and structured company orders capture amounts names units and configuration
+03. PASS: real worker renders an issued company buyer invoice with immutable company logo actor and line content
+04. PASS: recorded installments completed payments and actual started completed failed and draft tasks retain saved descriptions
+05. PASS: later live catalog changes and option definitions affect new orders without rewriting saved specifications
+06. PASS: later company and selected logo changes use the existing administration flow and preserve old retained assets
+07. PASS: all historical order customer company buyer money dimensions and selected labels remain unchanged
+08. PASS: issued documents retain JSON HTML font and logo identities and actual original PDF bytes across settings changes
+09. PASS: later installments capture then current company while completed payment and full refund aggregates remain historical
+10. PASS: linked saved task descriptions conditions claims labels files and closed outcomes survive catalog and company changes
+11. PASS: runtime SQL guards reject document buyer line payment refund asset and completed task rewrites
+12. PASS: application restart preserves historical reads while fresh quotations use current company and explicit pending refresh remains eligible
+
+Commercial and customer boundary
+Saved order rows and complete saved line rows are compared independently in
+PostgreSQL, alongside current authorized API projections. Customer name/mobile,
+CUSTOMER and structured COMPANY buyer identifiers/address, saved name/category/
+unit/base and applied prices, line notes, totals, VAT, item count, dimensions and
+selected option labels are retained. AA37 75 cm x 2 pieces = 1.500 linear metres;
+600.00 x 2.7 = 1620.00 per metre; 2430.00 before 5% = 2308.50 gross. Existing
+pending orders do not reprice automatically. Explicit eligible pending edits
+and catalog refresh are tested as legal positive controls, not asserted immutable.
+Live task links/status hints and current order status/version are compared
+separately from immutable business content.
+
+Issued document boundary
+Invoice and receipts capture their actual issue-time company legal name,
+CR/VAT/address/contact details/currency/time zone/settings version, selected
+logo identity/version/checksum, template/font identity/checksums, saved buyer,
+saved line amounts and issuer/cashier metadata. Retained JSON, HTML, original
+rendered PDF SHA-256, identity and READY cache are compared byte-for-byte after
+catalog/company/logo changes, installment completion, refund and app restart.
+Earlier documents keep CompanyA/logoA. A later final installment and receipt
+linked to the earlier invoice capture CompanyB/logoB while retaining the saved
+order/customer/prices. CompanyC cannot rewrite either generation. Retained
+older approved image bytes are independently SHA-256 checked.
+
+Current-payment-status overlays are intentionally added to downloaded copies;
+their full PDF byte SHA-256 need not equal the retained original. The tests
+instead compare original PDF bytes in storage and independently extracted
+commercial/customer/company text in every copy. A payment-status change is
+proved by changed image hashes separately from identical original text.
+Quotation PDF is a fresh unpaid-order/current-company rendering: CompanyC
+plus saved old order lines, no issued snapshot replacement. Tax-invoice-style
+preview/legacy invoice is not claimed fiscal cleared/reported; external official
+accounting/invoicing remains required.
+
+Transactions and task boundary
+One receipt per real payment; an initial 1.00 and remaining 114.00 total 115.00
+gross, 100.00 net, 15.00 VAT. A full refund retains both payment events and the
+complete historical aggregate, actor and note. Later catalog/company changes
+do not change completed payment/refund rows. Actual file-backed task creation,
+claim/start/complete/fail commands exercise saved title/description/conditions,
+delivery hours/deadline, linked saved order-line resources, option label
+snapshots, attachments, assigned technician and completed/failed outcomes.
+Started/closed task edits reject. Unstarted creator drafts remain explicitly
+editable under their actual rules; no blanket task-draft immutability invented.
+Current UI display names are joined live, distinct from issuer/cashier/creator
+display names copied into document payloads.
+
+Database defenses
+Direct isolated SET LOCAL ROLE rowad_runtime writes run inside transactions.
+Document immutable columns/deletes, payment/refund updates/deletes and approved
+logo updates reject at the production privilege layer with SQLSTATE 42501.
+Permitted cache-update columns, locked buyer/customer/commercial fields/line
+names and closed task content/labels reject at triggers with SQLSTATE 23514.
+Each of the same 21 writes is repeated as the isolated database administrator:
+all 21 underlying triggers reject with 23514 even without the runtime privilege
+restriction. Production/runtime grants are never widened. Every negative probe
+has actual native psql exit 3; transactions roll back and complete saved state
+is rechecked afterward.
+No audits, extra roles, maximum-one-manager migration or new feature added.
+
+Fixture disclosures and limits
+Two protected managers and synthetic employee/cashier/technician assignments
+exist only in the fresh disposable database. The two generated solid-color PNGs
+are approved solely by a fixture-local exact-checksum list mounted read-only.
+This does not approve production artwork or satisfy pending asset rights.
+The fixture sets host reserve and backup forecast to 1 GiB each to permit its
+tiny uploads on this test machine; application production defaults are unchanged.
+The current catalog/category/application option/AA37 label definitions are
+changed only inside the fixture. Catalog/company/logo changes use the real
+administration APIs. No category/option management API exists, so those live
+definition changes use the database administrator solely as test setup.
+All owned containers/networks/volume and protected synthetic credential/TLS
+files were removed. The original eight containers and mounts are unchanged.
+
+Production status
+This scoped result does not clear C53-R01 silent browser overwrite, C52-R01
+customer scalar coercion, C51-R01/C51-R02 count/null-line failures, C50-R01
+discount coercion, or earlier manager/security/readiness/upgrade findings.
+Three failed harness attempts retain their actual nonzero exits, logs and raw
+source/fixture/PDF evidence. First: 7 PASS / 5 FAIL due to a trailing newline in
+PDF extraction and a dependent missing refund setup. Second: 9 PASS / 3 FAIL
+because installment receipts are summary-only and financial-field writes are
+denied before triggers; the CompanyA substring also matched CompanyAddressC.
+Corrections normalize only trailing extracted whitespace, match exact legal-name
+tokens, respect the actual receipt template and verify privileges/triggers separately.
+Third: 11 PASS / 1 FAIL; a negative probe used the API name discount_percent
+instead of SQL discount_pct. Its undefined-column SQLSTATE 42703 failed the
+qualification; it was never accepted as evidence of protected business data.
+The query column was corrected and the complete module rerun in a fresh fixture.
+The first independent checker expected a minimum of 20 order responses; the
+module actually captures exactly 19. Its failed log is retained. The correction
+requires all 19 and independently verifies line and header gross/net/VAT/
+before-discount/discount totals; no missing response is waived.
+No production implementation change or application failure is hidden.
+Commercial values, production roster, artwork and five operating owners remain
+PENDING. The current complete gate includes 58 mandatory modules. Actual clean
+release branch/tag qualification, hosted CI and installed acceptance NOT RUN.
+No production launch or destructive recovery is authorized by this report.
+
+Evidence
+C:\RowadBuildCache\disposable\commercial-snapshots\f436b41c1c5247b78a29396ca66326e5
+production-records/COMMERCIAL_SNAPSHOTS.json
+production-records/COMMERCIAL_SNAPSHOTS_VERIFICATION.json
+production-records/COMMERCIAL_SNAPSHOTS_COMMANDS.json
+production-records/COMMERCIAL_SNAPSHOTS_FINAL_SEAL.json
+production-records/COMMERCIAL_SNAPSHOTS_FINAL_POSTCHECK.json

@@ -127,13 +127,13 @@ public class TemporaryUploadService {
                 mutations.admit();
                 List<FinalizationRow> rows = jdbc.query("SELECT storage_key,final_storage_key,"
                         + "original_name,byte_size,mime_classification,sha256,state,"
-                        + "expires_at,file_id FROM temporary_upload "
+                        + "expires_at,file_id,created_at FROM temporary_upload "
                         + "WHERE id=? AND uploader_id=? FOR UPDATE",
                         (rs, index) -> new FinalizationRow(rs.getObject(1, UUID.class),
                                 rs.getObject(2, UUID.class), rs.getString(3),
                                 rs.getObject(4, Long.class), rs.getString(5), rs.getString(6),
                                 rs.getString(7), rs.getTimestamp(8).toInstant(),
-                                rs.getObject(9, UUID.class)), id, actorId);
+                                rs.getObject(9, UUID.class), rs.getTimestamp(10).toInstant()), id, actorId);
                 if (rows.isEmpty()) throw BusinessRuleException.notFound("UPLOAD_NOT_FOUND",
                         "لم يتم العثور على الرفع المؤقت.");
                 FinalizationRow row = rows.getFirst();
@@ -160,7 +160,7 @@ public class TemporaryUploadService {
                         row.originalName(), row.byteSize(), row.mimeClassification(), row.sha256());
                 UUID fileId = UUID.randomUUID();
                 objects.insert(fileId, blob, actorId,
-                        clock.instant().truncatedTo(ChronoUnit.MICROS));
+                        clock.instant().truncatedTo(ChronoUnit.MICROS), row.uploadedAt());
                 int updated = jdbc.update("UPDATE temporary_upload SET state='VERIFIED',file_id=? "
                         + "WHERE id=? AND uploader_id=? AND state='STAGED'", fileId, id, actorId);
                 if (updated != 1) throw BusinessRuleException.conflict("UPLOAD_CHANGED",
@@ -218,5 +218,5 @@ public class TemporaryUploadService {
     private record UploadRow(UUID key, String state) {}
     private record FinalizationRow(UUID stagingKey, UUID finalKey, String originalName,
             Long byteSize, String mimeClassification, String sha256, String state,
-            Instant expiresAt, UUID fileId) {}
+            Instant expiresAt, UUID fileId, Instant uploadedAt) {}
 }

@@ -1,0 +1,88 @@
+INSTRUCTION 140 — POSTGRESQL DURABILITY PRESERVED; LIVE VERIFICATION PENDING
+2026-10-08 (Asia/Riyadh)
+
+Production preparation source: production-work/rowad.
+deployment/compose.yaml retains the existing explicit postgres command:
+  -c fsync=on
+  -c synchronous_commit=on
+  -c full_page_writes=on
+Its bytes were not changed. No PostgreSQL setting, installation, volume, image
+or production runtime was created or changed during this verification.
+
+Verified configuration and regression checks
+--------------------------------------------
+Native Docker Compose config rendered the production configuration using only
+synthetic environment values and paths; no protected env file was read.
+The mandatory production-topology release test now validates the complete
+postgres argument list: each setting occurs once, all three must equal on,
+and unexpected switches, wrappers or entrypoint overrides require review.
+It rejects each setting being off, absent or overridden by a later duplicate,
+as well as -F, a shell wrapper and an entrypoint override. The existing topology
+checks remain. All 29 checks PASS (24 negative fixtures, 12 added for durability).
+These are configuration checks, not effective running-server verification.
+
+Source review found durability references in 61 deployment/backend/release-test
+files at verification time. The hash inventory is retained in
+production-records/INSTRUCTION_140_DURABILITY_SOURCE_AUDIT.json. No lowering
+assignment, synchronous_commit SET, PGOPTIONS or ALTER SYSTEM was found by the
+recorded static patterns in those inputs. This is a bounded source review,
+not proof against arbitrary dynamically constructed SQL or external overrides.
+The application Hikari connection initialization sets only TIME ZONE UTC;
+application-prod.yml contains no datasource/session durability override.
+Container qualification fixtures explicitly retain all three on. The production
+scale suite delegates to fresh-migration-chain.Tests.ps1, whose fresh initdb
+cluster starts with host/port options only and no durability override. Its
+actual runtime/performance suite was not executed as part of this instruction.
+Do not change production or benchmark durability to obtain faster measurements.
+
+Live verification remains pending
+--------------------------------
+Docker desktop-linux responded successfully, but there is no rowad db container,
+rowad_pgdata volume or C:\RowadData\config\installation.json on this host.
+No empty replacement database was started to manufacture a live result.
+Effective server settings, role/database defaults, actual application sessions
+and continuity of durability across replacement/restart are NOT RUN.
+
+On the actual identified installation, first pass the instruction 139 shared
+Running identity guard. Use its verified production DB container ID and a local
+socket psql session (-X, ON_ERROR_STOP=1, database rowad), without echoing secrets.
+Retain timestamp, installation/release identity, container/image identity,
+read-only query commands, exit codes and output. Read, do not alter, settings:
+
+  SELECT name, setting, source, pending_restart
+  FROM pg_catalog.pg_settings
+  WHERE name IN ('fsync','synchronous_commit','full_page_writes')
+  ORDER BY name;
+
+Require exactly three rows, every setting on and pending_restart false. Review
+the source fields against the retained command-line configuration. Inspect
+persisted role/database overrides as well (an admin session alone cannot prove
+what the application's sessions see):
+
+  SELECT s.setdatabase, d.datname, s.setrole, r.rolname, c.value
+  FROM pg_catalog.pg_db_role_setting s
+  LEFT JOIN pg_catalog.pg_database d ON d.oid = s.setdatabase
+  LEFT JOIN pg_catalog.pg_roles r ON r.oid = s.setrole
+  CROSS JOIN LATERAL unnest(s.setconfig) AS c(value)
+  WHERE split_part(c.value, '=', 1)
+        IN ('fsync','synchronous_commit','full_page_writes');
+
+Review all returned overrides, including all-role/all-database rows. Confirm
+all three current_setting values are on through the actual application runtime
+connection pool, and the migration connection when qualifying startup. Inspect
+the effective protected JDBC/pool configuration without publishing secrets.
+synchronous_commit can be changed per session/transaction, so pooled-session
+evidence and the bounded source review are necessary alongside server settings.
+Repeat these read-only checks after authorized restart/container replacement
+while preserving the same installation and external volume identity. A pending
+or unexpected result requires review, not an automatic SET/ALTER SYSTEM repair.
+No power-loss test or physical storage flush guarantee is claimed here.
+
+Primary reference (PostgreSQL 17, accessed 2026-10-08):
+https://www.postgresql.org/docs/17/runtime-config-wal.html
+https://www.postgresql.org/docs/17/view-pg-settings.html
+https://www.postgresql.org/docs/17/catalog-pg-db-role-setting.html
+
+Evidence: production-records/PRODUCTION_POSTGRES_DURABILITY_VERIFICATION.json
+Exact prior files: provenance/instruction-140-before.
+Prior blockers remain OPEN; production launch remains NOT APPROVED.

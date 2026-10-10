@@ -1,0 +1,111 @@
+NETWORK LOSS, AMBIGUOUS MUTATIONS AND STALE DRAFTS — INSTRUCTION110
+2026-10-07 | PASS12/12 scoped real browser/API scenarios;25 focused frontend tests.
+
+Two frontend application files changed. The order and task editors now retain an
+acknowledged server snapshot together with its editable fields, saved line/file
+references, pricing preview inputs and If-Match version. A background read of a
+newer version cannot silently promote a stale draft to that version. Saving is
+blocked with an Arabic warning until an explicit reload replaces the draft.
+Current server locks still apply immediately. Failed background reads preserve
+mounted form work and block Save until a successful read; restored connectivity
+can refresh the read-only price preview without queueing a mutation. A possibly
+committed order edit followed by a gateway503 now enters uncertainty before
+ordinary API-error handling, locks Save and offers inspection of the saved order.
+No backend, migration, dependency, application role or offline queue was added.
+
+Executable tests
+1. Fresh marked PostgreSQL17.11 V1–V46, independent authorized sessions, two
+   protected managers and synthetic configured item/company/files use actual
+   production Nginx/TLS and freshly rebuilt web/backend images. All557 production
+   inputs and running bytes match the candidate; two app files differ from108.
+2. Another session changes an order's customer/count/total while its editor has
+   unsaved text. The old draft remains visible but disabled; no stale overwrite
+   occurs. Explicit acknowledged reload obtains the new230.00 total, followed by
+   a deliberate valid edit. This corrects the reproduced C53-R01 mechanism.
+3. Another session changes a CREATED task while its editor has unsaved text.
+   Saving the old draft is blocked; explicit reload updates the snapshot/version.
+   The existing finalized file references remain intact (C110-T01 corrected).
+4. Required-customer validation preserves the order draft. Real browser offline
+   mode makes background detail reads fail; customer text and an offline count
+   edit survive. Reconnect does not save, including a17-second polling window.
+   A subsequent explicit Save commits once with the recalculated230.00 total.
+5. Known-offline payment confirmation is disabled, retains12.34 and creates no
+   payment. Reconnect alone does nothing; explicit confirmation creates exactly
+   one payment/receipt. No IndexedDB queue or service worker is present.
+6. Aborting the payment request before forwarding to the origin gives an
+   ambiguous browser failure while the database has zero payments. Reconnection
+   does not resend. Explicit reconciliation uses the identical key/body and
+   creates exactly one7.50 installment and receipt.
+7. A real7.50 payment commits before its browser response is lost. An independent
+   cashier records3.00, then only the owned app is restarted. SPA navigation keeps
+   the pending command. Reconnect does not submit it; explicit same-key replay
+   returns the original7.50 result while current collected total remains10.50,
+   with two payments/two receipts. This tests actual restart plus stale balances.
+8. A real1.01 payment commits before a deliberately malformed200 JSON response.
+   The uncertain command is manually reconciled with the same key/body and does
+   not create a second payment or receipt.
+9. Another cashier changes the remaining balance while an old payment screen
+   attempts100.00. Actual definite rejection preserves the entered amount and
+   does not add a payment. A corrected deliberate10.00 command uses a fresh key;
+   the shared ledger contains only the valid50.00 and10.00 payments.
+10. An order edit really commits before a substituted gateway503 reaches the
+    browser. The Arabic uncertainty warning appears, Save stays locked and the
+    draft remains. Reconnect does not resubmit; the inspection link reads the
+    committed order, with one edit event (C110-E01 corrected).
+11. A task's unsaved title/description survive real failed offline reads. Another
+    technician claims it; reconnect applies the current readonly guard without
+    discarding mounted text or changing the server title/retained attachments.
+12. Complaint title/body survive offline/reconnect without automatic submission.
+    A real complaint commits before its response is lost. Existing duplicate-safe
+    retry guidance retains the draft and blocks resend. One complaint exists;
+    the local retry marker contains digest metadata, not complaint plaintext.
+
+Fault and preservation boundaries
+Offline cases use Chromium context offline mode and actual failed HTTP requests.
+Before/after-dispatch loss, malformed responses and gateway503 use explicitly
+labelled Playwright routing faults; after-dispatch cases forward to the real API
+and independently query committed PostgreSQL state. They do not claim physical
+LAN cable/router failure. Only the marked disposable app is restarted; live
+containers/database are untouched. Screenshots retain the Arabic warnings.
+
+Draft preservation is within the mounted authorized form. Explicit Reload warns
+that it replaces text/files; navigation, reload, logout, browser closure or loss
+of authorization are not promised durable draft storage. Session/account privacy
+clearing remains intact. Financial commands are in-memory immutable intents,
+submitted only by explicit user action; no reconnect/offline queue replays them.
+Same-key manual reconciliation requires the original pending intent. If reload
+or closure loses the key after an uncertain outcome, stop and reconcile saved
+business records/external payment evidence before creating another command.
+Non-keyed uncertain order/task edits require reading current records rather than
+blindly resending. Read-only refresh/polling is distinct from mutation replay.
+
+Build and evidence
+Fresh offline lockfile npm ci, wrapper clean/package (backend tests skipped),
+79 default frontend tests, type checking, production build and both bundle checks
+pass. New app/web archives and running assets/JAR hashes are recorded.25 focused
+session/API/command/sound tests and35 release-evidence guards pass;109 mandatory
+modules are registered. The previous order-conflicts browser expectation was
+updated to require retained readonly fields; its entire older module was NOT RUN.
+Two failed diagnostic roots remain archived with native1, source versions, actual
+overwrite/uncertainty facts and cleanup proof. Diagnostic1's order assertion was
+an early preview timing error; diagnostic2 waits for readiness and reproduces
+the actual order overwrite. Failed/skipped cases are not counted as passes.
+The first full attempt also remains archived (five PASS/seven FAIL, native1).
+Its fixture incorrectly expected a new read after browser-offline query pausing,
+clicked a transient probe behind a modal, compared replay data before the second
+response completed and failed to resolve a complaint textarea by its edited
+label. Repairs hold an actual visibility-triggered GET before taking Chromium
+offline, await real online status and completed replay data, and inspect the
+observed form's single textarea. The repaired run retains all original safety
+assertions; these fixture changes did not alter rebuilt application bytes.
+A second full attempt (eleven PASS/one FAIL, native1) reached the complaint type
+selection but its exact nested-label locator did not resolve the select. The
+existing form's single select is now targeted directly; no application behavior
+or safety assertion was removed. Its raw fixture and all cleanup proof remain.
+
+All owned resources and private credential/TLS inputs were removed; all eight
+preexisting Docker containers were unchanged. Prior109 seal was verified using
+preserved before copies. Complete backend suite, complete actual-release branch
+gate and installed multi-PC/physical LAN restart acceptance remain NOT RUN here.
+Earlier unrelated blockers and commercial/operational approvals remain open.
+Business approval PENDING; production untouched; launch NOT APPROVED.

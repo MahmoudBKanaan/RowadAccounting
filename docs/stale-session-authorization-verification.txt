@@ -1,0 +1,152 @@
+Instruction 44 — stale sessions, downloads and keyed-command authorization
+Status: latest isolated authorization execution PASS; release qualification
+BLOCKED by observed complaint streaming failure C44-R01 (OPEN).
+Production launch NOT APPROVED; production touched: false.
+
+Run on supported Windows x64 / PowerShell 7:
+  pwsh -NoProfile -File tests/release/stale-session-authorization.Tests.ps1 -ResultPath <new-result.json>
+The runner copies the complete current backend working tree, verifies the
+existing offline dependency closure, compiles through the Maven wrapper and
+starts fresh native PostgreSQL 17.11 with V1–V46. The physically owned, marked
+destination is checked independently before use and stopped after the run.
+Real HTTPS cookies/CSRF, controllers, services and JDBC sessions are used;
+there is no H2 substitution or production identity/credential access.
+
+Executed: 17 actual JUnit cases, zero failures/errors/skips; native exit 0.
+Recorded asserted HTTP cells: 273.
+Status counts: {"200": 120, "201": 32, "202": 8, "204": 3, "401": 63, "403": 39, "404": 4, "409": 4}.
+These counts cover recorded assertions, not every login or CSRF request.
+Working-tree inputs copied and unchanged during execution: 534.
+Production/configuration inputs unchanged versus instruction 42: 390.
+All 46 applied migration source files remain identical to the uploaded archive.
+KB and build hash guard remain unchanged. No application implementation or
+new migration, maximum-manager constraint or application role was introduced.
+
+Nine keyed-command namespaces:
+  orders.create; invoices.issue; payments.confirm; refunds.confirm;
+  tasks.create; tasks.start; tasks.complete; tasks.fail; reports.export.
+Each test completes a command and checks an identical same-key/body replay,
+then removes its current required grant through role administration. Two old
+sessions are rejected; a newly authenticated grantless replay receives 403.
+Restoring the grant invalidates the intermediate session and permits the
+identical stored result. Complete idempotency records and business/financial
+snapshot fingerprints remain unchanged across the replay/refusal attempts.
+For task start, completion/failure permissions remain to respect the existing
+active-task administration guard, and the fixture task is closed afterward.
+Refund grant edits retain mandatory users.manage/roles.manage and refresh the
+administrator sessions. This tests the explicit grant with protected membership.
+
+Four revocation channels:
+  role-permission removal; account disablement; password reset; role assignment.
+Independent sessions first download each real protected resource, then all
+old sessions receive 401 after the administrative change. The resources are
+invoice PDF, receipt PDF, task file, complaint file, report read and existing
+requester-owned report export artifact. An exact keyed order replay is also
+rejected. Fresh sessions enforce current grants. Disabled users cannot log in;
+reset/reactivated users receive one-use credentials and 403 business access
+until the required first change. Old credentials and changed sessions fail.
+Legitimate password completion permits the original saved keyed result without
+duplicating business effects. Complaint creator file access remains identity
+bound: an active creator retains their own complaint file despite unrelated
+grant removal. Temporary credentials still cannot use that business endpoint.
+
+Resource and scope checks:
+All-to-own document/task/order grant changes invalidate the prior session.
+Fresh sessions retain own invoice/receipt/task files and get 404 for foreign
+documents/task files. Own complaint files return 200 and foreign files 404.
+Retained reports.read does not authorize report-job metadata or an existing
+artifact download after reports.export is removed. A previously successful
+foreign invoice replay returns 403 after invoices.issue.all becomes own;
+restoring all returns the original saved response. A refund replay also gets
+403 after protected membership and its refund grant are removed by a legitimate
+manager role change, while the other usable manager remains accessible.
+This membership-change case does not manufacture a custom protected grant;
+the independent adversarial protected-grant tests remain historical evidence.
+
+Manager continuity:
+Two usable protected managers can both administer users. Legitimate changes
+from two to one and back to two are permitted. With one usable manager,
+deactivation, protected-role removal, mandatory administration-grant removal
+and protected-role deletion return 409, preserve the manager's authentication
+version and leave their administration API usable. A reactivated temporary
+manager is not counted as usable by the independent test until first change
+and successful authentication. No exactly-one policy is imposed.
+This is sequential continuity qualification. The earlier six F03 concurrent
+manager-usability failures, including expired temporary credentials, remain
+OPEN and are not relabelled by this passing test.
+
+Binary fixtures and provenance:
+Orders, payments, invoices, receipts, task links/files and complaints are
+created through current executable services. Synthetic valid PDFBox caches
+are explicitly set READY only to isolate binary authorization. Authorized
+task/complaint file and export-artifact bytes are compared by SHA-256. Invoice
+and receipt downloads include the implemented current-payment-status stamp:
+validate their PDF/media type/page/image structure and preserve retained PDF
+checksums across downloads and access changes. They need not equal raw caches.
+Real export datasets are materialized;
+their downloaded synthetic READY artifacts test authorization and requester
+scope, not renderer operation, document appearance or fiscal clearance.
+Initial synthetic manager/users and fixture setup are confined to the owned
+destination; access-changing commands use current administration APIs.
+Passwords, cookies, CSRF tokens and API response bodies are excluded from
+case evidence; an after-suite check rejects generated secrets in that evidence.
+
+Preserved failed qualification attempt:
+The first fresh run executed 17 cases: 13 passed and four failed before their
+revocation step because the new fixture assertion incorrectly required stamped
+invoice/receipt print copies to equal raw retained PDFs. Native exit 1 and the
+original source/JUnit/logs remain STALE_SESSION_ATTEMPT1. The actual controller
+intentionally stamps copies without modifying the retained bytes. The assertion
+was corrected to match that executable behavior, durable-file/artifact checksum
+equality remained strict, and every case reran in a second fresh destination.
+That failed attempt is not relabelled as PASS or an application security defect.
+
+Observed streaming defect C44-R01 — OPEN / BLOCKING:
+The corrected second run executed 17 cases: 16 passed, one errored during an
+authorized complaint-file download before its role-change step. The server
+logged ConcurrentModificationException at FileStore.copyFinal:188 while writing
+the response, status 500. The client received 200 bytes despite a declared
+594-byte body and raised IOException / EOFException. Native exit 1, exact
+source and raw JUnit/log evidence remain STALE_SESSION_ATTEMPT2. Root cause is
+NOT DETERMINED; no implementation/dependency change or per-request retry was
+introduced. All unchanged cases were repeated in a third fresh destination.
+The third attempt stopped with one class-level fixture error and zero executed
+authorization cases: actual free space had fallen below the existing 50 GB
+host reserve plus 20 GiB backup forecast and transient-upload requirement.
+Native exit 1 and raw logs remain STALE_SESSION_ATTEMPT3. The capacity guard
+was preserved. Only checksummed duplicate Maven/JDK/PostgreSQL caches from
+these three owned stopped fixtures were removed after comparison with retained
+original inputs; source, compiled outputs, SQL/database state, all raw evidence
+and unrelated historical fixtures were preserved. Nine exact cleanup paths,
+every checksum/equivalent original, stopped-database proof and recovered space
+are recorded in STALE_SESSION_CACHE_PROOF/CACHE_CLEANUP.json. A first proof
+failed on a Windows long path before deletion; extended-path verification fixed
+the helper without changing Windows policy. The fourth fresh run then executed
+the unchanged complete suite. Its latest passing execution qualifies actual
+authorization observations;
+it does not erase or disposition this intermittent streaming failure. See
+production-records/STALE_SESSION_OPEN_FINDING.json. Diagnose and resolve through
+a reviewed implementation/compatibility change, then qualify downloads and
+the complete applicable gate before launch.
+
+Evidence:
+  production-records/STALE_SESSION.json and STALE_SESSION_COMMAND.json
+  production-records/STALE_SESSION_VERIFICATION.json
+  production-records/STALE_SESSION_GATE_GUARDS.json (35 validator cases PASS)
+  production-records/STALE_SESSION_RELEASE_GUARDS.json (parsing, 48 modules PASS)
+Fixture: C:\RowadBuildCache\disposable\stale-session-authorization\2b33e06616f94fa6844cffecdf2df5cf
+Raw copied inputs, native command logs, JUnit XML and all 17 case JSON records
+are retained and independently checked. The final seal archives exact reviewed
+source/documents separately from the mutable checkout, with SHA-256 hashes.
+The database is stopped; private keys and database directories are not release
+evidence. Existing production and unrelated host/container state was untouched.
+
+Release qualification:
+stale-session-authorization is mandatory in the current 48-module test gate.
+Local tests do not qualify an actual clean release branch/tag, hosted runner,
+installed LAN/TLS environment or production roster. Those remain NOT RUN;
+release ref UNASSIGNED, offline release NOT FROZEN and launch NOT APPROVED.
+C44-R01, F03, readiness, commercial same-transaction, historical upgrades, security
+dispositions, operating owners, rights and installed acceptance retain their
+prior OPEN/PENDING/NOT RUN state. Changed tests/gate/docs require the next
+exact candidate scan and complete release-ref qualification.

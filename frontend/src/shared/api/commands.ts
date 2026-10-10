@@ -43,6 +43,41 @@ export type CommandState<T> =
 
 const pending = new Map<string, CommandIntent<unknown>>();
 
+/** Recover an explicit command in this signed-in tab after a component remount. */
+export function findCommand<T>(intentId: string): CommandIntent<T> | null {
+  return pending.get(intentId) as CommandIntent<T> | undefined ?? null;
+}
+
+export function unresolvedCommands<T>(operation: IdempotentOperation):
+    { id: string; intent: CommandIntent<T> }[] {
+  return [...pending].filter(([, intent]) => intent.operation === operation
+    && ["sending", "uncertain"].includes(intent.state.kind))
+    .map(([id, intent]) => ({ id, intent: intent as CommandIntent<T> }));
+}
+
+/** Editing a command that never reached the server cannot discard an ambiguous write. */
+export function discardUnsubmittedCommand(intentId: string): void {
+  const intent = pending.get(intentId);
+  if (intent && !["ready", "unsubmitted"].includes(intent.state.kind)) {
+    throw new Error("نتيجة الطلب السابق غير محسومة بعد.");
+  }
+  pending.delete(intentId);
+}
+
+/** Resume dispatched ambiguity; never let an unsent payment draft override a new amount. */
+export function preparePaymentCommand<T>(orderId: string, body?: { amount: string }): CommandIntent<T> {
+  const id = `payment:${orderId}`;
+  const existing = findCommand<T>(id);
+  const spec: CommandSpec = { operation: "payments.confirm",
+    path: `/api/v1/orders/${encodeURIComponent(orderId)}/payment`, method: "POST", body };
+  if (existing && ["sending", "uncertain"].includes(existing.state.kind)) return existing;
+  if (existing && ["ready", "unsubmitted"].includes(existing.state.kind)) {
+    if (existing.matches(spec)) return existing;
+    discardUnsubmittedCommand(id);
+  } else if (existing) finishCommand(id);
+  return prepareCommand<T>(id, spec);
+}
+
 /** In-memory only: no offline queue, customer payload in browser storage or automatic replay. */
 export class CommandIntent<T> {
   readonly key: string;

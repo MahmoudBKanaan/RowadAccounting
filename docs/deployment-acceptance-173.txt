@@ -1,0 +1,40 @@
+INSTRUCTION 173 — PRODUCTION-SHAPED PHYSICAL / HOST ACCEPTANCE
+Status: BLOCKED / NOT RUN. Zero of seven acceptance tests executed or passed.
+Observed UTC: 2026-10-08T18:04:19.6615307+00:00
+Evidence: C:\Users\Neo\Desktop\Accounting App\production-records\deployment-acceptance-173\514c7d28bfb742789feaf5edd7fb3336
+
+Fresh prerequisite probes completed. C:\RowadApp, installed identity/release files, backup-run configuration, production TLS and repository are absent.
+Docker engine is reachable; no containers or production rowad_pgdata exist. No TCP 443 listener or Rowad task is present.
+Existing production configuration guard: REFUSED — Protected host file is missing or is a reparse point.
+Two L8050 queues are visible via Remote Desktop Easy Print. Queue status does not prove hardware or physical output.
+Production approval register has no installed release, manifest approval or endpoint. An owner location clarification is pending.
+Prepared protected folders and local disposable images are not an approved installed deployment.
+
+Test | Outcome | Missing prerequisites and required evidence
+WAN — WAN-disconnected with LAN connected | BLOCKED_NOT_RUN
+  No verified approved deployment/HTTPS endpoint. Router/WAN isolation method and witnessed IPv4/IPv6 WAN-off interval unavailable.
+  Execute after prerequisites: Keep LAN working while WAN is physically/administratively isolated; prove isolation on host and enrolled clients, then exercise fresh HTTPS login, installments, linked tasks, complaint attachments, documents, reports and backup without external downloads.
+MULTI_PC — Multi-PC trusted HTTPS | BLOCKED_NOT_RUN
+  No installed HTTPS listener or issued production CA. No enrolled remote PCs with accessible trusted-browser sessions supplied.
+  Execute after prerequisites: Record each actual PC/browser and role, install only the genuine public CA, use HTTPS without validation bypass, perform concurrent authorized operations and verify read-back and authorization.
+PRINTER — Actual physical printer | BLOCKED_NOT_RUN
+  No approved running candidate and current candidate document baseline. Visible redirected queues do not prove device availability or physical paper output.
+  Execute after prerequisites: Select and identify the physical printer, print current candidate Arabic receipt/invoice-preview/report PDFs, witness paper output and inspect Arabic shaping, amounts, numbering, alignment and clipping; retain operator confirmation and document hashes.
+RECREATE — Container recreation with persistence | BLOCKED_NOT_RUN
+  Installation identity, production containers and rowad_pgdata are absent. No committed business/file baseline or verified recovery point.
+  Execute after prerequisites: Save order and installment/receipt, linked task attachment and complaint-only attachment; record IDs, amounts, identities and byte hashes; recreate installed containers without build/pull or volume deletion; verify changed container IDs and unchanged durable state.
+REBOOT — Actual Windows host reboot | BLOCKED_NOT_RUN
+  No verified deployment and persisted before-reboot baseline/continuation record.
+  Execute after prerequisites: After successful recreation checks, flush baseline and continuation evidence, reboot normally in the operator maintenance window, verify later Windows boot time and the approved sign-in/startup sequence, then compare all durable identities, records and original bytes.
+UNATTENDED_BACKUP — Actual unattended production backup | BLOCKED_NOT_RUN
+  No installed release/backup-run configuration/repository. No Rowad scheduled tasks registered on this host.
+  Execute after prerequisites: Use the guarded installed five-task bundle and actual hosting account; observe the real timed 03:00 Riyadh run, locked-session and missed-run catch-up behavior, checked task/run outcomes and independently verified fresh full recovery snapshot/cutoff. Interactive Neo tasks require sign-in after reboot.
+NEW_VOLUME_RESTORE — Selected production snapshot restore to new volume | BLOCKED_NOT_RUN
+  No approved exact source snapshot or installed recovery identity/release. No confirmed new destination.
+  Execute after prerequisites: Select full 64-hex snapshot ID and approved fresh destination; preserve survivors, restore using unchanged guarded tools into a new isolated snapshot-labeled volume, compare finances, installments, documents, linked tasks, complaints/reviews and exact finalized-file bytes; verify recovery/access barriers before any separately approved activation.
+
+No WAN/LAN change, reboot, print job, container/volume change, production start, task registration, backup or restore was performed.
+All before/after container, volume and task inventories are unchanged; measured source files are unchanged.
+No previous test outcome was imported as a current pass. All seven requested acceptance gates remain OPEN.
+The current host cannot perform these tests until the approved deployment is identified/provisioned and actual client, network, printer and recovery inputs are available.
+JSON retains native arguments/exit codes, guard refusal, path checks, boot time, queue metadata, scenario requirements and source hashes.

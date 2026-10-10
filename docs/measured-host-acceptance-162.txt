@@ -1,0 +1,159 @@
+Instruction 162 - measured-host acceptance thresholds and agreement
+Prepared 2026-10-08 (Asia/Riyadh).
+Status: DRAFT PENDING OWNER AGREEMENT. Qualification NOT RUN.
+
+This document makes the inherited proposed benchmarks measurable before
+qualification. The companion JSON is the complete proposed contract. Neither
+the existence of this document nor earlier source/host tests records owner
+agreement, a measured performance pass or production launch approval.
+No application code, event behavior, polling interval or resource cap changed.
+
+Host to which agreement will apply
+
+Read-only inventory at 2026-10-08 17:34:39 +03:00 identified
+DESKTOP-SLO5H96, Gigabyte H97M-D3H, Intel i7-4790 3.60 GHz, four physical/eight
+logical cores, 17,034,555,392 physical RAM bytes and Windows 10 Pro 19045.
+The selected hosting identity is Neo (instruction 128). The current user's
+.wslconfig declares 5 GiB RAM, four processors, 2 GiB swap and gradual memory
+reclaim. These are declared caps; effective engine/container settings must be
+recorded again for the exact qualification run. Caps are not capacity proof.
+Earlier iMac/other-source measurements do not qualify this host/candidate.
+
+Proposed numerical gates
+
+  Ordinary lists:       p95 strictly below 1,000 milliseconds.
+  Ordinary details:     p95 strictly below 1,000 milliseconds.
+  Ordinary mutations:   p95 strictly below 2,000 milliseconds.
+  Small fresh PDFs:     every measured sample strictly below 10,000 ms.
+  Emitted live events:  every sampled eligible notice strictly below 2,000 ms.
+
+Equality is not below the threshold. The PDF/live-event per-sample meaning is
+a proposed interpretation for owner agreement; the inherited prose did not
+specify their percentile. Report p50, p95 and maximum for those classes too.
+Do not substitute an average or cached download for fresh PDF generation.
+
+Measurement boundaries
+
+Ordinary requests: time authenticated client dispatch through receipt and
+validation of the complete response body. Business mutation timing includes
+its durable commit. File transfers, actual render work and large export jobs
+are separate workloads; they are not diluted into ordinary JSON latency.
+UI interaction-to-display can be recorded separately and must not be claimed
+from HTTP response time alone.
+
+Small PDF: predeclare/hash one single-page A4 Arabic invoice/receipt fixture
+with 1-5 lines and current template/fonts/logo. For queued documents start
+when dispatching the action that queues generation, not at the later download
+request. For direct-generation paths start when requesting generation. Stop
+at receipt of complete valid downloadable PDF bytes. Queue wait, renderer
+startup, rendering/storage, status-poll delay and transfer remain included.
+Record cold first-use independently and include it in the per-sample gate;
+general HTTP warm-up must not silently remove the cold PDF observation.
+The bounded shared renderer and explicit failure/progress behavior remain
+part of correctness. Large/multipage reports have separately agreed workloads.
+
+Live event: correlate an actual emitted domain event with an authorized SSE
+recipient. Use one monotonic client-controller clock from initiating command
+dispatch to receipt of the matching live SSE notice. This includes command
+processing; it is not a server-commit-only latency claim. Record response-to-
+SSE as an additional measurement, and actual refetched/visible UI state as a
+different measurement. Do not compare unsynchronized clocks on different PCs.
+
+Current source event types are ORDER_CREATED, ORDER_UPDATED, ORDER_DELETED,
+INVOICE_ISSUED, ORDER_PAID, ORDER_REFUNDED, TASK_CREATED, TASK_UPDATED,
+TASK_DELETED, TASK_STARTED, TASK_COMPLETED and TASK_FAILED. A named type alone
+does not prove emission or recipient eligibility: verify the action and scope
+against the frozen source and observed event. No requirement is introduced
+for a generic API-audit stream, complaint events or other absent events.
+
+The historical tests/e2e/load-events.mjs calls an SSE-observation interval
+responseToVisibleMs, without observing a rendered UI. Its pass field uses that
+interval, not necessarily command-to-SSE latency. That old pass flag cannot
+stand in for this agreement or for actual UI visibility. Its loopback endpoint
+and historical evidence are also not intended-host/LAN acceptance.
+
+Non-final payments: preserve the documented 15-second polling behavior
+
+PaymentService writes ORDER_PAID only when the balance is completed. A
+non-final installment returns PARTIALLY_PAID and updated paid/remaining totals
+to the initiating caller, under the ordinary mutation latency/correctness gate.
+It does not emit a durable payment-change event, so no two-second event or
+cross-client freshness gate applies to that installment.
+
+PaymentTrackingPage uses refetchInterval: 15_000 during normal page operation,
+plus manual refresh. This is not solely an SSE-failure fallback. In a visible,
+online, authorized second session, verify that the next successful scheduled
+read displays the committed balance. Record poll scheduling/read/UI times.
+Fifteen seconds is the configured interval, not an exact visibility SLA:
+network/read latency and browser scheduling add time. Hidden/suspended/offline
+tabs and expired sessions have separate recovery/session tests. Do not require
+every other screen to update automatically from an event that does not exist.
+Final payment's actual ORDER_PAID follows the emitted-live-event gate.
+EventConnection's separate 15-second SSE fallback is checked as recovery,
+not misreported as normal live delivery or non-final-payment event behavior.
+
+Proposed run protocol, to agree before testing
+
+Use the owner-confirmed and verified item 161 dataset, ten simultaneous
+authenticated users, a declared role/action/think-time mix and the intended
+Docker/HTTPS/LAN path. Record distinct sessions and physical client topology;
+ten accounts in a database do not prove ten active clients. At least the LAN
+path must be measured from a separate client; same-host loopback is supplementary.
+Freeze candidate/source/image/config/profile and fixture hashes before runs.
+
+Propose three independently identified runs, each with two minutes of ordinary
+HTTP warm-up followed by at least fifteen minutes steady state. Collect at
+least 100 ordinary samples per critical declared operation stratum per run,
+20 fresh small PDFs per run and 20 live events per applicable emitted type
+per run. Extend the run if required to meet counts. Sparse strata are
+INCOMPLETE, not a stable p95 claim. The owner may agree different counts in
+the contract before qualification; these proposals are not inherited facts.
+
+Calculate p95 by sorting unrounded milliseconds and selecting one-based
+ceil(0.95*n). Evaluate declared route/action/role/scenario strata and runs
+separately; do not pool away a slow route or failed run. Preserve raw timings,
+counts, statuses, timeouts and errors. Unexpected positive-workflow failures,
+incorrect balances/documents, unauthorized disclosures or duplicate effects
+fail correctness regardless of latency. Expected negative/overload/maintenance
+tests have their own evidence and must not be silently dropped or counted as
+fast successful ordinary operations.
+
+Declare baseline, renderer/export contention and backup scenarios before
+qualification. Queueing stays in the PDF result under contention. During a
+backup maintenance barrier record allowed reads, events, host load and actual
+write unavailability; an intentional rejected write is not mutation success.
+Different peak latency targets, allowed pauses or exclusions need prior
+agreement. Unagreed peak acceptance is INCOMPLETE, not a quiet waiver.
+Disconnected/replay-gap/fallback cases verify current authorization, replay,
+deduplication and reconciliation separately from normal live-event latency.
+
+Record Windows/WSL/Docker/app/DB/Chromium/backup resource measurements and
+competing host activity. There is no newly invented 20-percent CPU/RAM target.
+Preserve contaminated/interrupted/failed attempts and identify reruns instead
+of overwriting them. Existing integrity/security/recovery findings remain
+independent of a performance threshold decision.
+
+Agreement and evidence state
+
+docs/measured-host-acceptance-162.json records agreement.agreed=false, null
+signer/time/contract digest, empty exceptions and qualificationResult=NOT_RUN.
+Owner agreement must identify the complete contract, proposed quantifiers,
+timing boundaries, sampling, fixture, route matrix and peak budgets before
+qualification. Record the approved contract SHA-256 with the owner's message
+and timestamp. Later threshold changes require a versioned agreement and new
+qualification; retain earlier failures as failures against their original gate.
+Item 161 workload confirmation/loading also remains pending independently.
+
+Sources
+
+Root/adopted KNOWLEDGE_BASE.md: sections 16.2 and 20, AT49 and AT65.
+backend/src/main/java/com/rowad/payments/PaymentService.java: complete-only
+ORDER_PAID emission and initiating-caller balance response.
+backend/src/main/java/com/rowad/notifications/DomainEventWriter.java: types.
+frontend/src/features/orders/PaymentTrackingPage.tsx: 15_000 refresh interval.
+frontend/src/app/EventConnection.tsx: separate SSE fallback/reconnect behavior.
+frontend/src/shared/events/eventQueryPolicy.ts: scoped cache invalidation.
+backend/src/main/java/com/rowad/documents/: render status and PDF endpoints.
+tests/e2e/load-events.mjs: historical SSE-only timing/pass definition.
+deployment/hosting-identity.json and host-resource-baseline.json: selected
+identity and previously recorded resource profile; fresh inventory above.

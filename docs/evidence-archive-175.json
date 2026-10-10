@@ -1,0 +1,1115 @@
+{
+  "instruction": 175,
+  "state": "ARCHIVED_AND_BYTE_VERIFIED_DOCUMENTATION_ONLY",
+  "documentedAtUtc": "2026-10-08T18:15:59.292462+00:00",
+  "archiveRoot": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595",
+  "archive": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\rowad-evidence-175.zip",
+  "receipt": {
+    "instruction": 175,
+    "state": "CREATED_PENDING_INDEPENDENT_HASH_VERIFICATION",
+    "archive": "\\\\?\\C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\rowad-evidence-175.zip",
+    "archiveSha256": "f564882a9e5c807eb361ec6841dbdd0b545f910e4eb68b0524a8c758fb0ce525",
+    "archiveBytes": 151587326,
+    "manifestSha256": "0be6e2c1ca84be6635741b7abc96c2fa9c20b03d268b3b513b6837f8980fc3a1",
+    "payloadFiles": 12824,
+    "payloadBytes": 522705912,
+    "archiveMembers": 12825,
+    "originalUploadSha256": "cdb41bb3be09b41318f7539f4c80d923cecd49071af139110ae7e822e21ccc43",
+    "sourceFilesAt175": 1537,
+    "priorSeals": [
+      {
+        "instruction": 169,
+        "sealPath": "\\\\?\\C:\\RowadBuildCache\\disposable\\qualification-169\\4a2d6757a95b4578b6e6d4333435ea68\\executed-evidence-files.json",
+        "sealSha256": "93fa36d939f008bcbd8e6bf18eb163b1c7eae0413bae3aeee80f7834083be200",
+        "entries": 590
+      },
+      {
+        "instruction": 170,
+        "sealPath": "\\\\?\\C:\\RowadBuildCache\\disposable\\qualification-170\\8a5e2e13e7fe4a398d29c846b705d290\\executed-evidence-files.json",
+        "sealSha256": "2e020404d9f370e4db7580a86ce76efcf29d128646a7d2e34b85db698c27725a",
+        "entries": 496
+      },
+      {
+        "instruction": 172,
+        "sealPath": "\\\\?\\C:\\RowadBuildCache\\disposable\\qualification-172\\c15fa967eff34dd58868fb7caa65d350\\executed-evidence-files.json",
+        "sealSha256": "15b43c6b07c57c154cb931667a0c65abf76b78d121315e4eb407d540ce16b221",
+        "entries": 219
+      }
+    ],
+    "integrityGapCount": 0,
+    "exclusionCount": 0,
+    "jsonIndexParseIssues": 0,
+    "createdAtUtc": "2026-10-08T18:14:37.578971+00:00",
+    "archivalDurationSeconds": 71.325324,
+    "productionLaunchApproved": false,
+    "runtimeTestsExecuted": 0
+  },
+  "independentVerification": {
+    "instruction": 175,
+    "state": "PASS_ARCHIVE_BYTE_INTEGRITY_ONLY",
+    "archive": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\rowad-evidence-175.zip",
+    "archiveSha256": "f564882a9e5c807eb361ec6841dbdd0b545f910e4eb68b0524a8c758fb0ce525",
+    "manifestSha256": "0be6e2c1ca84be6635741b7abc96c2fa9c20b03d268b3b513b6837f8980fc3a1",
+    "verifiedMembers": 12825,
+    "verifiedPayloadBytes": 522705912,
+    "priorEvidenceIntegrityGaps": 0,
+    "verifiedAtUtc": "2026-10-08T18:14:51.906890+00:00",
+    "productionLaunchApproved": false,
+    "runtimeTestsExecuted": 0
+  },
+  "currentEditableSourceHead": "f766f2a707ce336fdc6f4cc8cf7593511aab155a",
+  "currentSourceManifestSha256": "ce82936b2e6b38e0571afc64446e9657eb9729c7c4551b234a1508b21a62b375",
+  "currentSourceFiles": 1537,
+  "currentSourceScope": "Exact working-tree input bytes captured before item 175 documentation additions; dirty source is not an approved release.",
+  "historicalSnapshotIdentities": [
+    {
+      "instruction": 169,
+      "candidate": {
+        "instruction": 169,
+        "runId": "4a2d6757a95b4578b6e6d4333435ea68",
+        "root": "C:\\RowadBuildCache\\disposable\\qualification-169\\4a2d6757a95b4578b6e6d4333435ea68",
+        "source": "C:\\RowadBuildCache\\disposable\\qualification-169\\4a2d6757a95b4578b6e6d4333435ea68\\source",
+        "originalRepository": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad",
+        "originalHead": "f766f2a707ce336fdc6f4cc8cf7593511aab155a",
+        "originalBranch": "refs/heads/dev",
+        "originalWorkingTreeClean": false,
+        "sourceFiles": 1510,
+        "sourceManifestSha256": "69ab406dd41ba42e836ce4e8a8fb43c39ce907cbc864949683b2de8e98a8b2d5",
+        "snapshotVerified": true,
+        "generatedInputsImported": false,
+        "oldTestResultsImported": false,
+        "createdAtUtc": "2026-10-08T16:00:34.0427526+00:00",
+        "scope": "Frozen current working tree; not an approved committed release or packaged-image candidate"
+      },
+      "frozenInputs": 1510,
+      "evidenceSealEntries": 590,
+      "archivePrefix": "historical/prior-runs/169"
+    },
+    {
+      "instruction": 170,
+      "candidate": {
+        "instruction": 170,
+        "runId": "8a5e2e13e7fe4a398d29c846b705d290",
+        "root": "C:\\RowadBuildCache\\disposable\\qualification-170\\8a5e2e13e7fe4a398d29c846b705d290",
+        "source": "C:\\RowadBuildCache\\disposable\\qualification-170\\8a5e2e13e7fe4a398d29c846b705d290\\source",
+        "originalRepository": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad",
+        "originalHead": "f766f2a707ce336fdc6f4cc8cf7593511aab155a",
+        "originalBranch": "refs/heads/dev",
+        "originalWorkingTreeClean": false,
+        "sourceFiles": 1527,
+        "sourceManifestSha256": "7b49ac24faa647d57a447942b1310c0c3c63ee09f76c327d4a7a4e87c6980098",
+        "snapshotVerified": true,
+        "generatedInputsImported": false,
+        "oldTestResultsImported": false,
+        "createdAtUtc": "2026-10-08T16:56:09.4525130+00:00",
+        "scope": "Frozen current working tree; not an approved committed release or packaged-image candidate"
+      },
+      "frozenInputs": 1527,
+      "evidenceSealEntries": 496,
+      "archivePrefix": "historical/prior-runs/170"
+    },
+    {
+      "instruction": 172,
+      "candidate": {
+        "instruction": 172,
+        "runId": "c15fa967eff34dd58868fb7caa65d350",
+        "root": "C:\\RowadBuildCache\\disposable\\qualification-172\\c15fa967eff34dd58868fb7caa65d350",
+        "source": "C:\\RowadBuildCache\\disposable\\qualification-172\\c15fa967eff34dd58868fb7caa65d350\\source",
+        "originalRepository": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad",
+        "originalHead": "f766f2a707ce336fdc6f4cc8cf7593511aab155a",
+        "originalBranch": "refs/heads/dev",
+        "originalWorkingTreeClean": false,
+        "sourceFiles": 1529,
+        "sourceManifestSha256": "1aab709494c07f1487527b8ddada69559fde3b219d9f9a4f5f2ae55fb2d082a6",
+        "snapshotVerified": true,
+        "generatedInputsImported": false,
+        "oldTestResultsImported": false,
+        "createdAtUtc": "2026-10-08T17:37:22.4389486+00:00",
+        "scope": "Frozen current working tree; not an approved committed release or packaged-image candidate"
+      },
+      "frozenInputs": 1529,
+      "evidenceSealEntries": 219,
+      "archivePrefix": "historical/prior-runs/172"
+    }
+  ],
+  "resultsKeptSeparateByRun": [
+    {
+      "instruction": 169,
+      "state": "NOT_QUALIFIED",
+      "candidate": {
+        "instruction": 169,
+        "runId": "4a2d6757a95b4578b6e6d4333435ea68",
+        "root": "C:\\RowadBuildCache\\disposable\\qualification-169\\4a2d6757a95b4578b6e6d4333435ea68",
+        "source": "C:\\RowadBuildCache\\disposable\\qualification-169\\4a2d6757a95b4578b6e6d4333435ea68\\source",
+        "originalRepository": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad",
+        "originalHead": "f766f2a707ce336fdc6f4cc8cf7593511aab155a",
+        "originalBranch": "refs/heads/dev",
+        "originalWorkingTreeClean": false,
+        "sourceFiles": 1510,
+        "sourceManifestSha256": "69ab406dd41ba42e836ce4e8a8fb43c39ce907cbc864949683b2de8e98a8b2d5",
+        "snapshotVerified": true,
+        "generatedInputsImported": false,
+        "oldTestResultsImported": false,
+        "createdAtUtc": "2026-10-08T16:00:34.0427526+00:00",
+        "scope": "Frozen current working tree; not an approved committed release or packaged-image candidate"
+      },
+      "baselineBackend": {
+        "passed": 484,
+        "errors": 2,
+        "failures": 5,
+        "skipped": 127,
+        "tests": 618
+      },
+      "completedAtUtc": "2026-10-08T16:52:13.8852497+00:00",
+      "report": "source-at-175/docs/complete-test-verification-169.json",
+      "sha256": "ee35d5154df6bdd2f1562cc021864bade1a5af57984e88afd55a556a69c0dc32",
+      "interpretation": "Previously executed scope only. Raw attempts/failures/skips retained. Not re-executed or approved by item 175."
+    },
+    {
+      "instruction": 170,
+      "state": "OPEN_NOT_QUALIFIED",
+      "candidate": {
+        "instruction": 170,
+        "runId": "8a5e2e13e7fe4a398d29c846b705d290",
+        "root": "C:\\RowadBuildCache\\disposable\\qualification-170\\8a5e2e13e7fe4a398d29c846b705d290",
+        "source": "C:\\RowadBuildCache\\disposable\\qualification-170\\8a5e2e13e7fe4a398d29c846b705d290\\source",
+        "originalRepository": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad",
+        "originalHead": "f766f2a707ce336fdc6f4cc8cf7593511aab155a",
+        "originalBranch": "refs/heads/dev",
+        "originalWorkingTreeClean": false,
+        "sourceFiles": 1527,
+        "sourceManifestSha256": "7b49ac24faa647d57a447942b1310c0c3c63ee09f76c327d4a7a4e87c6980098",
+        "snapshotVerified": true,
+        "generatedInputsImported": false,
+        "oldTestResultsImported": false,
+        "createdAtUtc": "2026-10-08T16:56:09.4525130+00:00",
+        "scope": "Frozen current working tree; not an approved committed release or packaged-image candidate"
+      },
+      "baselineBackend": {
+        "tests": 627,
+        "failures": 5,
+        "errors": 2,
+        "skipped": 128,
+        "passed": 492
+      },
+      "browserCounts": {
+        "PASS": 65,
+        "FAIL": 0,
+        "SKIPPED": 4
+      },
+      "criterionStatusCounts": {
+        "BLOCKED_HOST_OR_OWNER_PREREQUISITE": 5,
+        "BLOCKED_NO_CURRENT_EXECUTION": 1,
+        "FAIL_CURRENT_TEST": 3,
+        "MAPPED_TESTS_PASS_SCOPED": 29,
+        "PARTIAL_CURRENT_EXECUTION": 45
+      },
+      "completedAtUtc": "2026-10-08T17:36:05.619458+00:00",
+      "report": "source-at-175/docs/acceptance-verification-170.json",
+      "sha256": "22b030b8c0dded7e9fbe26d2b1199ed1d5cac410bd1561b451fa3007805ab242",
+      "interpretation": "Previously executed scope only. Raw attempts/failures/skips retained. Not re-executed or approved by item 175."
+    },
+    {
+      "instruction": 172,
+      "state": "EXECUTED_WITH_FAILURES_NOT_QUALIFIED",
+      "candidate": {
+        "instruction": 172,
+        "runId": "c15fa967eff34dd58868fb7caa65d350",
+        "root": "C:\\RowadBuildCache\\disposable\\qualification-172\\c15fa967eff34dd58868fb7caa65d350",
+        "source": "C:\\RowadBuildCache\\disposable\\qualification-172\\c15fa967eff34dd58868fb7caa65d350\\source",
+        "originalRepository": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-work\\rowad",
+        "originalHead": "f766f2a707ce336fdc6f4cc8cf7593511aab155a",
+        "originalBranch": "refs/heads/dev",
+        "originalWorkingTreeClean": false,
+        "sourceFiles": 1529,
+        "sourceManifestSha256": "1aab709494c07f1487527b8ddada69559fde3b219d9f9a4f5f2ae55fb2d082a6",
+        "snapshotVerified": true,
+        "generatedInputsImported": false,
+        "oldTestResultsImported": false,
+        "createdAtUtc": "2026-10-08T17:37:22.4389486+00:00",
+        "scope": "Frozen current working tree; not an approved committed release or packaged-image candidate"
+      },
+      "completedAtUtc": "2026-10-08T17:59:42.889170+00:00",
+      "report": "source-at-175/docs/concurrency-fault-verification-172.json",
+      "sha256": "03088dd70037587941eed8feb79557c1a7140c6107e0e6afc46d23e4e100cd4d",
+      "interpretation": "Previously executed scope only. Raw attempts/failures/skips retained. Not re-executed or approved by item 175.",
+      "latestDistinctBackendStates": {
+        "PASS": 148,
+        "FAIL": 3,
+        "ERROR": 1
+      },
+      "latestDistinctBackendCases": 152
+    },
+    {
+      "instruction": 173,
+      "overall": "BLOCKED_NOT_RUN",
+      "completedAtUtc": "2026-10-08T18:04:19.6615307+00:00",
+      "executedAcceptanceTests": 0,
+      "blockedAcceptanceTests": 7,
+      "report": "source-at-175/docs/deployment-acceptance-173.json",
+      "sha256": "0a1316e517ae97e473b5789af397611b050baa05c7f63c91d01a4fa1fae174d3",
+      "interpretation": "Previously executed scope only. Raw attempts/failures/skips retained. Not re-executed or approved by item 175."
+    },
+    {
+      "instruction": 174,
+      "overall": "BLOCKED_NOT_RUN_UPGRADE_AND_ROLLBACK",
+      "completedAtUtc": "2026-10-08T18:07:04.6519495+00:00",
+      "endToEndScenariosExecuted": 0,
+      "supportingSafetyChecks": {
+        "expected": 7,
+        "actualApplyRefusalVerified": true,
+        "passed": 7,
+        "individualPassLines": [
+          "PASS verified old/new bundle pair and append-only migration",
+          "PASS rejected released migration change",
+          "PASS rejected out-of-order migration",
+          "PASS rejected PostgreSQL image change",
+          "PASS rejected frozen KB change",
+          "PASS rejected tampered image archive",
+          "PASS rejected production activation request"
+        ],
+        "scope": "Fresh current-source helper tests with synthetic manifest/archive text fixtures; no database migration, real image switch, browser transition, backup or disaster recovery performed.",
+        "suiteExit": 0,
+        "actualPreflightMissingConfigRefusalVerified": true
+      },
+      "report": "source-at-175/docs/upgrade-verification-174.json",
+      "sha256": "55a2ae215b3db658e528a86aa0a14f83a0aadf75450a6f67b476fe0da79e6115",
+      "interpretation": "Previously executed scope only. Raw attempts/failures/skips retained. Not re-executed or approved by item 175."
+    },
+    {
+      "instruction": 171,
+      "report": "historical/previous-reviews/production-records/BROWSER_CONDITIONAL_171_VERIFICATION.json",
+      "scope": "Separate earlier browser review; its counts and blocked case are not added to 170/172 counts.",
+      "recordedCounts": {
+        "PASSED": 68,
+        "FAILED": 0,
+        "SKIPPED": 0,
+        "BLOCKED_NOT_RUN": 1,
+        "SOURCE_CHANGED": 0
+      }
+    }
+  ],
+  "historicalClassification": "Original upload, September embedded evidence, previous project reviews and prior 169-174 results are explicitly historical/source-bound. No historical PASS is newly executed by 175.",
+  "approvalPreservation": {
+    "scope": "Archive preserves existing approval claims/absence; this documentation creates no approval.",
+    "archiveExecutor": "Codex acting on owner instruction 175 in the existing Windows operator session",
+    "operatorExecutionIsBusinessApproval": false,
+    "productionLaunchApproved": false,
+    "formalRegisters": [
+      {
+        "path": "source-at-175/docs/catalog-commercial-approval-register.json",
+        "sha256": "de700b1d451a63da7fa55dc3b4e43e3225077d7392aa964629d41bb96689e920",
+        "register": {
+          "schemaVersion": 1,
+          "instruction": 49,
+          "status": "PENDING",
+          "approver": null,
+          "approvedAtUtc": null,
+          "sourceConfirmation": null,
+          "productionTarget": null,
+          "baselineSha256": "ef3c0a35e3813b870786574925cfaf6816dabc6a92f8b2d83340730e0283cfda",
+          "currentDevelopmentExportSha256": "ac66244479964a4410e5f1709e41d19891f7c59b17f3955e2225d615e605208a",
+          "reconciliationSha256": "063ae276fa9e32f7499372562b0a0d0f7c352d02fd11b1147c3d560f1b8c980a",
+          "reviewScope": [
+            "all item IDs/codes/names/categories/kinds/exact units/VAT-inclusive SAR prices/active states",
+            "all category states and all option IDs/labels/rules/values/exclusive groups",
+            "development-only records and database lineage",
+            "real agency configured quantities/options/discount/manual-price samples",
+            "final read-only production export and its SHA-256 after authorized administration"
+          ],
+          "itemDecisions": [],
+          "categoryDecisions": [],
+          "optionDecisions": [],
+          "configurationApplied": false,
+          "productionVerification": "NOT RUN",
+          "launchApproved": false
+        }
+      },
+      {
+        "path": "source-at-175/docs/complaint-operations-approval-register.json",
+        "sha256": "71a955be0d87499c224f3392008ff3ec9adeb99a6439f566ea8eaca364e0bed3",
+        "register": {
+          "schemaVersion": 1,
+          "instruction": 96,
+          "recordType": "OPERATING_APPROVAL_NOT_APPLICATION_CONFIGURATION",
+          "status": "PENDING_BUSINESS_APPROVAL",
+          "policyRevision": 1,
+          "policyPath": "docs/complaint-operations-policy.txt",
+          "policySha256": "acef58a965b6155f8034c3edff06f540d1d9916b99d82b652ad4d6915c79b469",
+          "businessApprover": null,
+          "approvedAtUtc": null,
+          "approvalEvidence": null,
+          "primaryReviewer": null,
+          "alternateReviewer": null,
+          "privateEscalationChannel": null,
+          "technicalContact": null,
+          "areas": {
+            "visibility": "PENDING",
+            "operationalRetention": "PENDING",
+            "staffCommunication": "PENDING",
+            "escalation": "PENDING"
+          },
+          "proposedRetention": "Operational life of installation; annual necessity review; no automatic purge",
+          "triageBusinessDays": 1,
+          "decisionTargetBusinessDays": 5,
+          "queueChecksPerWorkingDay": 2,
+          "diagnosticReviewDaysAfterIncidentClosure": 7,
+          "staffDelivery": "NOT RUN",
+          "staffAcknowledgements": [],
+          "escalationRehearsal": "NOT RUN",
+          "productionApplied": false,
+          "launchApproved": false
+        }
+      },
+      {
+        "path": "source-at-175/docs/production-user-approval-register.json",
+        "sha256": "4e057de5cf02e1b97785f0c7fdf5324ca60619bd40eae121a367dd397704c8aa",
+        "register": {
+          "recordType": "OPERATING_APPROVAL_REGISTER_NOT_APPLICATION_CONFIGURATION",
+          "instruction": 18,
+          "status": "AWAITING_APPROVED_ROSTER_AND_PRODUCTION_DESTINATION",
+          "productionProvisioning": "NOT RUN",
+          "productionEndpoint": null,
+          "installedReleaseId": null,
+          "approvedInstalledManifestSha256": null,
+          "approverName": null,
+          "approvedAtUtc": null,
+          "executingManagerOrOperator": null,
+          "approvedUsers": [],
+          "provisionedUsers": [],
+          "rowFieldsToSupply": [
+            "username",
+            "displayName",
+            "approvedRoleCodes",
+            "personOrBusinessIdentity"
+          ],
+          "standardRoleCodesAvailable": [
+            "SYSTEM_MANAGER",
+            "EMPLOYEE",
+            "CASHIER",
+            "TECHNICIAN"
+          ],
+          "multipleManagersPermitted": true,
+          "roleCombinationsPermitted": true,
+          "credentials": "NEVER_STORE_PASSWORDS_OR_SECRET_FILE_CONTENT_IN_THIS_REGISTER",
+          "developmentRosterImport": "EXCLUDED",
+          "developmentPasswordReuse": "EXCLUDED",
+          "lastUsableManagerSafety": "F03 OPEN; see protected-manager-safeguards-review.txt",
+          "launch": "NOT APPROVED"
+        }
+      },
+      {
+        "path": "source-at-175/docs/reporting-interpretation-approval-register.json",
+        "sha256": "1313a2539fc7d502ccb48233db9125b1329c7af52588ccdda8c3aaeb88b263cd",
+        "register": {
+          "schemaVersion": 1,
+          "instruction": 104,
+          "recordType": "OPERATING_APPROVAL_NOT_APPLICATION_ROLE_OR_FORMULA_CHANGE",
+          "status": "PENDING_NAMED_BUSINESS_APPROVAL",
+          "revision": 1,
+          "documentPath": "docs/reporting-operational-interpretations.txt",
+          "documentSha256": "5edc599211cc1c0761f8eb2a424a509b1397d2e3aa3e4dbd668ef3f251171cc2",
+          "technicalReview": "COMPLETE_SOURCE_RECONCILIATION",
+          "businessApprover": null,
+          "approvedAtUtc": null,
+          "approvalEvidence": null,
+          "userInstruction": "104 directs operational interpretation approval using current formulas; no named approval of this exact revision has been supplied.",
+          "approvalAreas": {
+            "outstandingBalance": "PENDING",
+            "collectedPartialAmounts": "PENDING",
+            "historicalVersusCurrentPaidTotals": "PENDING",
+            "periodCollectionsAndRefunds": "PENDING",
+            "dashboardMonthlySales": "PENDING",
+            "managementSummaryClassification": "PENDING",
+            "externalOfficialAccountingBoundary": "PENDING"
+          },
+          "formulaChangesAuthorized": false,
+          "findingWaiversAuthorized": false,
+          "staffDelivery": "NOT RUN",
+          "staffAcknowledgements": [],
+          "officialAccountingReconciliation": "NOT RUN",
+          "productionApplied": false,
+          "launchApproved": false
+        }
+      }
+    ],
+    "recordedOwnerDecisions": [
+      {
+        "decision": "Up to 24-hour recovery-point objective; daily 03:00 Riyadh backup",
+        "reference": "source-at-175/docs/release-gate.txt",
+        "scope": "Operating requirement, not a completed backup or release approval."
+      },
+      {
+        "decision": "No representative attachment/history data supplied",
+        "reference": "source-at-175/docs/storage-projection-164.txt",
+        "scope": "Absence of measured distribution; no capacity acceptance inferred."
+      }
+    ],
+    "missingApprovals": [
+      "No approved installed release/candidate pair or exact production snapshot configured for 173/174.",
+      "Production user roster, commercial catalog, reporting interpretation and complaint policy registers retain their exact pending states.",
+      "Archive documentation/integrity checks do not authorize live business use."
+    ]
+  },
+  "archiveTimeVersions": [
+    {
+      "name": "docker-version",
+      "executable": "docker",
+      "arguments": [
+        "version",
+        "--format",
+        "{{json .}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:22.9968788+00:00",
+      "completedAtUtc": "2026-10-08T18:13:23.4610240+00:00",
+      "durationSeconds": 0.4641452,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "{\"Client\":{\"Version\":\"29.8.2\",\"ApiVersion\":\"1.56\",\"DefaultAPIVersion\":\"1.56\",\"GitCommit\":\"7fc2dff\",\"GoVersion\":\"go1.26.8\",\"Os\":\"windows\",\"Arch\":\"amd64\",\"BuildTime\":\"Wed Sep 30 19:35:42 2026\",\"Context\":\"desktop-linux\"},\"Server\":{\"Platform\":{\"Name\":\"Docker Desktop 4.94.0 (241994)\"},\"Version\":\"29.8.2\",\"ApiVersion\":\"1.56\",\"MinAPIVersion\":\"1.40\",\"Os\":\"linux\",\"Arch\":\"amd64\",\"Components\":[{\"Name\":\"Engine\",\"Version\":\"29.8.2\",\"Details\":{\"ApiVersion\":\"1.56\",\"Arch\":\"amd64\",\"BuildTime\":\"Wed Sep 30 19:32:25 2026\",\"Experimental\":\"false\",\"GitCommit\":\"8af9fe3\",\"GoVersion\":\"go1.26.8\",\"KernelVersion\":\"6.18.40.1-microsoft-standard-WSL2\",\"MinAPIVersion\":\"1.40\",\"Module\":\"github.com/moby/moby/v2\",\"ModuleVersion\":\"v2.0.0+unknown\",\"Os\":\"linux\"}},{\"Name\":\"containerd\",\"Version\":\"v2.3.6\",\"Details\":{\"GitCommit\":\"ee2735368117d2eb259779949d5e75cdafec9761\"}},{\"Name\":\"runc\",\"Version\":\"1.5.1\",\"Details\":{\"GitCommit\":\"v1.5.1-0-g8f2685a4\"}},{\"Name\":\"docker-init\",\"Version\":\"0.19.0\",\"Details\":{\"GitCommit\":\"de40ad0\"}}],\"GitCommit\":\"8af9fe3\",\"GoVersion\":\"go1.26.8\",\"KernelVersion\":\"6.18.40.1-microsoft-standard-WSL2\",\"BuildTime\":\"2026-09-30T19:32:25.000000000+00:00\"}}"
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\docker-version.log",
+      "logSha256": "19b9b39717b23e1db2365b891c628ace8b3c36c35f4d91d3c7660c996f6c1469"
+    },
+    {
+      "name": "compose-version",
+      "executable": "docker",
+      "arguments": [
+        "compose",
+        "version"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:23.4628602+00:00",
+      "completedAtUtc": "2026-10-08T18:13:23.5832965+00:00",
+      "durationSeconds": 0.1204363,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "Docker Compose version v5.5.1"
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\compose-version.log",
+      "logSha256": "6a616ac9d563824bb363c672c5865ec4182d9c90a0418b0628c7ce0948332303"
+    },
+    {
+      "name": "powershell-version",
+      "executable": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "arguments": [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        "$PSVersionTable | ConvertTo-Json"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:25.5183261+00:00",
+      "completedAtUtc": "2026-10-08T18:13:25.8619590+00:00",
+      "durationSeconds": 0.3436329,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "{",
+        "  \"SerializationVersion\": {",
+        "    \"Major\": 1,",
+        "    \"Minor\": 1,",
+        "    \"Build\": 0,",
+        "    \"Revision\": 1,",
+        "    \"MajorRevision\": 0,",
+        "    \"MinorRevision\": 1",
+        "  },",
+        "  \"Platform\": \"Win32NT\",",
+        "  \"PSCompatibleVersions\": [",
+        "    {",
+        "      \"Major\": 1,",
+        "      \"Minor\": 0,",
+        "      \"Build\": -1,",
+        "      \"Revision\": -1,",
+        "      \"MajorRevision\": -1,",
+        "      \"MinorRevision\": -1",
+        "    },",
+        "    {",
+        "      \"Major\": 2,",
+        "      \"Minor\": 0,",
+        "      \"Build\": -1,",
+        "      \"Revision\": -1,",
+        "      \"MajorRevision\": -1,",
+        "      \"MinorRevision\": -1",
+        "    },",
+        "    {",
+        "      \"Major\": 3,",
+        "      \"Minor\": 0,",
+        "      \"Build\": -1,",
+        "      \"Revision\": -1,",
+        "      \"MajorRevision\": -1,",
+        "      \"MinorRevision\": -1",
+        "    },",
+        "    {",
+        "      \"Major\": 4,",
+        "      \"Minor\": 0,",
+        "      \"Build\": -1,",
+        "      \"Revision\": -1,",
+        "      \"MajorRevision\": -1,",
+        "      \"MinorRevision\": -1",
+        "    },",
+        "    {",
+        "      \"Major\": 5,",
+        "      \"Minor\": 0,",
+        "      \"Build\": -1,",
+        "      \"Revision\": -1,",
+        "      \"MajorRevision\": -1,",
+        "      \"MinorRevision\": -1",
+        "    },",
+        "    {",
+        "      \"Major\": 5,",
+        "      \"Minor\": 1,",
+        "      \"Build\": -1,",
+        "      \"Revision\": -1,",
+        "      \"MajorRevision\": -1,",
+        "      \"MinorRevision\": -1",
+        "    },",
+        "    {",
+        "      \"Major\": 6,",
+        "      \"Minor\": 0,",
+        "      \"Build\": -1,",
+        "      \"Revision\": -1,",
+        "      \"MajorRevision\": -1,",
+        "      \"MinorRevision\": -1",
+        "    },",
+        "    {",
+        "      \"Major\": 7,",
+        "      \"Minor\": 0,",
+        "      \"Build\": -1,",
+        "      \"Revision\": -1,",
+        "      \"MajorRevision\": -1,",
+        "      \"MinorRevision\": -1",
+        "    }",
+        "  ],",
+        "  \"PSEdition\": \"Core\",",
+        "  \"OS\": \"Microsoft Windows 10.0.19045\",",
+        "  \"PSVersion\": {",
+        "    \"Major\": 7,",
+        "    \"Minor\": 6,",
+        "    \"Patch\": 6,",
+        "    \"PreReleaseLabel\": null,",
+        "    \"BuildLabel\": null",
+        "  },",
+        "  \"WSManStackVersion\": {",
+        "    \"Major\": 3,",
+        "    \"Minor\": 0,",
+        "    \"Build\": -1,",
+        "    \"Revision\": -1,",
+        "    \"MajorRevision\": -1,",
+        "    \"MinorRevision\": -1",
+        "  },",
+        "  \"GitCommitId\": \"7.6.6\",",
+        "  \"PSRemotingProtocolVersion\": {",
+        "    \"Major\": 2,",
+        "    \"Minor\": 4,",
+        "    \"Build\": -1,",
+        "    \"Revision\": -1,",
+        "    \"MajorRevision\": -1,",
+        "    \"MinorRevision\": -1",
+        "  }",
+        "}"
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\powershell-version.log",
+      "logSha256": "e3c3be6fdfb09f97dd0021e462f1e4c05e4e3b7258ba2dcc3081594804b5f694"
+    },
+    {
+      "name": "java-version",
+      "executable": "C:\\RowadBuildTools\\temurin-21.0.12.1\\jdk-21.0.12.1+1\\bin\\java.exe",
+      "arguments": [
+        "-version"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:25.8632952+00:00",
+      "completedAtUtc": "2026-10-08T18:13:25.9382027+00:00",
+      "durationSeconds": 0.0749075,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "openjdk version \"21.0.12.1\" 2026-08-18 LTS",
+        "OpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)",
+        "OpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)"
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\java-version.log",
+      "logSha256": "c09b3f6e7993628681d0f0e0fdfa12ccbfef6d7798ad260ec13807486db8b267"
+    },
+    {
+      "name": "node-version",
+      "executable": "C:\\RowadBuildTools\\node-v24.19.0\\node-v24.19.0-win-x64\\node.exe",
+      "arguments": [
+        "--version"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:25.9391362+00:00",
+      "completedAtUtc": "2026-10-08T18:13:25.9600079+00:00",
+      "durationSeconds": 0.0208717,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "v24.19.0"
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\node-version.log",
+      "logSha256": "bc697de995dc791df53d688ef69c08994cdffc8ce30c906b1ffc65b131ccd0eb"
+    },
+    {
+      "name": "postgres-version",
+      "executable": "C:\\RowadBuildTools\\postgresql-17.11\\pgsql\\bin\\postgres.exe",
+      "arguments": [
+        "--version"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:25.9608981+00:00",
+      "completedAtUtc": "2026-10-08T18:13:25.9759427+00:00",
+      "durationSeconds": 0.0150446,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "postgres (PostgreSQL) 17.11"
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\postgres-version.log",
+      "logSha256": "236e29990561bee501e02f4e5d1f8cb1220a59091800020301a0f2e35e6fb3d5"
+    },
+    {
+      "name": "restic-version",
+      "executable": "C:\\RowadBuildCache\\packages\\restic-0.19.1-windows-amd64\\restic_0.19.1_windows_amd64.exe",
+      "arguments": [
+        "version"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:25.9768116+00:00",
+      "completedAtUtc": "2026-10-08T18:13:26.0221041+00:00",
+      "durationSeconds": 0.0452925,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "restic 0.19.1 compiled with go1.26.4 on windows/amd64"
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\restic-version.log",
+      "logSha256": "23a651e8e85a394a09dac8542b336b153898b7c8d8ce792cd4876be4a772ba40"
+    },
+    {
+      "name": "python-version",
+      "executable": "C:\\Users\\Neo\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "arguments": [
+        "--version"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:26.0250111+00:00",
+      "completedAtUtc": "2026-10-08T18:13:26.0331396+00:00",
+      "durationSeconds": 0.0081285,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "Python 3.12.14"
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\python-version.log",
+      "logSha256": "6877d6d2b9c7405cc7f999574eed2c9d7d7199eb9bfb91c3b4be8b48e4c3221a"
+    },
+    {
+      "name": "wsl-version",
+      "executable": "wsl.exe",
+      "arguments": [
+        "--version"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:26.0339637+00:00",
+      "completedAtUtc": "2026-10-08T18:13:26.0658073+00:00",
+      "durationSeconds": 0.0318436,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "W\u0000S\u0000L\u0000 \u0000v\u0000e\u0000r\u0000s\u0000i\u0000o\u0000n\u0000:\u0000 \u00003\u0000.\u00000\u0000.\u00001\u0000.\u00000\u0000",
+        "\u0000",
+        "\u0000K\u0000e\u0000r\u0000n\u0000e\u0000l\u0000 \u0000v\u0000e\u0000r\u0000s\u0000i\u0000o\u0000n\u0000:\u0000 \u00006\u0000.\u00001\u00008\u0000.\u00004\u00000\u0000.\u00001\u0000-\u00001\u0000",
+        "\u0000",
+        "\u0000W\u0000S\u0000L\u0000g\u0000 \u0000v\u0000e\u0000r\u0000s\u0000i\u0000o\u0000n\u0000:\u0000 \u00001\u0000.\u00000\u0000.\u00007\u00009\u0000",
+        "\u0000",
+        "\u0000M\u0000S\u0000R\u0000D\u0000C\u0000 \u0000v\u0000e\u0000r\u0000s\u0000i\u0000o\u0000n\u0000:\u0000 \u00001\u0000.\u00002\u0000.\u00007\u00002\u00001\u00004\u0000",
+        "\u0000",
+        "\u0000D\u0000i\u0000r\u0000e\u0000c\u0000t\u00003\u0000D\u0000 \u0000v\u0000e\u0000r\u0000s\u0000i\u0000o\u0000n\u0000:\u0000 \u00001\u0000.\u00006\u00001\u00001\u0000.\u00001\u0000-\u00008\u00001\u00005\u00002\u00008\u00005\u00001\u00001\u0000",
+        "\u0000",
+        "\u0000D\u0000X\u0000C\u0000o\u0000r\u0000e\u0000 \u0000v\u0000e\u0000r\u0000s\u0000i\u0000o\u0000n\u0000:\u0000 \u00001\u00000\u0000.\u00000\u0000.\u00002\u00006\u00001\u00000\u00000\u0000.\u00001\u0000-\u00002\u00004\u00000\u00003\u00003\u00001\u0000-\u00001\u00004\u00003\u00005\u0000.\u0000g\u0000e\u0000-\u0000r\u0000e\u0000l\u0000e\u0000a\u0000s\u0000e\u0000",
+        "\u0000",
+        "\u0000W\u0000i\u0000n\u0000d\u0000o\u0000w\u0000s\u0000 \u0000v\u0000e\u0000r\u0000s\u0000i\u0000o\u0000n\u0000:\u0000 \u00001\u00000\u0000.\u00000\u0000.\u00001\u00009\u00000\u00004\u00005\u0000.\u00006\u00004\u00006\u00006\u0000",
+        "\u0000",
+        "\u0000"
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\wsl-version.log",
+      "logSha256": "6bb142364d512ec5d7e93c309abe56137c258cde10fb9a1c6118ec645820b31c"
+    }
+  ],
+  "archiveTimeImageObservations": [
+    {
+      "name": "image-00f48fd75cdc",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:00f48fd75cdc105b83c051e708ed621900bac34ff24b8d21d7f328afb15be26f",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:24.0230754+00:00",
+      "completedAtUtc": "2026-10-08T18:13:24.1016134+00:00",
+      "durationSeconds": 0.078538,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:00f48fd75cdc105b83c051e708ed621900bac34ff24b8d21d7f328afb15be26f\"|[\"rowad/verification171-web:c28c23ca663c4aa39203fe3c18da49dc\"]|[\"rowad/verification171-web@sha256:00f48fd75cdc105b83c051e708ed621900bac34ff24b8d21d7f328afb15be26f\"]|\"2026-10-08T16:05:34.9527814Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-00f48fd75cdc.log",
+      "logSha256": "0133f0d6f7d321cf3645b370ca2ff391744f46c34f8963f59b41825ba9ab7a49"
+    },
+    {
+      "name": "image-1e08cdb63405",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:1e08cdb63405ca788aea94ef35b792d1e299607c667d33d7bcbcae1fd2611ced",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:24.1033659+00:00",
+      "completedAtUtc": "2026-10-08T18:13:24.2000628+00:00",
+      "durationSeconds": 0.0966969,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:1e08cdb63405ca788aea94ef35b792d1e299607c667d33d7bcbcae1fd2611ced\"|[\"docker@sha256:1e08cdb63405ca788aea94ef35b792d1e299607c667d33d7bcbcae1fd2611ced\"]|[\"docker@sha256:1e08cdb63405ca788aea94ef35b792d1e299607c667d33d7bcbcae1fd2611ced\"]|\"2026-10-08T00:10:24.915728144Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-1e08cdb63405.log",
+      "logSha256": "aedec719de55cf2c232d654277f82f8bd772350794424227a390f1214807d9af"
+    },
+    {
+      "name": "image-2222c48b8989",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:2222c48b8989538b35d480c1c943497bf5328760d8f89cbf344c2d8b6a06ccde",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:24.2012784+00:00",
+      "completedAtUtc": "2026-10-08T18:13:24.2852673+00:00",
+      "durationSeconds": 0.0839889,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:2222c48b8989538b35d480c1c943497bf5328760d8f89cbf344c2d8b6a06ccde\"|[\"rowad/verification171-web:4619ed3e8a41480bb0c20f4ae63b3c9b\"]|[\"rowad/verification171-web@sha256:2222c48b8989538b35d480c1c943497bf5328760d8f89cbf344c2d8b6a06ccde\"]|\"2026-10-08T16:05:34.9527814Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-2222c48b8989.log",
+      "logSha256": "9a65e2b6abe3bee86762c20e7bccc6632ef420175a986f8cf0fba90801d6e12a"
+    },
+    {
+      "name": "image-294b683cb724",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:24.2865910+00:00",
+      "completedAtUtc": "2026-10-08T18:13:24.3765950+00:00",
+      "durationSeconds": 0.090004,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6\"|[\"alpine:3.24\"]|[\"alpine@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6\"]|\"2026-09-17T20:37:20.889221879Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-294b683cb724.log",
+      "logSha256": "2240e48c424ec41c36e677526c9b2ee9555bb2cbab1aea35af88f469c2eb2599"
+    },
+    {
+      "name": "image-2d9aefe2fef0",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:2d9aefe2fef018a7eb2c13064c89c71929800fd2e5dccdbf52ea5da5bb8d929a",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:24.3780236+00:00",
+      "completedAtUtc": "2026-10-08T18:13:24.4663945+00:00",
+      "durationSeconds": 0.0883709,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:2d9aefe2fef018a7eb2c13064c89c71929800fd2e5dccdbf52ea5da5bb8d929a\"|[\"python:3.13-alpine\"]|[\"python@sha256:2d9aefe2fef018a7eb2c13064c89c71929800fd2e5dccdbf52ea5da5bb8d929a\"]|\"2026-10-01T21:41:41.435892247Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-2d9aefe2fef0.log",
+      "logSha256": "9bf647765ae83d6ed3e5b66bb249a2be89347af10467045b7d46c99229c1c11a"
+    },
+    {
+      "name": "image-30f1c0d78e0a",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:24.4675859+00:00",
+      "completedAtUtc": "2026-10-08T18:13:24.5732925+00:00",
+      "durationSeconds": 0.1057066,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284\"|[\"nginx@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284\"]|[\"nginx@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284\"]|\"2025-04-23T18:00:49Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-30f1c0d78e0a.log",
+      "logSha256": "e8a5ad3c1d9041eb56530b102e0e24d410a2e2bcdfd972693a78790fc07a1710"
+    },
+    {
+      "name": "image-639ab7ceb90e",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:24.5744264+00:00",
+      "completedAtUtc": "2026-10-08T18:13:24.6672061+00:00",
+      "durationSeconds": 0.0927797,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652\"|[\"postgres:17.11-bookworm\",\"postgres@sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652\"]|[\"postgres@sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652\"]|\"2026-09-19T00:36:52.480117286Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-639ab7ceb90e.log",
+      "logSha256": "70f485fdb68bd3670f0ffc21b8f02d26c0b62803358d91d7cf79dbbb85519746"
+    },
+    {
+      "name": "image-66aafa11cf15",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:66aafa11cf15800a3c94763f7e11d1e7b2e37e5e84bc4ce027cb6e1e4bfaf4df",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:24.6682819+00:00",
+      "completedAtUtc": "2026-10-08T18:13:24.7505152+00:00",
+      "durationSeconds": 0.0822333,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:66aafa11cf15800a3c94763f7e11d1e7b2e37e5e84bc4ce027cb6e1e4bfaf4df\"|[\"postgres@sha256:66aafa11cf15800a3c94763f7e11d1e7b2e37e5e84bc4ce027cb6e1e4bfaf4df\"]|[\"postgres@sha256:66aafa11cf15800a3c94763f7e11d1e7b2e37e5e84bc4ce027cb6e1e4bfaf4df\"]|\"2026-10-06T01:33:14.109789664Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-66aafa11cf15.log",
+      "logSha256": "c439c5adb979cf424059c5a5b1bef7b462085412c052d6e4259dfedc51953f79"
+    },
+    {
+      "name": "image-68adff4d7c82",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:68adff4d7c82fd841aeda9bfb9179671029367e75987b25488e0aaad8f451953",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:24.7518184+00:00",
+      "completedAtUtc": "2026-10-08T18:13:24.8347642+00:00",
+      "durationSeconds": 0.0829458,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:68adff4d7c82fd841aeda9bfb9179671029367e75987b25488e0aaad8f451953\"|[\"rowad/verification171-app:17ad1dd1e8d945b8809c026e72d54935\"]|[\"rowad/verification171-app@sha256:68adff4d7c82fd841aeda9bfb9179671029367e75987b25488e0aaad8f451953\"]|\"2026-10-08T16:14:57.256645571Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-68adff4d7c82.log",
+      "logSha256": "e471a2bb8dee10586a4d2a10f54c7c386ce6ea30bd7d689c371de8ab3386034c"
+    },
+    {
+      "name": "image-6edf1139e099",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:6edf1139e09918e19bb5b69e38b55fa975449068d9a4ba7a7c4b4bfd0e8ab3a0",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:24.8358959+00:00",
+      "completedAtUtc": "2026-10-08T18:13:24.9172895+00:00",
+      "durationSeconds": 0.0813936,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:6edf1139e09918e19bb5b69e38b55fa975449068d9a4ba7a7c4b4bfd0e8ab3a0\"|[\"rowad/verification171-web:3b1f8fa2286a46ee81de1f2031d8edca\"]|[\"rowad/verification171-web@sha256:6edf1139e09918e19bb5b69e38b55fa975449068d9a4ba7a7c4b4bfd0e8ab3a0\"]|\"2026-10-08T16:05:34.9527814Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-6edf1139e099.log",
+      "logSha256": "9ec3ab39105df5be98d0e4afc1e66f71536e066441afb69ca43cd4082f4ef18b"
+    },
+    {
+      "name": "image-7739f0ffce78",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:7739f0ffce786528961eea6bf46d9610ee968ac6127c9b2e93494757bdecce9f",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:24.9185337+00:00",
+      "completedAtUtc": "2026-10-08T18:13:25.0014944+00:00",
+      "durationSeconds": 0.0829607,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:7739f0ffce786528961eea6bf46d9610ee968ac6127c9b2e93494757bdecce9f\"|[\"eclipse-temurin@sha256:7739f0ffce786528961eea6bf46d9610ee968ac6127c9b2e93494757bdecce9f\"]|[\"eclipse-temurin@sha256:7739f0ffce786528961eea6bf46d9610ee968ac6127c9b2e93494757bdecce9f\"]|\"2026-09-16T03:17:37.25930096Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-7739f0ffce78.log",
+      "logSha256": "02d47d8d2a3d03db581d39c8aa1e859c6b7554bb3c59431c003dd43649b573f5"
+    },
+    {
+      "name": "image-9450521f9c55",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:9450521f9c55c19f452a6130605fb4de7fe25bf55e41ea43c48abbf310254d32",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:25.0026086+00:00",
+      "completedAtUtc": "2026-10-08T18:13:25.0935584+00:00",
+      "durationSeconds": 0.0909498,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:9450521f9c55c19f452a6130605fb4de7fe25bf55e41ea43c48abbf310254d32\"|[\"rowad/maintenance:169-4a2d6757a95b4578b6e6d4333435ea68\"]|[\"rowad/maintenance@sha256:9450521f9c55c19f452a6130605fb4de7fe25bf55e41ea43c48abbf310254d32\"]|\"2026-10-08T16:05:35.8488639Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-9450521f9c55.log",
+      "logSha256": "09b6f21c343d93120fd6a1f82c7e48500fd766e374d424bb99dddb9f04717840"
+    },
+    {
+      "name": "image-9cc47b362a04",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:9cc47b362a0488fff71abc6b5abc2616e7a9297fdccb83079586c277635dadfb",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:25.0946562+00:00",
+      "completedAtUtc": "2026-10-08T18:13:25.1720727+00:00",
+      "durationSeconds": 0.0774165,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:9cc47b362a0488fff71abc6b5abc2616e7a9297fdccb83079586c277635dadfb\"|[\"rowad/verification171-web:cf377626e90040b399cefed2836f4941\"]|[\"rowad/verification171-web@sha256:9cc47b362a0488fff71abc6b5abc2616e7a9297fdccb83079586c277635dadfb\"]|\"2026-10-08T16:05:34.9527814Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-9cc47b362a04.log",
+      "logSha256": "d9cdb373616adfe5ebc9c3001d3b8f63d0741ff3cb326fc65d2c0edb4ffe7ddf"
+    },
+    {
+      "name": "image-a9caaad6e64f",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:a9caaad6e64f23ebffbd42ceb6b8a3ad46c7e8aa675f90478383e19ce70106c0",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:25.1732029+00:00",
+      "completedAtUtc": "2026-10-08T18:13:25.2562820+00:00",
+      "durationSeconds": 0.0830791,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:a9caaad6e64f23ebffbd42ceb6b8a3ad46c7e8aa675f90478383e19ce70106c0\"|[\"rowad/app:170-8a5e2e13e7fe4a398d29c846b705d290\"]|[\"rowad/app@sha256:a9caaad6e64f23ebffbd42ceb6b8a3ad46c7e8aa675f90478383e19ce70106c0\"]|\"2026-10-08T17:02:32.15568711Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-a9caaad6e64f.log",
+      "logSha256": "8ec1311f9ad3bf1055cabf446b93c082546d1c6f0fdf39efd90065550fa54759"
+    },
+    {
+      "name": "image-aa8489e92037",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:aa8489e92037246b0725bcea67d3260474952adff50cc33c84ee77f937e4f6d0",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:25.2573244+00:00",
+      "completedAtUtc": "2026-10-08T18:13:25.3389880+00:00",
+      "durationSeconds": 0.0816636,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:aa8489e92037246b0725bcea67d3260474952adff50cc33c84ee77f937e4f6d0\"|[\"rowad/web:170-8a5e2e13e7fe4a398d29c846b705d290\"]|[\"rowad/web@sha256:aa8489e92037246b0725bcea67d3260474952adff50cc33c84ee77f937e4f6d0\"]|\"2026-10-08T17:01:05.995565657Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-aa8489e92037.log",
+      "logSha256": "ace45aae0409c77911803df4135b8f19b4650a6b1e9a21089afc31cd5bff3004"
+    },
+    {
+      "name": "image-dee03c245284",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:dee03c24528454e5c2c6b249d087fabbf581e1cd141a0a5ef8c14fb6dca325ad",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:25.3400294+00:00",
+      "completedAtUtc": "2026-10-08T18:13:25.4284559+00:00",
+      "durationSeconds": 0.0884265,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:dee03c24528454e5c2c6b249d087fabbf581e1cd141a0a5ef8c14fb6dca325ad\"|[\"rowad/maintenance:170-8a5e2e13e7fe4a398d29c846b705d290\"]|[\"rowad/maintenance@sha256:dee03c24528454e5c2c6b249d087fabbf581e1cd141a0a5ef8c14fb6dca325ad\"]|\"2026-10-08T16:57:45.307264651Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-dee03c245284.log",
+      "logSha256": "4bf425d18eea40313d2bab4c72f06176781a2ae825814155006ef8430019c2df"
+    },
+    {
+      "name": "image-eca53f9cce93",
+      "executable": "docker",
+      "arguments": [
+        "image",
+        "inspect",
+        "sha256:eca53f9cce93a79949a1df71a8af58def98f180f358d0039d428ea02f0914a7e",
+        "--format",
+        "{{json .Id}}|{{json .RepoTags}}|{{json .RepoDigests}}|{{json .Created}}|{{json .Os}}|{{json .Architecture}}"
+      ],
+      "startedAtUtc": "2026-10-08T18:13:25.4296371+00:00",
+      "completedAtUtc": "2026-10-08T18:13:25.5174018+00:00",
+      "durationSeconds": 0.0877647,
+      "exitCode": 0,
+      "error": null,
+      "output": [
+        "\"sha256:eca53f9cce93a79949a1df71a8af58def98f180f358d0039d428ea02f0914a7e\"|[\"rowad/maintenance:147-disposable-tools\"]|[\"rowad/maintenance@sha256:eca53f9cce93a79949a1df71a8af58def98f180f358d0039d428ea02f0914a7e\"]|\"2026-10-08T13:22:48.721717739Z\"|\"linux\"|\"amd64\""
+      ],
+      "log": "C:\\Users\\Neo\\Desktop\\Accounting App\\production-records\\evidence-archive-175\\7a5882213a6d489fb78ee4678f13a595\\metadata\\image-eca53f9cce93.log",
+      "logSha256": "57902e346b8490af9d2fb4c932618b4f2319bfa0d45faed79ef2f63e7a9f5690"
+    }
+  ],
+  "indexes": [
+    "original-archive-identity",
+    "source-at-175-manifest",
+    "candidate-and-evidence-integrity",
+    "results-by-run",
+    "commands-and-outcomes",
+    "image-identities",
+    "recorded-versions",
+    "recorded-timings",
+    "reconciliation-figures",
+    "operator-and-business-approvals"
+  ],
+  "runtimeTestsExecutedBy175": 0,
+  "qualificationStatusChanged": false,
+  "productionLaunchApproved": false,
+  "productionTouched": false,
+  "limits": [
+    "Archival hash/CRC checks establish byte integrity only. They do not pass runtime tests or waive failures/skips.",
+    "No image export or business recovery payload included; this is not an approved offline release or data backup.",
+    "Missing/null approvals and absent registry digests remain unknown/pending. Docker local IDs are separately recorded.",
+    "The first archive attempt hit Windows path length and remains marked incomplete; corrected fresh run uses extended-length paths.",
+    "Archive ZIP is immutable. Item 175 docs and gate additions are published afterward and bound by a separate documentation seal."
+  ]
+}

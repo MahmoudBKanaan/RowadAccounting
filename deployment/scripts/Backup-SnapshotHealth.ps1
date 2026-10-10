@@ -37,8 +37,7 @@ function Test-RowadIsolatedDatabaseArchive {
             --tmpfs '/var/run/postgresql:rw,nosuid,nodev,size=16m,uid=999,gid=999,mode=0770' `
             --name $healthName --label "rowad.backup.health=$RunId" `
             --env POSTGRES_HOST_AUTH_METHOD=trust `
-            --mount $dataMount `
-            --mount "type=bind,src=$Dump,dst=/restore.dump,readonly" $ImageReference)
+            --mount $dataMount $ImageReference)
         if ($LASTEXITCODE -ne 0 -or $started.Count -ne 1 -or
             $started[0] -notmatch '^[a-f0-9]{64}$') {
             throw 'Could not start the isolated PostgreSQL restore check.'
@@ -56,9 +55,45 @@ function Test-RowadIsolatedDatabaseArchive {
         if ($LASTEXITCODE -ne 0) { throw 'Could not prepare isolated restore roles.' }
         & docker exec -u postgres $healthId createdb -U postgres rowad_verify | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'Could not create isolated restore database.' }
-        & docker exec -u postgres $healthId pg_restore --single-transaction --exit-on-error `
-            --no-owner --no-acl -U postgres -d rowad_verify /restore.dump | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw 'Database archive could not be restored in isolation.' }
+        # Read the protected NTFS file as the hosting account and stream its exact
+        # bytes to non-root pg_restore. A bind-mounted mode-0600 dump retains the
+        # maintenance user's Linux ownership and is unreadable by PostgreSQL.
+        $restoreInfo = [Diagnostics.ProcessStartInfo]::new()
+        $restoreInfo.FileName = (Get-Command docker.exe -CommandType Application | Select-Object -First 1).Source
+        $restoreInfo.UseShellExecute = $false
+        $restoreInfo.CreateNoWindow = $true
+        $restoreInfo.RedirectStandardInput = $true
+        $restoreInfo.RedirectStandardOutput = $true
+        $restoreInfo.RedirectStandardError = $true
+        foreach ($argument in @('exec','-i','-u','postgres',$healthId,'pg_restore',
+                '--single-transaction','--exit-on-error','--no-owner','--no-acl',
+                '-U','postgres','-d','rowad_verify')) {
+            [void]$restoreInfo.ArgumentList.Add($argument)
+        }
+        $restoreProcess = [Diagnostics.Process]::new()
+        $restoreProcess.StartInfo = $restoreInfo
+        $archiveStream = $null
+        $restoreStarted = $false
+        try {
+            if (-not $restoreProcess.Start()) { throw 'Isolated archive restore did not start.' }
+            $restoreStarted = $true
+            $restoreOutput = $restoreProcess.StandardOutput.ReadToEndAsync()
+            $restoreError = $restoreProcess.StandardError.ReadToEndAsync()
+            $archiveStream = [IO.File]::OpenRead($Dump)
+            $copy = $archiveStream.CopyToAsync($restoreProcess.StandardInput.BaseStream)
+            if (-not $copy.Wait([TimeSpan]::FromMinutes(30))) { throw 'Isolated archive input timed out.' }
+            $copy.GetAwaiter().GetResult()
+            $restoreProcess.StandardInput.Close()
+            if (-not $restoreProcess.WaitForExit(1800000) -or $restoreProcess.ExitCode -ne 0) {
+                throw 'Database archive could not be restored in isolation.'
+            }
+            [void]$restoreOutput.GetAwaiter().GetResult()
+            [void]$restoreError.GetAwaiter().GetResult()
+        } finally {
+            if ($archiveStream) { $archiveStream.Dispose() }
+            if ($restoreStarted -and -not $restoreProcess.HasExited) { $restoreProcess.Kill($true) }
+            $restoreProcess.Dispose()
+        }
         $sql = "SELECT (SELECT version FROM flyway_schema_history WHERE success=true " +
             "ORDER BY installed_rank DESC LIMIT 1)||'|'||(SELECT count(*) FROM company_settings)" +
             "||'|'||(SELECT count(*) FROM invoice)||'|'||(SELECT count(*) FROM receipt)"

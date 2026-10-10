@@ -119,7 +119,8 @@ $factsPath = Join-Path $generation 'database-facts.json'
 foreach ($item in @($dump,$dumpList,$dumpMetadata,$dumpRecovery,$refs,$factsPath)) { Assert-PlainFile $item 'Recovery input' }
 if ((Get-Item -LiteralPath $dump).Length -le 0 -or
     (Get-Item -LiteralPath $dumpList).Length -le 0 -or
-    (Get-Content -LiteralPath $dumpList -Raw) -notmatch 'PostgreSQL database dump') {
+    (Get-Content -LiteralPath $dumpList -Raw) -notmatch '(?m)^;\s+Format:\s+CUSTOM\s*$' -or
+    (Get-Content -LiteralPath $dumpList -Raw) -notmatch '(?m)^;\s+Selected TOC Entries:\s*$') {
     throw 'Custom-format database dump/list are absent or invalid.'
 }
 $dumpStream = [IO.File]::OpenRead($dump)

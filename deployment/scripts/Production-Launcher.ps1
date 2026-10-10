@@ -85,6 +85,9 @@ function Get-RowadProductionArtifactPath([string] $Bundle, [string] $Relative) {
 }
 
 function Get-RowadProductionInstallation([string] $ConfigPath) {
+    if (Test-Path -LiteralPath 'C:\RowadData\status\image-update-active.json') {
+        Stop-RowadProduction 'An unresolved image update requires protected host operator review before startup.'
+    }
     $configFile = Assert-RowadProductionLocalPath $ConfigPath 'Production configuration'
     Assert-RowadProductionProtectedFile $configFile 'Production configuration'
     $config = Get-Content -LiteralPath $configFile -Raw | ConvertFrom-Json -AsHashtable

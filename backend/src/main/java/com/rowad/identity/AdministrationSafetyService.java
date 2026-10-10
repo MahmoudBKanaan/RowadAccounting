@@ -67,18 +67,8 @@ public final class AdministrationSafetyService {
 
     public void checkGrantReplacement(UUID roleId, Set<String> requested,
             UUID managerRole, List<UUID> affectedUsers) {
-        if (!managerRole.equals(roleId) && requested.contains("refunds.confirm")) {
-            throw BusinessRuleException.conflict("REFUND_MANAGER_ONLY",
-                    "صلاحية الاسترداد محصورة بدور مدير النظام المحمي.");
-        }
-        if (!managerRole.equals(roleId) && requested.contains("orders.review")) {
-            throw BusinessRuleException.conflict("REVIEW_MANAGER_ONLY",
-                    "صلاحية مراجعة الأسعار محصورة بدور مدير النظام المحمي.");
-        }
-        if (!managerRole.equals(roleId) && requested.contains("complaints.read")) {
-            throw BusinessRuleException.conflict("COMPLAINT_MANAGER_ONLY",
-                    "صلاحية عرض الشكاوى محصورة بدور مدير النظام المحمي.");
-        }
+        // Managers may store every implemented permission on custom roles.
+        // Action authorization still applies the permission's execution boundary.
         if (managerRole.equals(roleId) && (!requested.contains("users.manage")
                 || !requested.contains("roles.manage"))) {
             throw lastManager();

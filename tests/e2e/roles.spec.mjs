@@ -53,6 +53,8 @@ test("Arabic manager role editor uses the fixed permission catalog and versioned
         { key: "tasks.start", nameAr: "بدء تنفيذ المهام", descriptionAr: "", protectedScope: false },
         { key: "reports.read", nameAr: "عرض التقارير", descriptionAr: "", protectedScope: false },
         { key: "refunds.confirm", nameAr: "تأكيد الاسترداد", descriptionAr: "", protectedScope: true },
+        { key: "orders.review", nameAr: "مراجعة الطلبات", descriptionAr: "", protectedScope: true },
+        { key: "complaints.read", nameAr: "عرض الشكاوى", descriptionAr: "", protectedScope: true },
       ]);
       if (path === "/api/v1/admin/roles" && request.method() === "GET") return send(200, [
         { id: "manager-role", code: "SYSTEM_MANAGER", nameAr: "مدير", descriptionAr: "مدير",
@@ -90,16 +92,22 @@ test("Arabic manager role editor uses the fixed permission catalog and versioned
     await dialog.getByLabel("اسم الدور بالعربية").fill("مصمم");
     await dialog.getByLabel("الوصف").fill("دور تصميم محلي");
     await dialog.getByRole("checkbox", { name: /بدء تنفيذ المهام/ }).check();
-    await expect(dialog.getByRole("checkbox", { name: /تأكيد الاسترداد/ })).toBeDisabled();
+    for (const name of [/تأكيد الاسترداد/, /مراجعة الطلبات/, /عرض الشكاوى/]) {
+      await expect(dialog.getByRole("checkbox", { name })).toBeEnabled();
+      await dialog.getByRole("checkbox", { name }).check();
+    }
     await dialog.getByRole("button", { name: "حفظ الدور" }).click();
     await expect(page.getByRole("heading", { name: "مصمم" })).toBeVisible();
-    expect(custom.permissionKeys).toEqual(["tasks.start"]);
+    expect(custom.permissionKeys).toEqual(["tasks.start", "refunds.confirm", "orders.review", "complaints.read"]);
 
     await page.getByRole("article").filter({ hasText: "CUSTOM_DESIGN" })
       .getByRole("button", { name: "تعديل" }).click();
     const edit = page.getByRole("dialog");
     await edit.getByLabel("اسم الدور بالعربية").fill("مصمم أول");
     await edit.getByRole("checkbox", { name: /بدء تنفيذ المهام/ }).uncheck();
+    for (const name of [/تأكيد الاسترداد/, /مراجعة الطلبات/, /عرض الشكاوى/]) {
+      await edit.getByRole("checkbox", { name }).uncheck();
+    }
     await edit.getByRole("checkbox", { name: /عرض التقارير/ }).check();
     await edit.getByRole("button", { name: "حفظ الدور" }).click();
     await expect(page.getByRole("heading", { name: "مصمم أول" })).toBeVisible();

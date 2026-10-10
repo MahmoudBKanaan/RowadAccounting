@@ -5,6 +5,10 @@ import com.rowad.testing.DisposableDatabaseGuard;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.Statement;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +21,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -24,6 +30,36 @@ import static org.junit.jupiter.api.Assertions.*;
 @ActiveProfiles("test")
 @EnabledIfEnvironmentVariable(named = "ROWAD_DB_URL", matches = ".+")
 class IdentityAdministrationIntegrationTests {
+    private static final String SCHEMA = "rowad_role_fixture_"
+            + UUID.randomUUID().toString().replace("-", "");
+
+    @DynamicPropertySource
+    static void isolatedDatabase(DynamicPropertyRegistry registry) throws Exception {
+        DisposableDatabaseGuard.verifyEnvironmentAndServer();
+        try (Connection connection = DriverManager.getConnection(System.getenv("ROWAD_DB_URL"),
+                System.getenv("ROWAD_DB_MIGRATION_USER"), System.getenv("ROWAD_DB_MIGRATION_PASSWORD"));
+                Statement sql = connection.createStatement()) {
+            sql.execute("CREATE SCHEMA " + SCHEMA);
+            sql.execute("GRANT USAGE ON SCHEMA " + SCHEMA + " TO rowad_runtime");
+        }
+        String url = System.getenv("ROWAD_DB_URL") + "?currentSchema=" + SCHEMA;
+        registry.add("spring.datasource.url", () -> url);
+        registry.add("spring.flyway.url", () -> url);
+        registry.add("spring.flyway.schemas", () -> SCHEMA);
+        registry.add("spring.flyway.default-schema", () -> SCHEMA);
+    }
+
+    @AfterAll
+    static void removeIsolatedSchema() throws Exception {
+        DisposableDatabaseGuard.verifyEnvironmentAndServer();
+        if (!SCHEMA.matches("rowad_role_fixture_[0-9a-f]{32}"))
+            throw new IllegalStateException("Unsafe role test schema");
+        try (Connection connection = DriverManager.getConnection(System.getenv("ROWAD_DB_URL"),
+                System.getenv("ROWAD_DB_MIGRATION_USER"), System.getenv("ROWAD_DB_MIGRATION_PASSWORD"));
+                Statement sql = connection.createStatement()) {
+            sql.execute("DROP SCHEMA " + SCHEMA + " CASCADE");
+        }
+    }
     @Autowired private JdbcTemplate jdbc;
     @Autowired private PasswordService passwords;
     @Autowired private IdentityAdministrationService administration;
@@ -142,16 +178,13 @@ class IdentityAdministrationIntegrationTests {
     }
 
     @Test
-    void roleEditorRejectsUnknownDuplicateRefundAndStaleGrantChanges() {
+    void roleEditorRejectsUnknownDuplicateAndStaleGrantChanges() {
         assertEquals("PERMISSIONS_INVALID", assertThrows(BusinessRuleException.class,
                 () -> roles.update(customRoleId, 0, new RoleAdminService.UpdateRole(
                         "دور اختبار", "", List.of("unimplemented.permission")))).code());
         assertEquals("PERMISSIONS_INVALID", assertThrows(BusinessRuleException.class,
                 () -> roles.update(customRoleId, 0, new RoleAdminService.UpdateRole(
                         "دور اختبار", "", List.of("reports.read", "reports.read")))).code());
-        assertEquals("REFUND_MANAGER_ONLY", assertThrows(BusinessRuleException.class,
-                () -> roles.update(customRoleId, 0, new RoleAdminService.UpdateRole(
-                        "دور اختبار", "", List.of("refunds.confirm")))).code());
         roles.update(customRoleId, 0, new RoleAdminService.UpdateRole(
                 "دور اختبار", "", List.of("reports.read")));
         assertEquals("STALE_VERSION", assertThrows(BusinessRuleException.class,
@@ -162,6 +195,41 @@ class IdentityAdministrationIntegrationTests {
     private long authVersion(UUID id) {
         return jdbc.queryForObject("SELECT auth_version FROM app_user WHERE id = ?",
                 Long.class, id);
+    }
+
+    @Test
+    void managerCanCreateAndUpdateCustomRoleWithEveryImplementedPermission() {
+        List<String> all = ImplementedPermissions.KEYS.stream().sorted().toList();
+        RoleAdminService.RoleView created = roles.create(new RoleAdminService.CreateRole(
+                "ALL_" + UUID.randomUUID().toString().replace("-", "").toUpperCase(),
+                "دور شامل للاختبار", "", all));
+        try {
+            assertFalse(created.protectedRole());
+            assertEquals(Set.copyOf(all), Set.copyOf(created.permissionKeys()));
+            RoleAdminService.RoleView updated = roles.update(customRoleId, 0,
+                    new RoleAdminService.UpdateRole("دور اختبار", "", all));
+            assertEquals(Set.copyOf(all), Set.copyOf(updated.permissionKeys()));
+            administration.replaceUserRoles(userId, Set.of(customRoleId));
+            long before = authVersion(userId);
+            authenticate(userId, before);
+            AuthorizationPolicy.Actor delegated = authorization.currentActor();
+            assertEquals(Set.copyOf(all), delegated.grants());
+            assertFalse(delegated.protectedManager());
+            assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                    () -> authorization.requireRefundConfirmation(delegated));
+            assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                    () -> roles.create(new RoleAdminService.CreateRole("UNAUTHORIZED_ROLE",
+                            "دور غير مخول", "", all)));
+            authenticate(managerId, 0);
+            roles.update(customRoleId, updated.version(),
+                    new RoleAdminService.UpdateRole("دور اختبار", "", List.of()));
+            authenticate(userId, before);
+            assertThrows(org.springframework.security.authentication.AuthenticationCredentialsNotFoundException.class,
+                    authorization::currentActor);
+        } finally {
+            authenticate(managerId, 0);
+            roles.delete(created.id(), created.version());
+        }
     }
 
     private void authenticate(UUID id, long version) {

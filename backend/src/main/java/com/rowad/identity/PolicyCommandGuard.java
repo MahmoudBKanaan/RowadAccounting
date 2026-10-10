@@ -45,10 +45,21 @@ public class PolicyCommandGuard {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public TaskPolicy.Facts requireTask(UUID id, TaskPolicy.Action action, long expectedVersion) {
+        return checkTask(id, action, expectedVersion, true);
+    }
+
+    /** An early read only; the command must still call requireTask before committing. */
+    public TaskPolicy.Facts checkTaskBeforePreparation(UUID id, TaskPolicy.Action action,
+            long expectedVersion) {
+        return checkTask(id, action, expectedVersion, false);
+    }
+
+    private TaskPolicy.Facts checkTask(UUID id, TaskPolicy.Action action,
+            long expectedVersion, boolean lock) {
         AuthorizationPolicy.Actor actor = authorization.currentActor();
         List<TaskPolicy.Facts> found = jdbc.query(
                 "SELECT id, created_by, status, assigned_technician_id, version "
-                + "FROM production_task WHERE id = ? FOR UPDATE",
+                + "FROM production_task WHERE id = ?" + (lock ? " FOR UPDATE" : ""),
                 (row, index) -> new TaskPolicy.Facts(row.getObject("id", UUID.class),
                         row.getObject("created_by", UUID.class),
                         TaskStatus.valueOf(row.getString("status")),

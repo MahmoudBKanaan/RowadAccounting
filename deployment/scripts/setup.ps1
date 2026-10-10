@@ -241,7 +241,8 @@ if ([IO.Path]::GetPathRoot($hostRoot) -ne [IO.Path]::GetPathRoot($backupRoot) -o
 }
 if (-not (Test-Path -LiteralPath $bundle -PathType Container)) { throw 'Offline bundle is missing.' }
 $manifest = Assert-Bundle $bundle
-$manifestSha = Get-Sha (Join-Path $bundle 'manifest.json')
+$manifestPath = Join-Path $bundle 'manifest.json'
+$manifestSha = Get-Sha $manifestPath
 if ($manifestSha -ne ([string]$config.approvedManifestSha256).ToLowerInvariant()) {
     throw 'Release manifest differs from the independently approved SHA-256.'
 }

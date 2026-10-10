@@ -44,7 +44,7 @@ test("role page grants and removes permission through real user sessions", async
     await dialog.getByLabel("رمز الدور الثابت").fill(code);
     await dialog.getByLabel("اسم الدور بالعربية").fill(roleName);
     await dialog.getByRole("checkbox", { name: /عرض التقارير/ }).check();
-    await expect(dialog.getByRole("checkbox", { name: /تأكيد الاسترداد/ })).toBeDisabled();
+    await expect(dialog.getByRole("checkbox", { name: /تأكيد الاسترداد/ })).toBeEnabled();
     await dialog.getByRole("button", { name: "حفظ الدور" }).click();
     const roleCard = manager.getByRole("article").filter({ hasText: code });
     await expect(roleCard).toBeVisible();

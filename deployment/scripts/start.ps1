@@ -96,6 +96,9 @@ function Assert-Healthy([string] $id, [string] $label) {
 $restoreStartMutex = $null
 try {
     if (-not $DisposableShapeProbe) {
+        if (Test-Path -LiteralPath 'C:\RowadData\status\image-update-active.json') {
+            Stop-Ar 'تحديث صور غير محسوم؛ راجع سجل المضيف قبل البدء.'
+        }
         $restoreStartMutex = Enter-RowadMaintenanceMutex
         if (Test-Path -LiteralPath 'C:\RowadData\status\restore-active.json' -PathType Leaf) {
             Stop-Ar 'تحضير استعادة نشط؛ لا تبدأ كاتب التطبيق حتى يراجع المشغل قرار الاستعادة أو الإلغاء المحمي.'

@@ -220,12 +220,16 @@ function Write-RowadBackupSuccess([string] $Root, [object] $Previous,
         throw 'A bounded full snapshot-restore health record is required before publication.'
     }
     Assert-RowadProtectedFile $HealthEvidencePath
-    $health = Get-Content -LiteralPath $HealthEvidencePath -Raw | ConvertFrom-Json -AsHashtable
+    $health = Get-Content -LiteralPath $HealthEvidencePath -Raw | ConvertFrom-Json -AsHashtable -DateKind String
+    $healthCutoff = [DateTimeOffset]::MinValue
     if ($health.schemaVersion -ne 1 -or $health.state -ne 'VERIFIED' -or
         $health.snapshotId -ne $SnapshotId -or $health.generationId -ne $GenerationId -or
         $health.verification -ne 'RESTIC_CHECK_FULL_RESTORE_HASHES_AND_DB_HEALTH' -or
         [long]$health.checkedFileCount -lt 1 -or
-        $health.sourceCutoffUtc -ne $CutoffAtUtc) {
+        -not [DateTimeOffset]::TryParse([string]$health.sourceCutoffUtc,
+            [Globalization.CultureInfo]::InvariantCulture,
+            [Globalization.DateTimeStyles]::AdjustToUniversal, [ref]$healthCutoff) -or
+        $healthCutoff -ne $cutoff) {
         throw 'Restored snapshot health evidence does not match this backup.'
     }
     $status = Join-Path $Root 'status'

@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param()
+param([string] $MaintenanceImage = 'rowad/maintenance:18-07-local')
 
 $ErrorActionPreference = 'Stop'
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -79,7 +79,7 @@ function Fixture([bool] $Tamper) {
     $dump = Join-Path $base "$id.dump"
     [IO.File]::WriteAllBytes($dump, [Text.Encoding]::ASCII.GetBytes('PGDMPfixture'))
     $list = Join-Path $base "$id.list"
-    Put $list "; PostgreSQL database dump`n1; 0 TABLE public fixture`n"
+    Put $list "; Archive created at 2026-10-10 15:30:33 UTC`n;     Format: CUSTOM`n; Selected TOC Entries:`n1; 0 TABLE public fixture`n"
     Put (Join-Path $base "$id.metadata") "serverVersionNum=170011`nclientMajor=17`nschemaVersion=21`n"
     Put (Join-Path $base "$id.recovery.json") (([ordered]@{
         generation = $id; sanityCheck = 'PG_RESTORE_LIST_ONLY'; migrationVersion = '21';
@@ -150,17 +150,17 @@ $stageMount = 'type=bind,src=' + $base + ',dst=/staging,readonly'
 $uploadMount = 'type=bind,src=' + (Join-Path $good.Root 'uploads') + ',dst=/uploads,readonly'
 $entrypointMount = 'type=bind,src=' + (Join-Path $repo 'deployment/maintenance-entrypoint.sh') + ',dst=/tmp/entrypoint.sh,readonly'
 & docker run --rm --pull never --network none --user 0:0 --entrypoint restic `
-    --mount $repositoryMount --mount $passwordMount rowad/maintenance:18-07-local `
+    --mount $repositoryMount --mount $passwordMount $MaintenanceImage `
     -r /repository --password-file /run/secrets/restic-password init | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Disposable restic repository initialization failed.' }
 $snapshotOutput = & docker run --rm --pull never --network none --user 0:0 `
     --entrypoint /bin/sh --mount $repositoryMount --mount $passwordMount `
     --mount $stageMount --mount $uploadMount --mount $entrypointMount `
-    rowad/maintenance:18-07-local /tmp/entrypoint.sh backup $good.Id 2>&1 | Out-String
+    $MaintenanceImage /tmp/entrypoint.sh backup $good.Id 2>&1 | Out-String
 if ($LASTEXITCODE -ne 0) { throw "Exact-list restic backup failed: $snapshotOutput" }
 $snapshotPaths = @(& docker run --rm --pull never --network none --user 0:0 `
     --entrypoint restic --mount $repositoryMount --mount $passwordMount `
-    rowad/maintenance:18-07-local -r /repository `
+    $MaintenanceImage -r /repository `
     --password-file /run/secrets/restic-password ls latest --json | ForEach-Object {
         if ($_ -and $_.StartsWith('{')) { ($_ | ConvertFrom-Json).path }
     })

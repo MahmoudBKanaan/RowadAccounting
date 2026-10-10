@@ -143,9 +143,11 @@ class ComplaintIntegrationTests {
         actor(manager);
         assertTrue(roles.permissions().stream().anyMatch(permission ->
                 "complaints.read".equals(permission.key()) && permission.protectedScope()));
-        assertEquals("COMPLAINT_MANAGER_ONLY", assertThrows(BusinessRuleException.class,
-                () -> roles.create(new RoleAdminService.CreateRole("COMPLAINT_READER",
-                        "قارئ شكاوى", "", List.of("complaints.read")))).code());
+        var readerRole = roles.create(new RoleAdminService.CreateRole("COMPLAINT_READER",
+                "قارئ شكاوى", "", List.of("complaints.read")));
+        assertEquals(List.of("complaints.read"), readerRole.permissionKeys());
+        assertFalse(readerRole.protectedRole());
+        roles.delete(readerRole.id(), readerRole.version());
         assertEquals(1L, jdbc.queryForObject("SELECT count(*) FROM role_permission rp "
                 + "JOIN app_role r ON r.id=rp.role_id WHERE r.code='SYSTEM_MANAGER' "
                 + "AND rp.permission_key='complaints.read'", Long.class));
@@ -243,9 +245,8 @@ class ComplaintIntegrationTests {
                 UUID.class);
         UUID employeeRole = jdbc.queryForObject("SELECT id FROM app_role WHERE code='EMPLOYEE'",
                 UUID.class);
-        assertEquals("COMPLAINT_MANAGER_ONLY", assertThrows(BusinessRuleException.class,
-                () -> roleSafety.checkGrantReplacement(employeeRole,
-                        java.util.Set.of("complaints.read"), managerRole, List.of())).code());
+        assertDoesNotThrow(() -> roleSafety.checkGrantReplacement(employeeRole,
+                java.util.Set.of("complaints.read"), managerRole, List.of()));
         SecurityContextHolder.clearContext();
         assertThrows(AuthenticationCredentialsNotFoundException.class,
                 () -> complaints.create(new ComplaintService.CreateRequest(false,

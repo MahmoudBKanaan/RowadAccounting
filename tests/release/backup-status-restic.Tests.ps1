@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param()
+param([string] $MaintenanceImage = 'rowad/maintenance:18-07-local')
 
 $ErrorActionPreference = 'Stop'
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -24,7 +24,7 @@ $repository = Join-Path $root 'repository'
 $repoMount = "type=bind,src=$repository,dst=/repository"
 $sourceMount = "type=bind,src=$source,dst=/source,readonly"
 $passwordMount = "type=bind,src=$password,dst=/run/secrets/restic-password,readonly"
-$image = 'rowad/maintenance:18-07-local'
+$image = $MaintenanceImage
 & docker run --rm --pull never --network none --user 0:0 --entrypoint restic `
     --mount $repoMount --mount $passwordMount $image -r /repository `
     --password-file /run/secrets/restic-password init | Out-Null
@@ -55,14 +55,17 @@ $prior = Read-RowadBackupStatus -Root $root
 $attempt = [DateTimeOffset]::UtcNow.AddSeconds(-10).ToString('o')
 Write-RowadBackupAttempt -Root $root -Previous $prior -State RUNNING -AttemptAtUtc $attempt
 $generation = 'dump-20260923T200000Z-abcdef01'
-$cutoff = [DateTimeOffset]::UtcNow.AddSeconds(-5).ToString('o')
+$cutoffInstant = [DateTimeOffset]::UtcNow.AddSeconds(-5)
+$cutoff = $cutoffInstant.AddTicks(-($cutoffInstant.Ticks % [TimeSpan]::TicksPerMillisecond)).ToString('o')
 $healthDir = Join-Path $root ('runs\backup-' + [guid]::NewGuid().ToString('N'))
 New-RowadProtectedDirectory (Split-Path -Parent $healthDir)
 New-RowadProtectedDirectory $healthDir
 $health = Join-Path $healthDir 'snapshot-health.json'
 Write-RowadAtomicJson -Path $health -Value @{
     schemaVersion = 1; state = 'VERIFIED'; snapshotId = $snapshotId
-    generationId = $generation; sourceCutoffUtc = $cutoff; checkedFileCount = 1
+    generationId = $generation
+    sourceCutoffUtc = [DateTimeOffset]::Parse($cutoff).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'")
+    checkedFileCount = 1
     verification = 'RESTIC_CHECK_FULL_RESTORE_HASHES_AND_DB_HEALTH'
 }
 Write-RowadBackupSuccess -Root $root -Previous $prior -AttemptAtUtc $attempt `
@@ -78,6 +81,20 @@ if ($good.backupState -ne 'SUCCEEDED' -or
 }
 $nextAttempt = [DateTimeOffset]::UtcNow.ToString('o')
 Write-RowadBackupAttempt -Root $root -Previous $good -State RUNNING -AttemptAtUtc $nextAttempt
+$changedHealth = Get-Content -LiteralPath $health -Raw | ConvertFrom-Json -AsHashtable -DateKind String
+$originalCutoff = $changedHealth.sourceCutoffUtc
+$changedHealth.sourceCutoffUtc = [DateTimeOffset]::Parse($cutoff).AddMilliseconds(1).ToString('o')
+Write-RowadAtomicJson -Path $health -Value $changedHealth
+try {
+    Write-RowadBackupSuccess -Root $root -Previous $good -AttemptAtUtc $nextAttempt `
+        -CompletedAtUtc ([DateTimeOffset]::UtcNow.ToString('o')) -CutoffAtUtc $cutoff `
+        -GenerationId $generation -SnapshotId $snapshotId -HealthEvidencePath $health
+    throw 'A different source cutoff was accepted.'
+} catch {
+    if ($_.Exception.Message -notmatch 'Restored snapshot health evidence does not match') { throw }
+}
+$changedHealth.sourceCutoffUtc = $originalCutoff
+Write-RowadAtomicJson -Path $health -Value $changedHealth
 try {
     Write-RowadBackupSuccess -Root $root -Previous $good -AttemptAtUtc $nextAttempt `
         -CompletedAtUtc ([DateTimeOffset]::UtcNow.ToString('o')) -CutoffAtUtc $cutoff `

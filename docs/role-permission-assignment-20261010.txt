@@ -1,0 +1,75 @@
+ROLE PERMISSION ASSIGNMENT — 10 OCTOBER 2026
+
+Owner request: System Managers can assign any implemented permission to roles
+they create. Target source is rowad, matching the installed live release's
+V47 single-manager / V48 action-audit migration lineage. The separate
+production-work/rowad migration lineage was not mixed into this installation.
+
+Change
+Role creation and updates now accept every implemented permission, including
+refunds.confirm, orders.review and complaints.read. The role form enables all
+permission checkboxes for custom roles. Unknown/duplicate permissions, stale
+versions, last-manager/core-manager grants, assigned-role deletion safeguards,
+task-execution safeguards and affected-user session revocation remain enforced.
+
+Sensitive action authorization still requires its existing protected manager
+membership check. Saving a grant is not automatic membership in SYSTEM_MANAGER.
+The UI explains this distinction. Broader execution delegation was asked as a
+clarification and has not been assumed or implemented.
+
+Initial targeted verification
+An independent source/build copy and fresh isolated test schemas were used;
+no synthetic roles, users, financial transactions or grants were written to
+the production database. PostgreSQL 17.11 applied the actual V1-V48 chain.
+IdentityAdministrationIntegrationTests: 7 PASS, including all-permission
+creation/update, unauthorized delegation rejection, revocation and core guards.
+ComplaintIntegrationTests: 3 PASS, including assignment and retained access checks.
+Frontend unit tests: 76 PASS; TypeScript: PASS; Vite build: PASS;
+built asset checks: 2 PASS. All these executed cases had zero skips/failures.
+Patch whitespace check: PASS.
+Evidence: C:\RowadBuildCache\role-assignment-20261010-cc4b113a.
+
+Deployment completed — 10 October 2026
+The guarded Update-SameSchemaImages.ps1 procedure activated
+live-20261010-03 on the production host. The final verified release manifest
+SHA-256 is d8a389dc850a3119a58c349d6327ccd01f7b34a7bfb7f0499ff6f7a97b65a6bf.
+The exact Start-Rowad-Production.cmd launcher completed successfully. At the
+final verification around 21:00 Riyadh, app/web/db were healthy, trusted HTTPS
+and the API passed, schema 48 and the existing database volume were retained,
+and all four operational tasks were enabled with successful last results.
+
+The full frozen-source test run passed 450 backend, 76 frontend and 66 browser
+tests (five conditional scenarios were skipped in that runner). Additional
+checks against the exact production images passed custom-role creation/editing
+with all 29 permissions, order/payment/PDF/task flows, a 19 MiB upload, rejection
+of an oversized upload, and persistence after container recreation. A deliberate
+candidate verification failure rolled back to the previous image in isolation;
+a subsequent forward switch passed. The same-schema policy passed 16 cases.
+The new release's actual scheduled backup and retention passed, followed by
+restoring that encrypted snapshot to a fresh isolated PostgreSQL database and
+verifying hashes, counts, migration level and business invariants.
+
+Protected verification records on the host:
+C:\RowadData\status\role-permission-live-verification.json
+C:\RowadData\status\scheduled-backup-verification.json
+C:\RowadData\status\manual-snapshot-restore-verification.json
+
+These records describe the measured deployment and data-restore checks, not
+continuous availability or a complete restored-app disaster-recovery drill.
+The backup repository remains on the production machine's disk; an independent
+backup copy and a complete restored-app recovery rehearsal are still needed.
+The general update.ps1 upgrade path remains blocked; the qualified procedure
+is limited to unchanged migrations, dependency manifests, Compose, database
+and maintenance images. Protected action execution rules remain enforced.
+
+Initial blocked attempt (before the qualified same-schema updater)
+The first attempt did not deploy the change. The installed update.ps1 -Action Apply was invoked with the
+canonical update-run configuration path and exited 1 before mutation:
+ROWAD_UPDATE_BLOCKED: activation and rollback are not implemented or proven.
+The update guard was not removed or bypassed. Production was not restarted.
+Existing app/web/db image IDs and container start times remained unchanged;
+all three were healthy and https://192.168.1.3/healthz returned HTTP 200 with
+normal certificate validation. Installed schema remains 48.
+Live availability is proof of the prior deployment, not this source change.
+Implement and qualify the guarded deployment/rollback path before activation;
+then verify actual role assignment through the authenticated live application.

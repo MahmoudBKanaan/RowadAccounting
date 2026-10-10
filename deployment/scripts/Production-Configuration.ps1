@@ -427,5 +427,5 @@ function Test-RowadProductionConfiguration {
     $blocked=@($checks | Where-Object state -eq 'BLOCKED')
     return @{schemaVersion=1;instruction=116;state=$(if ($blocked.Count) { 'PREPARED_NOT_READY' } else { 'CONFIGURATION_READY_FOR_GUARDED_SETUP' })
         observedAtUtc=[DateTimeOffset]::UtcNow.ToString('o');hostDataRoot=$Root;preparationDirectory=$prepared
-        checks=@($checks);blockedChecks=@($blocked.name);productionStarted=$false;secretsIncluded=$false}
+        checks=@($checks);blockedChecks=@($blocked | ForEach-Object { $_.name });productionStarted=$false;secretsIncluded=$false}
 }

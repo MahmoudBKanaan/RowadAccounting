@@ -7,7 +7,8 @@ param(
     [switch] $UseExistingBuild,
     [switch] $VerifyOnly,
     [string] $BundlePath,
-    [string] $ValidationDockerContext
+    [string] $ValidationDockerContext,
+    [string] $PreserveMaintenanceFromBundle
 )
 
 $ErrorActionPreference = 'Stop'
@@ -325,6 +326,8 @@ $required = @(
     'deployment/scripts/restore-transient-metadata.sql',
     'deployment/scripts/Update-Preflight.ps1',
     'deployment/scripts/update.ps1',
+    'deployment/scripts/SameSchema-UpdatePolicy.ps1',
+    'deployment/scripts/Update-SameSchemaImages.ps1',
     'deployment/scripts/Backup-Preflight.ps1',
     'deployment/scripts/retention.ps1',
     'deployment/scripts/scheduled-backup.ps1',
@@ -494,7 +497,22 @@ $webTag = "rowad/web:$ReleaseId"
 $maintenanceTag = "rowad/maintenance:$ReleaseId"
 $tags=@{app=$appTag;web=$webTag;maintenance=$maintenanceTag}
 $contextHash=Get-Hash (Join-Path $context 'manifest.json')
+$preservedMaintenance = $null
+if ($PreserveMaintenanceFromBundle) {
+    . (Join-Path $PSScriptRoot 'Update-Preflight.ps1')
+    $preservedBundle = Get-RowadVerifiedUpdateBundle $PreserveMaintenanceFromBundle
+    foreach ($inputPath in @('deployment/maintenance.Dockerfile','deployment/maintenance-entrypoint.sh','maintenance/restic')) {
+        $before = Join-Path $preservedBundle.Root ('runtime/' + $inputPath)
+        $after = Join-Path $context $inputPath
+        if ((Get-Hash $before) -cne (Get-Hash $after)) { throw 'Preserved maintenance image inputs differ from this build.' }
+    }
+    $preservedMaintenance = @($preservedBundle.Manifest.images | Where-Object service -eq 'maintenance')[0]
+    $identity = (Invoke-RowadPackagingCommand $docker @('image','inspect',$preservedMaintenance.pinnedReference,'--format','{{.Id}}')).Trim()
+    if ($identity -cne $preservedMaintenance.imageId) { throw 'Verified prior maintenance image is not loaded.' }
+    $null = Invoke-RowadPackagingCommand $docker @('image','tag',$identity,$maintenanceTag)
+}
 foreach ($recipe in Get-RowadPackagingRecipes) {
+    if ($recipe.service -eq 'maintenance' -and $preservedMaintenance) { continue }
     & $docker build --pull --platform linux/amd64 -f (Join-Path $context $recipe.staged) `
         --label "com.rowad.source.snapshot=$($buildManifest.source.snapshotSha256)" `
         --label "com.rowad.build.manifest.sha256=$contextHash" -t $tags[$recipe.service] $context

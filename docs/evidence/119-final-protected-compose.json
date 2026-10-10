@@ -1,0 +1,110 @@
+{
+  "resolvedConfigurationSaved": false,
+  "state": "REJECTED",
+  "quietComposeInvoked": false,
+  "startedServices": false,
+  "checks": [
+    {
+      "state": "PASS",
+      "code": "OK",
+      "name": "protected-host-root"
+    },
+    {
+      "state": "FAIL",
+      "code": "COMPOSE_FILE_MISSING_UNSAFE_OR_UNPROTECTED",
+      "name": "compose-input-file"
+    },
+    {
+      "state": "FAIL",
+      "code": "ENV_FILE_MISSING_UNSAFE_OR_UNPROTECTED",
+      "name": "protected-interpolation-file"
+    },
+    {
+      "state": "FAIL",
+      "code": "SETUP_FILE_MISSING_UNSAFE_OR_UNPROTECTED",
+      "name": "protected-setup-input"
+    },
+    {
+      "state": "SKIPPED",
+      "code": "PREREQUISITE_FAILED",
+      "name": "explicit-host-paths-and-interpolation-keys"
+    },
+    {
+      "state": "SKIPPED",
+      "code": "PREREQUISITE_FAILED",
+      "name": "concrete-app-web-digests"
+    },
+    {
+      "state": "SKIPPED",
+      "code": "PREREQUISITE_FAILED",
+      "name": "setup-values-without-placeholders"
+    },
+    {
+      "state": "FAIL",
+      "code": "MOUNT_SOURCE_MISSING_UNSAFE_WRONG_TYPE_OR_UNPROTECTED",
+      "name": "required-host-mounts-and-tls-files"
+    },
+    {
+      "state": "PASS",
+      "code": "OK",
+      "name": "protected-runtime-profile-and-credentials"
+    },
+    {
+      "state": "PASS",
+      "code": "OK",
+      "name": "docker-cli-availability"
+    },
+    {
+      "state": "SKIPPED",
+      "code": "PREREQUISITE_FAILED",
+      "name": "compose-quiet-validation"
+    },
+    {
+      "state": "SKIPPED",
+      "code": "PREREQUISITE_FAILED",
+      "name": "rendered-mounts-platform-and-hardening"
+    },
+    {
+      "state": "SKIPPED",
+      "code": "PREREQUISITE_FAILED",
+      "name": "resolved-production-profile-and-environment"
+    },
+    {
+      "state": "PASS",
+      "code": "OK",
+      "name": "supported-running-engine"
+    },
+    {
+      "state": "FAIL",
+      "code": "EXTERNAL_DATABASE_VOLUME_MISSING_OR_UNSUPPORTED",
+      "name": "external-database-volume"
+    },
+    {
+      "state": "SKIPPED",
+      "code": "PREREQUISITE_FAILED",
+      "name": "approved-release-compose-and-loaded-identities"
+    },
+    {
+      "state": "FAIL",
+      "code": "TLS_MISSING_OR_CERTIFICATE_IDENTITY_REJECTED",
+      "name": "production-tls-material"
+    }
+  ],
+  "schemaVersion": 1,
+  "childDiagnosticsSaved": false,
+  "instruction": 119,
+  "observedAtUtc": "2026-10-08T13:35:32.5653832+00:00",
+  "secretValuesIncluded": false,
+  "secretFileHashesIncluded": false,
+  "validationScope": "FINAL_PROTECTED",
+  "failedChecks": [
+    "compose-input-file",
+    "protected-interpolation-file",
+    "protected-setup-input",
+    "required-host-mounts-and-tls-files",
+    "external-database-volume",
+    "production-tls-material"
+  ],
+  "exitCode": 2,
+  "resolvedComposeInvoked": false
+}

@@ -8,6 +8,15 @@ $testRoot = Join-Path 'C:\RowadBuildCache\disposable' ('19-02-setup-' + [guid]::
 $bundle = Join-Path $testRoot 'bundle'
 $setup = Join-Path $bundle 'inventory\deployment\scripts\setup.ps1'
 [void](New-Item -ItemType Directory -Path $bundle -Force)
+# Keep setup's run/status writes inside the existing marked disposable guard.
+. (Join-Path $repo 'deployment/scripts/common.ps1')
+$statusParent='C:\RowadBuildCache\disposable\20-02-preflight-probe'
+[void](New-Item -ItemType Directory -Path $statusParent -Force)
+$statusRoot=Join-Path $statusParent ([guid]::NewGuid().ToString('N'))
+New-RowadProtectedDirectory $statusRoot
+[IO.File]::WriteAllText((Join-Path $statusRoot 'ROWAD_DISPOSABLE_PREFLIGHT_TEST.marker'),'ROWAD_DISPOSABLE_PREFLIGHT_TEST_V1')
+$hostStatus='C:\RowadData\status\setup-last-run.json'
+$hostStatusBefore=if (Test-Path -LiteralPath $hostStatus -PathType Leaf) { [IO.File]::ReadAllText($hostStatus) } else { $null }
 
 function Add-Artifact([string] $relative) {
     $path = Join-Path $bundle ($relative.Replace('/', '\'))
@@ -21,6 +30,7 @@ function Add-Artifact([string] $relative) {
 }
 $required = @('inventory/deployment/compose.yaml',
     'inventory/deployment/scripts/setup.ps1', 'inventory/deployment/scripts/common.ps1',
+    'inventory/deployment/scripts/Production-ComposeValidation.ps1',
     'inventory/deployment/scripts/start.ps1',
     'inventory/deployment/scripts/backup.ps1', 'inventory/deployment/scripts/restore.ps1',
     'inventory/deployment/templates/production.env.example',
@@ -29,7 +39,10 @@ $required = @('inventory/deployment/compose.yaml',
     'runtime/backend/rowad-renderer.jar','runtime/web/index.html',
     'images/app.tar','images/web.tar','images/db.tar','images/maintenance.tar')
 $artifacts = @($required | ForEach-Object { Add-Artifact $_ })
-Copy-Item -LiteralPath $sourceSetup -Destination $setup -Force
+$setupText=[IO.File]::ReadAllText($sourceSetup)
+$runStart='Start-RowadScriptRun -Operation setup'
+if ([regex]::Matches($setupText,[regex]::Escape($runStart)).Count -ne 1) { throw 'Setup test status redirection anchor changed.' }
+[IO.File]::WriteAllText($setup,$setupText.Replace($runStart,"$runStart -Root '$statusRoot' -DisposableTest"))
 $fixtureCommon = Join-Path $bundle 'inventory\deployment\scripts\common.ps1'
 Copy-Item -LiteralPath (Join-Path $repo 'deployment\scripts\common.ps1') -Destination $fixtureCommon -Force
 $setupArtifact = @($artifacts | Where-Object { $_.path -eq 'inventory/deployment/scripts/setup.ps1' })[0]
@@ -38,6 +51,11 @@ $setupArtifact.sha256 = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Has
 $commonArtifact = @($artifacts | Where-Object { $_.path -eq 'inventory/deployment/scripts/common.ps1' })[0]
 $commonArtifact.bytes = (Get-Item -LiteralPath $fixtureCommon).Length
 $commonArtifact.sha256 = (Get-FileHash -LiteralPath $fixtureCommon -Algorithm SHA256).Hash.ToLowerInvariant()
+$privateHelper = Join-Path $bundle 'inventory/deployment/scripts/Production-ComposeValidation.ps1'
+Copy-Item -LiteralPath (Join-Path $repo 'deployment/scripts/Production-ComposeValidation.ps1') -Destination $privateHelper -Force
+$privateArtifact = @($artifacts | Where-Object path -eq 'inventory/deployment/scripts/Production-ComposeValidation.ps1')[0]
+$privateArtifact.bytes = (Get-Item -LiteralPath $privateHelper).Length
+$privateArtifact.sha256 = (Get-FileHash -LiteralPath $privateHelper -Algorithm SHA256).Hash.ToLowerInvariant()
 $runtimeManifestPath = Join-Path $bundle 'runtime\manifest.json'
 [IO.File]::WriteAllText($runtimeManifestPath,
     '{"schema":{"latestVersion":"21","migrations":[{"version":"21"}]}}')
@@ -145,4 +163,8 @@ $afterVolume = @(docker volume ls --filter 'name=^rowad_pgdata$' --format '{{.Na
 if ($LASTEXITCODE -ne 0 -or ($beforeVolume -join '|') -ne ($afterVolume -join '|')) {
     throw 'Preflight failure changed production volume state.'
 }
+if ($hostStatusBefore -cne $(if (Test-Path -LiteralPath $hostStatus -PathType Leaf) { [IO.File]::ReadAllText($hostStatus) } else { $null })) {
+    throw 'Setup fixture changed production setup status.'
+}
+Write-Output 'PASS setup fixture run/status writes stayed in the marked disposable tree.'
 Write-Output "PASS invalid-field, manifest-hash, development-bundle, cloud-Desktop and archive preflight: $testRoot"

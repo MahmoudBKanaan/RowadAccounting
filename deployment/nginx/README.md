@@ -1,5 +1,10 @@
 # Reverse-proxy configuration location
 
+Production images are packaged only through
+`deployment/scripts/package-release.ps1`; see [packaging.md](../../docs/packaging.md).
+The obsolete Dockerfile in this directory was removed. The sole web recipe
+is `deployment/web.Dockerfile`.
+
 `dev.conf` serves the built development shell and same-origin `/api/` through
 loopback-only HTTPS on port 8443. It uses a disposable self-signed localhost
 certificate supplied by a read-only bind mount from a non-synced local folder.

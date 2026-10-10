@@ -1,0 +1,109 @@
+Instruction 115: offline image archive configuration and validation
+=================================================================
+Date: 2026-10-08 (Asia/Riyadh)
+Checkout: C:\Users\Neo\Desktop\Accounting App\rowad
+
+Status
+------
+Configuration and regression checks implemented.
+Actual historical four-archive clean-engine import and runtime checks PASSED.
+New current-source image build/package BLOCKED before tests by missing pinned
+toolchain. No current-source release was published or approved.
+
+Configured
+----------
+- Canonical packager explicitly retrieves the digest-pinned database source
+  and builds app/web/maintenance from the tested private context.
+- OCI archive inspection hashes every present blob and checks descriptor
+  sizes, the complete Linux/amd64 chain, import tag/config/layer consistency,
+  full archive SHA-256/length, and unsafe/duplicate members.
+- Records distinguish referenceDigest, manifestDigest, configDigest and the
+  actual Docker imageId. Setup generates production.env from pinnedReference,
+  rather than assuming imageId is the reference digest.
+- The initializer is an explicit fifth role sharing db.tar and the exact
+  database reference in Compose; no duplicate fifth archive is needed.
+- Mandatory ValidationDockerContext uses a different daemon ID from the
+  builder and starts with zero images, containers and volumes. No shared-store
+  prune or reset is performed. All archives validate before the first load.
+- Pinned-reference/platform/container-identity and executable exit checks
+  cover all five roles with pulls disabled and networking disabled.
+- Browser/PDF and all frontend asset checks run after loading the archives
+  into that engine. GNU/BusyBox-compatible checksum syntax was verified
+  against the real app and Alpine web images.
+- images/import-verification.json binds four archive records, five loaded
+  identities, empty-store evidence and separate engine IDs to source/build
+  hashes. New final packages require this proof. Setup, update preflight and
+  launcher validate it when declared, using their local trusted helper code.
+- Standalone verify-offline-images.ps1 supports inspection and clean-engine
+  import with new evidence files outside the immutable bundle. Historical
+  development verification never upgrades release approval or source status.
+
+Actual archive/import execution
+-------------------------------
+Input: release/dev-20260923-validated-2 (DEVELOPMENT_ONLY_NOT_APPROVED)
+Input manifest SHA-256:
+  7fb3d17f63ff926623b367a25f61c44e1b28b87e6b795471d35cfed9e525359a
+The historical bundle was not modified. Its builder engine ID is unknown;
+its new audit is explicitly historical, not a valid current-release proof.
+
+A shared-store attempt was correctly refused when an unrelated Alpine image
+appeared. A new disposable nested Linux/amd64 Docker engine was then used:
+  validation engine ID: 1cdba37a-44d6-4893-918d-8d59fbcb93af
+  outer engine ID: 32073a37-2cd5-4c65-b904-4cf6002e4d01
+  engine tool image:
+    docker:29.8.2-dind@sha256:1e08cdb63405ca788aea94ef35b792d1e299607c667d33d7bcbcae1fd2611ced
+  initial images/containers/volumes: 0/0/0
+The temporary engine had its own anonymous Docker storage and no production
+bind mounts. Its temporary API was published on loopback only. The engine,
+its storage volume and its temporary context were removed after verification;
+the original active context remains desktop-linux. The pinned validation-tool
+image remains cached on the outer engine. Shared application state was not used.
+
+PASS all four archive SHA-256 and OCI blob/target chain checks.
+PASS loading only those four archives into the fresh engine.
+PASS actual digest references, Linux/amd64 and created container identities.
+PASS Java, nginx, PostgreSQL 17.11, pg_dump/pg_restore 17.11, restic 0.19.1,
+  and the initializer's chown executable checks.
+PASS Arabic PDF rendering with the bundled Almarai font and installed browser.
+PASS paired JAR hashes and all 9 historical frontend assets plus proxy config.
+PASS no probe containers or anonymous probe volumes remained before removing
+  the disposable engine. No database service or business stack was started.
+
+Recorded identities
+-------------------
+Full root/manifest/config digests, archive hashes/sizes and loaded identities:
+  docs/evidence/115-historical-offline-import.json
+  file SHA-256: 23ba0c69fd29631cb55a9bd191a868d1e18eb46cddf2407940644aecf864e38a
+Actual post-import browser/PDF and web asset results:
+  docs/evidence/115-historical-imported-runtime.json
+  file SHA-256: 9fe689b39397ec1eca05eb0839084b9e50df9e39ba2e70455555716b733ab15a
+
+Regression verification
+-----------------------
+PASS tests/release/offline-images.Tests.ps1 (real synthetic OCI tar fixtures
+  and simulated Docker import failures/proof binding; not real release images).
+PASS tests/release/packaging-contract.Tests.ps1 (source/resource/runtime guards,
+  stale reuse, canonical recipes and final-package missing-import-proof rejection).
+PASS tests/release/package-release.Tests.ps1.
+PASS tests/release/update-preflight.Tests.ps1.
+PASS tests/release/production-launcher.Tests.ps1 (simulated runtime).
+PASS PowerShell syntax parsing and git diff --check.
+
+Current-source build limitation
+-------------------------------
+Executed:
+  package-release.ps1 -ReleaseId dev-115-20261008-current-source
+    -ValidationDockerContext rowad-offline-validation-115
+FAILED before tests/publication:
+  Missing pinned build tool:
+    C:\RowadBuildTools\temurin-21.0.12.1\jdk-21.0.12.1+1\bin\java.exe
+  tests/evidence/build-20261008-152730-d9d011dd/summary.txt
+The pinned C:\RowadBuildTools and C:\RowadBuildCache\packages prerequisites
+remain absent. There is also an existing frozen knowledge-base baseline mismatch:
+  expected: ba60c4c2ec5803172f5eb7486e7a62812986de98a0e2aa81808ad4e16af62f07
+  actual:   e52c5c7189c86767837c7ddb2e34954c0d93a671b085f6ea4996603da9d95398
+That guard was not bypassed or silently rebaselined. Historical images were
+not substituted for a newly tested current-source build. After preparing the
+locked build prerequisites and resolving the frozen baseline, rerun canonical
+packaging with a new empty validation engine/context. Final production approval,
+full Compose/business readiness and disaster-recovery gates remain separate.

@@ -290,10 +290,14 @@ try {
     if ($existing.Count -ne 0) { throw 'Isolated restore container already exists; inspect it before retrying.' }
     $mountVolume = "type=volume,src=$volume,dst=/var/lib/postgresql/data,volume-nocopy"
     & docker run --rm --pull never --network none --user 0:0 --cap-drop ALL `
+        --read-only --memory 64m --pids-limit 16 `
+        --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 `
         --security-opt no-new-privileges --mount $mountVolume --entrypoint sh `
         $dbImage -c 'test -z "$(find /var/lib/postgresql/data -mindepth 1 -print -quit)"' | Out-Null
     Assert-Command 'Require empty isolated database volume'
     & docker run --rm --pull never --network none --user 0:0 --cap-drop ALL `
+        --read-only --memory 64m --pids-limit 16 `
+        --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 `
         --cap-add CHOWN --security-opt no-new-privileges --mount $mountVolume `
         --entrypoint chown $dbImage 999:999 /var/lib/postgresql/data | Out-Null
     Assert-Command 'Prepare isolated database volume ownership'
@@ -303,6 +307,7 @@ try {
         --name $containerName --label "com.docker.compose.project=rowad-restore-$($SnapshotId.Substring(0,12))" `
         --label 'com.docker.compose.service=db' --label "rowad.restore.snapshot=$SnapshotId" `
         --user 999:999 --read-only --cap-drop ALL --security-opt no-new-privileges `
+        --init --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 `
         --memory 768m --pids-limit 128 --tmpfs '/tmp:rw,nosuid,nodev,size=64m' `
         --tmpfs '/var/run/postgresql:rw,nosuid,nodev,size=16m,uid=999,gid=999,mode=0770' `
         --env POSTGRES_USER=postgres --env POSTGRES_DB=postgres `

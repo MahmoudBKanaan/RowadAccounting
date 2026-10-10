@@ -1,0 +1,14 @@
+# Only tested runtime inputs enter Docker builds. Handover, evidence and host
+# tools remain in the offline bundle but are excluded from image build context.
+**
+!backend/
+!backend/rowad-backend.jar
+!backend/rowad-renderer.jar
+!web/
+!web/**
+!deployment/
+!deployment/*.Dockerfile
+!deployment/production.conf
+!deployment/maintenance-entrypoint.sh
+!maintenance/
+!maintenance/restic

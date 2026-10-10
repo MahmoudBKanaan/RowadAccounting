@@ -96,6 +96,9 @@ tests/evidence/restore-drill/*
 !tests/evidence/restore-drill/verified-restore.example.json
 tests/e2e/fixtures/accounts.local.json
 release/out/
+# Every versioned package directory is generated, including final IDs that
+# do not start with dev-. Keep only release's source files under version control.
+release/*/
 release/.build-staging-*/
 release/.build-previous-*/
 release/.package-staging-*/

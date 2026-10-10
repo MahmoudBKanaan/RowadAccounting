@@ -13,12 +13,31 @@ function Test-RowadIsolatedDatabaseArchive {
         throw 'Isolated database health inputs are invalid.'
     }
     $healthName = 'rowad-backup-health-' + [guid]::NewGuid().ToString('N').Substring(0, 16)
+    $healthVolume = $healthName + '-data'
+    $volumeAttempted = $false
     $healthId = $null
     try {
-        $started = @(& docker run -d --rm --pull never --network none `
+        $existing = @(& docker volume ls --filter "name=^$healthVolume$" --format '{{.Name}}')
+        if ($LASTEXITCODE -ne 0 -or $existing.Count) { throw 'Isolated health volume name is unavailable.' }
+        $volumeAttempted = $true
+        & docker volume create --label "rowad.backup.health=$RunId" $healthVolume | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'Could not create isolated health volume.' }
+        $dataMount = "type=volume,src=$healthVolume,dst=/var/lib/postgresql/data,volume-nocopy"
+        & docker run --rm --pull never --network none --read-only --user 0:0 `
+            --cap-drop ALL --cap-add CHOWN --security-opt no-new-privileges `
+            --memory 64m --pids-limit 16 --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 `
+            --name ($healthName + '-init') --label "rowad.backup.health=$RunId" `
+            --mount $dataMount --entrypoint chown $ImageReference 999:999 /var/lib/postgresql/data | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'Could not prepare isolated health volume root ownership.' }
+        $started = @(& docker run -d --pull never --network none --init `
+            --user 999:999 --read-only --cap-drop ALL `
             --memory 768m --pids-limit 128 --security-opt no-new-privileges `
+            --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 `
+            --tmpfs '/tmp:rw,nosuid,nodev,size=64m' `
+            --tmpfs '/var/run/postgresql:rw,nosuid,nodev,size=16m,uid=999,gid=999,mode=0770' `
             --name $healthName --label "rowad.backup.health=$RunId" `
             --env POSTGRES_HOST_AUTH_METHOD=trust `
+            --mount $dataMount `
             --mount "type=bind,src=$Dump,dst=/restore.dump,readonly" $ImageReference)
         if ($LASTEXITCODE -ne 0 -or $started.Count -ne 1 -or
             $started[0] -notmatch '^[a-f0-9]{64}$') {
@@ -58,10 +77,21 @@ function Test-RowadIsolatedDatabaseArchive {
                 "^$([regex]::Escape($RunId))\|/$([regex]::Escape($healthName))\|[a-f0-9]{64}$") {
                 throw 'Isolated health container identity changed; operator cleanup is required.'
             }
-            & docker rm -f $healthName | Out-Null
+            & docker rm -fv $healthName | Out-Null
             if ($LASTEXITCODE -ne 0) { throw 'Could not remove isolated health container.' }
         } elseif ($healthId) {
             throw 'Isolated health container disappeared before verified cleanup.'
+        }
+        if ($volumeAttempted) {
+            $volumeIdentity = @(& docker volume inspect --format `
+                '{{ index .Labels "rowad.backup.health" }}|{{ .Name }}' $healthVolume 2>$null)
+            if ($LASTEXITCODE -eq 0) {
+                if ($volumeIdentity.Count -ne 1 -or $volumeIdentity[0] -cne "$RunId|$healthVolume") {
+                    throw 'Isolated health volume identity changed; operator cleanup is required.'
+                }
+                & docker volume rm $healthVolume | Out-Null
+                if ($LASTEXITCODE -ne 0) { throw 'Could not remove isolated health volume.' }
+            }
         }
     }
 }

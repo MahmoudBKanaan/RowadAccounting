@@ -1,74 +1,70 @@
-param()
-
-$ErrorActionPreference = 'Stop'
-$root = 'C:\RowadData'
-if (-not (Test-Path -LiteralPath $root -PathType Container)) { throw 'Protected C:\RowadData root is missing.' }
-$identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-$requiredIdentities = @('NT AUTHORITY\SYSTEM', 'BUILTIN\Administrators', $identity.Name)
-
-function Assert-RestrictedAcl([string] $path) {
-    $acl = Get-Acl -LiteralPath $path
-    $observed = @($acl.Access | ForEach-Object { $_.IdentityReference.Value })
-    foreach ($name in $observed) {
-        if ($name -notin $requiredIdentities) { throw "Unexpected ACL identity on $path : $name" }
+#Requires -Version 7.3
+[CmdletBinding()]
+param(
+    [string] $ApprovedBundlePath='',
+    [string] $ApprovedManifestSha256='',
+    [string] $ManagerUsername='',
+    [string] $ManagerDisplayName='',
+    [string] $ReservationRecordPath='',
+    [switch] $VerifyOnly,
+    [switch] $RequireReady
+)
+$ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'Packaging-Contract.ps1')
+. (Join-Path $PSScriptRoot 'Offline-Images.ps1')
+. (Join-Path $PSScriptRoot 'Production-Configuration.ps1')
+$repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+$root='C:\RowadData'
+$mutex=[Threading.Mutex]::new($false,'Global\RowadProductionConfiguration116')
+$held=$false
+try {
+    try { $held=$mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] {
+        $held=$true
+        throw 'An interrupted configuration run requires verification before another preparation run.'
     }
-    foreach ($name in $requiredIdentities) {
-        if ($name -notin $observed) { throw "Required ACL identity missing on $path : $name" }
+    if (-not $held) { throw 'Another production configuration run is active.' }
+    if (-not $VerifyOnly) {
+        Assert-RowadConfigurationAcl $root
+        $desktop=Assert-RowadConfigurationPath ([Environment]::GetFolderPath('DesktopDirectory'))
+        $template=Get-Content -LiteralPath (Join-Path $repo 'deployment/templates/setup.config.example.json') -Raw | ConvertFrom-Json -AsHashtable
+        if ($template.hostDataRoot -cne $root -or $template.reservedIp -cne '192.168.1.3' -or $template.httpsPort -ne 443 -or $template.minimumFreeGiB -lt 245) {
+            throw 'Setup template differs from the reconciled host/IP/port/storage contract.'
+        }
+        $draftPath=Join-Path $root 'config/production-preparation/setup.pending.json'
+        if (Test-Path -LiteralPath $draftPath) {
+            Assert-RowadConfigurationAcl $draftPath
+            $draft=Get-Content -LiteralPath $draftPath -Raw | ConvertFrom-Json -AsHashtable
+            if ($draft.Count -ne $template.Count -or @($draft.Keys | Where-Object { -not $template.ContainsKey($_) }).Count) { throw 'Prepared setup configuration has unreviewed keys.' }
+        } else {
+            $draft=$template
+            $draft.bundlePath=$null; $draft.approvedManifestSha256=$null
+            $draft.managerUsername=$null; $draft.managerDisplayName=$null
+        }
+        $draft.hostDataRoot=$root; $draft.desktopBackupRoot=Join-Path $desktop 'نسخ_رواد_الاحتياطية'
+        $draft.caCertificatePath=Join-Path $root 'config/pki-public/rowad-local-ca.crt'
+        if ($ApprovedBundlePath -or $ApprovedManifestSha256) {
+            $draft.bundlePath=$ApprovedBundlePath; $draft.approvedManifestSha256=$ApprovedManifestSha256
+        }
+        if ($ManagerUsername -or $ManagerDisplayName) {
+            if ($ManagerUsername -cnotmatch '^[A-Za-z0-9._@+-]{3,200}$' -or -not $ManagerDisplayName -or $ManagerDisplayName.Length -gt 200 -or
+                $ManagerDisplayName -match '[\x00-\x1f]' -or $ManagerUsername -match 'REPLACE_WITH') { throw 'Supply both approved manager identity fields.' }
+            $draft.managerUsername=$ManagerUsername; $draft.managerDisplayName=$ManagerDisplayName
+        }
+        $images=@(Get-RowadApprovedConfigurationImages $repo $draft.bundlePath $draft.approvedManifestSha256)
+        # Never provision a replacement credential set over an existing database.
+        $docker=Find-RowadOfflineDocker
+        $volumes=(Invoke-RowadPackagingCommand $docker @('volume','ls','--filter','name=^rowad_pgdata$','--format','{{.Name}}') 30).Trim()
+        if ($volumes) { throw 'Production database storage exists. Use the existing installation/recovery configuration; no host files were changed.' }
+        Initialize-RowadProductionFiles $repo $root $desktop $draft $images -ReconcileApproval:([bool]($ApprovedBundlePath -or $ManagerUsername))
     }
+    $report=Test-RowadProductionConfiguration $repo $root $ReservationRecordPath
+    if (-not $VerifyOnly) {
+        Write-RowadConfigurationFile (Join-Path $root 'config/production-preparation/configuration-status.json') (($report | ConvertTo-Json -Depth 14) + "`n") -Reconcile
+        Write-Output "$($report.state): $($report.blockedChecks.Count) pending checks. Protected configuration: $root"
+        Write-Output 'Credentials were generated or preserved locally; values were not printed. No application or database was started.'
+    } else { $report | ConvertTo-Json -Depth 14 }
+    if ($RequireReady -and $report.state -ne 'CONFIGURATION_READY_FOR_GUARDED_SETUP') { exit 2 }
+} finally {
+    if ($held) { $mutex.ReleaseMutex() }
+    $mutex.Dispose()
 }
-
-foreach ($name in @('uploads', 'reports-temp', 'config', 'secrets', 'logs', 'status', 'runs', 'backup-staging')) {
-    $path = Join-Path $root $name
-    if (-not (Test-Path -LiteralPath $path)) { New-Item -ItemType Directory -Path $path | Out-Null }
-    Assert-RestrictedAcl $path
-}
-$multipart = Join-Path $root 'uploads\multipart-temp'
-if (-not (Test-Path -LiteralPath $multipart)) { New-Item -ItemType Directory -Path $multipart | Out-Null }
-Assert-RestrictedAcl $multipart
-
-function New-RandomSecret() {
-    return [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
-}
-function New-ProtectedFile([string] $path, [string] $value) {
-    if (Test-Path -LiteralPath $path) { throw "Refusing to overwrite host file: $path" }
-    $stream = [IO.FileStream]::new($path, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
-    try {
-        $bytes = [Text.UTF8Encoding]::new($false).GetBytes($value + "`n")
-        $stream.Write($bytes, 0, $bytes.Length)
-        $stream.Flush($true)
-    } finally { $stream.Dispose() }
-}
-
-$secretRoot = Join-Path $root 'secrets'
-$configRoot = Join-Path $root 'config'
-$appEnv = Join-Path $secretRoot 'app.env'
-$adminPassword = Join-Path $secretRoot 'postgres-admin-password.txt'
-$backupDbPassword = Join-Path $secretRoot 'backup-db-password.txt'
-$backupRepositoryPassword = Join-Path $secretRoot 'backup-repository-password.txt'
-$policy = Join-Path $configRoot 'upload-policy.properties'
-$logos = Join-Path $configRoot 'approved-logos.txt'
-foreach ($path in @($appEnv, $adminPassword, $backupDbPassword, $backupRepositoryPassword, $policy, $logos)) {
-    if (Test-Path -LiteralPath $path) { throw "Provisioning requires a clean target; existing file was not changed: $path" }
-}
-
-$migration = New-RandomSecret
-$runtime = New-RandomSecret
-$admin = New-RandomSecret
-$backupDb = New-RandomSecret
-$backupRepository = New-RandomSecret
-$maintenance = New-RandomSecret
-if (@($migration, $runtime, $admin, $backupDb, $backupRepository, $maintenance | Select-Object -Unique).Count -ne 6) {
-    throw 'Credential generation did not produce unique values.'
-}
-
-New-ProtectedFile $appEnv "ROWAD_DB_MIGRATION_PASSWORD=$migration`nROWAD_DB_RUNTIME_PASSWORD=$runtime`nROWAD_MAINTENANCE_CONTROL_TOKEN=$maintenance"
-New-ProtectedFile $adminPassword $admin
-New-ProtectedFile $backupDbPassword $backupDb
-New-ProtectedFile $backupRepositoryPassword $backupRepository
-$sourcePolicy = Join-Path $PSScriptRoot '..\..\backend\src\main\resources\upload-policy.properties'
-$sourceLogos = Join-Path $PSScriptRoot '..\templates\approved-logos.example.txt'
-New-ProtectedFile $policy ([IO.File]::ReadAllText([IO.Path]::GetFullPath($sourcePolicy)).TrimEnd())
-New-ProtectedFile $logos ([IO.File]::ReadAllText([IO.Path]::GetFullPath($sourceLogos)).TrimEnd())
-
-Write-Output 'Created protected app/admin/backup credentials and host config files. Values were not printed.'
-Write-Output 'Database roles, backup job, dedicated hosting account and TLS material require separate provisioning.'

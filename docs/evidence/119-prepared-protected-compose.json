@@ -1,0 +1,111 @@
+{
+  "instruction": 119,
+  "startedServices": false,
+  "state": "REJECTED",
+  "schemaVersion": 1,
+  "checks": [
+    {
+      "code": "OK",
+      "state": "PASS",
+      "name": "protected-host-root"
+    },
+    {
+      "code": "OK",
+      "state": "PASS",
+      "name": "compose-input-file"
+    },
+    {
+      "code": "OK",
+      "state": "PASS",
+      "name": "protected-interpolation-file"
+    },
+    {
+      "code": "OK",
+      "state": "PASS",
+      "name": "protected-setup-input"
+    },
+    {
+      "code": "OK",
+      "state": "PASS",
+      "name": "explicit-host-paths-and-interpolation-keys"
+    },
+    {
+      "code": "MISSING_INVALID_OR_PLACEHOLDER_IMAGE_IDENTITY",
+      "state": "FAIL",
+      "name": "concrete-app-web-digests"
+    },
+    {
+      "code": "SETUP_VALUES_MISSING_PLACEHOLDER_OR_CONFLICTING",
+      "state": "FAIL",
+      "name": "setup-values-without-placeholders"
+    },
+    {
+      "code": "MOUNT_SOURCE_MISSING_UNSAFE_WRONG_TYPE_OR_UNPROTECTED",
+      "state": "FAIL",
+      "name": "required-host-mounts-and-tls-files"
+    },
+    {
+      "code": "OK",
+      "state": "PASS",
+      "name": "protected-runtime-profile-and-credentials"
+    },
+    {
+      "code": "OK",
+      "state": "PASS",
+      "name": "docker-cli-availability"
+    },
+    {
+      "code": "COMPOSE_QUIET_REJECTED_DIAGNOSTICS_SUPPRESSED",
+      "state": "FAIL",
+      "name": "compose-quiet-validation"
+    },
+    {
+      "code": "PREREQUISITE_FAILED",
+      "state": "SKIPPED",
+      "name": "rendered-mounts-platform-and-hardening"
+    },
+    {
+      "code": "PREREQUISITE_FAILED",
+      "state": "SKIPPED",
+      "name": "resolved-production-profile-and-environment"
+    },
+    {
+      "code": "OK",
+      "state": "PASS",
+      "name": "supported-running-engine"
+    },
+    {
+      "code": "EXTERNAL_DATABASE_VOLUME_MISSING_OR_UNSUPPORTED",
+      "state": "FAIL",
+      "name": "external-database-volume"
+    },
+    {
+      "code": "APPROVED_RELEASE_OR_LOADED_IMAGE_IDENTITY_MISSING_OR_REJECTED",
+      "state": "FAIL",
+      "name": "approved-release-compose-and-loaded-identities"
+    },
+    {
+      "code": "TLS_MISSING_OR_CERTIFICATE_IDENTITY_REJECTED",
+      "state": "FAIL",
+      "name": "production-tls-material"
+    }
+  ],
+  "quietComposeInvoked": true,
+  "resolvedComposeInvoked": false,
+  "secretFileHashesIncluded": false,
+  "secretValuesIncluded": false,
+  "validationScope": "PREPARED_PROTECTED",
+  "resolvedConfigurationSaved": false,
+  "failedChecks": [
+    "concrete-app-web-digests",
+    "setup-values-without-placeholders",
+    "required-host-mounts-and-tls-files",
+    "compose-quiet-validation",
+    "external-database-volume",
+    "approved-release-compose-and-loaded-identities",
+    "production-tls-material"
+  ],
+  "observedAtUtc": "2026-10-08T13:35:32.5429788+00:00",
+  "exitCode": 2,
+  "childDiagnosticsSaved": false
+}

@@ -1,0 +1,78 @@
+Instruction 119: protected production Compose validation
+Date: 2026-10-08 (Asia/Riyadh)
+Checkout: C:\Users\Neo\Desktop\Accounting App\rowad
+Validator/regression verification: PASSED
+Actual final production configuration: REJECTED, prerequisites incomplete
+
+Actual read-only runs
+--------------------
+FINAL_PROTECTED: exit 2, six failed checks.
+  Active Compose, interpolation and setup files are absent.
+  Required TLS mount files and valid TLS identity are absent.
+  External rowad_pgdata volume is absent.
+  Quiet/schema/resolved Compose checks were skipped because active inputs do
+  not exist. No successful final Compose validation is claimed.
+
+PREPARED_PROTECTED: exit 2, seven failed checks.
+  App/web immutable identities are blank; setup approval/manager fields missing.
+  Required TLS files/identity, approved release and external volume are absent.
+  Actual Compose config --no-env-resolution --quiet was invoked and rejected
+  incomplete interpolation. Its diagnostics were discarded. Resolved Compose
+  checks were not attempted after that failure.
+
+Both reports passed protected runtime/profile/credential and Linux/amd64 engine
+checks. Neither run created/imported/started any Docker resource or changed host
+configuration. Historical development images were not treated as approval.
+
+Evidence privacy
+----------------
+Only fixed check names/codes, timestamps, states and scope flags are persisted.
+Resolved configuration, child diagnostics, secret values and secret-file hashes
+were not recorded. Both saved reports were compared privately against all six
+actual host credential values; none appeared. No credential values/hashes were
+printed during that comparison.
+
+Regression verification
+-----------------------
+PASS production-compose-validation.Tests.ps1 -WithRealCompose:
+  Complete disposable protected candidate passes; missing mounts/digests/volume,
+  placeholders, development profiles and unsupported service/engine/image
+  platforms are rejected. Invalid JSON and private error diagnostics containing
+  disposable secrets never reach reports. Actual private-child failed output
+  is suppressed and inherited interpolation/profile overrides are removed.
+  Actual Compose quiet/schema/full-resolution and the complete validator pass
+  with disposable input and simulated approval/image/volume records. No
+  containers or volumes were created; this does not qualify final host readiness.
+PASS production-configuration.Tests.ps1.
+PASS container-hardening.Tests.ps1 (31 weakening mutations).
+PASS package-release.Tests.ps1 and packaging-contract.Tests.ps1.
+PASS setup.Tests.ps1: invalid field/hash/development bundle/archive rejection,
+  marked disposable run/status output and unchanged production status/volume.
+PASS PowerShell parser: all 77 deployment/release scripts.
+PASS git diff --check (line-ending conversion notices only).
+
+Setup regression housekeeping
+----------------------------
+The existing setup fixture initially used the host run/status directory. Its
+four failed test runs wrote setup-last-run.json. The fixture now redirects its
+run/status output into the existing marked disposable guard and checks that
+host status is unchanged. The prior host last-run record was restored from
+its existing protected run record byte-for-byte. Cleanup of the four test run
+directories was rejected by automatic approval review ('blocked by policy');
+those audit directories were preserved. No business files or credentials were
+changed by these setup preflight tests.
+
+Evidence files
+--------------
+119-final-protected-compose.json
+119-prepared-protected-compose.json
+Operator guide: docs/production-compose-validation.md
+
+Remaining production prerequisites
+----------------------------------
+Supply independently approved final release identities/manifest approval and
+manager fields; complete verified address reservation and TLS issuance; use
+guarded installation to provision the active configuration and database volume.
+Then rerun the default final validator and the separate operational acceptance
+checks. No approval, installation marker, certificate or business volume was
+fabricated to obtain a passing result.

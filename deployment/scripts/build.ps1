@@ -4,6 +4,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'Packaging-Contract.ps1')
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $releaseRoot = Join-Path $repo 'release'
 $output = Join-Path $releaseRoot 'out'
@@ -18,7 +19,9 @@ $mavenRepo = 'C:\RowadBuildCache\packages\maven-repository'
 $resticLinux = 'C:\RowadBuildCache\packages\restic-0.19.1-linux-amd64\restic'
 $resticWindows = 'C:\RowadBuildCache\packages\restic-0.19.1-windows-amd64\restic_0.19.1_windows_amd64.exe'
 $postgresWindowsBin = 'C:\RowadBuildTools\postgresql-17.11\pgsql\bin'
-$expectedKbHash = 'ba60c4c2ec5803172f5eb7486e7a62812986de98a0e2aa81808ad4e16af62f07'
+# Current versioned baseline includes the approved September catalogue,
+# order-linked task and complaint-lifecycle amendments.
+$expectedKbHash = 'e52c5c7189c86767837c7ddb2e34954c0d93a671b085f6ea4996603da9d95398'
 $markerText = 'ROWAD_GENERATED_BUILD_OUTPUT_V1'
 $failed = $false
 $failureReason = ''
@@ -83,6 +86,9 @@ try {
         -not (Test-Path -LiteralPath (Join-Path $repo 'tests/e2e/package-lock.json'))) {
         throw 'One or more required npm lockfiles are missing.'
     }
+    # Bind the tests, compiler inputs, recipes and all handover files to one
+    # byte-for-byte source state, including non-ignored uncommitted inputs.
+    $testedSource = Get-RowadPackagingSource $repo
 
     $previousTests = @(Get-ChildItem -LiteralPath (Join-Path $repo 'tests/evidence') -Directory |
         Where-Object Name -match '^\d{8}-\d{6}-')
@@ -98,6 +104,7 @@ try {
     if ((Get-Content -LiteralPath (Join-Path $testEvidence 'summary.txt') -Raw) -notmatch '^Status: PASSED') {
         throw 'Test runner did not produce a passing summary.'
     }
+    Assert-RowadPackagingSource $testedSource (Get-RowadPackagingSource $repo)
 
     # test.ps1 already runs clean test followed by an offline package. Running
     # package a second time would shade the previous helper into itself.
@@ -109,6 +116,7 @@ try {
         -not (Test-Path -LiteralPath (Join-Path $web 'index.html'))) {
         throw 'Expected backend, local renderer helper or frontend bundle is missing.'
     }
+    $runtimeCheck = Assert-RowadRuntimeAssets $repo $jar $rendererJar $web
 
     $rendererArchive = [IO.Compression.ZipFile]::OpenRead($rendererJar)
     try {
@@ -149,16 +157,14 @@ try {
     Set-Content -LiteralPath (Join-Path $staging '.rowad-generated') -Value $markerText
     Copy-Item -LiteralPath $jar -Destination (Join-Path $staging 'backend/rowad-backend.jar')
     Copy-Item -LiteralPath $rendererJar -Destination (Join-Path $staging 'backend/rowad-renderer.jar')
-    Copy-Item -LiteralPath (Join-Path $repo 'backend/Dockerfile') `
-        -Destination (Join-Path $staging 'deployment/app.Dockerfile')
+    foreach ($recipe in Get-RowadPackagingRecipes) {
+        Copy-Item -LiteralPath (Join-Path $repo $recipe.source) -Destination (Join-Path $staging $recipe.staged)
+    }
+    Copy-Item -LiteralPath (Join-Path $repo 'deployment/build-context.dockerignore') -Destination (Join-Path $staging '.dockerignore')
     Copy-Item -LiteralPath (Join-Path $repo 'deployment/app/README.txt') `
         -Destination (Join-Path $staging 'deployment/app.README.txt')
-    Copy-Item -LiteralPath (Join-Path $repo 'deployment/web.Dockerfile') `
-        -Destination (Join-Path $staging 'deployment/web.Dockerfile')
     Copy-Item -LiteralPath (Join-Path $repo 'deployment/nginx/production.conf') `
         -Destination (Join-Path $staging 'deployment/production.conf')
-    Copy-Item -LiteralPath (Join-Path $repo 'deployment/maintenance.Dockerfile') `
-        -Destination (Join-Path $staging 'deployment/maintenance.Dockerfile')
     Copy-Item -LiteralPath (Join-Path $repo 'deployment/maintenance-entrypoint.sh') `
         -Destination (Join-Path $staging 'deployment/maintenance-entrypoint.sh')
     Copy-Item -LiteralPath (Join-Path $repo 'deployment/scripts/Invoke-MaintenanceTool.ps1') `
@@ -171,6 +177,7 @@ try {
         -Destination (Join-Path $staging 'deployment/Initialize-BackupRepository.ps1')
     Copy-Item -LiteralPath $resticLinux -Destination (Join-Path $staging 'maintenance/restic')
     Copy-Item -LiteralPath $resticWindows -Destination (Join-Path $staging 'maintenance/restic.exe')
+    Copy-Item -LiteralPath (Join-Path $node 'node.exe') -Destination (Join-Path $staging 'maintenance/node.exe')
     Get-ChildItem -LiteralPath $postgresWindowsBin -File | Copy-Item `
         -Destination (Join-Path $staging 'maintenance/windows-pg17-bin')
     Get-ChildItem -LiteralPath $web -Force | Copy-Item -Destination (Join-Path $staging 'web') -Recurse -Force
@@ -178,12 +185,8 @@ try {
 
     $template = Get-Content -LiteralPath (Join-Path $releaseRoot 'manifest.template.json') -Raw |
         ConvertFrom-Json -AsHashtable
-    $commit = (& git -C $repo rev-parse HEAD | Out-String).Trim()
-    Assert-Success 'read source commit'
-    $dirtyLines = @(& git -C $repo status --porcelain --untracked-files=normal)
-    Assert-Success 'read source working-tree state'
-    $template.source.commit = $commit
-    $template.source.workingTreeClean = ($dirtyLines.Count -eq 0)
+    Assert-RowadPackagingSource $testedSource (Get-RowadPackagingSource $repo)
+    $template.source = $testedSource
     $template.source.knowledgeBaseSha256 = $kbHash
     $template.tools.java = (& (Join-Path $jdk 'bin/java.exe') -version 2>&1 | Select-Object -First 1).ToString()
     Push-Location (Join-Path $repo 'backend')
@@ -228,7 +231,11 @@ try {
         Where-Object Extension -in '.svg', '.png', '.webp' |
         ForEach-Object { Get-RelativePath $staging $_.FullName } | Sort-Object)
     $template.runtimeAssets.rendererHelperJar = 'backend/rowad-renderer.jar'
-    $template.runtimeAssets.rendererVersion = 'Playwright Java 1.63.0'
+    $template.runtimeAssets.rendererVersion = 'Playwright Java ' + $runtimeCheck.playwrightVersion
+    $template.runtimeAssets.documentResources = $runtimeCheck.documentResources
+    $template.packaging = @{contractVersion=1;entryPoint='deployment/scripts/package-release.ps1'
+        recipes=@(Get-RowadPackagingRecipes);sourceSnapshotSha256=$testedSource.snapshotSha256
+        imageRuntimeVerification='NOT_RUN_BUILD_ONLY'}
     $template.maintenanceTools = [ordered]@{
         postgresMajor = 17
         postgresClientVersion = '17.11'
@@ -249,7 +256,7 @@ try {
     if ($template.runtimeAssets.fonts.Count -eq 0) { throw 'Local frontend fonts were not packaged.' }
     $template.testEvidence = @(Get-ChildItem -LiteralPath (Join-Path $staging 'evidence') -File |
         ForEach-Object { Get-RelativePath $staging $_.FullName } | Sort-Object)
-    $template.artifacts = @(Get-ChildItem -LiteralPath $staging -File -Recurse |
+    $template.artifacts = @(Get-ChildItem -LiteralPath $staging -File -Recurse -Force |
         Sort-Object FullName | ForEach-Object {
             [ordered]@{
                 path = Get-RelativePath $staging $_.FullName
@@ -263,6 +270,9 @@ try {
     if ($manifestCheck.artifacts.Count -lt 5 -or $manifestCheck.status -ne 'BUILD_ONLY_NOT_APPROVED') {
         throw 'Generated manifest is incomplete or misstates approval.'
     }
+    Assert-RowadBuildArtifacts $staging $manifestCheck
+    Assert-RowadBuildRecipes $staging $testedSource
+    Assert-RowadPackagingSource $testedSource (Get-RowadPackagingSource $repo)
 
     if (Test-Path -LiteralPath $output) {
         Assert-GeneratedDirectory $output

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "secretsIncluded": false,
+  "hostDataRoot": "C:\\RowadData",
+  "observedAtUtc": "2026-10-08T12:58:14.7746344+00:00",
+  "instruction": 116,
+  "blockedChecks": [
+    "reserved-address-on-private-lan",
+    "address-reservation-and-conflict-evidence",
+    "production-tls-files-and-identities",
+    "approved-release-and-loaded-image-identities",
+    "manager-bootstrap-inputs"
+  ],
+  "productionStarted": false,
+  "checks": [
+    {
+      "state": "PASS",
+      "detail": {
+        "commandRoot": "C:\\RowadData\\backup-commands",
+        "statusRoot": "C:\\RowadData\\status",
+        "hostDataRoot": "C:\\RowadData",
+        "containerWriteAccessVerified": false,
+        "aclScope": "CURRENT_HOSTING_IDENTITY_SYSTEM_ADMINISTRATORS"
+      },
+      "name": "protected-paths-and-maintenance-directories"
+    },
+    {
+      "state": "PASS",
+      "detail": {
+        "migrationUser": "rowad_migrator",
+        "volume": "rowad_pgdata",
+        "runtimeUser": "rowad_runtime",
+        "adminDatabase": "postgres",
+        "backupUser": "rowad_backup",
+        "database": "rowad",
+        "databaseConnectionVerified": false,
+        "linuxPathsVerified": true
+      },
+      "name": "database-and-runtime-settings"
+    },
+    {
+      "state": "PASS",
+      "detail": {
+        "databaseAuthenticationVerified": false,
+        "format": "384_BIT_HEX",
+        "distinctCredentialCount": 6,
+        "valuesLogged": false
+      },
+      "name": "credentials"
+    },
+    {
+      "state": "PASS",
+      "detail": {
+        "linkedAssetZipEnabled": false,
+        "maxRequestBytes": 21000000,
+        "allowedExtensionCount": 49,
+        "maxFileBytes": 20000000
+      },
+      "name": "upload-policy-and-size-limits"
+    },
+    {
+      "state": "PASS",
+      "detail": {
+        "workloadBudgetQualified": false,
+        "freeBytes": 934964781056,
+        "hostReserveBytes": 50000000000,
+        "databaseForecastBytes": 1048576,
+        "databaseBudgetBytes": 10737418240,
+        "minimumFreeGiB": 245,
+        "dockerMountMeasurementVerified": false,
+        "totalBytes": 1023616954368,
+        "partition": "C:\\",
+        "backupForecastBytes": 21474836480
+      },
+      "name": "storage-settings-and-local-capacity"
+    },
+    {
+      "state": "BLOCKED",
+      "reason": "Reserved 192.168.1.3/24 is not on exactly one Private interface.",
+      "name": "reserved-address-on-private-lan"
+    },
+    {
+      "state": "BLOCKED",
+      "reason": "The supplied reservation record does not confirm exclusive allocation to this host.",
+      "name": "address-reservation-and-conflict-evidence"
+    },
+    {
+      "state": "BLOCKED",
+      "reason": "Production TLS certificate, key, CA or issuance record is missing.",
+      "name": "production-tls-files-and-identities"
+    },
+    {
+      "state": "BLOCKED",
+      "reason": "No independently approved current final release was supplied. Historical development images are excluded.",
+      "name": "approved-release-and-loaded-image-identities"
+    },
+    {
+      "state": "PASS",
+      "detail": {
+        "activeConfigurationCreated": false,
+        "secretsInComposeEnvironment": false,
+        "approvedImageFieldsFilled": false
+      },
+      "name": "compose-environment-paths-and-image-gate"
+    },
+    {
+      "state": "BLOCKED",
+      "reason": "Approved production manager identity/display name has not been supplied.",
+      "name": "manager-bootstrap-inputs"
+    }
+  ],
+  "preparationDirectory": "C:\\RowadData\\config\\production-preparation",
+  "state": "PREPARED_NOT_READY"
+}

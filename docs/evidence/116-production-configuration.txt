@@ -1,0 +1,61 @@
+Instruction 116: protected production configuration
+==================================================
+Date: 2026-10-08 (Asia/Riyadh)
+Checkout: C:\Users\Neo\Desktop\Accounting App\rowad
+Host root: C:\RowadData
+Status: PREPARED_NOT_READY
+
+Performed on the actual host
+----------------------------
+- Prepared restricted runtime/configuration files from reconciled templates.
+- Generated six independent 384-bit credentials in protected local files.
+  Values and secret-file hashes were not printed or added to the repository.
+- Verified directory/file ACL scope: hosting identity, SYSTEM, Administrators.
+- Repeated preparation and compared all six credentials internally: unchanged.
+- Reconciled database rowad, admin database postgres, external rowad_pgdata and
+  migration/runtime/backup role names with Compose and setup source.
+- Created local upload/multipart/report/log/backup-staging/command/status paths.
+  Verified operator scratch writes; all scratch files were removed. Existing
+  status/setup-last-run.json (created before this preparation) was preserved.
+- Verified 49-extension upload policy, executable/script deny list, ZIP disabled,
+  20,000,000-byte file / 21,000,000-byte request limits across app and proxy.
+- Verified fixed NTFS C: and at least 245 GiB free. Retained explicit baseline
+  reserve/forecasts/budget; these are not qualified workload measurements.
+- Confirmed no production database volume or active installation/config marker
+  was created, no maintenance commands or backup-worker statuses were fabricated.
+- Actual Docker Compose config --no-env-resolution --quiet correctly refused
+  blank unapproved app image references. No containers were started.
+- Actual -VerifyOnly -RequireReady returned exit 2 with the five pending checks
+  recorded in 116-production-configuration.json.
+
+Pending
+-------
+1. 192.168.1.3/24 is currently on a Public interface, not a Private interface.
+2. PRODUCTION_LAN_ADDRESS_TARGET.json does not confirm exclusive router allocation
+   or conflict resolution. No network/router/profile change was performed.
+3. Production TLS certificate/key/CA/issuance record are missing. No certificate
+   was issued and no historical CA was reused.
+4. No independently approved current final bundle/hash was supplied. Item 115's
+   current-source build is blocked by missing pinned toolchain. Historical
+   development images remain excluded; app/web approval fields remain blank.
+5. Approved production manager username and display name were not supplied.
+
+Practical limits
+----------------
+Credentials have not been authenticated against a production database. Host ACL
+and source mount checks do not prove Linux container UID access. Storage budgets
+remain provisional, Docker mount capacity measurement is pending, and the Desktop
+backup repository/tasks remain uninitialized. Served TLS/client trust, live backup
+and restore, and power-loss recovery were not tested by this configuration step.
+
+Regression checks
+-----------------
+production-configuration.Tests.ps1 passed on actual disposable NTFS files:
+restricted ACLs, idempotence, legacy reconciliation, duplicate/dev override and
+secret-reuse rejection, denied uploads, unsafe paths, installed-state refusal,
+missing TLS, real certificate/key/chain/SAN verification, wrong IP, forged issuance
+and mismatched key rejection, and reports excluding all generated secret values.
+package-release.Tests.ps1, packaging-contract.Tests.ps1 and offline-images.Tests.ps1
+also passed. Deployment/release PowerShell syntax and git diff --check passed.
+
+See docs/production-configuration.md for preparation/verification semantics.

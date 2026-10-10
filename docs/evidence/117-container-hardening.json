@@ -1,0 +1,139 @@
+{
+  "productionTouched": false,
+  "databaseImageReference": "postgres:17.11-bookworm@sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652",
+  "services": [
+    {
+      "capabilities": null,
+      "pidsLimit": 256,
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=256m,uid=10001,gid=10001,mode=0700"
+      ],
+      "mountCount": 7,
+      "readOnlyRoot": true,
+      "memoryBytes": 1879048192,
+      "noNewPrivileges": true,
+      "logRotation": "json-file 10m x 3",
+      "user": "10001:10001",
+      "service": "app"
+    },
+    {
+      "capabilities": null,
+      "pidsLimit": 128,
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=64m",
+        "/var/run/postgresql:rw,nosuid,nodev,size=16m,uid=999,gid=999,mode=0770"
+      ],
+      "mountCount": 1,
+      "readOnlyRoot": true,
+      "memoryBytes": 805306368,
+      "noNewPrivileges": true,
+      "logRotation": "json-file 10m x 3",
+      "user": "999:999",
+      "service": "db"
+    },
+    {
+      "capabilities": "CHOWN",
+      "pidsLimit": 16,
+      "tmpfs": [],
+      "mountCount": 1,
+      "readOnlyRoot": true,
+      "memoryBytes": 67108864,
+      "noNewPrivileges": true,
+      "logRotation": "json-file 10m x 3",
+      "user": "0:0",
+      "service": "db-volume-init"
+    },
+    {
+      "capabilities": null,
+      "pidsLimit": 64,
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=16m,uid=101,gid=101,mode=0700",
+        "/var/cache/nginx:rw,nosuid,nodev,size=32m,uid=101,gid=101,mode=0700",
+        "/var/run:rw,nosuid,nodev,size=8m,uid=101,gid=101,mode=0700"
+      ],
+      "mountCount": 1,
+      "readOnlyRoot": true,
+      "memoryBytes": 134217728,
+      "noNewPrivileges": true,
+      "logRotation": "json-file 10m x 3",
+      "user": "101:101",
+      "service": "web"
+    }
+  ],
+  "instruction": 117,
+  "observedAtUtc": "2026-10-08T13:07:45.1171500+00:00",
+  "cleanupVerified": true,
+  "currentReleaseQualified": false,
+  "databaseImageId": "sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652",
+  "engineId": "32073a37-2cd5-4c65-b904-4cf6002e4d01",
+  "state": "CONFIGURATION_AND_DISPOSABLE_KERNEL_TESTS_PASSED",
+  "sourceComposeSha256": "e1dede876f61089128021cbafc9f45d0eb36cc74f588a10894c76351eadce07d",
+  "runtimeChecks": [
+    {
+      "compared": "UID/GID/mode/size/mtime/ctime/inode/symlink-target plus SHA-256 of fixture files",
+      "state": "PASS",
+      "repeatedRunUnchanged": true,
+      "recursiveChown": false,
+      "descendantsUnchanged": true,
+      "name": "exact-compose-volume-initializer",
+      "existingRootMode": "0700",
+      "freshRoot": "999:999:755"
+    },
+    {
+      "readOnlyRootEnforced": true,
+      "state": "PASS",
+      "seccompMode": 2,
+      "memoryMax": 805306368,
+      "tmpBytes": 67108864,
+      "uid": 999,
+      "pidsMax": 128,
+      "workloadImage": "pinned postgres used only for OS policy probe; current app/web/maintenance workload not qualified",
+      "name": "db-kernel-isolation",
+      "noNewPrivileges": 1,
+      "effectiveAndBoundingCapabilities": "0",
+      "logRotationInspected": true
+    },
+    {
+      "readOnlyRootEnforced": true,
+      "state": "PASS",
+      "seccompMode": 2,
+      "memoryMax": 1879048192,
+      "tmpBytes": 268435456,
+      "uid": 10001,
+      "pidsMax": 256,
+      "workloadImage": "pinned postgres used only for OS policy probe; current app/web/maintenance workload not qualified",
+      "name": "app-kernel-isolation",
+      "noNewPrivileges": 1,
+      "effectiveAndBoundingCapabilities": "0",
+      "logRotationInspected": true
+    },
+    {
+      "readOnlyRootEnforced": true,
+      "state": "PASS",
+      "seccompMode": 2,
+      "memoryMax": 134217728,
+      "tmpBytes": 16777216,
+      "uid": 101,
+      "pidsMax": 64,
+      "workloadImage": "pinned postgres used only for OS policy probe; current app/web/maintenance workload not qualified",
+      "name": "web-kernel-isolation",
+      "noNewPrivileges": 1,
+      "effectiveAndBoundingCapabilities": "0",
+      "logRotationInspected": true
+    },
+    {
+      "readOnlyRootEnforced": true,
+      "state": "PASS",
+      "seccompMode": 2,
+      "memoryMax": 268435456,
+      "tmpBytes": 67108864,
+      "uid": 10002,
+      "pidsMax": 64,
+      "workloadImage": "pinned postgres used only for OS policy probe; current app/web/maintenance workload not qualified",
+      "name": "maintenance-kernel-isolation",
+      "noNewPrivileges": 1,
+      "effectiveAndBoundingCapabilities": "0",
+      "logRotationInspected": true
+    }
+  ]
+}

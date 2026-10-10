@@ -86,13 +86,7 @@ public final class LoginThrottle {
     }
 
     private String clientIp(HttpServletRequest request) {
-        String peer = request.getRemoteAddr();
-        String forwarded = request.getHeader("X-Real-IP");
-        if (trustedProxies.contains(peer) && forwarded != null
-                && forwarded.length() <= 45 && forwarded.matches("[0-9a-fA-F:.]+")) {
-            return forwarded.toLowerCase(Locale.ROOT);
-        }
-        return peer == null ? "unknown" : peer.toLowerCase(Locale.ROOT);
+        return ProxyClientAddress.resolve(request.getRemoteAddr(), request.getHeader("X-Real-IP"), trustedProxies);
     }
 
     private static String normalizeSubmitted(String username) {

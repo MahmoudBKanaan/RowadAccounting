@@ -1,0 +1,79 @@
+Instruction 117: container restrictions and volume ownership initializer
+======================================================================
+Date: 2026-10-08 (Asia/Riyadh)
+Checkout: C:\Users\Neo\Desktop\Accounting App\rowad
+Status: configuration and disposable runtime verification PASSED
+Production deployment/workload qualification: still pending
+
+Preserved and checked
+---------------------
+- db/app/web users 999:999 / 10001:10001 / 101:101; maintenance 10002:10002.
+- Read-only roots, ALL capability drop, no-new-privileges, bounded tmpfs/PIDs,
+  retained memory budgets, rotated json-file logs (10m x 3), restricted mounts.
+- Internal DB network, no published db/app ports, reserved-IP HTTPS web listener.
+- Root initializer only: CHOWN, no network, no secrets, one volume, no recursion.
+- Normalized Compose checks reject added services, privileges, devices/namespaces,
+  broad/new mounts, changed permissions/paths, unbounded limits, floating images,
+  recursive initializer arguments or weakened isolation.
+
+Gaps corrected
+--------------
+- Maintenance now shares explicit log rotation and init/process restrictions.
+- Maintenance mount path validation rejects linked/cloud/delimiter paths.
+- References dry-run correctly reports its actual private DB network.
+- Backup health DB now runs nonroot/read-only with capability drop and bounded
+  tmpfs/logging, on its own labeled volume with a root-only ownership initializer.
+- Restore maintenance now has memory/PID/CPU bounds and log rotation; isolated
+  restore inspection/initializer/database jobs retain readonly/limit/log guards.
+- Canonical release packaging checks actual rendered-source hardening and includes
+  the helper/verifier/documentation in its mandatory inventory.
+
+Actual Linux Docker verification
+--------------------------------
+Pinned source: postgres:17.11-bookworm@sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652
+No image was pulled. No production env, credentials or business volume was used.
+
+Exact Compose initializer on a fresh UUID volume: root became 999:999:755, empty.
+Existing fixture root deliberately set to 0:0:700: repaired to 999:999:700.
+Two initializer executions left every descendant unchanged, including:
+  * business fixture bytes (SHA-256)
+  * numeric UID/GID, mode, size, mtime, ctime and inode
+  * restrictive nested directories, hard-link identity and symlink target
+Actual initializer inspect confirmed CHOWN-only, dropped ALL, no-new-privileges,
+read-only root, network none, 64 MiB, 16 PIDs, rotated logs and one fixture volume.
+
+All four service-user profiles passed Linux kernel probes: correct UID, zero
+effective/bounding caps, NoNewPrivs=1, seccomp=2, root/sample-volume read-only,
+declared writable tmpfs sizes, actual cgroup memory/PID ceilings. Log options
+were inspected. Probe workloads used the pinned PostgreSQL image only; this
+does not qualify current app/web/renderer/maintenance binaries.
+
+The hardened backup-database-health.Tests.ps1 restored a real tiny fixture custom
+archive, compared core facts, rejected incorrect expected counts and verified
+cleanup on both paths. Only disposable fixture tables/data were used.
+
+Regression checks
+-----------------
+PASS container-hardening.Tests.ps1: 31 weakening mutations, maintenance arguments,
+  canonical image user source checks, unsafe mount paths.
+PASS backup-database-health.Tests.ps1: actual isolated PostgreSQL smoke test.
+PASS restore-runtime-guards.Tests.ps1: parsing and unsafe restore rejection.
+PASS package-release.Tests.ps1 and packaging-contract.Tests.ps1.
+PowerShell syntax and diff checks are recorded with final verification.
+
+Evidence
+--------
+117-container-hardening-final.json is the final current-source runtime record,
+including source SHA-256 values, engine/image identities and actual probe results.
+117-container-hardening.json retains the earlier successful baseline test record.
+All generated test containers and labeled volumes were removed. No test project
+network remains. Existing unrelated Docker storage was preserved.
+
+Limits
+------
+No production installation was launched. Item 115 still lacks a new approved
+current-source bundle; item 116 prerequisites remain pending. Protected Windows
+bind UID access, current browser/PDF workloads, live backup/restore and production
+resource sizing need the approved deployment. Log rollover was not flood-tested;
+its bounded driver options were verified. Root-directory metadata may change
+during ownership preparation; child business-file metadata must not change.

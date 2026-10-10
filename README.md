@@ -1,5 +1,14 @@
 # ROWAD — local accounting and production system
 
+## Start an installed production app
+
+Double-click [Start-Rowad-Production.cmd](Start-Rowad-Production.cmd). It starts
+Docker when needed, loads missing verified offline images, checks the installed
+production stack and starts its backup monitoring workers. It requires the
+existing guarded production installation under `C:\RowadData`; see
+[production launcher instructions](docs/production-launcher.md) for checks,
+configuration, failure handling and exit codes.
+
 ## Start the local app
 
 Double-click [Start-Rowad.cmd](Start-Rowad.cmd), or paste this exact command
@@ -44,6 +53,15 @@ Disposable development startup and shutdown commands are in
 host until the Linux-container platform gate is cleared.
 
 ## Build locally on the prepared Windows build machine
+
+The canonical release entry point is `deployment/scripts/package-release.ps1`.
+It uses one tested source snapshot for the app JAR, standalone PDF renderer,
+browser image, frontend, templates, fonts and sounds. See
+[canonical packaging](docs/packaging.md) for the sole Dockerfile mapping,
+stale-build guards and required offline image smoke tests.
+[Offline image qualification](docs/offline-images.md) covers four archives,
+the shared database initializer and the required `-ValidationDockerContext`
+for import checks on a separate empty engine.
 
 For the repeatable build-only bundle, run
 `pwsh -NoProfile -File deployment/scripts/build.ps1` from the repository root.

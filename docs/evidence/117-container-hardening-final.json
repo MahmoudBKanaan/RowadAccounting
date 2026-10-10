@@ -1,0 +1,188 @@
+{
+  "sourceFiles": [
+    {
+      "path": "deployment/compose.yaml",
+      "sha256": "e1dede876f61089128021cbafc9f45d0eb36cc74f588a10894c76351eadce07d"
+    },
+    {
+      "path": "backend/Dockerfile",
+      "sha256": "860e93aea3c89df1e69e9e7135c28d3f73f17a9bac687cb8f90b1f246085467b"
+    },
+    {
+      "path": "deployment/web.Dockerfile",
+      "sha256": "7ca487ca05e25f2613f23384be5f2f011ac853fe522f387a958955576f380259"
+    },
+    {
+      "path": "deployment/maintenance.Dockerfile",
+      "sha256": "5a245e996b366a92d256d01a64580aaeb82a3198e7ac2ebfea93929ed377a1f6"
+    },
+    {
+      "path": "deployment/scripts/Container-Hardening.ps1",
+      "sha256": "9ed02600d76a6aa4a429c248056fd94956fc89dee4f40b8262dcabfd3cf5b38d"
+    },
+    {
+      "path": "deployment/scripts/verify-container-hardening.ps1",
+      "sha256": "1c8e220e2d026031311147c9972a6e0d60dd0334437f83a18c8c9ad3c0ac394b"
+    },
+    {
+      "path": "deployment/scripts/Invoke-MaintenanceTool.ps1",
+      "sha256": "611f5bde91ac775c1ac2b623194500b806b040dbbbad1c7254ac873c306aaf1a"
+    },
+    {
+      "path": "deployment/scripts/Backup-SnapshotHealth.ps1",
+      "sha256": "ec8814fa7e535dda35c39afe3b0e5f82d49ad6b939c11214da26a163490a66f6"
+    },
+    {
+      "path": "deployment/scripts/Restore-Host.ps1",
+      "sha256": "eaf7c451cf5de7ee45fbf31183e0c3ca4da7f8dee85a92fdaa6df1a10bfd78e2"
+    },
+    {
+      "path": "deployment/scripts/Restore-RuntimeStage.ps1",
+      "sha256": "16c2d51189edc85ab4557856b0d22d29ef482eeff2428dc61b5fa0a6faab4da7"
+    }
+  ],
+  "runtimeChecks": [
+    {
+      "existingRootAfter": "999:999:700",
+      "descendantsUnchanged": true,
+      "name": "exact-compose-volume-initializer",
+      "existingRootBefore": "0:0:700",
+      "compared": "UID/GID/mode/size/mtime/ctime/inode/symlink-target plus SHA-256 of fixture files",
+      "repeatedRunUnchanged": true,
+      "recursiveChown": false,
+      "freshRoot": "999:999:755",
+      "state": "PASS"
+    },
+    {
+      "state": "PASS",
+      "noNewPrivileges": 1,
+      "memoryMax": 805306368,
+      "pidsMax": 128,
+      "effectiveAndBoundingCapabilities": "0",
+      "readOnlySampleVolumeEnforced": true,
+      "workloadImage": "pinned postgres used only for OS policy probe; current app/web/maintenance workload not qualified",
+      "name": "db-kernel-isolation",
+      "seccompMode": 2,
+      "readOnlyRootEnforced": true,
+      "tmpBytes": 67108864,
+      "uid": 999,
+      "logRotationInspected": true
+    },
+    {
+      "state": "PASS",
+      "noNewPrivileges": 1,
+      "memoryMax": 1879048192,
+      "pidsMax": 256,
+      "effectiveAndBoundingCapabilities": "0",
+      "readOnlySampleVolumeEnforced": true,
+      "workloadImage": "pinned postgres used only for OS policy probe; current app/web/maintenance workload not qualified",
+      "name": "app-kernel-isolation",
+      "seccompMode": 2,
+      "readOnlyRootEnforced": true,
+      "tmpBytes": 268435456,
+      "uid": 10001,
+      "logRotationInspected": true
+    },
+    {
+      "state": "PASS",
+      "noNewPrivileges": 1,
+      "memoryMax": 134217728,
+      "pidsMax": 64,
+      "effectiveAndBoundingCapabilities": "0",
+      "readOnlySampleVolumeEnforced": true,
+      "workloadImage": "pinned postgres used only for OS policy probe; current app/web/maintenance workload not qualified",
+      "name": "web-kernel-isolation",
+      "seccompMode": 2,
+      "readOnlyRootEnforced": true,
+      "tmpBytes": 16777216,
+      "uid": 101,
+      "logRotationInspected": true
+    },
+    {
+      "state": "PASS",
+      "noNewPrivileges": 1,
+      "memoryMax": 268435456,
+      "pidsMax": 64,
+      "effectiveAndBoundingCapabilities": "0",
+      "readOnlySampleVolumeEnforced": true,
+      "workloadImage": "pinned postgres used only for OS policy probe; current app/web/maintenance workload not qualified",
+      "name": "maintenance-kernel-isolation",
+      "seccompMode": 2,
+      "readOnlyRootEnforced": true,
+      "tmpBytes": 67108864,
+      "uid": 10002,
+      "logRotationInspected": true
+    }
+  ],
+  "instruction": 117,
+  "services": [
+    {
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=256m,uid=10001,gid=10001,mode=0700"
+      ],
+      "readOnlyRoot": true,
+      "memoryBytes": 1879048192,
+      "mountCount": 7,
+      "noNewPrivileges": true,
+      "user": "10001:10001",
+      "pidsLimit": 256,
+      "capabilities": [],
+      "logRotation": "json-file 10m x 3",
+      "service": "app"
+    },
+    {
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=64m",
+        "/var/run/postgresql:rw,nosuid,nodev,size=16m,uid=999,gid=999,mode=0770"
+      ],
+      "readOnlyRoot": true,
+      "memoryBytes": 805306368,
+      "mountCount": 1,
+      "noNewPrivileges": true,
+      "user": "999:999",
+      "pidsLimit": 128,
+      "capabilities": [],
+      "logRotation": "json-file 10m x 3",
+      "service": "db"
+    },
+    {
+      "tmpfs": [],
+      "readOnlyRoot": true,
+      "memoryBytes": 67108864,
+      "mountCount": 1,
+      "noNewPrivileges": true,
+      "user": "0:0",
+      "pidsLimit": 16,
+      "capabilities": [
+        "CHOWN"
+      ],
+      "logRotation": "json-file 10m x 3",
+      "service": "db-volume-init"
+    },
+    {
+      "tmpfs": [
+        "/tmp:rw,nosuid,nodev,size=16m,uid=101,gid=101,mode=0700",
+        "/var/cache/nginx:rw,nosuid,nodev,size=32m,uid=101,gid=101,mode=0700",
+        "/var/run:rw,nosuid,nodev,size=8m,uid=101,gid=101,mode=0700"
+      ],
+      "readOnlyRoot": true,
+      "memoryBytes": 134217728,
+      "mountCount": 1,
+      "noNewPrivileges": true,
+      "user": "101:101",
+      "pidsLimit": 64,
+      "capabilities": [],
+      "logRotation": "json-file 10m x 3",
+      "service": "web"
+    }
+  ],
+  "state": "CONFIGURATION_AND_DISPOSABLE_KERNEL_TESTS_PASSED",
+  "productionTouched": false,
+  "databaseImageReference": "postgres:17.11-bookworm@sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652",
+  "databaseImageId": "sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652",
+  "observedAtUtc": "2026-10-08T13:16:07.7776562+00:00",
+  "currentReleaseQualified": false,
+  "cleanupVerified": true,
+  "engineId": "32073a37-2cd5-4c65-b904-4cf6002e4d01",
+  "sourceComposeSha256": "e1dede876f61089128021cbafc9f45d0eb36cc74f588a10894c76351eadce07d"
+}

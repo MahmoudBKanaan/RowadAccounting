@@ -110,6 +110,7 @@ services:
         required: true
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      ROWAD_TRUSTED_PROXY_ADDRESSES: web
       SERVER_ADDRESS: 0.0.0.0
       SERVER_PORT: "8080"
       SERVER_FORWARD_HEADERS_STRATEGY: framework

@@ -168,6 +168,13 @@ public class TaskDraftService {
         Draft draft = validate(raw);
         if (taskId == null || expectedVersion < 0) throw invalid();
         authorization.requireGrant(authorization.currentActor(), "tasks.update.own");
+        // Reject an already claimed task before inspecting/finalizing an upload
+        // that a previous successful edit may have consumed. The final locked
+        // check below still handles a technician claiming during preparation.
+        transactions.executeWithoutResult(status -> {
+            mutations.admit();
+            guard.requireTask(taskId, TaskPolicy.Action.UPDATE, expectedVersion);
+        });
         // Finalization completes before the parent lock; a technician may claim
         // during upload, so the locked state/version check must happen afterward.
         prepareUploads(draft);

@@ -1,0 +1,68 @@
+Instruction 114: canonical packaging configuration
+=================================================
+Date: 2026-10-08 (Asia/Riyadh)
+Source checkout: C:\Users\Neo\Desktop\Accounting App\rowad
+Base commit: 6714062c8ec9775359c167753d7f8de426a16554
+Working tree: modified; this is configuration/test evidence, not a frozen release.
+
+Implemented
+-----------
+- One release entry point: deployment/scripts/package-release.ps1.
+- Only app recipe: backend/Dockerfile. Only web recipe:
+  deployment/web.Dockerfile. The two historical duplicate recipes were removed.
+- Build/tests, staged runtime files, Docker recipes, source handover and
+  inventory are bound to a SHA-256 source file inventory. UseExistingBuild
+  rejects source changes at the same commit and old manifests without this
+  contract. Images build from a private checked copy of the tested context.
+- Every retained document resource is compared with the application JAR;
+  the renderer's compiled classes and Playwright version must match the app.
+  Frontend public assets are compared byte-for-byte, including both fonts,
+  font license and the three required notification sounds.
+- Image packaging requires a non-root/read-only/network-disabled browser/PDF
+  smoke test using the bundled font, plus every web asset/proxy hash.
+  Image/source/build identities bind the resulting verification records.
+  Probes use immutable image IDs, bounded commands and unique disposable
+  containers with daemon-side cleanup; changed identities prevent export.
+- The full test path packages clean-tested classes without a second clean;
+  the separate BrowserOnly rebuild behavior is retained.
+- The portable contract regression suite is included in Windows release CI.
+
+Executed locally
+----------------
+PASS tests/release/packaging-contract.Tests.ps1:
+  real disposable Git repositories and ZIP/JAR fixtures; source additions,
+  deletions/changes at identical HEAD; source ZIP bytes; stale recipes;
+  missing/stale fonts, sounds and templates; renderer isolation/class/version;
+  simulated Docker smoke failure propagation; real final-format VerifyOnly
+  identity checks; real UseExistingBuild stale-source rejection.
+PASS tests/release/package-release.Tests.ps1:
+  valid legacy-development/checksum/missing-file/sensitive-file fixtures.
+PASS existing historical JAR/frontend resource inspection:
+  26 embedded document resources and Playwright Java 1.63.0 matched the
+  current resource files. This does NOT qualify those artifacts as a newly
+  tested build or bypass the source fingerprint gate.
+
+Full build attempt: FAILED before tests/publication because the pinned Java
+executable was missing:
+  C:\RowadBuildTools\temurin-21.0.12.1\jdk-21.0.12.1+1\bin\java.exe
+Evidence: tests/evidence/build-20261008-145519-fcfc4244/summary.txt
+C:\RowadBuildTools and C:\RowadBuildCache\packages were absent.
+Docker info: FAILED, "Docker Desktop is unable to start".
+
+Not executed / remaining environment gates
+------------------------------------------
+NOT RUN fresh complete backend/frontend/browser suite and image export.
+NOT RUN actual Linux Chromium/PDF and frontend image smoke tests; their
+regression coverage used simulated Docker responses.
+NOT RUN offline import, production installation, LAN, printing, host reboot
+or business-data qualification. No production data or services were changed.
+
+The existing frozen-KB guard remains enabled and unchanged. Its expected
+ba60c4c2ec5803172f5eb7486e7a62812986de98a0e2aa81808ad4e16af62f07
+also differs from current docs/KNOWLEDGE_BASE.md SHA-256
+e52c5c7189c86767837c7ddb2e34954c0d93a671b085f6ea4996603da9d95398.
+Resolve that reviewed baseline before a fresh guarded build; do not remove
+the guard or represent historical output as the new package.
+
+Result: canonical packaging CONFIGURED and contract regressions PASS.
+Actual new offline application package NOT BUILT; production NOT APPROVED.

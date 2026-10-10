@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param()
+param([string] $MaintenanceImage = 'rowad/maintenance:18-07-local')
 
 $ErrorActionPreference = 'Stop'
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -51,6 +51,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Could not prepare disposable backup role/datab
 CREATE TABLE app_user(id uuid PRIMARY KEY);
 CREATE TABLE file_object(id uuid PRIMARY KEY, storage_key uuid NOT NULL, byte_size bigint NOT NULL, sha256 text NOT NULL);
 CREATE TABLE task_attachment(file_id uuid NOT NULL);
+CREATE TABLE complaint_attachment(file_id uuid NOT NULL);
 CREATE TABLE company_settings(id integer);
 CREATE TABLE brand_asset(id uuid);
 CREATE TABLE invoice(id uuid, pdf_bytes bytea);
@@ -64,10 +65,19 @@ CREATE TABLE document_job(state text, next_attempt_at timestamptz,
     claimed_at timestamptz, claim_token uuid, lease_expires_at timestamptz,
     worker_id text, completed_at timestamptz, created_at timestamptz,
     updated_at timestamptz, version bigint);
+CREATE TABLE maintenance_state(singleton_id integer, phase text, business_writes_blocked boolean,
+    lease_token uuid, owner_id text, heartbeat_at timestamptz, lease_expires_at timestamptz,
+    updated_at timestamptz, version bigint);
+INSERT INTO maintenance_state VALUES (1,'IDLE',false,NULL,NULL,NULL,NULL,clock_timestamp(),0);
 INSERT INTO app_user VALUES ('00000000-0000-0000-0000-000000000001');
 INSERT INTO file_object VALUES ('11111111-1111-1111-1111-111111111111',
  'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 7, repeat('b',64));
 INSERT INTO task_attachment VALUES ('11111111-1111-1111-1111-111111111111');
+-- One file is shared across reference types; one belongs only to a complaint.
+INSERT INTO complaint_attachment VALUES ('11111111-1111-1111-1111-111111111111');
+INSERT INTO file_object VALUES ('55555555-5555-5555-5555-555555555555',
+ 'cccccccc-cccc-cccc-cccc-cccccccccccc', 9, repeat('d',64));
+INSERT INTO complaint_attachment VALUES ('55555555-5555-5555-5555-555555555555');
 INSERT INTO company_settings VALUES (1);
 INSERT INTO brand_asset VALUES ('22222222-2222-2222-2222-222222222222');
 INSERT INTO invoice VALUES ('33333333-3333-3333-3333-333333333333', decode('aa','hex'));
@@ -88,14 +98,15 @@ $scriptMount = 'type=bind,src=' + $scriptFile + ',dst=/tmp/entrypoint.sh,readonl
 $output = & docker run --rm --pull never --network $network --user 0:0 `
     --entrypoint /bin/sh --env ROWAD_DATABASE_NAME=rowad `
     --mount $stagingMount --mount $secretMount --mount $scriptMount `
-    rowad/maintenance:18-07-local /tmp/entrypoint.sh references $generation 2>&1 | Out-String
+    $MaintenanceImage /tmp/entrypoint.sh references $generation 2>&1 | Out-String
 if ($LASTEXITCODE -ne 0) { throw "Reference export failed: $output" }
 $csv = @(Get-Content -LiteralPath (Join-Path $root "$generation\references.csv"))
 $facts = Get-Content -LiteralPath (Join-Path $root "$generation\database-facts.json") -Raw |
     ConvertFrom-Json -AsHashtable -DateKind String
-if ($csv.Count -ne 2 -or $csv[0] -ne 'file_id,storage_key,byte_size,sha256,attachment_count' -or
-    $csv[1] -notmatch '^11111111-1111-1111-1111-111111111111,aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa,7,b{64},1$' -or
-    $facts.referencedFileCount -ne 1 -or $facts.attachmentReferenceCount -ne 1 -or
+if ($csv.Count -ne 3 -or $csv[0] -ne 'file_id,storage_key,byte_size,sha256,attachment_count' -or
+    $csv[1] -notmatch '^11111111-1111-1111-1111-111111111111,aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa,7,b{64},2$' -or
+    $csv[2] -notmatch '^55555555-5555-5555-5555-555555555555,cccccccc-cccc-cccc-cccc-cccccccccccc,9,d{64},1$' -or
+    $facts.referencedFileCount -ne 2 -or $facts.attachmentReferenceCount -ne 3 -or
     $facts.invoicePdfCount -ne 1 -or $facts.receiptPdfCount -ne 1 -or
     $facts.brandAssetCount -ne 1 -or $facts.migrationVersion -ne '21') {
     throw 'Exported database references or recovery facts did not reconcile.'
@@ -109,4 +120,4 @@ if ($LASTEXITCODE -ne 0 -or $sanitized -ne '0|0|0|0|RETRY') {
     throw 'Restored transient records were still presented as available.'
 }
 Cleanup
-Write-Output "PASS live PostgreSQL reference/fact export with one retained file and database-held documents: $root"
+Write-Output "PASS live PostgreSQL task/complaint reference export, shared-file counts and transient recovery barrier: $root"

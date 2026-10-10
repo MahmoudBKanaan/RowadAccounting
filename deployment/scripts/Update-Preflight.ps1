@@ -86,6 +86,12 @@ function Get-RowadVerifiedUpdateBundle([string] $BundlePath) {
             throw "Release image inventory is invalid: $($image.service)"
         }
     }
+    if ($manifest.ContainsKey('offlineImages')) {
+        foreach ($helper in @('Packaging-Contract.ps1','Offline-Images.ps1')) {
+            . (Join-Path $PSScriptRoot $helper)
+        }
+        Assert-RowadOfflineProof $manifest $root (Join-Path $root 'inventory/deployment/compose.yaml')
+    }
     return [pscustomobject]@{ Root = $root; Hash = $manifestHash; Manifest = $manifest }
 }
 

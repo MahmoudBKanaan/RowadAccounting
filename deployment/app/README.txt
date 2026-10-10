@@ -1,8 +1,10 @@
+Canonical release entry point: deployment/scripts/package-release.ps1.
+See docs/packaging.md. The obsolete Dockerfile in this directory was removed.
 Canonical recipe: backend/Dockerfile; deployment/scripts/build.ps1 copies it
 to release/out/deployment/app.Dockerfile. Build context: release/out, after
 the guarded builder produces a passing BUILD_ONLY bundle. On a connected
-Linux/amd64 Docker build machine:
-  docker build --platform linux/amd64 -f deployment/app.Dockerfile .
+Linux/amd64 Docker build machine, let package-release.ps1 build the private
+verified staging context and run its mandatory offline browser/PDF check.
 
 The Dockerfile installs the exact Playwright Java 1.63.0 matching Chromium
 headless shell and Linux native libraries at image build time. Production

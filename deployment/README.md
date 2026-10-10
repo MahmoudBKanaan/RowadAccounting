@@ -1,10 +1,25 @@
 # Deployment boundary
 
+Protected host preparation and current readiness are documented in
+[production configuration](../docs/production-configuration.md). The initializer
+preserves existing credentials on rerun and saves incomplete inputs in a protected
+preparation directory; it does not activate an installation.
+
+The [container hardening checks](../docs/container-hardening.md) verify nonroot
+users, filesystem/capability restrictions and resource/log bounds. The exact
+volume initializer is tested against disposable existing-file fixtures.
+
 This folder contains an isolated, disposable development Compose definition,
 a production Compose template and safe environment templates. No production
 container is started here, and no unverified host setting is silently applied.
 
 ## Production Compose template (18.03)
+
+The canonical release entry point is `scripts/package-release.ps1`, which
+builds and tests one source snapshot before packaging its runtime images.
+See [canonical packaging](../docs/packaging.md). `backend/Dockerfile` and
+`web.Dockerfile` are the only app/web recipes; their historical duplicates
+have been removed.
 
 The production web image recipe is `web.Dockerfile`. Build its static `web/`
 input first with the pinned offline Node/npm lockfile workflow; the tested
@@ -13,7 +28,8 @@ release builder copies `web/`, `deployment/web.Dockerfile` and
 the pinned Nginx digest. This image is a local web artifact, not approval of
 the still-missing production app image, host TLS, backup or LAN gates.
 
-`compose.yaml` defines only `db`, `app` and `web`. Database files use the
+`compose.yaml` defines `db`, `app`, `web` and the one-shot `db-volume-init`.
+Database files use the
 pre-created external Linux volume `rowad_pgdata`; app and database publish no
 host ports. Only web binds HTTPS to `ROWAD_HOST_IP:ROWAD_HTTPS_PORT`. The
 database network is Docker-internal. App waits for database health, runs its
@@ -54,9 +70,8 @@ With a filled **protected** env file, render before any start:
 docker compose --env-file 'C:\RowadData\secrets\production.env' -f 'deployment\compose.yaml' config --no-env-resolution --quiet
 ```
 
-The current Windows Docker CLI can render the file, but its Linux engine is
-not running. Container startup and LAN reachability therefore remain a live
-host acceptance check. Never use `down --volumes` or recreate `rowad_pgdata`
+Rendering does not establish container startup or LAN reachability; those remain
+live host acceptance checks. Never use `down --volumes` or recreate `rowad_pgdata`
 as part of a routine deployment.
 
 The base file sets app/db/web memory limits of 1792/768/128 MiB and DB
@@ -338,3 +353,17 @@ A new external PostgreSQL volume is root owned. The one-shot, network-isolated
 `db-volume-init` service changes ownership of the volume root to UID 999 before
 the nonroot database service starts. It has only `CAP_CHOWN`, a 64 MiB limit,
 and no host port. The three long-running services remain db, app and web.
+
+Instruction 115: see docs/offline-images.md for four immutable image archives,
+the shared database initializer and mandatory independent clean-engine import
+verification. Packaging requires -ValidationDockerContext <disposable-context>.
+
+Instruction 119: see [protected production Compose validation](../docs/production-compose-validation.md)
+for the read-only final configuration gate and secret-safe evidence. Missing
+mounts, digests, approval, production inputs or supported platforms fail with exit
+code 2. The current host remains rejected while its final prerequisites are pending.
+
+Instruction 120: [manifest-bound offline directories](../docs/release-directory.md)
+include complete script/recovery dependencies, migrations, candidate templates,
+source identity, checksums and evidence. Preparation mode explicitly remains
+non-installable until the canonical current-source build and approval gates pass.

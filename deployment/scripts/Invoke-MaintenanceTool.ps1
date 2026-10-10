@@ -17,6 +17,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'Container-Hardening.ps1')
 if ($ImageReference -notmatch '^[a-zA-Z0-9._:/-]+@sha256:[0-9a-f]{64}$') {
     throw 'Use an approved, locally loaded digest-pinned maintenance image.'
 }
@@ -33,14 +34,12 @@ if ($Operation -in @('DumpList','References') -and $DatabaseName -notmatch '^[a-
 }
 
 function Assert-LocalDirectory([string] $path) {
-    if (-not [IO.Path]::IsPathFullyQualified($path) -or $path -notmatch '^[A-Za-z]:\\' -or
-        $path -match '(?i)onedrive' -or $path.Contains(',')) {
-        throw "Mount source must be an existing local non-synced directory: $path"
-    }
+    $path=Assert-RowadHardeningMountPath $path
     if (-not (Test-Path -LiteralPath $path -PathType Container)) { throw "Mount directory is missing: $path" }
     return [IO.Path]::GetFullPath($path)
 }
 function Assert-LocalFile([string] $path) {
+    $path=Assert-RowadHardeningMountPath $path
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Protected secret file is missing: $path" }
     return [IO.Path]::GetFullPath($path)
 }
@@ -69,10 +68,7 @@ function Add-Mount([System.Collections.Generic.List[string]] $arguments, [string
 }
 
 $arguments = [System.Collections.Generic.List[string]]::new()
-$arguments.AddRange([string[]]@('run', '--rm', '--pull', 'never', '--read-only',
-    '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--user', '10002:10002',
-    '--memory', '256m', '--memory-swap', '256m', '--cpus', '0.50', '--pids-limit', '64',
-    '--tmpfs', '/tmp:rw,nosuid,nodev,size=64m,uid=10002,gid=10002,mode=0700'))
+$arguments.AddRange([string[]](Get-RowadMaintenanceIsolationArguments))
 if ($BackupRunId) {
     $arguments.AddRange([string[]]@('--label', "rowad.backup.run-id=$BackupRunId"))
 }
@@ -130,13 +126,14 @@ switch ($Operation) {
 if ($DryRun) {
     [pscustomobject]@{
         Operation = $Operation
-        Network = if ($Operation -eq 'DumpList') { 'rowad_database' } else { 'none' }
+        Network = if ($Operation -in @('DumpList','References')) { 'rowad_database' } else { 'none' }
         BindMountCount = @($arguments | Where-Object { $_ -like 'type=bind,*' }).Count
         Memory = '256m'
         CpuLimit = '0.50'
         ReadOnlyRoot = $true
         PullPolicy = 'never'
         DockerSocketMounted = $false
+        DockerArguments = @($arguments)
     }
     return
 }

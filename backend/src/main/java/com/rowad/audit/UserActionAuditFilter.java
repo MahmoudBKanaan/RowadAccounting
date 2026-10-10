@@ -1,6 +1,7 @@
 package com.rowad.audit;
 
 import com.rowad.identity.SessionActor;
+import com.rowad.identity.ProxyClientAddress;
 import com.rowad.shared.api.ApiSecurityErrors;
 import com.rowad.shared.api.RequestIds;
 import jakarta.servlet.FilterChain;
@@ -105,9 +106,7 @@ public final class UserActionAuditFilter extends OncePerRequestFilter {
     }
 
     private String clientIp(HttpServletRequest request) {
-        String peer = request.getRemoteAddr();
-        String forwarded = request.getHeader("X-Real-IP");
-        return sourceIp(trustedProxies.contains(peer) && forwarded != null ? forwarded : peer);
+        return sourceIp(ProxyClientAddress.resolve(request.getRemoteAddr(), request.getHeader("X-Real-IP"), trustedProxies));
     }
 
     static String clean(String value, int max) {

@@ -7,6 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'common.ps1')
+. (Join-Path $PSScriptRoot 'Production-ComposeValidation.ps1')
 $script:rowadRun = Start-RowadScriptRun -Operation setup
 
 function Assert-LocalPath([string] $path, [string] $label) {
@@ -89,6 +90,7 @@ function Assert-Bundle([string] $root) {
     }
     foreach ($required in @('inventory/deployment/compose.yaml',
             'inventory/deployment/scripts/setup.ps1', 'inventory/deployment/scripts/common.ps1',
+            'inventory/deployment/scripts/Production-ComposeValidation.ps1',
             'inventory/deployment/scripts/start.ps1',
             'inventory/deployment/scripts/backup.ps1', 'inventory/deployment/scripts/restore.ps1',
             'inventory/deployment/templates/production.env.example',
@@ -119,6 +121,12 @@ function Assert-Bundle([string] $root) {
     }
     if (@($manifest.images).Count -ne 4 -or @($manifest.images.service | Select-Object -Unique).Count -ne 4) {
         throw 'Expected exactly four distinct production image archives.'
+    }
+    if ($manifest.ContainsKey('offlineImages')) {
+        foreach ($helper in @('Packaging-Contract.ps1','Offline-Images.ps1')) {
+            . (Join-Path $PSScriptRoot $helper)
+        }
+        Assert-RowadOfflineProof $manifest $root (Join-Path $root 'inventory/deployment/compose.yaml')
     }
     return $manifest
 }
@@ -205,10 +213,19 @@ foreach ($key in $allowedKeys) { if (-not $config.ContainsKey($key) -or $null -e
 if ($config.reservedIp -ne '192.168.1.3' -or [int]$config.httpsPort -ne 443 -or
     $config.approvedManifestSha256 -notmatch '^[A-Fa-f0-9]{64}$' -or
     [double]$config.minimumFreeGiB -lt 245 -or [double]$config.minimumFreeGiB -gt 1000 -or
-    $config.managerUsername -notmatch '^[A-Za-z][A-Za-z0-9._-]{2,63}$' -or
+    $config.managerUsername -notmatch '^[A-Za-z0-9][A-Za-z0-9._@-]{1,62}[A-Za-z0-9]$' -or
     [string]$config.managerDisplayName -match 'REPLACE_WITH|[\r\n]' -or
     ([string]$config.managerDisplayName).Length -gt 200 -or
     [string]$config.managerUsername -match 'REPLACE_WITH') { throw 'Invalid or unapproved setup values.' }
+# Match UsernameNormalizer's email validation before installation mutates storage.
+$managerAt = ([string]$config.managerUsername).IndexOf('@')
+if ($managerAt -ge 0 -and ($managerAt -ne ([string]$config.managerUsername).LastIndexOf('@') -or
+    ([string]$config.managerUsername)[$managerAt - 1] -eq '.' -or
+    ([string]$config.managerUsername)[$managerAt + 1] -eq '.' -or
+    ([string]$config.managerUsername).Contains('..') -or
+    -not ([string]$config.managerUsername).Substring($managerAt + 1).Contains('.'))) {
+    throw 'Invalid manager email username.'
+}
 $bundle = Assert-LocalPath ([string]$config.bundlePath) 'bundlePath'
 $hostRoot = Assert-LocalPath ([string]$config.hostDataRoot) 'hostDataRoot'
 $backupRoot = Assert-LocalPath ([string]$config.desktopBackupRoot) 'desktopBackupRoot'
@@ -377,8 +394,8 @@ foreach ($image in $manifest.images) { $imageByService[$image.service] = $image 
 $slash = { param([string]$path) $path.Replace('\','/') }
 $composeEnv = @(
     'ROWAD_HOST_IP=192.168.1.3', 'ROWAD_HTTPS_PORT=443',
-    "ROWAD_APP_REPOSITORY=rowad/app", "ROWAD_APP_DIGEST=$($imageByService.app.imageId.Substring(7))",
-    "ROWAD_WEB_REPOSITORY=rowad/web", "ROWAD_WEB_DIGEST=$($imageByService.web.imageId.Substring(7))",
+    "ROWAD_APP_REPOSITORY=$(($imageByService.app.pinnedReference -split '@')[0])", "ROWAD_APP_DIGEST=$(($imageByService.app.pinnedReference -split '@sha256:')[1])",
+    "ROWAD_WEB_REPOSITORY=$(($imageByService.web.pinnedReference -split '@')[0])", "ROWAD_WEB_DIGEST=$(($imageByService.web.pinnedReference -split '@sha256:')[1])",
     "ROWAD_HOST_UPLOAD_ROOT=$(& $slash (Join-Path $hostRoot 'uploads'))",
     "ROWAD_HOST_REPORT_TEMP_ROOT=$(& $slash (Join-Path $hostRoot 'reports-temp'))",
     "ROWAD_CONFIG_ROOT=$(& $slash (Join-Path $hostRoot 'config'))",
@@ -391,8 +408,9 @@ $composeEnv = @(
 New-ProtectedText (Join-Path $deployRoot 'production.env') ($composeEnv + "`n")
 $compose = Join-Path $deployRoot 'compose.yaml'
 $composeEnvPath = Join-Path $deployRoot 'production.env'
-& docker compose --env-file $composeEnvPath -f $compose config --quiet
-Assert-Exit 'production Compose configuration'
+$privateCompose = Invoke-RowadPrivateComposeProcess 'docker' @('compose','--env-file',$composeEnvPath,'-f',$compose,'config','--no-env-resolution','--quiet')
+if ($privateCompose.exitCode -ne 0) { throw 'Production Compose configuration was rejected; private diagnostics were suppressed.' }
+$privateCompose = $null
 foreach ($image in $manifest.images) {
     & docker image load --input (Join-Path $bundle ($image.archive.Replace('/', '\'))) | Out-Null
     Assert-Exit "import $($image.service) image"

@@ -78,9 +78,13 @@ case "$command_name" in
             --username=rowad_backup --dbname="${ROWAD_DATABASE_NAME:-rowad}" \
             >"/staging/$1/references.csv.partial" <<'SQL'
 COPY (
+    WITH business_references AS (
+        SELECT file_id FROM task_attachment
+        UNION ALL SELECT file_id FROM complaint_attachment
+    )
     SELECT f.id AS file_id, f.storage_key, f.byte_size, f.sha256,
            count(a.file_id) AS attachment_count
-      FROM task_attachment a JOIN file_object f ON f.id = a.file_id
+      FROM business_references a JOIN file_object f ON f.id = a.file_id
      GROUP BY f.id, f.storage_key, f.byte_size, f.sha256
      ORDER BY f.id
 ) TO STDOUT WITH (FORMAT csv, HEADER true);
@@ -88,12 +92,16 @@ SQL
         psql -X -A -t -v ON_ERROR_STOP=1 --host=db --port=5432 \
             --username=rowad_backup --dbname="${ROWAD_DATABASE_NAME:-rowad}" \
             >"/staging/$1/database-facts.json.partial" <<'SQL'
+WITH business_references AS (
+    SELECT file_id FROM task_attachment
+    UNION ALL SELECT file_id FROM complaint_attachment
+)
 SELECT json_build_object(
     'schemaVersion', 1,
     'sourceCutoffUtc', to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
     'migrationVersion', (SELECT version FROM flyway_schema_history WHERE success=true ORDER BY installed_rank DESC LIMIT 1),
-    'referencedFileCount', (SELECT count(DISTINCT file_id) FROM task_attachment),
-    'attachmentReferenceCount', (SELECT count(*) FROM task_attachment),
+    'referencedFileCount', (SELECT count(DISTINCT file_id) FROM business_references),
+    'attachmentReferenceCount', (SELECT count(*) FROM business_references),
     'companySettingsCount', (SELECT count(*) FROM company_settings),
     'brandAssetCount', (SELECT count(*) FROM brand_asset),
     'invoiceCount', (SELECT count(*) FROM invoice),

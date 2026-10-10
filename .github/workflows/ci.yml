@@ -37,7 +37,7 @@ jobs:
           if ($forbidden.Count) { throw "Runtime or secret files are committed: $($forbidden -join ', ')" }
           $scripts = @(Get-ChildItem deployment/scripts,tests/release -Filter '*.ps1' -Recurse -File)
           $scripts += Get-Item tests/validate-acceptance-matrix.ps1
-          $scripts += Get-Item Start-Rowad.ps1
+          $scripts += Get-ChildItem -File -Filter 'Start-Rowad*.ps1'
           foreach ($script in $scripts) {
             $tokens = $null; $errors = $null
             [System.Management.Automation.Language.Parser]::ParseFile(
@@ -62,6 +62,12 @@ jobs:
           foreach ($test in @(
             'release-gate-audit.Tests.ps1',
             'package-release.Tests.ps1',
+            'release-directory.Tests.ps1',
+            'packaging-contract.Tests.ps1',
+            'offline-images.Tests.ps1',
+            'production-configuration.Tests.ps1',
+            'container-hardening.Tests.ps1',
+            'production-compose-validation.Tests.ps1',
             'restore-runtime-guards.Tests.ps1',
             'update-preflight.Tests.ps1'
           )) {

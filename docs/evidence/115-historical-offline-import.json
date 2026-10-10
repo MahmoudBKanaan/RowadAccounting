@@ -1,0 +1,162 @@
+{
+  "images": [
+    {
+      "referenceDigest": "sha256:a9c73a86dd60e75c969c0b68dc162365316605b427b70cee29cf2c17a83beea0",
+      "service": "app",
+      "verifiedBlobCount": 15,
+      "archive": "images/app.tar",
+      "exportReference": "rowad/app:dev-20260923-validated-2",
+      "platform": "linux/amd64",
+      "sourceReference": "rowad/app:dev-20260923-validated-2",
+      "archiveBytes": 1108800000,
+      "manifestDigest": "sha256:faceae16c5eab71bfb175111f5392871fb903c195459d855b63a2f1631e44662",
+      "pinnedReference": "rowad/app@sha256:a9c73a86dd60e75c969c0b68dc162365316605b427b70cee29cf2c17a83beea0",
+      "imageId": "sha256:a9c73a86dd60e75c969c0b68dc162365316605b427b70cee29cf2c17a83beea0",
+      "configDigest": "sha256:b13367bc088af3ae1cd8a4c93a56bedf4e512f56e4d1f966f6f9462ee4ee0a34",
+      "archiveSha256": "27e3dacac6085b7f5e9888e097d2a0f6447886fbeda1487579d9f3b2055743bf"
+    },
+    {
+      "referenceDigest": "sha256:a88a37112d1292280090ebf163d4a2a8d7d49c3f7bd194a839330e1b883fb159",
+      "service": "web",
+      "verifiedBlobCount": 16,
+      "archive": "images/web.tar",
+      "exportReference": "rowad/web:dev-20260923-validated-2",
+      "platform": "linux/amd64",
+      "sourceReference": "rowad/web:dev-20260923-validated-2",
+      "archiveBytes": 21314560,
+      "manifestDigest": "sha256:a49bbc7c48e3b3cc82ae3a7414e8beffa56ad032666e3d2a6fe69dc6dfff1137",
+      "pinnedReference": "rowad/web@sha256:a88a37112d1292280090ebf163d4a2a8d7d49c3f7bd194a839330e1b883fb159",
+      "imageId": "sha256:a88a37112d1292280090ebf163d4a2a8d7d49c3f7bd194a839330e1b883fb159",
+      "configDigest": "sha256:1f0a962ca09d4ca849c4081e745ebbb97a32354eaef41d8599218bd7316bdf5e",
+      "archiveSha256": "8f0f0f1bb6ce3cd7588b0f476c6fba6a00bcd33676c33cf1d6cb02e7243b1f10"
+    },
+    {
+      "referenceDigest": "sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652",
+      "service": "db",
+      "verifiedBlobCount": 21,
+      "archive": "images/db.tar",
+      "exportReference": "postgres:17.11-bookworm",
+      "platform": "linux/amd64",
+      "sourceReference": "postgres:17.11-bookworm@sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652",
+      "archiveBytes": 162201088,
+      "manifestDigest": "sha256:91eb910c44c7ed13f7f1a4ccadaa9ca72ef14cddc04cacb6e070e48eb44731a3",
+      "pinnedReference": "postgres@sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652",
+      "imageId": "sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652",
+      "configDigest": "sha256:248efd5e58cd743f2a0e0daec8ea4649e5580145ec2a12e2345bc710d4a77201",
+      "archiveSha256": "1d384d9b7a43e754b2c8514fe9600dd13f73d78bc9300f1bb4e60d7ab30f148e"
+    },
+    {
+      "referenceDigest": "sha256:4fe484e20dc643a96557862b4a2c5729e885dc36592faf07b14bea188f94df7f",
+      "service": "maintenance",
+      "verifiedBlobCount": 23,
+      "archive": "images/maintenance.tar",
+      "exportReference": "rowad/maintenance:dev-20260923-validated-2",
+      "platform": "linux/amd64",
+      "sourceReference": "rowad/maintenance:dev-20260923-validated-2",
+      "archiveBytes": 167458816,
+      "manifestDigest": "sha256:77d7b49c87bafcba30aa89c1407e53fb0ec83ce7087ee051d7d72c638e720e53",
+      "pinnedReference": "rowad/maintenance@sha256:4fe484e20dc643a96557862b4a2c5729e885dc36592faf07b14bea188f94df7f",
+      "imageId": "sha256:4fe484e20dc643a96557862b4a2c5729e885dc36592faf07b14bea188f94df7f",
+      "configDigest": "sha256:60b53090ed9d7cd2b51285a2ee716cd72bf146cea2da082462fe9615980136da",
+      "archiveSha256": "be80c8fc4b4152510093a2a984647243fd8cca3fbc780d323c9590d5d7c43f76"
+    }
+  ],
+  "loadedIdentities": [
+    {
+      "pinnedReference": "rowad/app@sha256:a9c73a86dd60e75c969c0b68dc162365316605b427b70cee29cf2c17a83beea0",
+      "status": "PASS",
+      "pullPolicy": "never",
+      "platform": "linux/amd64",
+      "output": "",
+      "service": "app",
+      "imageId": "sha256:a9c73a86dd60e75c969c0b68dc162365316605b427b70cee29cf2c17a83beea0",
+      "network": "none",
+      "probe": [
+        "java",
+        "-version"
+      ]
+    },
+    {
+      "pinnedReference": "rowad/web@sha256:a88a37112d1292280090ebf163d4a2a8d7d49c3f7bd194a839330e1b883fb159",
+      "status": "PASS",
+      "pullPolicy": "never",
+      "platform": "linux/amd64",
+      "output": "",
+      "service": "web",
+      "imageId": "sha256:a88a37112d1292280090ebf163d4a2a8d7d49c3f7bd194a839330e1b883fb159",
+      "network": "none",
+      "probe": [
+        "nginx",
+        "-v"
+      ]
+    },
+    {
+      "pinnedReference": "postgres@sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652",
+      "status": "PASS",
+      "pullPolicy": "never",
+      "platform": "linux/amd64",
+      "output": "postgres (PostgreSQL) 17.11 (Debian 17.11-1.pgdg12+2)",
+      "service": "db",
+      "imageId": "sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652",
+      "network": "none",
+      "probe": [
+        "postgres",
+        "--version"
+      ]
+    },
+    {
+      "pinnedReference": "rowad/maintenance@sha256:4fe484e20dc643a96557862b4a2c5729e885dc36592faf07b14bea188f94df7f",
+      "status": "PASS",
+      "pullPolicy": "never",
+      "platform": "linux/amd64",
+      "output": "pg_dump (PostgreSQL) 17.11 (Debian 17.11-1.pgdg12+2)\npg_restore (PostgreSQL) 17.11 (Debian 17.11-1.pgdg12+2)\nrestic 0.19.1 compiled with go1.26.4 on linux/amd64",
+      "service": "maintenance",
+      "imageId": "sha256:4fe484e20dc643a96557862b4a2c5729e885dc36592faf07b14bea188f94df7f",
+      "network": "none",
+      "probe": [
+        "/usr/local/bin/rowad-maintenance",
+        "versions"
+      ]
+    },
+    {
+      "pinnedReference": "postgres:17.11-bookworm@sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652",
+      "status": "PASS",
+      "pullPolicy": "never",
+      "platform": "linux/amd64",
+      "output": "chown (GNU coreutils) 9.1\nCopyright (C) 2022 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by David MacKenzie and Jim Meyering.",
+      "service": "db-volume-init",
+      "imageId": "sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652",
+      "network": "none",
+      "probe": [
+        "chown",
+        "--version"
+      ]
+    }
+  ],
+  "bundleManifestSha256": "7fb3d17f63ff926623b367a25f61c44e1b28b87e6b795471d35cfed9e525359a",
+  "network": "none",
+  "pullPolicy": "never",
+  "validationContext": "rowad-offline-validation-115",
+  "initializer": {
+    "archiveService": "db",
+    "service": "db-volume-init",
+    "separateArchiveRequired": false,
+    "referenceDigest": "sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652",
+    "archive": "images/db.tar",
+    "platform": "linux/amd64",
+    "pinnedReference": "postgres:17.11-bookworm@sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652",
+    "imageId": "sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652"
+  },
+  "releaseId": "dev-20260923-validated-2",
+  "initialVolumeCount": 0,
+  "builderEngineId": "",
+  "status": "PASS",
+  "bundlePath": "C:\\Users\\Neo\\Desktop\\Accounting App\\rowad\\release\\dev-20260923-validated-2",
+  "scope": "HISTORICAL_DEVELOPMENT_ARCHIVES_ONLY_NOT_A_CURRENT_RELEASE",
+  "recordedAtUtc": "2026-10-08T12:20:39.3110112+00:00",
+  "initialContainerCount": 0,
+  "initialImageCount": 0,
+  "verifiedAtUtc": "2026-10-08T12:20:39.3052449+00:00",
+  "validationEngineId": "1cdba37a-44d6-4893-918d-8d59fbcb93af",
+  "contractVersion": 1
+}

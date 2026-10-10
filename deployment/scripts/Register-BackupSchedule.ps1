@@ -1,7 +1,8 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)] [string] $ConfigPath,
-    [switch] $ValidateOnly
+    [switch] $ValidateOnly,
+    [switch] $ManualRestoreChecks
 )
 
 $ErrorActionPreference = 'Stop'
@@ -53,15 +54,17 @@ foreach ($name in @('backup.ps1','scheduled-backup.ps1','retention.ps1',
         throw "The installed and tested release is missing $name. No tasks registered."
     }
 }
-$qualification = 'C:\RowadData\status\restore-drill-qualified.json'
-Assert-RowadProtectedDirectory (Split-Path -Parent $qualification)
-if (-not (Test-Path -LiteralPath $qualification -PathType Leaf)) {
-    throw 'A completed full restore drill is required before the monthly task can be registered.'
-}
-Assert-RowadProtectedFile $qualification
-$drill = Get-Content -LiteralPath $qualification -Raw | ConvertFrom-Json -AsHashtable
-if ($drill.state -ne 'PASSED' -or $drill.schemaVersion -ne 1) {
-    throw 'Full restore drill qualification is not valid.'
+if (-not $ManualRestoreChecks) {
+    $qualification = 'C:\RowadData\status\restore-drill-qualified.json'
+    Assert-RowadProtectedDirectory (Split-Path -Parent $qualification)
+    if (-not (Test-Path -LiteralPath $qualification -PathType Leaf)) {
+        throw 'A completed full restore drill is required before the monthly task can be registered.'
+    }
+    Assert-RowadProtectedFile $qualification
+    $drill = Get-Content -LiteralPath $qualification -Raw | ConvertFrom-Json -AsHashtable
+    if ($drill.state -ne 'PASSED' -or $drill.schemaVersion -ne 1) {
+        throw 'Full restore drill qualification is not valid.'
+    }
 }
 $pwsh = Join-Path $PSHOME 'pwsh.exe'
 if (-not (Test-Path -LiteralPath $pwsh -PathType Leaf)) { throw 'PowerShell 7 is missing.' }
@@ -69,6 +72,7 @@ $names = @('Rowad Daily Backup','Rowad Weekly Repository Check',
     'Rowad Monthly Restore Drill','Rowad Backup Disk Measurement',
     'Rowad Backup Command Worker')
 foreach ($name in $names) {
+    if ($ManualRestoreChecks -and $name -eq 'Rowad Monthly Restore Drill') { continue }
     if (Get-ScheduledTask -TaskPath '\Rowad\' -TaskName $name -ErrorAction SilentlyContinue) {
         throw "Existing scheduled task $name requires explicit operator review; no replacement was made."
     }
@@ -110,6 +114,7 @@ $definitions = @(
 $created = [Collections.Generic.List[string]]::new()
 try {
     foreach ($definition in $definitions) {
+        if ($ManualRestoreChecks -and $definition.name -eq 'Rowad Monthly Restore Drill') { continue }
         Register-ScheduledTask -TaskPath '\Rowad\' -TaskName $definition.name `
             -Action $definition.action -Trigger $definition.triggers `
             -Principal $principal -Settings $settings | Out-Null
@@ -121,5 +126,11 @@ try {
         catch { Write-Warning "Remove only newly registered partial task $name after review." }
     }
     throw
+}
+Write-RowadAtomicJson -Path 'C:\RowadData\config\recovery-policy.json' -Value @{
+    schemaVersion=1; restoreTestMode=$(if ($ManualRestoreChecks) { 'Manual' } else { 'Monthly' })
+    expectedWindowsIdentity=$identity
+    releaseManifestSha256=(Get-FileHash -LiteralPath (Join-Path $config.releaseBundlePath 'manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+    recordedAtUtc=[DateTimeOffset]::UtcNow.ToString('o'); restoreTestProven=$false
 }
 Write-Output 'Tasks registered for interactive hosting-account sessions. Run and inspect each task in its actual context before treating scheduling as verified.'

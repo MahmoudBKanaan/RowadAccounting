@@ -1,12 +1,19 @@
 $ErrorActionPreference = 'Stop'
 $image = 'postgres@sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652'
-$root = 'C:\RowadBuildCache\disposable\backup-db-health-' + [guid]::NewGuid().ToString('N')
+$parent = [IO.Path]::GetTempPath().TrimEnd('\')
+$root = Join-Path $parent ('rowad-backup-db-health-' + [guid]::NewGuid().ToString('N'))
 $name = 'rowad-backup-health-source-' + [guid]::NewGuid().ToString('N').Substring(0, 12)
 $id = $null
 try {
     New-Item -ItemType Directory -Path $root -Force | Out-Null
     . (Join-Path $PSScriptRoot '..\..\deployment\scripts\Backup-SnapshotHealth.ps1')
     $id = [string]((& docker run -d --rm --pull never --network none --name $name `
+        --read-only --user 999:999 --cap-drop ALL --security-opt no-new-privileges `
+        --memory 512m --pids-limit 128 --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 `
+        --tmpfs '/var/lib/postgresql/data:rw,nosuid,nodev,size=64m,uid=999,gid=999,mode=0700' `
+        --tmpfs '/tmp:rw,nosuid,nodev,size=64m' `
+        --tmpfs '/var/run/postgresql:rw,nosuid,nodev,size=16m,uid=999,gid=999,mode=0770' `
+        --mount "type=bind,src=$root,dst=/fixture-out" `
         --env POSTGRES_HOST_AUTH_METHOD=trust $image | Out-String).Trim())
     if ($LASTEXITCODE -ne 0 -or $id -notmatch '^[a-f0-9]{64}$') { throw 'Disposable source failed.' }
     $ready = $false
@@ -23,11 +30,10 @@ try {
         "CREATE TABLE receipt(id int); INSERT INTO receipt VALUES(1);"
     & docker exec -u postgres $id psql -X -v ON_ERROR_STOP=1 -d postgres -c $sql | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Disposable data setup failed.' }
-    & docker exec -u postgres $id pg_dump -Fc -U postgres -d postgres -f /tmp/test.dump | Out-Null
+    & docker exec -u postgres $id pg_dump -Fc -U postgres -d postgres -f /fixture-out/test.dump | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Disposable dump failed.' }
     $dump = Join-Path $root 'test.dump'
-    & docker cp "${id}:/tmp/test.dump" $dump | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw 'Disposable dump copy failed.' }
+    if (-not (Test-Path -LiteralPath $dump -PathType Leaf)) { throw 'Disposable dump output is missing.' }
     Test-RowadIsolatedDatabaseArchive -Dump $dump -ImageReference $image `
         -RunId 'disposable-health-test' -ExpectedFacts '37|1|2|1'
     $rejected = $false
@@ -41,11 +47,13 @@ try {
     if (-not $rejected) { throw 'Incorrect restored database counts were accepted.' }
     $left = @(& docker ps -a --filter 'label=rowad.backup.health=disposable-health-test' --format '{{.ID}}')
     if ($LASTEXITCODE -ne 0 -or $left.Count -ne 0) { throw 'Isolated health container was not removed.' }
-    Write-Output 'PASS disposable archive restored in isolation, core facts checked, mismatch rejected, containers removed.'
+    $left = @(& docker volume ls --filter 'label=rowad.backup.health=disposable-health-test' --format '{{.Name}}')
+    if ($LASTEXITCODE -ne 0 -or $left.Count -ne 0) { throw 'Isolated health volume was not removed.' }
+    Write-Output 'PASS hardened disposable archive restore, core facts, mismatch rejection, container and volume cleanup.'
 } finally {
     if ($id) { & docker rm -f $id *> $null }
     $resolved = [IO.Path]::GetFullPath($root).TrimEnd('\')
-    if ($resolved -match '^C:\\RowadBuildCache\\disposable\\backup-db-health-[a-f0-9]{32}$' -and
+    if ($resolved.StartsWith($parent + '\rowad-backup-db-health-',[StringComparison]::OrdinalIgnoreCase) -and
         (Test-Path -LiteralPath $resolved -PathType Container)) {
         Remove-Item -LiteralPath $resolved -Recurse -Force
     }

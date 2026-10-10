@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "validationEngineId": "1cdba37a-44d6-4893-918d-8d59fbcb93af",
+  "bundleManifestSha256": "7fb3d17f63ff926623b367a25f61c44e1b28b87e6b795471d35cfed9e525359a",
+  "scope": "HISTORICAL_DEVELOPMENT_ARCHIVES_ONLY_NOT_A_CURRENT_RELEASE",
+  "results": [
+    {
+      "network": "none",
+      "browserSha256": "ded93a9c9a53a1ae040f08124badcca95c938e9d5015ff340c3b5538c41bf39e",
+      "pdfRendered": true,
+      "backendSha256": "5022195d3b4780d7827baaf500ff80df09e67eef0422e8d14023d7d500154b4a",
+      "service": "app",
+      "imageId": "sha256:a9c73a86dd60e75c969c0b68dc162365316605b427b70cee29cf2c17a83beea0",
+      "rendererSha256": "da86fe416df65df7e04c8b1228bfb05737d587c7093c785b57375967ad02887a",
+      "status": "PASS"
+    },
+    {
+      "service": "web",
+      "network": "none",
+      "verifiedAssetCount": 9,
+      "imageId": "sha256:a88a37112d1292280090ebf163d4a2a8d7d49c3f7bd194a839330e1b883fb159",
+      "status": "PASS",
+      "proxySha256": "a0a8f079d779b5ffef1289cfcf94c0eef89ece15d9496ceb8892dabb5bd76e47"
+    }
+  ],
+  "verifiedAtUtc": "2026-10-08T12:27:11.3116098+00:00",
+  "validationContext": "rowad-offline-validation-115",
+  "releaseId": "dev-20260923-validated-2",
+  "buildManifestSha256": "9acd77ef079e355c9bb67864640f5e901f78a2d467536194443f6ef1efb3d733"
+}

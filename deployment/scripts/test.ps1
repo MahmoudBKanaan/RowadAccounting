@@ -80,7 +80,9 @@ function Invoke-Psql([string] $database, [string] $sql) {
 
 New-Item -ItemType Directory -Path $evidence -Force | Out-Null
 try {
-    try { $hasTestMutex = $testMutex.WaitOne(0) }
+    # Other checkouts share this explicitly disposable cluster. Serialize full
+    # runs rather than failing immediately or disturbing another test process.
+    try { $hasTestMutex = $testMutex.WaitOne([TimeSpan]::FromMinutes(15)) }
     catch [Threading.AbandonedMutexException] { $hasTestMutex = $true }
     if (-not $hasTestMutex) {
         throw 'Another Rowad test runner is using the shared disposable PostgreSQL cluster.'
@@ -108,9 +110,16 @@ try {
     Assert-DisposableCluster
     & (Join-Path $pgBin 'pg_ctl.exe') status -D $cluster *> $null
     if ($LASTEXITCODE -ne 0) {
-        & (Join-Path $pgBin 'pg_ctl.exe') -D $cluster -o '-h 127.0.0.1 -p 55435' `
-            -l (Join-Path $evidence 'postgres.log') -w start
-        Assert-LastExit 'start disposable PostgreSQL'
+        # PostgreSQL must not inherit the runner's redirected output pipes:
+        # inherited handles keep the parent build waiting after pg_ctl exits.
+        $pgStart = Start-Process -FilePath (Join-Path $pgBin 'pg_ctl.exe') -WindowStyle Hidden `
+            -ArgumentList @('-D', ('"' + $cluster + '"'), '-o', '"-h 127.0.0.1 -p 55435"',
+                '-l', ('"' + (Join-Path $evidence 'postgres.log') + '"'), '-w', 'start') `
+            -RedirectStandardOutput (Join-Path $evidence 'postgres-start.log') `
+            -RedirectStandardError (Join-Path $evidence 'postgres-start-error.log') -PassThru
+        if (-not $pgStart.WaitForExit(60000)) { throw 'Disposable PostgreSQL startup timed out.' }
+        if ($pgStart.ExitCode -ne 0) { throw 'Disposable PostgreSQL failed to start; inspect the test evidence.' }
+        $pgStart.Dispose()
         $startedPostgres = $true
     }
     $actualDirectory = Invoke-Psql 'postgres' 'SHOW data_directory'
@@ -156,7 +165,15 @@ try {
     if (-not $BrowserOnly) {
     Push-Location (Join-Path $repo 'backend')
     try {
-        & .\mvnw.cmd @mavenMode -B -ntp "-Dmaven.repo.local=$mavenRepo" clean test 2>&1 |
+        # The real PDF tests need an executable helper before clean test removes
+        # target/. Build the current helper and retain a test-only copy outside it.
+        & .\mvnw.cmd @mavenMode -B -ntp "-Dmaven.repo.local=$mavenRepo" -DskipTests clean package 2>&1 |
+            Tee-Object -FilePath (Join-Path $evidence 'renderer-build.log')
+        Assert-LastExit 'build current PDF test helper'
+        $testRenderer = Join-Path $evidence 'renderer-for-tests.jar'
+        Copy-Item -LiteralPath 'target/rowad-backend-0.0.1-SNAPSHOT-renderer.jar' -Destination $testRenderer
+        $env:ROWAD_RENDERER_JAR = $testRenderer
+        & .\mvnw.cmd @mavenMode -B -ntp "-Dmaven.repo.local=$mavenRepo" "-Drowad.renderer.jar=$testRenderer" clean test 2>&1 |
             Tee-Object -FilePath (Join-Path $evidence 'backend.log')
         $backendExitCode = $LASTEXITCODE
         $backendReports = Get-ChildItem -Path 'target/surefire-reports/TEST-*.xml' -ErrorAction SilentlyContinue
@@ -165,6 +182,11 @@ try {
         }
         if ($backendExitCode -ne 0) {
             throw "backend unit/integration tests failed with exit code $backendExitCode"
+        }
+        foreach ($backendReport in $backendReports) {
+            if ([int]([xml](Get-Content -LiteralPath $backendReport.FullName -Raw)).testsuite.skipped -ne 0) {
+                throw 'A backend test was skipped; the production build requires all backend checks to execute.'
+            }
         }
         $reports = Get-ChildItem -LiteralPath $evidence -Filter 'TEST-*.xml'
         $integration = $reports | Where-Object Name -like '*RowadApplicationTests.xml'
@@ -268,7 +290,10 @@ try {
     if (-not $BackendJar) {
         Push-Location (Join-Path $repo 'backend')
         try {
-            & .\mvnw.cmd @mavenMode -B -ntp "-Dmaven.repo.local=$mavenRepo" -DskipTests clean package 2>&1 |
+            # The full run packages the classes from clean test. BrowserOnly
+            # deliberately rebuilds when no paired prebuilt JARs were supplied.
+            [string[]] $packageGoals = if ($BrowserOnly) { @('clean','package') } else { @('package') }
+            & .\mvnw.cmd @mavenMode -B -ntp "-Dmaven.repo.local=$mavenRepo" -DskipTests @packageGoals 2>&1 |
                 Tee-Object -FilePath (Join-Path $evidence 'backend-package.log')
             Assert-LastExit 'backend offline package'
         } finally { Pop-Location }

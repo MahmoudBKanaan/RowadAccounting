@@ -124,7 +124,7 @@ function EnsureOfflineImages([string] $Bundle) {
     }
 }
 function AssertCounts([string] $Id, [object] $Manifest) {
-    $row = Sql $Id "SELECT (SELECT count(*) FROM company_settings)||'|'||(SELECT count(*) FROM brand_asset)||'|'||(SELECT count(*) FROM invoice)||'|'||(SELECT count(*) FROM invoice WHERE pdf_bytes IS NOT NULL)||'|'||(SELECT count(*) FROM receipt)||'|'||(SELECT count(*) FROM receipt WHERE pdf_bytes IS NOT NULL)||'|'||(SELECT count(DISTINCT file_id) FROM task_attachment)||'|'||(SELECT count(*) FROM task_attachment)"
+    $row = Sql $Id "WITH business_references AS (SELECT file_id FROM task_attachment UNION ALL SELECT file_id FROM complaint_attachment) SELECT (SELECT count(*) FROM company_settings)||'|'||(SELECT count(*) FROM brand_asset)||'|'||(SELECT count(*) FROM invoice)||'|'||(SELECT count(*) FROM invoice WHERE pdf_bytes IS NOT NULL)||'|'||(SELECT count(*) FROM receipt)||'|'||(SELECT count(*) FROM receipt WHERE pdf_bytes IS NOT NULL)||'|'||(SELECT count(DISTINCT file_id) FROM business_references)||'|'||(SELECT count(*) FROM business_references)"
     $expected = @([long]$Manifest.database.companySettingsCount,
         [long]$Manifest.database.brandAssetCount,[long]$Manifest.database.invoiceCount,
         [long]$Manifest.database.invoicePdfInDumpCount,[long]$Manifest.database.receiptCount,
@@ -145,18 +145,26 @@ function AssertBusinessInvariants([string] $Id) {
     $query = @'
 SELECT
  (SELECT count(*) FROM sales_order o
-    LEFT JOIN order_payment p ON p.order_id=o.id
+    LEFT JOIN LATERAL (SELECT count(*) AS payment_count,
+        coalesce(sum(net_amount),0) AS net_amount,
+        coalesce(sum(vat_amount),0) AS vat_amount,
+        coalesce(sum(gross_amount),0) AS gross_amount, max(paid_at) AS paid_at
+        FROM order_payment WHERE order_id=o.id) p ON true
     LEFT JOIN order_refund f ON f.order_id=o.id
-    LEFT JOIN receipt r ON r.payment_id=p.id
-   WHERE (o.status='PENDING_PAYMENT' AND (p.id IS NOT NULL OR f.id IS NOT NULL))
-      OR (o.status='PAID' AND (p.id IS NULL OR f.id IS NOT NULL))
-      OR (o.status='REFUNDED' AND (p.id IS NULL OR f.id IS NULL))
-      OR (p.id IS NOT NULL AND
-          (p.gross_amount<>o.gross_total OR p.net_amount<>o.net_amount
-           OR p.vat_amount<>o.vat_amount OR r.id IS NULL))
+   WHERE (o.status='PENDING_PAYMENT' AND (p.payment_count<>0 OR f.id IS NOT NULL))
+      OR (o.status='PARTIALLY_PAID' AND (p.payment_count=0 OR p.gross_amount<=0
+          OR p.gross_amount>=o.gross_total OR f.id IS NOT NULL))
+      OR (o.status IN ('PAID','REFUNDED') AND (p.payment_count=0 OR
+          p.gross_amount<>o.gross_total OR p.net_amount<>o.net_amount OR p.vat_amount<>o.vat_amount))
+      OR (o.status='PAID' AND f.id IS NOT NULL)
+      OR (o.status='REFUNDED' AND f.id IS NULL)
+      OR p.gross_amount>o.gross_total OR p.net_amount>o.net_amount OR p.vat_amount>o.vat_amount
+      OR EXISTS (SELECT 1 FROM order_payment payment LEFT JOIN receipt r ON r.payment_id=payment.id
+          WHERE payment.order_id=o.id AND (r.id IS NULL OR r.order_id<>o.id OR r.issued_at<payment.paid_at))
       OR (f.id IS NOT NULL AND
-          (f.payment_id<>p.id OR f.gross_amount<>p.gross_amount
-           OR f.net_amount<>p.net_amount OR f.vat_amount<>p.vat_amount)))
+          (f.gross_amount<>p.gross_amount OR f.net_amount<>p.net_amount OR f.vat_amount<>p.vat_amount
+           OR f.refunded_at<p.paid_at OR NOT EXISTS
+           (SELECT 1 FROM order_payment payment WHERE payment.id=f.payment_id AND payment.order_id=o.id))))
  + (SELECT count(*) FROM production_task t
    WHERE (t.status='CREATED' AND (t.assigned_technician_id IS NOT NULL
           OR t.started_at IS NOT NULL OR t.ended_at IS NOT NULL))
@@ -171,6 +179,11 @@ SELECT
     LEFT JOIN file_object f ON f.id=a.file_id
    WHERE t.id IS NULL OR f.id IS NULL OR a.attached_by<>t.created_by
       OR a.attached_by<>f.uploader_id)
+ + (SELECT count(*) FROM complaint_attachment a
+    LEFT JOIN complaint c ON c.id=a.complaint_id
+    LEFT JOIN file_object f ON f.id=a.file_id
+   WHERE c.id IS NULL OR f.id IS NULL OR a.submitted_by<>c.submitted_by
+      OR a.submitted_by<>f.uploader_id)
 '@
     $violations = Sql $Id $query
     if ($violations -ne '0') {
@@ -247,6 +260,8 @@ exec pg_restore --exit-on-error --no-owner --no-acl --role=rowad_migrator --host
     Docker @('run','--rm','--pull','never','--read-only','--network',
         "${NetworkProject}_database",'--user','10002:10002',
         '--security-opt','no-new-privileges','--cap-drop','ALL',
+        '--init','--memory','256m','--memory-swap','256m','--cpus','0.50','--pids-limit','64',
+        '--log-driver','json-file','--log-opt','max-size=10m','--log-opt','max-file=3',
         '--tmpfs','/tmp:rw,nosuid,nodev,size=64m,uid=10002,gid=10002,mode=0700',
         '--mount',"type=bind,src=$dump,dst=/restore.dump,readonly",
         '--mount',"type=bind,src=$appEnv,dst=/run/secrets/app.env,readonly",
